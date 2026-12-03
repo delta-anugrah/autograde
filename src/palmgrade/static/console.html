@@ -3091,6 +3091,13 @@
               <small class="muted" data-t="bantuNfcAlat">Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.</small>
               <small class="muted" data-sumber="device_code"></small>
             </label>
+            <label>
+              <span data-t="labelNfcFormat">Format nomor grading</span>
+              <input id="set-nfc-format" type="text" autocomplete="off" maxlength="64" spellcheck="false">
+              <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada hari, bulan, tahun dan {N}.</small>
+              <small id="set-nfc-contoh" aria-live="polite"></small>
+              <small class="muted" data-sumber="grading_no_format"></small>
+            </label>
           </div>
         </details>
         <details class="setelan-bagian" data-bagian="ftp">
@@ -3948,6 +3955,11 @@ const KAMUS = {
     err_ftp_sandi_tidak_sah:"Sandi FTP harus 8 sampai 128 karakter",
     err_ftp_port_tidak_sah:"Port FTP harus angka 1024 sampai 65535",
     err_nfc_trip_terbuka:"Masih ada truk yang baru tap 1. Selesaikan dengan tap 2 dulu, baru ubah kode alat atau format nomor",
+    err_format_tanpa_tanggal:"Format harus memuat hari, bulan dan tahun, misalnya token YYMMDD",
+    err_format_tanpa_urut:"Format harus memuat nomor urut, misalnya token NNN",
+    err_format_terlalu_panjang:"Nomor grading jadi lebih dari 32 karakter. Pendekkan format atau kode alat",
+    err_format_karakter_tidak_sah:"Di luar token hanya boleh huruf, angka, tanda minus, garis bawah dan garis miring",
+    err_format_token_asing:"Ada token yang tidak dikenal. Pakai token yang tertulis di bawah kolom",
     menuSembunyikan:"Sembunyikan menu samping", menuTampilkan:"Tampilkan menu samping",
     tipMenuSamping:"Sembunyikan atau tampilkan menu, kamera dapat ruang lebih", relSupport:"Support",
     labelJanjangHariIni:"Janjang hari ini", labelTimbangSekarang:"Timbangan sekarang",
@@ -4106,6 +4118,9 @@ const KAMUS = {
     bagianNfc:"Kartu NFC", labelNfcPembaca:"Pembaca kartu", nfcPembacaMati:"Mati", nfcPembacaDummy:"Dummy (tanpa alat)",
     labelNfcAlat:"Kode alat",
     bantuNfcAlat:"Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.",
+    labelNfcFormat:"Format nomor grading",
+    bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada hari, bulan, tahun dan {N}.",
+    nfcContoh:"Contoh nomor pertama hari ini:",
     bagianFtp:"FTP untuk RSP", labelFtpAktif:"FTP nyala", labelFtpUser:"User FTP",
     labelFtpSandi:"Sandi FTP baru", labelFtpPort:"Port FTP",
     ftpSandiTerisi:"Sandi tersimpan. Kosongkan kotak ini untuk tetap memakainya.",
@@ -4589,6 +4604,11 @@ const KAMUS = {
     err_ftp_sandi_tidak_sah:"The FTP password must be 8 to 128 characters",
     err_ftp_port_tidak_sah:"The FTP port must be a number from 1024 to 65535",
     err_nfc_trip_terbuka:"A truck has only had tap 1. Finish it with tap 2 first, then change the device code or number format",
+    err_format_tanpa_tanggal:"The format must hold the day, month and year, for example the YYMMDD token",
+    err_format_tanpa_urut:"The format must hold the counter, for example the NNN token",
+    err_format_terlalu_panjang:"The grading number would pass 32 characters. Shorten the format or the device code",
+    err_format_karakter_tidak_sah:"Outside the tokens only letters, digits, minus, underscore and slash are allowed",
+    err_format_token_asing:"A token is not known. Use the tokens listed under the field",
     menuSembunyikan:"Hide the side menu", menuTampilkan:"Show the side menu",
     tipMenuSamping:"Hide or show the menu to give the cameras more room", relSupport:"Support",
     labelJanjangHariIni:"Bunches today", labelTimbangSekarang:"Scale now",
@@ -4747,6 +4767,9 @@ const KAMUS = {
     bagianNfc:"NFC card", labelNfcPembaca:"Card reader", nfcPembacaMati:"Off", nfcPembacaDummy:"Dummy (no device)",
     labelNfcAlat:"Device code",
     bantuNfcAlat:"Start of the grading number and of the daily file name for RSP. 1 to 8 letters or digits.",
+    labelNfcFormat:"Grading number format",
+    bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Day, month, year and {N} are required.",
+    nfcContoh:"First number today:",
     bagianFtp:"FTP for RSP", labelFtpAktif:"FTP on", labelFtpUser:"FTP user",
     labelFtpSandi:"New FTP password", labelFtpPort:"FTP port",
     ftpSandiTerisi:"A password is stored. Leave this box empty to keep it.",
@@ -12161,6 +12184,8 @@ $("set-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, 
 function tulisSetelanNfc(r) {
   aturPilih($("set-nfc-pembaca"), r.reader === "dummy" ? "dummy" : "off");
   $("set-nfc-alat").value = r.device_code ?? "";
+  $("set-nfc-format").value = r.grading_no_format ?? "";
+  pratinjauFormat();
   $("set-ftp-aktif").checked = Boolean(r.ftp_enabled);
   $("set-ftp-user").value = r.ftp_user ?? "";
   $("set-ftp-port").value = r.ftp_port ?? "";
@@ -12183,12 +12208,36 @@ function isianSetelanNfc() {
   return {
     reader: $("set-nfc-pembaca").dataset.nilai,
     device_code: $("set-nfc-alat").value.trim(),
+    grading_no_format: $("set-nfc-format").value.trim(),
     ftp_enabled: $("set-ftp-aktif").checked,
     ftp_user: $("set-ftp-user").value.trim(),
     ftp_password: $("set-ftp-sandi").value,
     ftp_port: $("set-ftp-port").value.trim(),
   };
 }
+
+// Live preview of the number format: the server checks it with the same rules as the save
+// (L4), so the screen never repeats them. A short pause after typing keeps it to one request.
+let jedaPratinjau = null;
+let urutPratinjau = 0;
+function pratinjauFormat() {
+  clearTimeout(jedaPratinjau);
+  jedaPratinjau = setTimeout(async () => {
+    const urut = ++urutPratinjau;
+    const el = $("set-nfc-contoh");
+    const q = new URLSearchParams({ format: $("set-nfc-format").value.trim(), device: $("set-nfc-alat").value.trim() });
+    let teks;
+    try {
+      teks = t("nfcContoh") + " " + (await api("/api/console/dev/nfc-settings/preview?" + q)).contoh;
+    } catch (e) {
+      teks = alasan(e, "gagalSetelanMuat");
+    }
+    // An older answer that lands after a newer one is dropped.
+    if (urut === urutPratinjau) el.textContent = teks;
+  }, 300);
+}
+$("set-nfc-format").addEventListener("input", pratinjauFormat);
+$("set-nfc-alat").addEventListener("input", pratinjauFormat);
 
 $("set-nfc-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
   try {

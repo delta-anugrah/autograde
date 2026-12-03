@@ -14,11 +14,13 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, timedelta
 from typing import Any
 
 from ..core.config_kartu import PEMBACA_DUMMY, SetelanKartu
 from ..domain.bahaya import HapusBerjalan
+from ..domain.format_grading import baca_format, contoh
 from ..domain.kartu_nfc import (
     MULAI,
     SELESAI,
@@ -38,7 +40,7 @@ from ..domain.operator_error import (
     InvalidInput,
 )
 from ..domain.pembaruan import PembaruanBerjalan
-from ..domain.setelan_kartu import bersihkan_setelan_kartu
+from ..domain.setelan_kartu import baca_alat, bersihkan_setelan_kartu
 from ..integrations.kartu.kartu_dummy import KartuDummy, KartuGagalDitulis
 from ..workers.ftp_ekspor import FtpEkspor, rakit_ftp_ekspor
 from .console_service import ConsoleService
@@ -97,6 +99,12 @@ class GradingKartu:
             raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
         return self._konsol.tampil()
 
+    def contoh_nomor(self, format_: str, alat: str | None) -> str:
+        """The live preview: today's first number with this format, or `InvalidInput` with the
+        same code the save would give."""
+        alat = baca_alat(alat) if alat else self.setelan.awalan_grading
+        return contoh(baca_format(format_, alat), alat, self.console.today())
+
     async def simpan_setelan(self, payload: dict[str, Any], *, oleh: str) -> dict[str, Any]:
         """Save from the Developer hub and apply at once: the reader and the number from the
         next tap, the export file name now, the FTP server restarted when one of its values
@@ -105,9 +113,13 @@ class GradingKartu:
             raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
         perubahan = bersihkan_setelan_kartu(payload)
         async with self._kunci:
-            nomor_berubah = {"awalan_grading"} & {
+            nomor_berubah = {"awalan_grading", "format_grading"} & {
                 k for k, v in perubahan.items() if getattr(self.setelan, k) != v
             }
+            if nomor_berubah:
+                # Checked together: a longer device code can push a format past 32 characters.
+                baru = replace(self.setelan, **perubahan)
+                perubahan["format_grading"] = baca_format(baru.format_grading, baru.awalan_grading)
             # A trip open now draws its number at tap 2: changing what that number looks like
             # halfway would give one truck a number nobody saw at tap 1 (and `nfc_urut` is per day).
             if nomor_berubah and await asyncio.to_thread(self.store.nfc_ada_terbuka):
@@ -285,8 +297,10 @@ class GradingKartu:
         # file, so a trip that runs past the cutoff never lands in a file RSP already pulled.
         hari = self.console.today()
         try:
+            setelan = self.setelan
             nomor = self.store.nfc_selesai(
-                baris["id"], finished_at=sekarang, work_date=hari, awalan=self.setelan.awalan_grading
+                baris["id"], finished_at=sekarang, work_date=hari, awalan=setelan.awalan_grading,
+                format_grading=setelan.format_grading,
             )
         except LookupError as exc:
             # A Danger Zone wipe emptied the trip between the releases and the close.

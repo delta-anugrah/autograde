@@ -33,7 +33,7 @@ def test_the_demo_section_follows_demo_mode_from_the_state():
 
 def test_every_field_has_its_source_line():
     form = _bagian().split('id="setform-kartu"', 1)[1]
-    for nama in ("reader", "device_code", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
+    for nama in ("reader", "device_code", "grading_no_format", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
         assert f'data-sumber="{nama}"' in form, nama
     js = fungsi("tulisSetelanNfc")
     assert '"setelanDariKonsol" : "setelanDariEnv"' in js
@@ -55,6 +55,20 @@ def test_save_is_one_busy_post_and_refreshes_the_kartu_tab():
     assert "await muatSetelanNfc();" in fungsi("muatSetelan")
 
 
+def test_the_format_preview_asks_the_server_and_drops_late_answers():
+    # L4: the rules live in domain/format_grading.py; the screen only shows the server's answer.
+    js = fungsi("pratinjauFormat")
+    assert '"/api/console/dev/nfc-settings/preview?"' in js
+    assert "clearTimeout(jedaPratinjau)" in js
+    assert "if (urut === urutPratinjau) el.textContent = teks;" in js
+    assert 'alasan(e, "gagalSetelanMuat")' in js
+    assert '$("set-nfc-format").addEventListener("input", pratinjauFormat);' in HTML
+    assert '$("set-nfc-alat").addEventListener("input", pratinjauFormat);' in HTML
+    assert 'grading_no_format: $("set-nfc-format").value.trim(),' in fungsi("isianSetelanNfc")
+    for kode in ("tanpa_tanggal", "tanpa_urut", "terlalu_panjang", "karakter_tidak_sah", "token_asing"):
+        assert HTML.count(f"err_format_{kode}:") == 2, kode
+
+
 def test_demo_manual_is_kept_in_this_browser_only():
     assert 'baca("demoManual", "0") === "1"' in fungsi("demoManual")
     pendengar = HTML.split('$("set-demo-manual").addEventListener("change"', 1)[1].split("});", 1)[0]
@@ -65,6 +79,6 @@ def test_demo_manual_is_kept_in_this_browser_only():
 def test_every_new_label_is_in_both_languages():
     kunci = set(re.findall(r'data-t="(\w+)"', _bagian().split('id="setform-demo"', 1)[1].split('id="setform-utama"', 1)[0]))
     kunci |= set(re.findall(r'data-t="(\w+)"', _bagian().split('id="setform-kartu"', 1)[1]))
-    kunci |= {"hubProduksi", "ftpSandiTerisi", "ftpSandiKosong", "nfcTersimpan"}
+    kunci |= {"hubProduksi", "ftpSandiTerisi", "ftpSandiKosong", "nfcTersimpan", "nfcContoh"}
     for k in sorted(kunci):
         assert HTML.count(f" {k}:") + HTML.count(f"\n    {k}:") >= 2, k

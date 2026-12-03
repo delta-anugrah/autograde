@@ -23,6 +23,8 @@ from palmgrade.domain.operator_error import (
     ALAT_TIDAK_SAH,
     BUKAN_SUPPORT,
     CODES,
+    FORMAT_TANPA_URUT,
+    FORMAT_TERLALU_PANJANG,
     FTP_PORT_TIDAK_SAH,
     FTP_SANDI_TIDAK_SAH,
     FTP_USER_TIDAK_SAH,
@@ -219,6 +221,50 @@ def test_a_device_code_change_waits_for_open_trips_and_renames_the_files(gk):
     assert gk.ekspor.berkas(gk.console.today()).exists()
 
 
+def test_a_new_number_format_applies_from_the_next_tap_2_and_keeps_the_day_counter(gk):
+    gk._jam = lambda: 1_000.0
+    asyncio.run(gk.tap("SPB-1"))
+    # Refused while a trip is open, like the device code.
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}/{YYYYMMDD}/{NNNN}"}, oleh="sup@x"))
+    assert e.value.code == NFC_TRIP_TERBUKA
+    gk._jam = lambda: 2_000.0
+    pertama = asyncio.run(gk.tap("SPB-1"))["grading_no"]
+    assert pertama.endswith("-001")
+    asyncio.run(gk.simpan_setelan({"grading_no_format": " {ALAT}/{YYYYMMDD}/{NNNN} "}, oleh="sup@x"))
+    assert gk.setelan_tampil()["grading_no_format"] == "{ALAT}/{YYYYMMDD}/{NNNN}"
+    assert gk.setelan_tampil()["source"]["grading_no_format"] == "konsol"
+    gk._jam = lambda: 3_000.0
+    asyncio.run(gk.tap("SPB-2"))
+    gk._jam = lambda: 4_000.0
+    kedua = asyncio.run(gk.tap("SPB-2"))["grading_no"]
+    hari = gk.console.today().replace("-", "")
+    # `nfc_urut` was never touched: the day goes on at 2 in the new shape.
+    assert kedua == f"AG01/{hari}/0002"
+    # The export file keeps the device code, not the format.
+    assert gk.ekspor.berkas(gk.console.today()).name.startswith("grading_AG01_")
+
+
+def test_a_format_and_device_code_are_checked_together(gk):
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}-{YYMMDD}"}, oleh="sup@x"))
+    assert e.value.code == FORMAT_TANPA_URUT
+    # 4 + 1 + 8 + 1 + 18 = 32 fits with AG01; an 8-letter code pushes it past 32.
+    asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNNNNNN}"}, oleh="sup@x"))
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({"device_code": "ABCDEFGH"}, oleh="sup@x"))
+    assert e.value.code == FORMAT_TERLALU_PANJANG
+    assert gk.setelan.awalan_grading == "AG01"
+
+
+def test_the_preview_uses_the_typed_device_code_and_the_save_rules(gk):
+    hari = gk.console.today()
+    assert gk.contoh_nomor("{ALAT}-{YYMMDD}-{NNN}", "ag02") == f"AG02-{hari[2:4]}{hari[5:7]}{hari[8:10]}-001"
+    assert gk.contoh_nomor("{ALAT}-{YYMMDD}-{NNN}", None).startswith("AG01-")
+    with pytest.raises(InvalidInput):
+        gk.contoh_nomor("{ALAT}", None)
+
+
 # ---------------------------------------------------------------- routes
 
 
@@ -260,6 +306,21 @@ def test_the_routes_are_support_only():
 def test_a_refusal_maps_to_its_status(kode, status):
     r = _klien(_KartuPalsu(), "support").post("/api/console/dev/nfc-settings", json={"device_code": kode})
     assert r.status_code == status
+
+
+def test_the_preview_route_is_support_only_and_worded_by_code():
+    class _K(_KartuPalsu):
+        def contoh_nomor(self, format_, alat):
+            if format_ == "rusak":
+                raise InvalidInput(FORMAT_TANPA_URUT, "x")
+            return f"{alat}:{format_}"
+
+    url = "/api/console/dev/nfc-settings/preview"
+    assert _klien(_K(), "operator").get(url, params={"format": "f"}).status_code == 403
+    klien = _klien(_K(), "support")
+    assert klien.get(url, params={"format": "{NNN}", "device": "AG02"}).json() == {"contoh": "AG02:{NNN}"}
+    r = klien.get(url, params={"format": "rusak"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (400, FORMAT_TANPA_URUT)
 
 
 def test_no_get_ever_carries_the_password():

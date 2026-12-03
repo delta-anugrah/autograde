@@ -11,6 +11,7 @@ import threading
 import uuid
 from typing import Any
 
+from ..domain.format_grading import FORMAT_BAWAAN
 from ..domain.kartu_nfc import AWALAN_TRUK, nomor_grading
 
 
@@ -80,7 +81,10 @@ class KartuStore:
                 (grading_id, grading_id),
             )
 
-    def nfc_selesai(self, grading_id: str, *, finished_at: float, work_date: str, awalan: str) -> str:
+    def nfc_selesai(
+        self, grading_id: str, *, finished_at: float, work_date: str, awalan: str,
+        format_grading: str = FORMAT_BAWAAN,
+    ) -> str:
         """Tap 2: close the trip with the next grading number of `work_date`, the working day
         of tap 2 (K14), which it now belongs to. One transaction, so two closes can never draw
         the same number. A trip already closed keeps its number and its day."""
@@ -102,7 +106,7 @@ class KartuStore:
             urut = self._db.execute(
                 "SELECT urut FROM nfc_urut WHERE work_date = ?", (work_date,)
             ).fetchone()[0]
-            nomor = nomor_grading(awalan, work_date, urut)
+            nomor = nomor_grading(awalan, work_date, urut, format_grading)
             self._db.execute(
                 "UPDATE nfc_gradings SET finished_at = ?, grading_no = ?, work_date = ? WHERE id = ?",
                 (finished_at, nomor, work_date, grading_id),

@@ -127,6 +127,7 @@ class SetelanKartuBody(_Body):
     ftp_user: str | None = None
     ftp_password: str | None = None
     ftp_port: int | str | None = None
+    grading_no_format: str | None = None
 
 
 class PasangBody(_Body):

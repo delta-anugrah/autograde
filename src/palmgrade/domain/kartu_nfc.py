@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .format_grading import FORMAT_BAWAAN, nomor
 from .operator_error import SPB_TIDAK_SAH, InvalidInput
 
 #: Truck id the lines stamp on the bunches of one SPB.
@@ -106,10 +107,9 @@ def terlalu_cepat(mulai_epoch: float, sekarang_epoch: float) -> bool:
     return 0 <= sekarang_epoch - mulai_epoch < JEDA_MINIMUM_DETIK
 
 
-def nomor_grading(awalan: str, work_date: str, urut: int) -> str:
-    """`AG01-261202-001`: prefix (this machine), working day of tap 2 (K14), sequence within that day.
-
-    shortcut: the client's own format is still unknown (sawit PERTANYAAN-TERBUKA K4); swap
-    this one function once they send it. The prefix keeps it apart from the Gradis numbers.
+def nomor_grading(awalan: str, work_date: str, urut: int, format_: str = FORMAT_BAWAAN) -> str:
+    """`AG01-261202-001` with the default format: prefix (this machine), working day of tap 2
+    (K14), sequence within that day. Support may set another format on the Developer hub
+    (`domain/format_grading.py`) once the client sends theirs (sawit PERTANYAAN-TERBUKA K4).
     """
-    return f"{awalan}-{work_date[2:4]}{work_date[5:7]}{work_date[8:10]}-{urut:03d}"
+    return nomor(format_, awalan, work_date, urut)

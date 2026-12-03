@@ -5,7 +5,7 @@ tab hidden; a tap is refused `nfc_mati`. Rules: `domain/kartu_nfc.py`.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from ..domain.bahaya import HapusBerjalan
 from ..domain.operator_error import LINE_TIDAK_MENJAWAB, NFC_TRIP_TERBUKA, SPB_TIDAK_SAH, InvalidInput
@@ -24,10 +24,23 @@ def nfc_settings(kartu: Kartu, operator: Support) -> dict:
     return kartu.setelan_tampil()
 
 
+@router.get("/api/console/dev/nfc-settings/preview")
+def nfc_settings_preview(
+    kartu: Kartu, operator: Support, format: str = Query("", max_length=200), device: str = ""
+) -> dict:
+    """The live preview of a grading number format: today's first number, or 400 with the code
+    the save would give. Nothing is stored."""
+    try:
+        return {"contoh": kartu.contoh_nomor(format, device or None)}
+    except InvalidInput as exc:
+        raise _operator_error(400, exc) from exc
+
+
 @router.post("/api/console/dev/nfc-settings")
 async def nfc_settings_simpan(kartu: Kartu, operator: Support, payload: SetelanKartuBody) -> dict:
-    """Save and apply at once (reader, device code, FTP restarted). 400 with the field's code
-    for a refused value, 409 `nfc_trip_terbuka` for a device code change while a trip is open."""
+    """Save and apply at once (reader, device code, number format, FTP restarted). 400 with the
+    field's code for a refused value, 409 `nfc_trip_terbuka` for a device code or format change
+    while a trip is open."""
     try:
         return await kartu.simpan_setelan(payload.model_dump(), oleh=operator["email"])
     except InvalidInput as exc:

@@ -76,6 +76,7 @@ class SetelanKartuKonsol:
             "ftp_user": setelan.ftp_user,
             "ftp_port": setelan.ftp_port,
             "ftp_password_set": bool(setelan.ftp_password),
+            "grading_no_format": setelan.format_grading,
             "source": {
                 layar: SUMBER_KONSOL if attr in simpanan else SUMBER_ENV for layar, attr in FIELD_LAYAR.items()
             },

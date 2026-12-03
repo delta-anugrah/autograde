@@ -115,6 +115,12 @@ FTP_USER_TIDAK_SAH = "ftp_user_tidak_sah"
 FTP_SANDI_TIDAK_SAH = "ftp_sandi_tidak_sah"
 FTP_PORT_TIDAK_SAH = "ftp_port_tidak_sah"
 NFC_TRIP_TERBUKA = "nfc_trip_terbuka"
+# The grading number format (`domain/format_grading.py`), 400 each.
+FORMAT_TANPA_TANGGAL = "format_tanpa_tanggal"
+FORMAT_TANPA_URUT = "format_tanpa_urut"
+FORMAT_TERLALU_PANJANG = "format_terlalu_panjang"
+FORMAT_KARAKTER_TIDAK_SAH = "format_karakter_tidak_sah"
+FORMAT_TOKEN_ASING = "format_token_asing"
 
 CODES = (
     PLAT_KOSONG,
@@ -181,6 +187,11 @@ CODES = (
     FTP_SANDI_TIDAK_SAH,
     FTP_PORT_TIDAK_SAH,
     NFC_TRIP_TERBUKA,
+    FORMAT_TANPA_TANGGAL,
+    FORMAT_TANPA_URUT,
+    FORMAT_TERLALU_PANJANG,
+    FORMAT_KARAKTER_TIDAK_SAH,
+    FORMAT_TOKEN_ASING,
 )
 
 

@@ -43,12 +43,24 @@ class TestHubDeveloper:
         expect(halaman.locator("#set-ftp-sandi-status")).to_have_text(kamus(halaman, "ftpSandiKosong"))
         port = halaman.locator('#setform-kartu [data-sumber="ftp_port"]')
 
+        # Wait for the form to be filled from the server, or the load overwrites what is typed.
+        expect(halaman.locator("#set-nfc-format")).to_have_value("{ALAT}-{YYMMDD}-{NNN}")
+        # Opening the tab may load the form twice; the second load must not overwrite what is typed.
+        halaman.wait_for_load_state("networkidle")
         # A refused value: worded from its code, nothing saved.
         halaman.fill("#set-nfc-alat", "AG-01")
+        expect(halaman.locator("#set-nfc-contoh")).to_have_text(kamus(halaman, "err_alat_tidak_sah"))
         halaman.click("#set-nfc-simpan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "err_alat_tidak_sah"))
 
         halaman.fill("#set-nfc-alat", "AG02")
+        # The number format: a live preview from the server, worded from its code when refused.
+        halaman.fill("#set-nfc-format", "{ALAT}-{YYMMDD}")
+        expect(halaman.locator("#set-nfc-contoh")).to_have_text(kamus(halaman, "err_format_tanpa_urut"))
+        halaman.fill("#set-nfc-format", "{ALAT}/{YYYYMMDD}/{NNNN}")
+        expect(halaman.locator("#set-nfc-contoh")).to_contain_text("AG02/")
+        expect(halaman.locator("#set-nfc-contoh")).to_contain_text("/0001")
+        halaman.fill("#set-nfc-format", "{ALAT}-{YYMMDD}-{NNN}")
         halaman.click("#set-nfc-pembaca .pilih-tombol")
         halaman.click('#set-nfc-pembaca [role="option"][data-nilai="dummy"]')
         halaman.fill("#set-ftp-port", nomor_port)
