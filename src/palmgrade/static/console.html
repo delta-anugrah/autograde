@@ -3981,6 +3981,7 @@ const KAMUS = {
     err_format_karakter_tidak_sah:"Di luar token hanya boleh huruf, angka, tanda minus, garis bawah dan garis miring",
     err_format_token_asing:"Ada token yang tidak dikenal. Pakai token yang tertulis di bawah kolom",
     err_demo_janjang_berjalan:"Line ini masih mengirim janjang demo. Tunggu sampai selesai",
+    err_nomor_grading_habis:"Tidak ada No Grading bebas dengan format ini. Ganti format di Mode Developer, lalu tempel lagi",
     menuSembunyikan:"Sembunyikan menu samping", menuTampilkan:"Tampilkan menu samping",
     tipMenuSamping:"Sembunyikan atau tampilkan menu, kamera dapat ruang lebih", relSupport:"Support",
     labelJanjangHariIni:"Janjang hari ini", labelTimbangSekarang:"Timbangan sekarang",
@@ -4165,6 +4166,8 @@ const KAMUS = {
     ftpSandiKosong:"Belum ada sandi: FTP tidak menyala sampai sandi diisi.",
     bantuFtpPasang:"Port pasif dan alamat jaringan tetap dari pemasangan PC.",
     btnSimpanNfc:"Simpan Kartu NFC", nfcTersimpan:"Setelan Kartu NFC tersimpan dan langsung dipakai",
+    nfcBelumBerlaku:"Tersimpan, tetapi FTP untuk RSP belum jalan. Lihat tab Kartu NFC dan tab Log",
+    btnPakaiEnv:"Pakai bawaan PC", nfcPakaiEnv:"Kolom ini kembali memakai bawaan pemasangan PC",
     labelHariIni:"Hari ini", labelRasio:"Rasio Ripe",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
     sinkronTersambung:"Tersambung", sinkronTerputus:"Terputus sejak {jam}", sinkronMenunggu:"{n} menunggu",
@@ -4648,6 +4651,7 @@ const KAMUS = {
     err_format_karakter_tidak_sah:"Outside the tokens only letters, digits, minus, underscore and slash are allowed",
     err_format_token_asing:"A token is not known. Use the tokens listed under the field",
     err_demo_janjang_berjalan:"This line is still sending demo bunches. Wait until it is done",
+    err_nomor_grading_habis:"No free grading number with this format. Change the format in Developer mode, then tap again",
     menuSembunyikan:"Hide the side menu", menuTampilkan:"Show the side menu",
     tipMenuSamping:"Hide or show the menu to give the cameras more room", relSupport:"Support",
     labelJanjangHariIni:"Bunches today", labelTimbangSekarang:"Scale now",
@@ -4832,6 +4836,8 @@ const KAMUS = {
     ftpSandiKosong:"No password yet: FTP stays off until one is set.",
     bantuFtpPasang:"Passive ports and network addresses stay as the PC was installed.",
     btnSimpanNfc:"Save NFC card", nfcTersimpan:"NFC card settings saved and in use now",
+    nfcBelumBerlaku:"Saved, but FTP for RSP is not running. See the NFC card tab and the Log tab",
+    btnPakaiEnv:"Use PC default", nfcPakaiEnv:"This field uses the PC's installation default again",
     labelHariIni:"Today", labelRasio:"Ripe rate",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
     sinkronTersambung:"Connected", sinkronTerputus:"Disconnected since {jam}", sinkronMenunggu:"{n} waiting",
@@ -12267,7 +12273,10 @@ function tulisSetelanNfc(r) {
   $("set-ftp-sandi").value = "";
   $("set-ftp-sandi-status").textContent = t(r.ftp_password_set ? "ftpSandiTerisi" : "ftpSandiKosong");
   for (const el of document.querySelectorAll("#setform-kartu [data-sumber]")) {
-    el.textContent = t((r.source || {})[el.dataset.sumber] === "konsol" ? "setelanDariKonsol" : "setelanDariEnv");
+    const dariKonsol = (r.source || {})[el.dataset.sumber] === "konsol";
+    el.innerHTML = esc(t(dariKonsol ? "setelanDariKonsol" : "setelanDariEnv")) + (dariKonsol
+      ? ` <button type="button" class="bahaya" data-ikon="reset" data-pakai-env="${esc(el.dataset.sumber)}">${esc(t("btnPakaiEnv"))}</button>`
+      : "");
   }
 }
 
@@ -12320,13 +12329,37 @@ $("set-nfc-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarg
   try {
     const r = await api("/api/console/dev/nfc-settings", { method: "POST", body: JSON.stringify(isianSetelanNfc()) });
     tulisSetelanNfc(r);
-    toastSukses(t("nfcTersimpan"));
+    beritaSetelanNfc(r, "nfcTersimpan");
     // The Kartu NFC tab follows the reader at once, not at the next sign-in.
     await muatKartu();
   } catch (e) {
     toastGagal(alasan(e, "gagalSetelan"));
   }
 }));
+
+// Saved but not applied (the FTP server did not start): the Kartu NFC tab says why.
+function beritaSetelanNfc(r, kunci) {
+  if (r.applied === false) toastPeringatan(t("nfcBelumBerlaku"));
+  else toastSukses(t(kunci));
+}
+
+// "Pakai nilai .env" next to a field saved from the screen (support, logged on the server).
+$("setform-kartu").addEventListener("click", (ev) => {
+  const tombol = ev.target.closest("button[data-pakai-env]");
+  if (!tombol) return;
+  denganSibuk(tombol, async () => {
+    try {
+      const r = await api("/api/console/dev/nfc-settings/use-env", {
+        method: "POST", body: JSON.stringify({ field: tombol.dataset.pakaiEnv }),
+      });
+      tulisSetelanNfc(r);
+      beritaSetelanNfc(r, "nfcPakaiEnv");
+      await muatKartu();
+    } catch (e) {
+      toastGagal(alasan(e, "gagalSetelan"));
+    }
+  });
+});
 
 // Demo manual (DEMO_MODE only): a choice of this browser, never sent to the server.
 function demoManual() {

@@ -72,5 +72,14 @@ def test_the_length_is_checked_with_the_device_code_and_the_widest_counter():
         f.baca_format("{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNNN}", "ABCDEFGH")
 
 
+def test_a_narrow_counter_is_checked_at_four_digits_because_it_grows():
+    # {N} is never cut: the 10th trip of a day draws two digits. Checked at 9999 trips a day.
+    # 8 + 1 + 8 + 1 + 10 + 1 = 29, plus 1 digit = 30, plus 4 digits = 33: refused.
+    with pytest.raises(InvalidInput) as e:
+        f.baca_format("{ALAT}-{YYYYMMDD}-ABCDEFGHIJ-{N}", "ABCDEFGH")
+    assert e.value.code == FORMAT_TERLALU_PANJANG
+    assert f.baca_format("{ALAT}-{YYYYMMDD}-ABCDEFG-{N}", "ABCDEFGH")
+
+
 def test_the_preview_is_the_first_number_of_a_day():
     assert f.contoh(f.FORMAT_BAWAAN, "AG01", "2026-12-03") == "AG01-261203-001"

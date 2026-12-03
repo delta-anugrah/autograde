@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sqlite3
+from contextlib import closing
 from dataclasses import replace
 from zoneinfo import ZoneInfo
 
@@ -28,6 +30,7 @@ from palmgrade.domain.operator_error import (
     FTP_PORT_TIDAK_SAH,
     FTP_SANDI_TIDAK_SAH,
     FTP_USER_TIDAK_SAH,
+    INPUT_TIDAK_SAH,
     NFC_TRIP_TERBUKA,
     PEMBACA_TIDAK_SAH,
     InvalidInput,
@@ -205,7 +208,12 @@ def test_the_reader_switched_off_from_the_screen_hides_the_tab_and_stops_ftp(gk)
     assert gk.kartu is None
 
 
-def test_a_device_code_change_waits_for_open_trips_and_renames_the_files(gk):
+def _isi_berkas(berkas) -> list[tuple]:
+    with closing(sqlite3.connect(berkas)) as db:
+        return db.execute("SELECT grading_no, device FROM grading ORDER BY grading_no").fetchall()
+
+
+def test_a_device_code_change_waits_for_open_trips_and_applies_to_new_trips_only(gk):
     asyncio.run(gk.tap("SPB-1"))
     with pytest.raises(InvalidInput) as e:
         asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
@@ -214,11 +222,64 @@ def test_a_device_code_change_waits_for_open_trips_and_renames_the_files(gk):
     hasil = asyncio.run(gk.tap("SPB-1"))
     assert hasil["grading_no"].startswith("AG01-")
     lama = gk.ekspor.berkas(gk.console.today())
-    assert lama.exists()
+    isi_lama = _isi_berkas(lama)
     asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
-    assert not lama.exists()
-    assert gk.ekspor.berkas(gk.console.today()).name.startswith("grading_AG02_")
-    assert gk.ekspor.berkas(gk.console.today()).exists()
+    # RSP may already have pulled the old file: it keeps its name, its rows and their code.
+    assert lama.exists() and _isi_berkas(lama) == isi_lama == [(hasil["grading_no"], "AG01")]
+    gk._jam = lambda: 9_999_999_000.0
+    asyncio.run(gk.tap("SPB-2"))
+    gk._jam = lambda: 9_999_999_999.0
+    baru = asyncio.run(gk.tap("SPB-2"))["grading_no"]
+    asyncio.run(asyncio.to_thread(gk.ekspor.tulis, gk.console.today()))
+    berkas_baru = gk.ekspor.berkas(gk.console.today())
+    assert berkas_baru.name.startswith("grading_AG02_")
+    assert _isi_berkas(berkas_baru) == [(baru, "AG02")]
+    assert _isi_berkas(lama) == isi_lama
+
+
+def test_the_orphan_sweep_removes_files_of_an_older_device_code_too(gk):
+    hari = gk.console.today().replace("-", "")
+    gk.ekspor.folder.mkdir(parents=True, exist_ok=True)
+    yatim = gk.ekspor.folder / f"grading_LAMA_{hari}.sqlite"
+    yatim.write_bytes(b"")
+    assert yatim.name in gk.ekspor.buang_yatim()
+    assert not yatim.exists()
+
+
+def test_an_ftp_server_that_fails_to_start_is_saved_but_reported_not_applied(gk, monkeypatch):
+    def rusak(setelan, folder):
+        class _F(_Ftp):
+            def mulai(self) -> bool:
+                raise RuntimeError("thread pyftpdlib mati")
+        return _F()
+
+    monkeypatch.setattr("palmgrade.services.grading_kartu.rakit_ftp_ekspor", rusak)
+    hasil = asyncio.run(gk.simpan_setelan({"ftp_port": 2400}, oleh="sup@x"))
+    assert hasil["ftp_port"] == 2400 and hasil["applied"] is False
+    assert gk.ftp is None and gk.ringkasan()["ftp"] == "down"
+    # A save that applied says so.
+    monkeypatch.setattr("palmgrade.services.grading_kartu.rakit_ftp_ekspor", lambda s, f: _Ftp())
+    assert asyncio.run(gk.simpan_setelan({"ftp_port": 2500}, oleh="sup@x"))["applied"] is True
+
+
+def test_a_field_saved_from_the_screen_can_go_back_to_dot_env(gk, caplog):
+    asyncio.run(gk.simpan_setelan({"ftp_port": 2400, "device_code": "AG02"}, oleh="sup@x"))
+    assert gk.setelan_tampil()["source"]["ftp_port"] == "konsol"
+    with caplog.at_level(logging.WARNING):
+        hasil = asyncio.run(gk.pakai_env("ftp_port", oleh="sup@x"))
+    assert hasil["ftp_port"] == 2121 and hasil["source"]["ftp_port"] == "env"
+    assert hasil["source"]["device_code"] == "konsol"
+    assert "sup@x" in caplog.text and "ftp_port" in caplog.text
+    # The FTP server follows at once.
+    assert gk.dibuat[-1].hidup
+    # The device code waits for open trips like a save.
+    asyncio.run(gk.tap("SPB-1"))
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.pakai_env("device_code", oleh="sup@x"))
+    assert e.value.code == NFC_TRIP_TERBUKA
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.pakai_env("bukan_field", oleh="sup@x"))
+    assert e.value.code == INPUT_TIDAK_SAH
 
 
 def test_a_new_number_format_applies_from_the_next_tap_2_and_keeps_the_day_counter(gk):
@@ -297,9 +358,26 @@ def test_the_routes_are_support_only():
     kartu = _KartuPalsu()
     klien = _klien(kartu, "operator")
     for r in (klien.get("/api/console/dev/nfc-settings"),
-              klien.post("/api/console/dev/nfc-settings", json={"ftp_port": 2200})):
+              klien.post("/api/console/dev/nfc-settings", json={"ftp_port": 2200}),
+              klien.post("/api/console/dev/nfc-settings/use-env", json={"field": "ftp_port"})):
         assert (r.status_code, r.json()["detail"]["code"]) == (403, BUKAN_SUPPORT)
     assert kartu.disimpan == []
+
+
+def test_use_env_route_maps_refusals_like_a_save():
+    class _K(_KartuPalsu):
+        async def pakai_env(self, field, *, oleh):
+            if field == "device_code":
+                raise InvalidInput(NFC_TRIP_TERBUKA, "x")
+            if field == "x":
+                raise InvalidInput(INPUT_TIDAK_SAH, "x")
+            return {"field": field, "oleh": oleh}
+
+    klien = _klien(_K(), "support")
+    url = "/api/console/dev/nfc-settings/use-env"
+    assert klien.post(url, json={"field": "ftp_port"}).json() == {"field": "ftp_port", "oleh": "a@x"}
+    assert klien.post(url, json={"field": "device_code"}).status_code == 409
+    assert klien.post(url, json={"field": "x"}).status_code == 400
 
 
 @pytest.mark.parametrize(("kode", "status"), [("OK", 200), ("X-X", 400), ("OPEN", 409)])

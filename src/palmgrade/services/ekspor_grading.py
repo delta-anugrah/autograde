@@ -60,21 +60,26 @@ class EksporGrading:
         self.awalan = awalan
         self.zona = zona
         self._kunci = threading.Lock()
-        #: The rows last written per day (two days at most are rewritten, today and yesterday).
-        self._terakhir: dict[str, list[tuple[Any, ...]]] = {}
+        #: The rows last written per day and device code (today and yesterday are rewritten).
+        self._terakhir: dict[str, dict[str, list[tuple[Any, ...]]]] = {}
         #: Days whose last write failed; cleared by the next good write of that day.
         self.gagal: set[str] = set()
 
-    def berkas(self, work_date: str) -> Path:
-        return self.folder / nama_berkas(self.awalan, work_date)
+    def berkas(self, work_date: str, awalan: str | None = None) -> Path:
+        """The day's file of `awalan` (default: the device code in force now)."""
+        return self.folder / nama_berkas(awalan or self.awalan, work_date)
 
     def _baris(self, r: dict[str, Any]) -> tuple[Any, ...]:
         return (
             r["grading_no"], r["spb_no"], r["work_date"],
             jam_iso(r["started_at"], self.zona), jam_iso(r["finished_at"], self.zona),
             jam_iso(r["card_written_at"], self.zona), r["lines"],
-            r["total"], r["ripe"], r["unripe"], r["jk"], r["tp"], self.awalan,
+            r["total"], r["ripe"], r["unripe"], r["jk"], r["tp"], self._alat(r),
         )
+
+    def _alat(self, r: dict[str, Any]) -> str:
+        # NULL = closed before the column existed (schema 6): the code in force reads it.
+        return r.get("device") or self.awalan
 
     def tulis(self, work_date: str) -> Path | None:
         """`_tulis`, remembering a day whose file could not be written (disk full, permission):
@@ -87,26 +92,21 @@ class EksporGrading:
         self.gagal.discard(work_date)
         return hasil
 
-    def ganti_awalan(self, awalan: str, hari: tuple[str, ...]) -> None:
-        """A new device code from the Developer hub: the files of `hari` (today and yesterday,
-        the two the worker rewrites) lose their old name, then are written under the new one.
-        Left under both names, RSP would pull every grading of those days twice."""
+    def ganti_awalan(self, awalan: str) -> None:
+        """A new device code from the Developer hub, for trips closed from now on. Each trip
+        keeps the code of its tap 2 (`nfc_gradings.device`) and each file holds one code, so a
+        file RSP already pulled is never renamed or rewritten under the new code."""
         with self._kunci:
-            for satu in hari:
-                self.berkas(satu).unlink(missing_ok=True)
-                self._terakhir.pop(satu, None)
             self.awalan = awalan
-        for satu in hari:
-            self.tulis(satu)
 
     def buang_yatim(self) -> list[str]:
         """Remove the file of every day with no finished grading left: a Danger Zone wipe of
-        any age (or a reset) must not leave wiped gradings for RSP to pull. One query, and the
-        folder holds one small file per day."""
+        any age (or a reset) must not leave wiped gradings for RSP to pull. Files of every
+        device code, not only the one in force. One query, one small file per day and code."""
         with self._kunci:
             ada = self.store.nfc_hari_selesai()
             dibuang = []
-            for berkas in sorted(self.folder.glob(f"grading_{self.awalan}_*.sqlite")):
+            for berkas in sorted(self.folder.glob("grading_*_*.sqlite")):
                 hari = berkas.stem.rsplit("_", 1)[-1]
                 if f"{hari[:4]}-{hari[4:6]}-{hari[6:]}" not in ada:
                     berkas.unlink(missing_ok=True)
@@ -114,8 +114,9 @@ class EksporGrading:
             return dibuang
 
     def _tulis(self, work_date: str) -> Path | None:
-        """Write the day's file; None for a day with nothing finished, whose file is removed
-        (a Danger Zone wipe must not leave the wiped gradings for RSP to pull).
+        """Write the day's file per device code (the code of each trip's tap 2); answer the
+        file of the code in force, None when it has none. A code with nothing finished that day
+        loses its file (a Danger Zone wipe must not leave the wiped gradings for RSP to pull).
 
         One writer at a time: tap 2 and the worker run this on different threads, and two
         builds of one temporary file would publish an empty one. Rows that have not changed
@@ -123,25 +124,38 @@ class EksporGrading:
         syncs on the time does not download it again every few minutes.
         """
         with self._kunci:
-            rows = [self._baris(r) for r in self.store.nfc_hari(work_date) if r["grading_no"]]
-            akhir = self.berkas(work_date)
-            if not rows:
-                akhir.unlink(missing_ok=True)
+            per_alat: dict[str, list[tuple[Any, ...]]] = {}
+            for r in self.store.nfc_hari(work_date):
+                if r["grading_no"]:
+                    per_alat.setdefault(self._alat(r), []).append(self._baris(r))
+            # A code that has no trip on this day any more (a wipe) loses its file.
+            for berkas in self.folder.glob(f"grading_*_{work_date.replace('-', '')}.sqlite"):
+                if berkas.name not in {nama_berkas(a, work_date) for a in per_alat}:
+                    berkas.unlink(missing_ok=True)
+            terakhir = self._terakhir.setdefault(work_date, {})
+            for alat in [a for a in terakhir if a not in per_alat]:
+                del terakhir[alat]
+            for alat, rows in per_alat.items():
+                self._tulis_satu(self.berkas(work_date, alat), rows, terakhir, alat)
+            if not per_alat:
                 self._terakhir.pop(work_date, None)
-                return None
-            if self._terakhir.get(work_date) == rows and akhir.exists():
-                return akhir
-            self.folder.mkdir(parents=True, exist_ok=True)
-            self._sementara.mkdir(parents=True, exist_ok=True)
-            sementara = self._sementara / akhir.name
-            sementara.unlink(missing_ok=True)
-            kolom = ", ".join(f"{nama} {jenis}" for nama, jenis in _KOLOM)
-            tanya = ", ".join("?" for _ in _KOLOM)
-            with closing(sqlite3.connect(sementara)) as db, db:
-                db.execute(f"CREATE TABLE {NAMA_TABEL} ({kolom})")
-                db.executemany(f"INSERT INTO {NAMA_TABEL} VALUES ({tanya})", rows)
-            os.replace(sementara, akhir)
-            self._terakhir[work_date] = rows
             for lama in sorted(self._terakhir)[:-_HARI_DIINGAT]:
                 del self._terakhir[lama]
-            return akhir
+            return self.berkas(work_date) if self.awalan in per_alat else None
+
+    def _tulis_satu(
+        self, akhir: Path, rows: list[tuple[Any, ...]], terakhir: dict[str, list[tuple[Any, ...]]], alat: str
+    ) -> None:
+        if terakhir.get(alat) == rows and akhir.exists():
+            return
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self._sementara.mkdir(parents=True, exist_ok=True)
+        sementara = self._sementara / akhir.name
+        sementara.unlink(missing_ok=True)
+        kolom = ", ".join(f"{nama} {jenis}" for nama, jenis in _KOLOM)
+        tanya = ", ".join("?" for _ in _KOLOM)
+        with closing(sqlite3.connect(sementara)) as db, db:
+            db.execute(f"CREATE TABLE {NAMA_TABEL} ({kolom})")
+            db.executemany(f"INSERT INTO {NAMA_TABEL} VALUES ({tanya})", rows)
+        os.replace(sementara, akhir)
+        terakhir[alat] = rows

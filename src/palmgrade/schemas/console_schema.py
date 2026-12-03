@@ -130,6 +130,12 @@ class SetelanKartuBody(_Body):
     grading_no_format: str | None = None
 
 
+class SetelanKartuEnvBody(_Body):
+    """"Pakai nilai .env" for one field of the Kartu NFC form; the name is checked in the service."""
+
+    field: str
+
+
 class PasangBody(_Body):
     """Update now (batch 4.6). The version the screen showed, so a status file that moved
     on in between cannot make one press install a version nobody saw."""

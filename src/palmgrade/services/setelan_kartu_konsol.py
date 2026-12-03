@@ -58,7 +58,16 @@ class SetelanKartuKonsol:
             return dict(self._simpanan)
 
     def efektif(self) -> SetelanKartu:
-        setelan = replace(self._env, **self._tersimpan())
+        return self._dengan(self._tersimpan())
+
+    def efektif_tanpa(self, attr: str) -> SetelanKartu:
+        """What would be in force if `attr` followed `.env` again (checked before `lupakan`)."""
+        simpanan = self._tersimpan()
+        simpanan.pop(attr, None)
+        return self._dengan(simpanan)
+
+    def _dengan(self, simpanan: dict[str, Any]) -> SetelanKartu:
+        setelan = replace(self._env, **simpanan)
         if self._demo_mode():
             # The demo has no reader and no line containers: the dummy card is the only one.
             setelan = replace(setelan, pembaca_mentah=PEMBACA_DUMMY)
@@ -82,6 +91,29 @@ class SetelanKartuKonsol:
             },
             "demo_mode": self._demo_mode(),
         }
+
+    def lupakan(self, attr: str, *, oleh: str) -> list[str]:
+        """Drop the screen value of `attr`: `.env` is in force for it again. Answers `[attr]`
+        when the value in force changed (what to apply), `[]` otherwise; logged either way."""
+        lama = self.efektif()
+        with self._kunci:
+            teks = self._store.get_state(KUNCI_SETELAN_KARTU)
+            try:
+                isi = json.loads(teks) if teks else {}
+            except ValueError:
+                isi = {}
+            isi = isi if isinstance(isi, dict) else {}
+            if attr not in isi:
+                return []
+            del isi[attr]
+            self._store.set_state(KUNCI_SETELAN_KARTU, json.dumps(isi, sort_keys=True))
+            self._simpanan = None
+        baru = getattr(self.efektif(), attr)
+        logger.warning(
+            "Setelan Kartu NFC %s kembali ke nilai .env oleh %s%s", attr, oleh,
+            "" if attr in _RAHASIA else f": {getattr(lama, attr)!r} -> {baru!r}",
+        )
+        return [attr] if getattr(lama, attr) != baru else []
 
     def simpan(self, perubahan: dict[str, Any], *, oleh: str) -> list[str]:
         """Store the fields whose value differs from what is in force now; answer their names."""

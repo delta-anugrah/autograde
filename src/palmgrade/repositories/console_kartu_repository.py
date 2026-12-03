@@ -13,6 +13,11 @@ from typing import Any
 
 from ..domain.format_grading import FORMAT_BAWAAN
 from ..domain.kartu_nfc import AWALAN_TRUK, nomor_grading
+from ..domain.operator_error import NOMOR_GRADING_HABIS, InvalidInput
+
+#: Tries at tap 2 to find a number never issued before (another format may have drawn the
+#: same string on another day). Far above any real collision run; ends with its own code.
+NOMOR_COBA_MAKS = 1000
 
 
 def plat_spb(kolom: str) -> str:
@@ -87,17 +92,38 @@ class KartuStore:
     ) -> str:
         """Tap 2: close the trip with the next grading number of `work_date`, the working day
         of tap 2 (K14), which it now belongs to. One transaction, so two closes can never draw
-        the same number. A trip already closed keeps its number and its day."""
-        with self._lock, self._db:
-            row = self._db.execute(
-                "SELECT grading_no FROM nfc_gradings WHERE id = ?", (grading_id,)
-            ).fetchone()
-            if row is None:
-                raise LookupError(grading_id)
-            if row["grading_no"]:
-                return str(row["grading_no"])
-            # From `nfc_urut`, never a COUNT of `nfc_gradings`: after a Danger Zone wipe the
-            # count restarts at 0 while cards in the field still carry the old numbers.
+        the same number. A trip already closed keeps its number and its day.
+
+        A number found in `nfc_nomor_terbit` (issued before, maybe under another format) is
+        skipped: the counter moves on. No free number within `NOMOR_COBA_MAKS` tries =
+        `nomor_grading_habis`, and the whole transaction (counter included) rolls back."""
+        try:
+            with self._lock, self._db:
+                row = self._db.execute(
+                    "SELECT grading_no FROM nfc_gradings WHERE id = ?", (grading_id,)
+                ).fetchone()
+                if row is None:
+                    raise LookupError(grading_id)
+                if row["grading_no"]:
+                    return str(row["grading_no"])
+                nomor = self._nomor_bebas(work_date, awalan, format_grading)
+                self._db.execute(
+                    "INSERT INTO nfc_nomor_terbit (grading_no, issued_at) VALUES (?, ?)", (nomor, finished_at)
+                )
+                self._db.execute(
+                    """UPDATE nfc_gradings SET finished_at = ?, grading_no = ?, work_date = ?, device = ?
+                       WHERE id = ?""",
+                    (finished_at, nomor, work_date, awalan, grading_id),
+                )
+        except sqlite3.IntegrityError as exc:
+            # Never a bare 500 after the lines were released: the same refusal as a long run.
+            raise InvalidInput(NOMOR_GRADING_HABIS, "nomor grading bentrok dengan nomor lama") from exc
+        return nomor
+
+    def _nomor_bebas(self, work_date: str, awalan: str, format_grading: str) -> str:
+        """Inside the caller's transaction. From `nfc_urut`, never a COUNT of `nfc_gradings`:
+        after a Danger Zone wipe the count restarts at 0 while cards still carry old numbers."""
+        for _ in range(NOMOR_COBA_MAKS):
             self._db.execute(
                 """INSERT INTO nfc_urut (work_date, urut) VALUES (?, 1)
                    ON CONFLICT(work_date) DO UPDATE SET urut = urut + 1""",
@@ -107,11 +133,11 @@ class KartuStore:
                 "SELECT urut FROM nfc_urut WHERE work_date = ?", (work_date,)
             ).fetchone()[0]
             nomor = nomor_grading(awalan, work_date, urut, format_grading)
-            self._db.execute(
-                "UPDATE nfc_gradings SET finished_at = ?, grading_no = ?, work_date = ? WHERE id = ?",
-                (finished_at, nomor, work_date, grading_id),
-            )
-        return nomor
+            if self._db.execute(
+                "SELECT 1 FROM nfc_nomor_terbit WHERE grading_no = ?", (nomor,)
+            ).fetchone() is None:
+                return nomor
+        raise InvalidInput(NOMOR_GRADING_HABIS, "tidak ada nomor grading bebas; ganti format")
 
     def nfc_kartu_ditulis(self, grading_id: str, ditulis_at: float) -> None:
         with self._lock, self._db:
@@ -171,7 +197,7 @@ class KartuStore:
             rows = self._db.execute(
                 f"""WITH pilih(id) AS MATERIALIZED ({pilih})
                     SELECT g.id, g.spb_no, g.work_date, g.started_at, g.finished_at, g.grading_no,
-                           g.card_written_at,
+                           g.card_written_at, g.device,
                            COALESCE(r.total, 0) AS total, COALESCE(r.ripe, 0) AS ripe,
                            COALESCE(r.unripe, 0) AS unripe, COALESCE(r.jk, 0) AS jk,
                            COALESCE(r.tangkai_panjang, 0) AS tp,

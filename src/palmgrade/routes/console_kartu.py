@@ -11,7 +11,7 @@ from ..domain.bahaya import HapusBerjalan
 from ..domain.operator_error import LINE_TIDAK_MENJAWAB, NFC_TRIP_TERBUKA, SPB_TIDAK_SAH, InvalidInput
 from ..domain.pembaruan import PembaruanBerjalan
 from ..integrations.notifications.line_client import LineUnavailable
-from ..schemas.console_schema import NfcTapBody, SetelanKartuBody
+from ..schemas.console_schema import NfcTapBody, SetelanKartuBody, SetelanKartuEnvBody
 from .console_deps import Kartu, Operator, Support, _operator_error, tolak_tulis_saat_demo
 
 router = APIRouter(tags=["console"], dependencies=[Depends(tolak_tulis_saat_demo)])
@@ -43,6 +43,16 @@ async def nfc_settings_simpan(kartu: Kartu, operator: Support, payload: SetelanK
     while a trip is open."""
     try:
         return await kartu.simpan_setelan(payload.model_dump(), oleh=operator["email"])
+    except InvalidInput as exc:
+        raise _operator_error(409 if exc.code == NFC_TRIP_TERBUKA else 400, exc) from exc
+
+
+@router.post("/api/console/dev/nfc-settings/use-env")
+async def nfc_settings_pakai_env(kartu: Kartu, operator: Support, payload: SetelanKartuEnvBody) -> dict:
+    """"Pakai nilai .env" for one field: the screen value is forgotten and `.env` is in force
+    again, applied at once and logged. Same refusals as a save."""
+    try:
+        return await kartu.pakai_env(payload.field, oleh=operator["email"])
     except InvalidInput as exc:
         raise _operator_error(409 if exc.code == NFC_TRIP_TERBUKA else 400, exc) from exc
 

@@ -51,8 +51,27 @@ def test_save_is_one_busy_post_and_refreshes_the_kartu_tab():
     simpan = HTML.split('$("set-nfc-simpan").addEventListener', 1)[1].split("}));", 1)[0]
     assert "denganSibuk(ev.currentTarget" in simpan
     assert '"/api/console/dev/nfc-settings", { method: "POST"' in simpan
-    assert "toastSukses(" in simpan and "await muatKartu();" in simpan
+    assert 'beritaSetelanNfc(r, "nfcTersimpan");' in simpan and "await muatKartu();" in simpan
     assert "await muatSetelanNfc();" in fungsi("muatSetelan")
+
+
+def test_saved_but_not_applied_is_a_warning_not_a_success():
+    berita = fungsi("beritaSetelanNfc")
+    assert 'if (r.applied === false) toastPeringatan(t("nfcBelumBerlaku"));' in berita
+    assert "else toastSukses(t(kunci));" in berita
+
+
+def test_a_screen_value_offers_use_env_and_it_is_one_busy_post():
+    js = fungsi("tulisSetelanNfc")
+    # Only next to a value saved from the screen; a reset is a `bahaya` button (F11).
+    assert "(dariKonsol\n      ? ` <button type=\"button\" class=\"bahaya\"" in js
+    assert 'data-pakai-env="${esc(el.dataset.sumber)}"' in js
+    blok = HTML.split('$("setform-kartu").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    assert "denganSibuk(tombol" in blok
+    assert '"/api/console/dev/nfc-settings/use-env"' in blok
+    assert 'beritaSetelanNfc(r, "nfcPakaiEnv");' in blok
+    for k in ("btnPakaiEnv", "nfcPakaiEnv", "nfcBelumBerlaku", "err_nomor_grading_habis"):
+        assert HTML.count(f"{k}:") == 2, k
 
 
 def test_the_format_preview_asks_the_server_and_drops_late_answers():

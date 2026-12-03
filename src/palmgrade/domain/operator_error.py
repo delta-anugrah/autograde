@@ -123,6 +123,9 @@ FORMAT_KARAKTER_TIDAK_SAH = "format_karakter_tidak_sah"
 FORMAT_TOKEN_ASING = "format_token_asing"
 # Demo manual (DEMO_MODE only): "Kirim 10 janjang" pressed while that line still sends, 409.
 DEMO_JANJANG_BERJALAN = "demo_janjang_berjalan"
+# Tap 2 found no free grading number within `NOMOR_COBA_MAKS` tries (every candidate was issued
+# before, under another format): 409, nothing closed, support changes the format.
+NOMOR_GRADING_HABIS = "nomor_grading_habis"
 
 CODES = (
     PLAT_KOSONG,
@@ -195,6 +198,7 @@ CODES = (
     FORMAT_KARAKTER_TIDAK_SAH,
     FORMAT_TOKEN_ASING,
     DEMO_JANJANG_BERJALAN,
+    NOMOR_GRADING_HABIS,
 )
 
 

@@ -23,6 +23,8 @@ from .operator_error import (
 
 FORMAT_BAWAAN = "{ALAT}-{YYMMDD}-{NNN}"
 PANJANG_NOMOR_MAKS = 32
+#: The counter width the length check assumes at least: 9,999 trips a day (and skipped numbers).
+URUT_TERLEBAR_MIN = 4
 #: Long enough for any sane template; the rendered length is checked on its own.
 PANJANG_FORMAT_MAKS = 64
 #: Worst case for the length check: the widest date and the counter at its full width.
@@ -70,7 +72,8 @@ def baca_format(format_: str | None, alat: str) -> str:
     lebar = [len(t) for t in token if _URUT.fullmatch(t)]
     if not lebar:
         raise InvalidInput(FORMAT_TANPA_URUT, "format harus memuat nomor urut {N}")
-    if len(nomor(teks, alat, _TANGGAL_TERPANJANG, 10 ** max(lebar) - 1)) > PANJANG_NOMOR_MAKS:
+    # The counter is never cut, so a narrow {N} still grows: checked at `URUT_TERLEBAR_MIN` digits.
+    if len(nomor(teks, alat, _TANGGAL_TERPANJANG, 10 ** max(max(lebar), URUT_TERLEBAR_MIN) - 1)) > PANJANG_NOMOR_MAKS:
         raise InvalidInput(FORMAT_TERLALU_PANJANG, "nomor grading lebih dari 32 karakter")
     return teks
 

@@ -15,7 +15,6 @@ import logging
 import time
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import date, timedelta
 from typing import Any
 
 from ..core.config_kartu import PEMBACA_DUMMY, SetelanKartu
@@ -32,6 +31,7 @@ from ..domain.kartu_nfc import (
     truk_spb,
 )
 from ..domain.operator_error import (
+    INPUT_TIDAK_SAH,
     LINE_MASIH_DIPEGANG,
     LINE_TIDAK_MENJAWAB,
     NFC_MATI,
@@ -40,7 +40,7 @@ from ..domain.operator_error import (
     InvalidInput,
 )
 from ..domain.pembaruan import PembaruanBerjalan
-from ..domain.setelan_kartu import baca_alat, bersihkan_setelan_kartu
+from ..domain.setelan_kartu import FIELD_LAYAR, baca_alat, bersihkan_setelan_kartu
 from ..integrations.kartu.kartu_dummy import KartuDummy, KartuGagalDitulis
 from ..workers.ftp_ekspor import FtpEkspor, rakit_ftp_ekspor
 from .console_service import ConsoleService
@@ -113,40 +113,71 @@ class GradingKartu:
             raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
         perubahan = bersihkan_setelan_kartu(payload)
         async with self._kunci:
-            nomor_berubah = {"awalan_grading", "format_grading"} & {
-                k for k, v in perubahan.items() if getattr(self.setelan, k) != v
-            }
-            if nomor_berubah:
-                # Checked together: a longer device code can push a format past 32 characters.
-                baru = replace(self.setelan, **perubahan)
-                perubahan["format_grading"] = baca_format(baru.format_grading, baru.awalan_grading)
-            # A trip open now draws its number at tap 2: changing what that number looks like
-            # halfway would give one truck a number nobody saw at tap 1 (and `nfc_urut` is per day).
-            if nomor_berubah and await asyncio.to_thread(self.store.nfc_ada_terbuka):
-                raise InvalidInput(NFC_TRIP_TERBUKA, "masih ada trip kartu yang belum tap 2")
+            await self._periksa_nomor(replace(self.setelan, **perubahan), perubahan)
             berubah = await asyncio.to_thread(self._konsol.simpan, perubahan, oleh=oleh)
-            if "awalan_grading" in berubah:
-                hari = self.console.today()
-                kemarin = (date.fromisoformat(hari) - timedelta(days=1)).isoformat()
-                await asyncio.to_thread(self.ekspor.ganti_awalan, self.setelan.awalan_grading, (kemarin, hari))
-        if berubah and {"pembaca_mentah", "ftp_aktif", "ftp_user", "ftp_password", "ftp_port"} & set(berubah):
-            await self.terapkan_ftp()
-        return self._konsol.tampil()
+        return await self._terapkan(berubah)
 
-    async def terapkan_ftp(self) -> None:
+    async def pakai_env(self, field: str, *, oleh: str) -> dict[str, Any]:
+        """Developer hub "Pakai nilai .env": forget the screen value of one field, so `.env`
+        is in force again for it. Same checks and same apply as a save."""
+        if self._konsol is None:
+            raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
+        attr = FIELD_LAYAR.get(field)
+        if attr is None:
+            raise InvalidInput(INPUT_TIDAK_SAH, f"field {field!r} tidak dikenal")
+        async with self._kunci:
+            baru = self._konsol.efektif_tanpa(attr)
+            await self._periksa_nomor(baru, {attr: getattr(baru, attr)})
+            berubah = await asyncio.to_thread(self._konsol.lupakan, attr, oleh=oleh)
+        return await self._terapkan(berubah)
+
+    async def _periksa_nomor(self, baru: SetelanKartu, perubahan: dict[str, Any]) -> None:
+        """Refuse a device code or format change that cannot apply now. Mutates `perubahan`'s
+        format to the cleaned template when it is part of the change."""
+        nomor_berubah = {"awalan_grading", "format_grading"} & {
+            k for k in perubahan if getattr(self.setelan, k) != getattr(baru, k)
+        }
+        if not nomor_berubah:
+            return
+        # Checked together: a longer device code can push a format past 32 characters.
+        bersih = baca_format(baru.format_grading, baru.awalan_grading)
+        if "format_grading" in perubahan:
+            perubahan["format_grading"] = bersih
+        # A trip open now draws its number at tap 2: changing what that number looks like
+        # halfway would give one truck a number nobody saw at tap 1 (and `nfc_urut` is per day).
+        if await asyncio.to_thread(self.store.nfc_ada_terbuka):
+            raise InvalidInput(NFC_TRIP_TERBUKA, "masih ada trip kartu yang belum tap 2")
+
+    async def _terapkan(self, berubah: list[str]) -> dict[str, Any]:
+        """Apply what a save changed and answer the hub; `applied: false` = stored, but the FTP
+        server or the export did not take it (the tab says which, the log says why)."""
+        diterapkan = True
+        if "awalan_grading" in berubah:
+            self.ekspor.ganti_awalan(self.setelan.awalan_grading)
+        if {"pembaca_mentah", "ftp_aktif", "ftp_user", "ftp_password", "ftp_port"} & set(berubah):
+            diterapkan = await self.terapkan_ftp()
+        return {**self._konsol.tampil(), "applied": diterapkan}
+
+    async def terapkan_ftp(self) -> bool:
         """(Re)start the FTP server with the values in force, or stop it: on while the reader is
-        on, FTP is on and a password is set. Never raises: a taken port shows as `down` (L7)."""
+        on, FTP is on and a password is set. Never raises: a failed start is logged and shows as
+        `down` on the tab (L7); answers False then."""
         async with self._kunci_ftp:
             lama, self.ftp = self.ftp, None
-            if lama is not None:
-                await asyncio.to_thread(lama.berhenti)
-            setelan = self.setelan
-            if not setelan.aktif:
-                return
-            baru = rakit_ftp_ekspor(setelan, self.ekspor.folder)
-            if baru is not None:
-                await asyncio.to_thread(baru.mulai)
-                self.ftp = baru
+            try:
+                if lama is not None:
+                    await asyncio.to_thread(lama.berhenti)
+                setelan = self.setelan
+                if not setelan.aktif:
+                    return True
+                baru = rakit_ftp_ekspor(setelan, self.ekspor.folder)
+                if baru is not None:
+                    await asyncio.to_thread(baru.mulai)
+                    self.ftp = baru
+            except Exception:
+                logger.exception("FTP untuk RSP gagal dinyalakan ulang; tab Kartu NFC menulis berhenti")
+                return False
+            return True
 
     async def matikan_ftp(self) -> None:
         async with self._kunci_ftp:
