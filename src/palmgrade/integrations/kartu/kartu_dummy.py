@@ -59,6 +59,11 @@ class KartuDummy:
             isi[spb_no] = {"grading_no": None, "ditulis_at": None, "dilihat_at": time.time()}
             self._simpan(isi)
 
+    def kosongkan_semua(self) -> None:
+        """Reset demo: every dummy card forgotten."""
+        with self._kunci:
+            self._simpan({})
+
     def tulis_grading(self, spb_no: str, grading_no: str) -> None:
         with self._kunci:
             try:

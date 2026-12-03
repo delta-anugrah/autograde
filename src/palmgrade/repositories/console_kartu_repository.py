@@ -128,6 +128,23 @@ class KartuStore:
             ).fetchone()
         return row is not None
 
+    def hapus_transaksi_demo(self) -> dict[str, int]:
+        """Reset demo (DEMO_MODE only, `services/demo_manual.py`), one transaction: every NFC
+        trip, the bunches Demo manual sent or an SPB truck got, and SPB trucks off the lines.
+        The seeded history and `nfc_urut` stay (numbers on cards are never drawn twice)."""
+        spb = f"substr(truck_id, 1, {len(AWALAN_TRUK)}) = '{AWALAN_TRUK}'"
+        with self._lock, self._db:
+            return {
+                "janjang": self._db.execute(
+                    f"DELETE FROM inspections WHERE capture_type = 'demo' OR {spb}"
+                ).rowcount,
+                "trip": self._db.execute("DELETE FROM nfc_gradings").rowcount,
+                "penugasan_trip": self._db.execute("DELETE FROM nfc_assignments").rowcount,
+                "line": self._db.execute(
+                    f"UPDATE assignments SET assignment_id = '', truck_id = NULL WHERE {spb}"
+                ).rowcount,
+            }
+
     def nfc_hari_selesai(self) -> set[str]:
         """The working days that still have a finished grading (their daily file is valid)."""
         with self._lock:

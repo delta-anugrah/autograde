@@ -121,6 +121,8 @@ FORMAT_TANPA_URUT = "format_tanpa_urut"
 FORMAT_TERLALU_PANJANG = "format_terlalu_panjang"
 FORMAT_KARAKTER_TIDAK_SAH = "format_karakter_tidak_sah"
 FORMAT_TOKEN_ASING = "format_token_asing"
+# Demo manual (DEMO_MODE only): "Kirim 10 janjang" pressed while that line still sends, 409.
+DEMO_JANJANG_BERJALAN = "demo_janjang_berjalan"
 
 CODES = (
     PLAT_KOSONG,
@@ -192,6 +194,7 @@ CODES = (
     FORMAT_TERLALU_PANJANG,
     FORMAT_KARAKTER_TIDAK_SAH,
     FORMAT_TOKEN_ASING,
+    DEMO_JANJANG_BERJALAN,
 )
 
 

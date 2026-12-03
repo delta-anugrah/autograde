@@ -24,10 +24,12 @@ from .repositories.log_repository import LogStore
 from .routes.captures import CapturesBersesi
 from .routes.console import router as console_router
 from .routes.console_antrean_line import router as antrean_line_router
+from .routes.console_demo_manual import router as demo_manual_router
 from .routes.console_deps import (
     SESSION_COOKIE,
     get_auth_service,
     get_console_service,
+    get_demo_manual,
     get_ekspor_grading,
     get_grading_kartu,
     get_lapor_discord,
@@ -43,6 +45,7 @@ from .routes.console_timbangan_live import router as timbangan_live_router
 from .services.akun_bawaan import seed_default_accounts
 from .services.lapor_discord import pasang_handler_lapor
 from .workers.cek_sinkron_worker import build_cek_sinkron
+from .workers.demo_reset_worker import DemoResetWorker
 from .workers.ekspor_grading_worker import EksporGradingWorker
 from .workers.erp_link import build_erp_workers
 from .workers.lapor_discord_worker import LaporDiscordWorker
@@ -181,6 +184,9 @@ async def lifespan(app: FastAPI):
     ))
     # The tab reads `ftp.hidup`, so a failed start shows there, not only in the log (L7).
     await kartu.terapkan_ftp()
+    # Demo manual (2026-12-03): what visitors left is cleared every working day, demo only.
+    if service.settings.demo_mode:
+        tasks.append(asyncio.create_task(DemoResetWorker(get_demo_manual()).run_loop()))
 
     logger.info("Console ready, working day %s (%s)", service.today(), service.settings.factory_tz)
     yield
@@ -220,6 +226,7 @@ def create_console_app() -> FastAPI:
     app.include_router(lapor_discord_router)
     app.include_router(timbangan_live_router)
     app.include_router(kartu_router)
+    app.include_router(demo_manual_router)
     app.include_router(ingest_router, prefix=settings.backend_api_ver)
     pasang_penangan_validasi(app)
 

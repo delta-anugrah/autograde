@@ -76,9 +76,38 @@ def test_demo_manual_is_kept_in_this_browser_only():
     assert "api(" not in pendengar
 
 
+def test_demo_manual_switch_reloads_and_stops_the_simulation():
+    pendengar = HTML.split('$("set-demo-manual").addEventListener("change"', 1)[1].split("});", 1)[0]
+    assert "location.reload();" in pendengar
+    assert "aktifkanDemo(s.demo_mode === true && !demoManual());" in fungsi("refresh")
+
+
+def test_send_bunches_button_only_on_a_demo_manual_screen_and_busy():
+    assert 'modeDemo && demoManual() ? `<button data-aksi="demo-janjang"' in fungsi("kartuLine")
+    blok = HTML.split('if (tombol.dataset.aksi === "demo-janjang") {', 1)[1].split("    return;\n  }", 1)[0]
+    assert "denganSibuk(tombol" in blok
+    assert "/send-bunches`, { method: \"POST\" }" in blok
+    assert 'toastGagal(alasan(e, "gagalDemo"))' in blok
+
+
+def test_demo_card_buttons_use_the_real_nfc_routes_and_reset_asks_first():
+    for tombol, rute in (("demo-timbang-1", '"/api/console/nfc/dummy-cards/clear"'),
+                         ("demo-tap", '"/api/console/nfc/tap"'),
+                         ("demo-timbang-2", '"/api/console/nfc/gradings"')):
+        blok = HTML.split(f'$("{tombol}").addEventListener("click"', 1)[1].split("}));", 1)[0]
+        assert "denganSibuk(ev.currentTarget" in blok and rute in blok, tombol
+    reset = HTML.split('$("demo-reset").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    assert reset.index("tanyaKonfirmasi(") < reset.index('"/api/console/dev/demo/reset"')
+    assert "bahaya: true" in reset and "denganSibuk(tombol" in reset
+    assert 'id="demo-reset" class="bahaya"' in HTML
+    assert HTML.count("err_demo_janjang_berjalan:") == 2
+
+
 def test_every_new_label_is_in_both_languages():
     kunci = set(re.findall(r'data-t="(\w+)"', _bagian().split('id="setform-demo"', 1)[1].split('id="setform-utama"', 1)[0]))
     kunci |= set(re.findall(r'data-t="(\w+)"', _bagian().split('id="setform-kartu"', 1)[1]))
-    kunci |= {"hubProduksi", "ftpSandiTerisi", "ftpSandiKosong", "nfcTersimpan", "nfcContoh"}
+    kunci |= {"hubProduksi", "ftpSandiTerisi", "ftpSandiKosong", "nfcTersimpan", "nfcContoh",
+              "btnDemoJanjang", "sukDemoJanjang", "sukDemoReset", "gagalDemo", "demoTimbang1",
+              "demoTapMulai", "demoTapSelesai", "demoTimbang2", "demoTimbang2Kosong"}
     for k in sorted(kunci):
         assert HTML.count(f" {k}:") + HTML.count(f"\n    {k}:") >= 2, k
