@@ -1,0 +1,268 @@
+"""Kartu NFC and FTP settings from the Developer hub (2026-12-03).
+
+Locked: each refused value has its own code; values saved on screen beat `.env` while an old
+`.env` keeps working; the FTP password is never returned or logged; every change is a WARNING
+with who, old and new; a device code change while a trip is open is refused; FTP follows a
+save without a restart; and the routes are support only.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import replace
+from zoneinfo import ZoneInfo
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from palmgrade.core.config import Settings
+from palmgrade.core.config_kartu import PEMBACA_SAH, SetelanKartu
+from palmgrade.domain import setelan_kartu as d
+from palmgrade.domain.operator_error import (
+    ALAT_TIDAK_SAH,
+    BUKAN_SUPPORT,
+    CODES,
+    FTP_PORT_TIDAK_SAH,
+    FTP_SANDI_TIDAK_SAH,
+    FTP_USER_TIDAK_SAH,
+    NFC_TRIP_TERBUKA,
+    PEMBACA_TIDAK_SAH,
+    InvalidInput,
+)
+from palmgrade.integrations.kartu.kartu_dummy import KartuDummy
+from palmgrade.repositories.console_repository import ConsoleStore
+from palmgrade.routes import console_deps
+from palmgrade.routes.console_kartu import router
+from palmgrade.services.console_service import ConsoleService
+from palmgrade.services.ekspor_grading import EksporGrading
+from palmgrade.services.grading_kartu import GradingKartu
+from palmgrade.services.setelan_kartu_konsol import KUNCI_SETELAN_KARTU, SetelanKartuKonsol
+
+SANDI = "rahasia-rsp-1"
+
+
+def _env(**kw) -> SetelanKartu:
+    nilai = {"pembaca_mentah": "off", "awalan_grading": "AG01", "ftp_aktif": False, "ftp_port": 2121,
+             "ftp_user": "rsp", "ftp_password": ""}
+    return SetelanKartu(**{**nilai, **kw})
+
+
+# ---------------------------------------------------------------- domain
+
+
+def test_the_screen_offers_the_readers_the_console_knows():
+    assert d.PEMBACA_SAH == PEMBACA_SAH
+
+
+def test_fields_left_out_and_an_empty_password_change_nothing():
+    assert d.bersihkan_setelan_kartu({"reader": None, "ftp_password": ""}) == {}
+
+
+def test_values_are_cleaned_and_named_like_the_dataclass():
+    hasil = d.bersihkan_setelan_kartu({
+        "reader": " Dummy ", "device_code": "ag02", "ftp_enabled": True, "ftp_user": "rsp2",
+        "ftp_password": SANDI, "ftp_port": "2122",
+    })
+    assert hasil == {"pembaca_mentah": "dummy", "awalan_grading": "AG02", "ftp_aktif": True,
+                     "ftp_user": "rsp2", "ftp_password": SANDI, "ftp_port": 2122}
+
+
+@pytest.mark.parametrize(("field", "nilai", "kode"), [
+    ("reader", "pcsc", PEMBACA_TIDAK_SAH),
+    ("device_code", "AG-01", ALAT_TIDAK_SAH),
+    ("device_code", "ABCDEFGHI", ALAT_TIDAK_SAH),
+    ("device_code", "", ALAT_TIDAK_SAH),
+    ("ftp_user", "r s p", FTP_USER_TIDAK_SAH),
+    ("ftp_password", "pendek", FTP_SANDI_TIDAK_SAH),
+    ("ftp_password", "baris\nbaru-panjang", FTP_SANDI_TIDAK_SAH),
+    ("ftp_port", 21, FTP_PORT_TIDAK_SAH),
+    ("ftp_port", "abc", FTP_PORT_TIDAK_SAH),
+    ("ftp_port", 70000, FTP_PORT_TIDAK_SAH),
+])
+def test_a_refused_value_carries_its_own_code(field, nilai, kode):
+    with pytest.raises(InvalidInput) as e:
+        d.bersihkan_setelan_kartu({field: nilai})
+    assert e.value.code == kode
+    assert kode in CODES
+
+
+# ---------------------------------------------------------------- service
+
+
+def test_dot_env_until_support_saves_then_the_screen_wins(tmp_path, caplog):
+    store = ConsoleStore(tmp_path / "console.db")
+    konsol = SetelanKartuKonsol(store, _env(ftp_password="dari-env-123"), demo_mode=lambda: False)
+    awal = konsol.tampil()
+    assert awal["source"] == dict.fromkeys(d.FIELD_LAYAR, "env")
+    assert awal["ftp_password_set"] is True
+    assert "ftp_password" not in awal and "dari-env-123" not in str(awal)
+
+    with caplog.at_level(logging.WARNING):
+        berubah = konsol.simpan({"ftp_port": 2200, "ftp_password": SANDI, "ftp_user": "rsp"}, oleh="sup@x")
+    # `ftp_user` was already rsp: not stored, so it stays "from .env".
+    assert berubah == ["ftp_password", "ftp_port"]
+    tampil = konsol.tampil()
+    assert tampil["ftp_port"] == 2200
+    assert tampil["source"]["ftp_port"] == "konsol"
+    assert tampil["source"]["ftp_user"] == "env"
+    assert konsol.efektif().ftp_password == SANDI
+    teks = caplog.text
+    assert "sup@x" in teks and "ftp_port 2121 -> 2200" in teks and "ftp_password diubah" in teks
+    assert SANDI not in teks and "dari-env-123" not in teks
+    # A new instance (a console restart) reads the same values back.
+    assert SetelanKartuKonsol(store, _env(), demo_mode=lambda: False).efektif().ftp_port == 2200
+
+
+def test_a_key_from_a_newer_build_or_a_broken_row_falls_back_to_dot_env(tmp_path):
+    store = ConsoleStore(tmp_path / "console.db")
+    store.set_state(KUNCI_SETELAN_KARTU, '{"ftp_port": 2300, "kolom_baru": 1}')
+    assert SetelanKartuKonsol(store, _env(), demo_mode=lambda: False).efektif().ftp_port == 2300
+    store.set_state(KUNCI_SETELAN_KARTU, "{rusak")
+    assert SetelanKartuKonsol(store, _env(), demo_mode=lambda: False).efektif().ftp_port == 2121
+
+
+def test_the_key_survives_every_danger_zone_mode():
+    from palmgrade.domain.bahaya import MODE_HAPUS, kunci_state_dihapus
+
+    assert not any(kunci_state_dihapus(KUNCI_SETELAN_KARTU, mode) for mode in MODE_HAPUS)
+
+
+def test_the_demo_always_reads_the_dummy_card(tmp_path):
+    store = ConsoleStore(tmp_path / "console.db")
+    assert SetelanKartuKonsol(store, _env(), demo_mode=lambda: True).efektif().pembaca == "dummy"
+    assert SetelanKartuKonsol(store, _env(), demo_mode=lambda: False).efektif().pembaca == "off"
+
+
+# ---------------------------------------------------------- GradingKartu
+
+
+class _Line:
+    async def assign_truck(self, line, **kw):
+        await asyncio.sleep(0)
+
+
+class _Ftp:
+    def __init__(self) -> None:
+        self.mulai_n = 0
+        self.berhenti_n = 0
+        self.hidup = False
+
+    def mulai(self) -> bool:
+        self.mulai_n += 1
+        self.hidup = True
+        return True
+
+    def berhenti(self) -> None:
+        self.berhenti_n += 1
+        self.hidup = False
+
+
+@pytest.fixture
+def gk(tmp_path, monkeypatch):
+    env = _env(pembaca_mentah="dummy", ftp_aktif=True, ftp_password=SANDI)
+    settings = replace(Settings(), factory_tz="Asia/Jakarta", kartu=env)
+    console = ConsoleService(settings, ConsoleStore(tmp_path / "console.db"), _Line())
+    ekspor = EksporGrading(console.store, tmp_path / "ekspor", awalan="AG01", zona=ZoneInfo("Asia/Jakarta"))
+    konsol = SetelanKartuKonsol(console.store, env, demo_mode=lambda: False)
+    dibuat: list[_Ftp] = []
+
+    def rakit(setelan, folder):
+        if not (setelan.ftp_aktif and setelan.ftp_password):
+            return None
+        dibuat.append(_Ftp())
+        return dibuat[-1]
+
+    monkeypatch.setattr("palmgrade.services.grading_kartu.rakit_ftp_ekspor", rakit)
+    g = GradingKartu(console, konsol, KartuDummy(tmp_path / "kartu.json"), ekspor)
+    g.dibuat = dibuat
+    return g
+
+
+def test_an_ftp_change_restarts_the_server_without_a_console_restart(gk):
+    asyncio.run(gk.terapkan_ftp())
+    pertama = gk.dibuat[0]
+    assert gk.ftp is pertama and pertama.hidup
+    asyncio.run(gk.simpan_setelan({"ftp_port": 2400}, oleh="sup@x"))
+    assert pertama.berhenti_n == 1
+    assert gk.ftp is gk.dibuat[1] and gk.ftp.hidup
+    asyncio.run(gk.simpan_setelan({"ftp_enabled": False}, oleh="sup@x"))
+    assert gk.ftp is None and gk.dibuat[1].berhenti_n == 1
+    # Nothing FTP changed: the server is left alone.
+    asyncio.run(gk.simpan_setelan({"ftp_enabled": True}, oleh="sup@x"))
+    jumlah = len(gk.dibuat)
+    asyncio.run(gk.simpan_setelan({"reader": "dummy"}, oleh="sup@x"))
+    assert len(gk.dibuat) == jumlah
+
+
+def test_the_reader_switched_off_from_the_screen_hides_the_tab_and_stops_ftp(gk):
+    asyncio.run(gk.terapkan_ftp())
+    asyncio.run(gk.simpan_setelan({"reader": "off"}, oleh="sup@x"))
+    assert gk.ringkasan() == {"aktif": False}
+    assert gk.ftp is None
+    assert gk.kartu is None
+
+
+def test_a_device_code_change_waits_for_open_trips_and_renames_the_files(gk):
+    asyncio.run(gk.tap("SPB-1"))
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
+    assert e.value.code == NFC_TRIP_TERBUKA
+    gk._jam = lambda: 9_999_999_999.0  # past the 5 s floor
+    hasil = asyncio.run(gk.tap("SPB-1"))
+    assert hasil["grading_no"].startswith("AG01-")
+    lama = gk.ekspor.berkas(gk.console.today())
+    assert lama.exists()
+    asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
+    assert not lama.exists()
+    assert gk.ekspor.berkas(gk.console.today()).name.startswith("grading_AG02_")
+    assert gk.ekspor.berkas(gk.console.today()).exists()
+
+
+# ---------------------------------------------------------------- routes
+
+
+class _KartuPalsu:
+    def __init__(self) -> None:
+        self.disimpan: list[dict] = []
+
+    def setelan_tampil(self):
+        return {"reader": "dummy", "ftp_password_set": True}
+
+    async def simpan_setelan(self, payload, *, oleh):
+        self.disimpan.append(payload)
+        if payload.get("device_code") == "X-X":
+            raise InvalidInput(ALAT_TIDAK_SAH, "x")
+        if payload.get("device_code") == "OPEN":
+            raise InvalidInput(NFC_TRIP_TERBUKA, "x")
+        return self.setelan_tampil()
+
+
+def _klien(kartu, role: str) -> TestClient:
+    app = FastAPI()
+    app.include_router(router)
+    console_deps.pasang_penangan_validasi(app)
+    app.dependency_overrides[console_deps.get_grading_kartu] = lambda: kartu
+    app.dependency_overrides[console_deps.require_operator] = lambda: {"email": "a@x", "role": role}
+    return TestClient(app)
+
+
+def test_the_routes_are_support_only():
+    kartu = _KartuPalsu()
+    klien = _klien(kartu, "operator")
+    for r in (klien.get("/api/console/dev/nfc-settings"),
+              klien.post("/api/console/dev/nfc-settings", json={"ftp_port": 2200})):
+        assert (r.status_code, r.json()["detail"]["code"]) == (403, BUKAN_SUPPORT)
+    assert kartu.disimpan == []
+
+
+@pytest.mark.parametrize(("kode", "status"), [("OK", 200), ("X-X", 400), ("OPEN", 409)])
+def test_a_refusal_maps_to_its_status(kode, status):
+    r = _klien(_KartuPalsu(), "support").post("/api/console/dev/nfc-settings", json={"device_code": kode})
+    assert r.status_code == status
+
+
+def test_no_get_ever_carries_the_password():
+    r = _klien(_KartuPalsu(), "support").get("/api/console/dev/nfc-settings")
+    assert r.status_code == 200
+    assert "ftp_password" not in r.json()

@@ -45,7 +45,6 @@ from .services.lapor_discord import pasang_handler_lapor
 from .workers.cek_sinkron_worker import build_cek_sinkron
 from .workers.ekspor_grading_worker import EksporGradingWorker
 from .workers.erp_link import build_erp_workers
-from .workers.ftp_ekspor import rakit_ftp_ekspor
 from .workers.lapor_discord_worker import LaporDiscordWorker
 from .workers.line_status_worker import LineStatusWorker
 from .workers.tarik_log_line_worker import TarikLogLineWorker
@@ -171,25 +170,23 @@ async def lifespan(app: FastAPI):
     tasks.append(asyncio.create_task(tarik_log.run_loop()))
 
     # Grading by NFC card + the daily file for RSP (client trial 2026-12-02), off by default.
-    kartu = service.settings.kartu
-    if kartu.pembaca_mentah != kartu.pembaca:
-        logger.warning("NFC_READER=%r is not one of off/dummy: grading by NFC card stays off", kartu.pembaca_mentah)
-    ftp = None
-    if kartu.aktif:
-        ekspor = get_ekspor_grading()
-        tasks.append(asyncio.create_task(EksporGradingWorker(ekspor, service.today).run_loop()))
-        ftp = rakit_ftp_ekspor(kartu, ekspor.folder)
-        if ftp is not None:
-            ftp.mulai()
-            # The tab reads `ftp.hidup`, so a failed start shows there, not only in the log (L7).
-            get_grading_kartu().ftp = ftp
+    # The reader and FTP may be switched on later from the Developer hub (2026-12-03), so the
+    # export worker always runs (idle while off) and the FTP server follows the values in force.
+    env_kartu = service.settings.kartu
+    if env_kartu.pembaca_mentah != env_kartu.pembaca:
+        logger.warning("NFC_READER=%r is not one of off/dummy: grading by NFC card stays off", env_kartu.pembaca_mentah)
+    kartu = get_grading_kartu()
+    tasks.append(asyncio.create_task(
+        EksporGradingWorker(get_ekspor_grading(), service.today, aktif=lambda: kartu.setelan.aktif).run_loop()
+    ))
+    # The tab reads `ftp.hidup`, so a failed start shows there, not only in the log (L7).
+    await kartu.terapkan_ftp()
 
     logger.info("Console ready, working day %s (%s)", service.today(), service.settings.factory_tz)
     yield
     for task in tasks:
         task.cancel()
-    if ftp is not None:
-        ftp.berhenti()
+    await kartu.matikan_ftp()
     # The line client keeps one HTTP client for the life of the console (batch 6.5).
     await service.line_client.aclose()
     if handler_lapor is not None:

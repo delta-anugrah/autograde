@@ -14,6 +14,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable
+from datetime import date, timedelta
 from typing import Any
 
 from ..core.config_kartu import PEMBACA_DUMMY, SetelanKartu
@@ -32,14 +33,17 @@ from ..domain.operator_error import (
     LINE_MASIH_DIPEGANG,
     LINE_TIDAK_MENJAWAB,
     NFC_MATI,
+    NFC_TRIP_TERBUKA,
     TAP_TERLALU_CEPAT,
     InvalidInput,
 )
 from ..domain.pembaruan import PembaruanBerjalan
+from ..domain.setelan_kartu import bersihkan_setelan_kartu
 from ..integrations.kartu.kartu_dummy import KartuDummy, KartuGagalDitulis
-from ..workers.ftp_ekspor import FtpEkspor
+from ..workers.ftp_ekspor import FtpEkspor, rakit_ftp_ekspor
 from .console_service import ConsoleService
 from .ekspor_grading import EksporGrading, jam_iso, nama_berkas
+from .setelan_kartu_konsol import SetelanKartuKonsol
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +61,7 @@ class GradingKartu:
     def __init__(
         self,
         console: ConsoleService,
-        setelan: SetelanKartu,
+        setelan: SetelanKartu | SetelanKartuKonsol,
         kartu: KartuDummy | None,
         ekspor: EksporGrading,
         *,
@@ -65,13 +69,78 @@ class GradingKartu:
     ) -> None:
         self.console = console
         self.store = console.store
-        self.setelan = setelan
-        self.kartu = kartu
+        #: `.env` plus the Developer hub; a bare `SetelanKartu` (tests) never changes.
+        self._konsol = setelan if isinstance(setelan, SetelanKartuKonsol) else None
+        self._tetap = setelan if isinstance(setelan, SetelanKartu) else None
+        self._kartu = kartu
         self.ekspor = ekspor
         self._jam = jam
         self._kunci = asyncio.Lock()
-        #: Set by the lifespan once the FTP server is built; None while FTP is off.
+        self._kunci_ftp = asyncio.Lock()
+        #: Built by `terapkan_ftp` (lifespan and every FTP save); None while FTP is off.
         self.ftp: FtpEkspor | None = None
+
+    @property
+    def setelan(self) -> SetelanKartu:
+        """Read per use: a save on the Developer hub applies to the next tap, no restart."""
+        return self._konsol.efektif() if self._konsol is not None else self._tetap
+
+    @property
+    def kartu(self) -> KartuDummy | None:
+        """The dummy card file only while the reader in force is `dummy`."""
+        return self._kartu if self.setelan.pembaca == PEMBACA_DUMMY else None
+
+    # ------------------------------------------------------- Developer hub
+
+    def setelan_tampil(self) -> dict[str, Any]:
+        if self._konsol is None:
+            raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
+        return self._konsol.tampil()
+
+    async def simpan_setelan(self, payload: dict[str, Any], *, oleh: str) -> dict[str, Any]:
+        """Save from the Developer hub and apply at once: the reader and the number from the
+        next tap, the export file name now, the FTP server restarted when one of its values
+        changed. Under the tap lock, so no tap runs half on the old values."""
+        if self._konsol is None:
+            raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
+        perubahan = bersihkan_setelan_kartu(payload)
+        async with self._kunci:
+            nomor_berubah = {"awalan_grading"} & {
+                k for k, v in perubahan.items() if getattr(self.setelan, k) != v
+            }
+            # A trip open now draws its number at tap 2: changing what that number looks like
+            # halfway would give one truck a number nobody saw at tap 1 (and `nfc_urut` is per day).
+            if nomor_berubah and await asyncio.to_thread(self.store.nfc_ada_terbuka):
+                raise InvalidInput(NFC_TRIP_TERBUKA, "masih ada trip kartu yang belum tap 2")
+            berubah = await asyncio.to_thread(self._konsol.simpan, perubahan, oleh=oleh)
+            if "awalan_grading" in berubah:
+                hari = self.console.today()
+                kemarin = (date.fromisoformat(hari) - timedelta(days=1)).isoformat()
+                await asyncio.to_thread(self.ekspor.ganti_awalan, self.setelan.awalan_grading, (kemarin, hari))
+        if berubah and {"pembaca_mentah", "ftp_aktif", "ftp_user", "ftp_password", "ftp_port"} & set(berubah):
+            await self.terapkan_ftp()
+        return self._konsol.tampil()
+
+    async def terapkan_ftp(self) -> None:
+        """(Re)start the FTP server with the values in force, or stop it: on while the reader is
+        on, FTP is on and a password is set. Never raises: a taken port shows as `down` (L7)."""
+        async with self._kunci_ftp:
+            lama, self.ftp = self.ftp, None
+            if lama is not None:
+                await asyncio.to_thread(lama.berhenti)
+            setelan = self.setelan
+            if not setelan.aktif:
+                return
+            baru = rakit_ftp_ekspor(setelan, self.ekspor.folder)
+            if baru is not None:
+                await asyncio.to_thread(baru.mulai)
+                self.ftp = baru
+
+    async def matikan_ftp(self) -> None:
+        async with self._kunci_ftp:
+            lama, self.ftp = self.ftp, None
+            if lama is not None:
+                await asyncio.to_thread(lama.berhenti)
 
     # ------------------------------------------------------------- screen
 

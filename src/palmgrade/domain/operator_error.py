@@ -107,6 +107,14 @@ SPB_TIDAK_SAH = "spb_tidak_sah"
 NFC_MATI = "nfc_mati"
 TAP_TERLALU_CEPAT = "tap_terlalu_cepat"
 LINE_MASIH_DIPEGANG = "line_masih_dipegang"
+# Kartu NFC and FTP settings from the Developer hub (2026-12-03, `domain/setelan_kartu.py`): a
+# refused value is 400; changing the device code or number format while a trip is open is 409.
+PEMBACA_TIDAK_SAH = "pembaca_tidak_sah"
+ALAT_TIDAK_SAH = "alat_tidak_sah"
+FTP_USER_TIDAK_SAH = "ftp_user_tidak_sah"
+FTP_SANDI_TIDAK_SAH = "ftp_sandi_tidak_sah"
+FTP_PORT_TIDAK_SAH = "ftp_port_tidak_sah"
+NFC_TRIP_TERBUKA = "nfc_trip_terbuka"
 
 CODES = (
     PLAT_KOSONG,
@@ -167,6 +175,12 @@ CODES = (
     NFC_MATI,
     TAP_TERLALU_CEPAT,
     LINE_MASIH_DIPEGANG,
+    PEMBACA_TIDAK_SAH,
+    ALAT_TIDAK_SAH,
+    FTP_USER_TIDAK_SAH,
+    FTP_SANDI_TIDAK_SAH,
+    FTP_PORT_TIDAK_SAH,
+    NFC_TRIP_TERBUKA,
 )
 
 

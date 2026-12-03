@@ -116,6 +116,14 @@ class KartuStore:
                 (ditulis_at, grading_id),
             )
 
+    def nfc_ada_terbuka(self) -> bool:
+        """Any trip between tap 1 and tap 2 (the partial index of open trips answers it)."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT 1 FROM nfc_gradings INDEXED BY idx_nfc_gradings_terbuka WHERE finished_at IS NULL LIMIT 1"
+            ).fetchone()
+        return row is not None
+
     def nfc_hari_selesai(self) -> set[str]:
         """The working days that still have a finished grading (their daily file is valid)."""
         with self._lock:

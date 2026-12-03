@@ -5,16 +5,33 @@ tab hidden; a tap is refused `nfc_mati`. Rules: `domain/kartu_nfc.py`.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from ..domain.bahaya import HapusBerjalan
-from ..domain.operator_error import LINE_TIDAK_MENJAWAB, SPB_TIDAK_SAH, InvalidInput
+from ..domain.operator_error import LINE_TIDAK_MENJAWAB, NFC_TRIP_TERBUKA, SPB_TIDAK_SAH, InvalidInput
 from ..domain.pembaruan import PembaruanBerjalan
 from ..integrations.notifications.line_client import LineUnavailable
-from ..schemas.console_schema import NfcTapBody
-from .console_deps import Kartu, Operator, _operator_error
+from ..schemas.console_schema import NfcTapBody, SetelanKartuBody
+from .console_deps import Kartu, Operator, Support, _operator_error, tolak_tulis_saat_demo
 
-router = APIRouter(tags=["console"])
+router = APIRouter(tags=["console"], dependencies=[Depends(tolak_tulis_saat_demo)])
+
+
+@router.get("/api/console/dev/nfc-settings")
+def nfc_settings(kartu: Kartu, operator: Support) -> dict:
+    """Developer hub: the Kartu NFC and FTP values in force and where each comes from. The FTP
+    password never leaves the server: only `ftp_password_set`. Support only (rule 21)."""
+    return kartu.setelan_tampil()
+
+
+@router.post("/api/console/dev/nfc-settings")
+async def nfc_settings_simpan(kartu: Kartu, operator: Support, payload: SetelanKartuBody) -> dict:
+    """Save and apply at once (reader, device code, FTP restarted). 400 with the field's code
+    for a refused value, 409 `nfc_trip_terbuka` for a device code change while a trip is open."""
+    try:
+        return await kartu.simpan_setelan(payload.model_dump(), oleh=operator["email"])
+    except InvalidInput as exc:
+        raise _operator_error(409 if exc.code == NFC_TRIP_TERBUKA else 400, exc) from exc
 
 
 @router.get("/api/console/nfc/gradings")

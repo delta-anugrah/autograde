@@ -49,7 +49,7 @@ def test_every_console_route_carries_the_guard(monkeypatch):
 
 
 @pytest.mark.parametrize("modul", ["console_antrean_line", "console_roi_bawaan",
-                                   "console_lapor_discord", "console_timbangan_live"])
+                                   "console_lapor_discord", "console_timbangan_live", "console_kartu"])
 def test_routers_mounted_beside_the_console_router_carry_the_guard_too(modul):
     """console_main mounts these next to `console.router`; a write added to one later must not
     slip past the read-only demo (final review 2026-10-13)."""

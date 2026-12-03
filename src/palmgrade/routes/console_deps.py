@@ -21,7 +21,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from ..core.config import Settings, demo_mode_dari_env
-from ..core.config_kartu import PEMBACA_DUMMY
 from ..domain.operator_error import BELUM_MASUK, BUKAN_SUPPORT, INPUT_TIDAK_SAH, MODE_DEMO, OperatorError
 from ..domain.role import ROLE_SUPPORT, parse_allowed_roles
 from ..domain.visit_manifest import detail_url_for
@@ -51,6 +50,7 @@ from ..services.pembaruan_service import PembaruanService
 from ..services.riwayat_service import RiwayatService
 from ..services.scan_otomatis import ScanOtomatis
 from ..services.scan_service import ScanService
+from ..services.setelan_kartu_konsol import SetelanKartuKonsol
 from ..services.slip_grading import SlipGrading
 from ..services.status_sinkron import StatusSinkron
 from ..services.timbangan_live import TimbanganLive
@@ -363,24 +363,31 @@ def get_timbangan_live() -> TimbanganLive:
     return TimbanganLive(dipakai=False)
 
 @lru_cache
+def get_setelan_kartu() -> SetelanKartuKonsol:
+    """Kartu NFC and FTP settings: `.env` plus what support saved on the Developer hub."""
+    service = get_console_service()
+    return SetelanKartuKonsol(service.store, service.settings.kartu)
+
+
+@lru_cache
 def get_ekspor_grading() -> EksporGrading:
     """The daily grading files for RSP (client trial 2026-12-02). The folder is what the FTP
     server serves; nothing else of `state/` is reachable from it."""
     service = get_console_service()
     settings = service.settings
     return EksporGrading(
-        service.store, settings.state_dir / "ekspor_grading", awalan=settings.kartu.awalan_grading, zona=service.tz
+        service.store, settings.state_dir / "ekspor_grading",
+        awalan=get_setelan_kartu().efektif().awalan_grading, zona=service.tz,
     )
 
 
 @lru_cache
 def get_grading_kartu() -> GradingKartu:
     """Grading by NFC card. One instance on purpose: it holds the lock that serializes taps.
-    The card is the dummy file while `NFC_READER=dummy`; no reader at all while off."""
+    The dummy card file is used only while the reader in force is `dummy` (`GradingKartu.kartu`)."""
     service = get_console_service()
-    setelan = service.settings.kartu
-    kartu = KartuDummy(service.settings.state_dir / "kartu_dummy.json") if setelan.pembaca == PEMBACA_DUMMY else None
-    return GradingKartu(service, setelan, kartu, get_ekspor_grading())
+    kartu = KartuDummy(service.settings.state_dir / "kartu_dummy.json")
+    return GradingKartu(service, get_setelan_kartu(), kartu, get_ekspor_grading())
 
 
 @lru_cache
@@ -425,6 +432,7 @@ def hangatkan_singleton() -> None:
     get_pembaruan_service()
     get_timbangan_live()
     get_scan_otomatis()
+    get_setelan_kartu()
     get_ekspor_grading()
     get_grading_kartu()
 

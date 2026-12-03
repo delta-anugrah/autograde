@@ -1852,7 +1852,12 @@
      863 px untuk mengetik "0.5" terbaca seperti kolom yang salah, dan angkanya
      terlempar jauh dari labelnya. Yang melebar kartunya, bukan kotaknya. */
   .setelan-grup-isi input[type="text"],
+  .setelan-grup-isi input[type="password"],
   .setelan-grup-isi .pilih { max-width:22rem; }
+  .setelan-bagian-isi input[type="password"] { box-sizing:border-box; }
+  /* Developer hub (2026-12-03): the two section names above the cards of Mode Developer. */
+  .hub-judul { margin:8px 0 0; font-size:.85rem; font-weight:800; letter-spacing:.06em;
+               text-transform:uppercase; color:var(--muted); }
 
   /* Danger Zone: bingkai merah di bawah kartu Setelan, tertutup saat tab
      dibuka. Token bahaya yang sama dengan tombol Uji PLC — satu bahasa warna
@@ -2863,7 +2868,35 @@
       <button type="button" data-sub="bahaya" data-t="bahayaJudul">Danger Zone</button>
     </div>
   </div>
+  <!--
+    Developer hub (2026-12-03, rule 42): Mode Developer holds two sections. "Demo" shows only on
+    the demo console (`demo_mode` from /state); its routes answer 404 anywhere else, so hiding it
+    here is tidiness. "Produksi" is Mode dev + Timbangan dummy (saved by Simpan below) and the
+    Kartu NFC + FTP form with its own Simpan.
+  -->
+  <div class="setelan-form" id="setform-demo" hidden>
+    <h3 class="hub-judul" data-t="hubDemo">Demo</h3>
+    <div class="setelan-grup">
+      <div class="setelan-grup-isi">
+        <details class="setelan-bagian" data-bagian="demo-manual" open>
+          <summary class="setelan-bagian-judul"><span data-t="bagianDemoManual">Demo manual</span></summary>
+          <div class="setelan-bagian-isi">
+            <label class="saklar">
+              <input id="set-demo-manual" type="checkbox">
+              <span>
+                <span data-t="labelDemoManual">Demo manual di browser ini</span>
+                <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
+              </span>
+            </label>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
   <div class="setelan-form" id="setform-utama">
+    <div class="setelan-grup" data-setelan-grup="dev">
+      <h3 class="hub-judul" data-t="hubProduksi">Produksi</h3>
+    </div>
     <!--
       Dibagi tiga kelompok, bukan satu daftar panjang: yang diubah sehari-hari
       cuma dua angka grading, sisanya disetel sekali saat pemasangan. Yang
@@ -3027,6 +3060,73 @@
       <span id="set-sumber" class="muted"></span>
     </div>
     <p id="set-pesan" role="alert"></p>
+  </div>
+
+  <!--
+    Kartu NFC + FTP (Developer hub, 2026-12-03, rules 41 and 42). Its own Simpan: the values apply
+    at once (reader and number from the next tap, FTP restarted). A value saved here beats the
+    PC's installation; each field says where its value comes from. The FTP password is never
+    sent to this page: the box stays empty, and only "set" or "empty" is shown.
+  -->
+  <div class="setelan-form" id="setform-kartu">
+    <div class="setelan-grup">
+      <div class="setelan-grup-isi">
+        <details class="setelan-bagian" data-bagian="nfc">
+          <summary class="setelan-bagian-judul"><span data-t="bagianNfc">Kartu NFC</span></summary>
+          <div class="setelan-bagian-isi">
+            <div class="label">
+              <span data-t="labelNfcPembaca">Pembaca kartu</span>
+              <div class="pilih" id="set-nfc-pembaca" data-nilai="off">
+                <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="nfcPembacaMati">Mati</span></button>
+                <div class="pilih-panel" role="listbox" hidden>
+                  <div role="option" tabindex="-1" data-nilai="off" aria-selected="true" data-t="nfcPembacaMati">Mati</div>
+                  <div role="option" tabindex="-1" data-nilai="dummy" aria-selected="false" data-t="nfcPembacaDummy">Dummy (tanpa alat)</div>
+                </div>
+              </div>
+              <small class="muted" data-sumber="reader"></small>
+            </div>
+            <label>
+              <span data-t="labelNfcAlat">Kode alat</span>
+              <input id="set-nfc-alat" type="text" autocomplete="off" maxlength="8">
+              <small class="muted" data-t="bantuNfcAlat">Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.</small>
+              <small class="muted" data-sumber="device_code"></small>
+            </label>
+          </div>
+        </details>
+        <details class="setelan-bagian" data-bagian="ftp">
+          <summary class="setelan-bagian-judul"><span data-t="bagianFtp">FTP untuk RSP</span></summary>
+          <div class="setelan-bagian-isi">
+            <label class="saklar">
+              <input id="set-ftp-aktif" type="checkbox">
+              <span>
+                <span data-t="labelFtpAktif">FTP nyala</span>
+                <small class="muted" data-sumber="ftp_enabled"></small>
+              </span>
+            </label>
+            <label>
+              <span data-t="labelFtpUser">User FTP</span>
+              <input id="set-ftp-user" type="text" autocomplete="off" maxlength="32">
+              <small class="muted" data-sumber="ftp_user"></small>
+            </label>
+            <label>
+              <span data-t="labelFtpSandi">Sandi FTP baru</span>
+              <input id="set-ftp-sandi" type="password" autocomplete="new-password" maxlength="128">
+              <small class="muted" id="set-ftp-sandi-status"></small>
+              <small class="muted" data-sumber="ftp_password"></small>
+            </label>
+            <label>
+              <span data-t="labelFtpPort">Port FTP</span>
+              <input id="set-ftp-port" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5">
+              <small class="muted" data-sumber="ftp_port"></small>
+            </label>
+            <small class="muted" data-t="bantuFtpPasang">Port pasif dan alamat jaringan tetap dari pemasangan PC.</small>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="tools lepas">
+      <button id="set-nfc-simpan" class="utama" data-t="btnSimpanNfc" data-ikon="simpan">Simpan Kartu NFC</button>
+    </div>
   </div>
 
   <!--
@@ -3842,6 +3942,12 @@ const KAMUS = {
     err_nfc_mati:"Grading kartu NFC tidak dipakai di konsol ini",
     err_tap_terlalu_cepat:"Kartu yang sama baru saja ditempel. Angkat kartunya, tap lagi sesudah buahnya habis",
     err_line_masih_dipegang:"{line} masih memegang truk lain. Tap kartu truk itu dulu sampai selesai",
+    err_pembaca_tidak_sah:"Pilih pembaca kartu Mati atau Dummy",
+    err_alat_tidak_sah:"Kode alat harus 1 sampai 8 huruf atau angka, tanpa spasi atau tanda",
+    err_ftp_user_tidak_sah:"User FTP harus 1 sampai 32 huruf, angka, titik, garis bawah, atau tanda hubung",
+    err_ftp_sandi_tidak_sah:"Sandi FTP harus 8 sampai 128 karakter",
+    err_ftp_port_tidak_sah:"Port FTP harus angka 1024 sampai 65535",
+    err_nfc_trip_terbuka:"Masih ada truk yang baru tap 1. Selesaikan dengan tap 2 dulu, baru ubah kode alat atau format nomor",
     menuSembunyikan:"Sembunyikan menu samping", menuTampilkan:"Tampilkan menu samping",
     tipMenuSamping:"Sembunyikan atau tampilkan menu, kamera dapat ruang lebih", relSupport:"Support",
     labelJanjangHariIni:"Janjang hari ini", labelTimbangSekarang:"Timbangan sekarang",
@@ -3994,6 +4100,18 @@ const KAMUS = {
     lineHasil_belum_mati:"diterima tapi belum restart, datanya terhapus saat line restart",
     setelanDariEnv:"Sumber: bawaan pemasangan PC (belum pernah diubah dari sini)",
     setelanDariKonsol:"Sumber: konsol",
+    hubDemo:"Demo", hubProduksi:"Produksi",
+    bagianDemoManual:"Demo manual", labelDemoManual:"Demo manual di browser ini",
+    bantuDemoManual:"Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.",
+    bagianNfc:"Kartu NFC", labelNfcPembaca:"Pembaca kartu", nfcPembacaMati:"Mati", nfcPembacaDummy:"Dummy (tanpa alat)",
+    labelNfcAlat:"Kode alat",
+    bantuNfcAlat:"Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.",
+    bagianFtp:"FTP untuk RSP", labelFtpAktif:"FTP nyala", labelFtpUser:"User FTP",
+    labelFtpSandi:"Sandi FTP baru", labelFtpPort:"Port FTP",
+    ftpSandiTerisi:"Sandi tersimpan. Kosongkan kotak ini untuk tetap memakainya.",
+    ftpSandiKosong:"Belum ada sandi: FTP tidak menyala sampai sandi diisi.",
+    bantuFtpPasang:"Port pasif dan alamat jaringan tetap dari pemasangan PC.",
+    btnSimpanNfc:"Simpan Kartu NFC", nfcTersimpan:"Setelan Kartu NFC tersimpan dan langsung dipakai",
     labelHariIni:"Hari ini", labelRasio:"Rasio Ripe",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
     sinkronTersambung:"Tersambung", sinkronTerputus:"Terputus sejak {jam}", sinkronMenunggu:"{n} menunggu",
@@ -4465,6 +4583,12 @@ const KAMUS = {
     err_nfc_mati:"Grading by NFC card is not used on this console",
     err_tap_terlalu_cepat:"The same card was just tapped. Lift it, and tap again once the fruit has run through",
     err_line_masih_dipegang:"{line} still holds another truck. Tap that truck's card first to finish it",
+    err_pembaca_tidak_sah:"Choose the card reader Off or Dummy",
+    err_alat_tidak_sah:"The device code must be 1 to 8 letters or digits, no spaces or signs",
+    err_ftp_user_tidak_sah:"The FTP user must be 1 to 32 letters, digits, dots, underscores or hyphens",
+    err_ftp_sandi_tidak_sah:"The FTP password must be 8 to 128 characters",
+    err_ftp_port_tidak_sah:"The FTP port must be a number from 1024 to 65535",
+    err_nfc_trip_terbuka:"A truck has only had tap 1. Finish it with tap 2 first, then change the device code or number format",
     menuSembunyikan:"Hide the side menu", menuTampilkan:"Show the side menu",
     tipMenuSamping:"Hide or show the menu to give the cameras more room", relSupport:"Support",
     labelJanjangHariIni:"Bunches today", labelTimbangSekarang:"Scale now",
@@ -4617,6 +4741,18 @@ const KAMUS = {
     lineHasil_belum_mati:"accepted but not restarted yet, its data is deleted when it restarts",
     setelanDariEnv:"Source: the PC's installation default (never changed from here)",
     setelanDariKonsol:"Source: console",
+    hubDemo:"Demo", hubProduksi:"Production",
+    bagianDemoManual:"Manual demo", labelDemoManual:"Manual demo in this browser",
+    bantuDemoManual:"The clock simulation stops and the screen shows the server's real data. This browser only; other visitors still see the simulation.",
+    bagianNfc:"NFC card", labelNfcPembaca:"Card reader", nfcPembacaMati:"Off", nfcPembacaDummy:"Dummy (no device)",
+    labelNfcAlat:"Device code",
+    bantuNfcAlat:"Start of the grading number and of the daily file name for RSP. 1 to 8 letters or digits.",
+    bagianFtp:"FTP for RSP", labelFtpAktif:"FTP on", labelFtpUser:"FTP user",
+    labelFtpSandi:"New FTP password", labelFtpPort:"FTP port",
+    ftpSandiTerisi:"A password is stored. Leave this box empty to keep it.",
+    ftpSandiKosong:"No password yet: FTP stays off until one is set.",
+    bantuFtpPasang:"Passive ports and network addresses stay as the PC was installed.",
+    btnSimpanNfc:"Save NFC card", nfcTersimpan:"NFC card settings saved and in use now",
     labelHariIni:"Today", labelRasio:"Ripe rate",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
     sinkronTersambung:"Connected", sinkronTerputus:"Disconnected since {jam}", sinkronMenunggu:"{n} waiting",
@@ -5504,11 +5640,16 @@ $("tabs").addEventListener("click", (ev) => {
 // Settings sub-tabs (user 2026-10-05): one part at a time. The three parts saved by one
 // Simpan live in one form (`setform-utama`); the others have their own form and button.
 const SUB_SETELAN = ["grading", "kamera", "dev", "penugasan", "scanner", "slip", "harikerja", "bahaya"];
+// Mode Developer is the Developer hub (2026-12-03): the Demo form (demo console only), then
+// Produksi (Mode dev + Timbangan dummy in the main form, Kartu NFC + FTP in its own).
 const FORM_SETELAN = {
-  grading: "setform-utama", kamera: "setform-utama", dev: "setform-utama",
-  penugasan: "setform-penugasan", scanner: "setform-scanner", slip: "setform-slip", harikerja: "setform-harikerja", bahaya: "setform-bahaya",
+  grading: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-demo", "setform-utama", "setform-kartu"],
+  penugasan: ["setform-penugasan"], scanner: ["setform-scanner"], slip: ["setform-slip"],
+  harikerja: ["setform-harikerja"], bahaya: ["setform-bahaya"],
 };
 let subSetelan = SUB_SETELAN.includes(baca("subSetelan", "grading")) ? baca("subSetelan", "grading") : "grading";
+// `demo_mode` of the last /state: the hub's Demo section shows only on the demo console.
+let modeDemo = false;
 
 function terapkanSubSetelan() {
   document.querySelectorAll("#setelan-sub button[data-sub]").forEach((b) => {
@@ -5519,7 +5660,12 @@ function terapkanSubSetelan() {
   document.querySelectorAll("#setform-utama [data-setelan-grup]").forEach((g) => {
     g.hidden = g.dataset.setelanGrup !== subSetelan;
   });
-  for (const id of new Set(Object.values(FORM_SETELAN))) $(id).hidden = id !== FORM_SETELAN[subSetelan];
+  const tampil = new Set(FORM_SETELAN[subSetelan]);
+  for (const id of new Set(Object.values(FORM_SETELAN).flat())) {
+    const form = $(id);
+    // Support's form is removed for an operator (`data-dev`); nothing to show or hide then.
+    if (form) form.hidden = !tampil.has(id) || (id === "setform-demo" && !modeDemo);
+  }
 }
 
 terapkanSubSetelan();
@@ -9336,6 +9482,10 @@ async function refresh() {
     const s = await api("/api/console/state");
     // `=== true`: an older server has no field, and that reads as off.
     aktifkanDemo(s.demo_mode === true);
+    if (modeDemo !== (s.demo_mode === true)) {
+      modeDemo = s.demo_mode === true;
+      terapkanSubSetelan();  // the Developer hub's Demo section
+    }
     if (demoHidup.aktif) {
       demoHidup.lines = s.lines.map((l) => l.line_code);
       terapkanDemoState(s, Date.now());
@@ -11812,6 +11962,8 @@ async function muatSetelan() {
   await muatPenugasan();
   await muatScanner();
   await muatDummy();
+  await muatSetelanNfc();
+  $("set-demo-manual").checked = demoManual();
   await muatSlipSetelan();
   await muatCutoffSetelan();
 }
@@ -12001,6 +12153,63 @@ $("set-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, 
     }
   }
 }));
+
+// ── Developer hub: Kartu NFC + FTP (2026-12-03, rules 41 and 42) ──────────
+// Everything comes from GET /api/console/dev/nfc-settings: the values in force, where each comes
+// from, and `ftp_password_set` (never the password). The password box is always empty; left
+// empty it keeps the stored password.
+function tulisSetelanNfc(r) {
+  aturPilih($("set-nfc-pembaca"), r.reader === "dummy" ? "dummy" : "off");
+  $("set-nfc-alat").value = r.device_code ?? "";
+  $("set-ftp-aktif").checked = Boolean(r.ftp_enabled);
+  $("set-ftp-user").value = r.ftp_user ?? "";
+  $("set-ftp-port").value = r.ftp_port ?? "";
+  $("set-ftp-sandi").value = "";
+  $("set-ftp-sandi-status").textContent = t(r.ftp_password_set ? "ftpSandiTerisi" : "ftpSandiKosong");
+  for (const el of document.querySelectorAll("#setform-kartu [data-sumber]")) {
+    el.textContent = t((r.source || {})[el.dataset.sumber] === "konsol" ? "setelanDariKonsol" : "setelanDariEnv");
+  }
+}
+
+async function muatSetelanNfc() {
+  try {
+    tulisSetelanNfc(await api("/api/console/dev/nfc-settings"));
+  } catch (e) {
+    if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
+  }
+}
+
+function isianSetelanNfc() {
+  return {
+    reader: $("set-nfc-pembaca").dataset.nilai,
+    device_code: $("set-nfc-alat").value.trim(),
+    ftp_enabled: $("set-ftp-aktif").checked,
+    ftp_user: $("set-ftp-user").value.trim(),
+    ftp_password: $("set-ftp-sandi").value,
+    ftp_port: $("set-ftp-port").value.trim(),
+  };
+}
+
+$("set-nfc-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
+  try {
+    const r = await api("/api/console/dev/nfc-settings", { method: "POST", body: JSON.stringify(isianSetelanNfc()) });
+    tulisSetelanNfc(r);
+    toastSukses(t("nfcTersimpan"));
+    // The Kartu NFC tab follows the reader at once, not at the next sign-in.
+    await muatKartu();
+  } catch (e) {
+    toastGagal(alasan(e, "gagalSetelan"));
+  }
+}));
+
+// Demo manual (DEMO_MODE only): a choice of this browser, never sent to the server.
+function demoManual() {
+  return baca("demoManual", "0") === "1";
+}
+
+$("set-demo-manual").addEventListener("change", (ev) => {
+  simpan("demoManual", ev.currentTarget.checked ? "1" : "0");
+});
 
 // ── Danger Zone (tab Setelan, support only) ────────────────────────────
 // Lima aksi berbahaya. Panel dibuka dengan data SEGAR tiap kali (bukan dari

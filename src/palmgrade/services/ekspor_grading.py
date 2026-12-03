@@ -87,6 +87,18 @@ class EksporGrading:
         self.gagal.discard(work_date)
         return hasil
 
+    def ganti_awalan(self, awalan: str, hari: tuple[str, ...]) -> None:
+        """A new device code from the Developer hub: the files of `hari` (today and yesterday,
+        the two the worker rewrites) lose their old name, then are written under the new one.
+        Left under both names, RSP would pull every grading of those days twice."""
+        with self._kunci:
+            for satu in hari:
+                self.berkas(satu).unlink(missing_ok=True)
+                self._terakhir.pop(satu, None)
+            self.awalan = awalan
+        for satu in hari:
+            self.tulis(satu)
+
     def buang_yatim(self) -> list[str]:
         """Remove the file of every day with no finished grading left: a Danger Zone wipe of
         any age (or a reset) must not leave wiped gradings for RSP to pull. One query, and the
