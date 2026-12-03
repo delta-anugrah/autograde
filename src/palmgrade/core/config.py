@@ -9,6 +9,7 @@ from typing import NamedTuple
 from ..domain.kesehatan_ai import AMBANG_BAWAAN_DETIK, ambang_dari_teks
 from ..domain.kesehatan_disk import KRITIS_BAWAAN_GB, PERINGATAN_BAWAAN_GB, gb_dari_teks
 from ..domain.pilihan_model import ModelTidakSah, bersihkan_nama_model
+from .config_kartu import SetelanKartu
 
 logger = logging.getLogger(__name__)
 
@@ -613,6 +614,8 @@ class Settings:
     # Demo only (demo-autograde.smagri.id): the screen simulates live lines and a scale in the
     # browser. Nothing simulated is stored or sent. The factory compose never forwards it.
     demo_mode: bool = field(default_factory=lambda: demo_mode_dari_env())
+    # NFC card grading + daily SQLite export over FTP (client trial 2026-12-02), all off by default.
+    kartu: SetelanKartu = field(default_factory=SetelanKartu.dari_env)
 
     # ------------------------------------------------------------------ sumber kamera
 

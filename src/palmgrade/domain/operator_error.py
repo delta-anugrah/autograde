@@ -100,6 +100,13 @@ SLIP_TIDAK_ADA = "slip_tidak_ada"
 CUTOFF_TIDAK_SAH = "cutoff_tidak_sah"
 # DEMO_MODE (demo-autograde.smagri.id): the demo is read-only, a visitor's click stores nothing.
 MODE_DEMO = "mode_demo"
+# Grading by NFC card (client trial 2026-12-02, `domain/kartu_nfc.py`). An unreadable SPB is
+# 400; the rest are 409, the state refusing: the tab is off, the same card tapped again at
+# once, or a chosen line still holding another truck (param `line`, "L1, L2").
+SPB_TIDAK_SAH = "spb_tidak_sah"
+NFC_MATI = "nfc_mati"
+TAP_TERLALU_CEPAT = "tap_terlalu_cepat"
+LINE_MASIH_DIPEGANG = "line_masih_dipegang"
 
 CODES = (
     PLAT_KOSONG,
@@ -156,6 +163,10 @@ CODES = (
     SLIP_TIDAK_ADA,
     CUTOFF_TIDAK_SAH,
     MODE_DEMO,
+    SPB_TIDAK_SAH,
+    NFC_MATI,
+    TAP_TERLALU_CEPAT,
+    LINE_MASIH_DIPEGANG,
 )
 
 

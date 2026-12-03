@@ -21,11 +21,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from ..core.config import Settings, demo_mode_dari_env
+from ..core.config_kartu import PEMBACA_DUMMY
 from ..domain.operator_error import BELUM_MASUK, BUKAN_SUPPORT, INPUT_TIDAK_SAH, MODE_DEMO, OperatorError
 from ..domain.role import ROLE_SUPPORT, parse_allowed_roles
 from ..domain.visit_manifest import detail_url_for
 from ..integrations.erp.client import ErpClient
 from ..integrations.erp.outbox_store import ErpOutboxStore
+from ..integrations.kartu.kartu_dummy import KartuDummy
 from ..integrations.notifications.line_client import LineClient
 from ..integrations.upload.r2_uploader import KIRIM_CONFIG, R2Uploader
 from ..integrations.upload.training_outbox_store import TrainingOutboxStore
@@ -37,8 +39,10 @@ from ..services.auth_service import AuthService
 from ..services.bahaya_service import BahayaService
 from ..services.console_service import ConsoleService
 from ..services.dev_service import DevService
+from ..services.ekspor_grading import EksporGrading
 from ..services.erp_queue import ErpQueue
 from ..services.gate_service import GateService
+from ..services.grading_kartu import GradingKartu
 from ..services.impor_grading_service import ImporGradingService
 from ..services.lapor_discord import LaporDiscord, rakit_lapor_discord
 from ..services.operator_admin import OperatorAdmin
@@ -359,6 +363,27 @@ def get_timbangan_live() -> TimbanganLive:
     return TimbanganLive(dipakai=False)
 
 @lru_cache
+def get_ekspor_grading() -> EksporGrading:
+    """The daily grading files for RSP (client trial 2026-12-02). The folder is what the FTP
+    server serves; nothing else of `state/` is reachable from it."""
+    service = get_console_service()
+    settings = service.settings
+    return EksporGrading(
+        service.store, settings.state_dir / "ekspor_grading", awalan=settings.kartu.awalan_grading, zona=service.tz
+    )
+
+
+@lru_cache
+def get_grading_kartu() -> GradingKartu:
+    """Grading by NFC card. One instance on purpose: it holds the lock that serializes taps.
+    The card is the dummy file while `NFC_READER=dummy`; no reader at all while off."""
+    service = get_console_service()
+    setelan = service.settings.kartu
+    kartu = KartuDummy(service.settings.state_dir / "kartu_dummy.json") if setelan.pembaca == PEMBACA_DUMMY else None
+    return GradingKartu(service, setelan, kartu, get_ekspor_grading())
+
+
+@lru_cache
 def get_scan_otomatis() -> ScanOtomatis:
     """The one scan field (2026-10-06). One instance on purpose: it holds the lock that keeps
     two reads of one QR from both recording a step."""
@@ -400,12 +425,15 @@ def hangatkan_singleton() -> None:
     get_pembaruan_service()
     get_timbangan_live()
     get_scan_otomatis()
+    get_ekspor_grading()
+    get_grading_kartu()
 
 Service = Annotated[ConsoleService, Depends(get_console_service)]
 Auth = Annotated[AuthService, Depends(get_auth_service)]
 Scan = Annotated[ScanService, Depends(get_scan_service)]
 Gate = Annotated[GateService, Depends(get_gate_service)]
 ScanAuto = Annotated[ScanOtomatis, Depends(get_scan_otomatis)]
+Kartu = Annotated[GradingKartu, Depends(get_grading_kartu)]
 Dev = Annotated[DevService, Depends(get_dev_service)]
 Bahaya = Annotated[BahayaService, Depends(get_bahaya_service)]
 Admin = Annotated[OperatorAdmin, Depends(get_operator_admin)]

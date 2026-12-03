@@ -155,7 +155,7 @@ cp .env.example .env
 # segno (pure Python) renders the truck QR cards on the server, so console.html needs no CDN.
 python3.12 -m venv .venv
 .venv/bin/pip install "fastapi==0.115.12" "uvicorn[standard]==0.34.0" "python-dotenv==1.1.0" \
-  "httpx==0.28.1" "pydantic==2.11.3" "segno==1.6.6" \
+  "httpx==0.28.1" "pydantic==2.11.3" "segno==1.6.6" "pyftpdlib==2.2.0" \
   pytest ruff cryptography aiosqlite psutil boto3 pyyaml
 
 make operator        # once: a local account to sign in with (asks for email, name, password)
@@ -275,7 +275,7 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   Cloud Photo); a day summary (bunches, live scale, trucks on the lines, unloading queue); one
   card per camera line (live stream, latest photos, manual reject, piston, a menu to assign or
   release a truck).
-- **Tabs.** Operators see Grading, Truk, Timbangan and Rekap. Support accounts also see Log,
+- **Tabs.** Operators see Grading, Truk, Timbangan and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Log,
   Status, Akun, Line and Setelan. Indonesian and English, light (default) and dark theme; the
   choices live in `localStorage`.
 - **Sign-in.** Email and password. Every `/api/console/*` call answers 401 without the

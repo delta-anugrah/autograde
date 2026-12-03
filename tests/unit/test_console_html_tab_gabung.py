@@ -23,7 +23,8 @@ HTML = (Path(__file__).resolve().parents[2] / "src/palmgrade/static/console.html
 NODE = shutil.which("node")
 butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada (image CI)")
 
-TAB_BARU = ["grading", "truk", "timbangan", "rekap", "log", "status", "akun", "line", "setelan"]
+# `kartu` (Kartu NFC, rule 41) is an operator tab its console hides while NFC_READER is off.
+TAB_BARU = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "akun", "line", "setelan"]
 SUB_LINE = ["sumber-kamera", "setelan-kamera", "model-deteksi", "plc", "rekam"]
 
 
@@ -62,7 +63,7 @@ def test_sembilan_tab_urut_dan_empat_untuk_operator():
         m = re.search(r'data-tab="([^"]+)"', baris)
         if m:
             dev = 'data-dev="1"' in baris
-            assert dev == (m.group(1) not in ("grading", "truk", "timbangan", "rekap")), m.group(1)
+            assert dev == (m.group(1) not in ("grading", "truk", "timbangan", "kartu", "rekap")), m.group(1)
 
 
 def test_panel_lama_tidak_ada_lagi():
@@ -147,13 +148,13 @@ def test_timer_ikut_tab_dan_pilihan_line():
         "const jalan = []; let n = 0;\n"
         "globalThis.setInterval = (f, ms) => { jalan.push(f.name + ':' + ms); return ++n; };\n"
         "globalThis.clearInterval = () => {};\n"
-        "let diagnostikTimer, antreanLineTimer, rekamTimer, plcTimer, rekapTimer; let subLine;\n"
+        "let diagnostikTimer, antreanLineTimer, rekamTimer, plcTimer, rekapTimer, kartuTimer; let subLine;\n"
         "const MUAT_TAB = {}; const muatDiagnostik = () => {}, muatAntreanLine = () => {}, muatRekam = () => {},"
-        " segarkanPlc = () => {}, segarkanRekap = () => {};\n"
+        " segarkanPlc = () => {}, segarkanRekap = () => {}, muatKartu = () => {};\n"
         + _fungsi("bukaTabDev")
         + "\nconst hasil = {};\n"
         "for (const [t, s] of [['status', null], ['line', 'plc'], ['line', 'rekam'],"
-        " ['line', 'sumber-kamera'], ['rekap', null], ['grading', null]]) {\n"
+        " ['line', 'sumber-kamera'], ['rekap', null], ['kartu', null], ['grading', null]]) {\n"
         "  jalan.length = 0; subLine = s; bukaTabDev(t); hasil[t + '/' + s] = [...jalan]; }\n"
         "console.log(JSON.stringify(hasil));"
     )
@@ -163,6 +164,7 @@ def test_timer_ikut_tab_dan_pilihan_line():
         "line/rekam": ["muatRekam:3000"],
         "line/sumber-kamera": [],
         "rekap/null": ["segarkanRekap:15000"],
+        "kartu/null": ["muatKartu:3000"],
         "grading/null": [],
     }
 

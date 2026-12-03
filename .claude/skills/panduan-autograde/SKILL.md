@@ -47,7 +47,7 @@ ditanya.
   **tidak naik ke AutoERP**; arah akun cuma AutoERP → PC.
   Akun dari AutoERP direset di AutoERP. Bawaan: `operator@autograde.local`,
   `support@autograde.local`, sandi beda per PKS (`make hash-sandi`, tulis `$$`).
-- **Menu kiri** (sejak 2026-10-07; bisa disembunyikan, diingat browser). **Tab operator** (Grading, Truk, Timbangan, Rekap). **Rekap** = Rekap + Riwayat sejak
+- **Menu kiri** (sejak 2026-10-07; bisa disembunyikan, diingat browser). **Tab operator** (Grading, Truk, Timbangan, Rekap; plus Kartu NFC selama `NFC_READER` hidup, aturan 41). **Rekap** = Rekap + Riwayat sejak
   2026-09-28: dibuka di Hari ini, Per truk (segar tiap 15 dtk), ganti tanggal untuk hari
   sebelumnya (maks 31 hari per tampilan), per hari / per truk / per janjang + CSV. Query-nya
   koneksi SQLite baca-saja sendiri (aturan 26).

@@ -213,6 +213,19 @@ def test_saringan_plat_memakai_potongan_plat_ternormalisasi(riwayat):
     assert ringkas["neto_kg"] == 11500.0
 
 
+def test_truk_kartu_nfc_tampil_dan_dicari_dengan_no_spb(konsol, riwayat):
+    """An NFC card's truck (rule 41) is never in `trucks`: its SPB number is its plate."""
+    konsol.nfc_mulai("SPB/AFD1/0007", work_date="2026-09-26", started_at=1.0)
+    konsol.add_inspection(_janjang("n1", "2026-09-26", "12:00:00", truk="SPB-SPB/AFD1/0007"))
+    # Normalised by the domain parser before it gets here, as "BE1234" above.
+    f = FilterRiwayat(dari="2026-09-20", sampai="2026-09-26", plat="AFD10007")
+
+    items, total = riwayat.janjang(f, limit=25, offset=0)
+
+    assert total == 1 and items[0]["plate_number"] == "SPB/AFD1/0007"
+    assert {r["plate_number"] for r in riwayat.truk(F)} >= {"SPB/AFD1/0007"}
+
+
 def test_saringan_plat_tanpa_truk_cocok_berarti_kosong_bukan_error(riwayat):
     f = FilterRiwayat(dari="2026-09-20", sampai="2026-09-26", plat="ZZZ")
 

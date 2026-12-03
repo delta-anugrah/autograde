@@ -314,14 +314,17 @@ class PenugasanOtomatis:
     async def _pasang_satu(self, line_code: str, antre: dict[str, Any]) -> dict[str, Any]:
         try:
             if (penjaga := self._penjaga_pembaruan) is None:
-                await self.assign_truck(line_code, antre["truck_id"])
+                dipasang = await self.assign_truck(line_code, antre["truck_id"])
             else:
                 async with penjaga.menugaskan(line_code):
-                    await self.assign_truck(line_code, antre["truck_id"])
+                    dipasang = await self.assign_truck(line_code, antre["truck_id"])
         except (LineUnavailable, HapusBerjalan) as exc:
             logger.warning(
                 "Line %s tidak menerima truk %s otomatis (%s); tugaskan manual di kartunya",
                 line_code, antre["plate_number"], exc,
             )
             return {"line_code": line_code, "plate_number": antre["plate_number"], "terpasang": False}
-        return {"line_code": line_code, "plate_number": antre["plate_number"], "terpasang": True}
+        return {
+            "line_code": line_code, "plate_number": antre["plate_number"], "terpasang": True,
+            "assignment_id": dipasang["assignment_id"],
+        }

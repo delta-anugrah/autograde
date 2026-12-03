@@ -173,6 +173,8 @@ end of this file.
     **jangan pernah** dari `now()`, `creation`, atau nama folder. Timestamp cacat → `ValueError`
     → ingest balas **400** → outbox line menahannya dan terus mencoba (jeda sampai 10 menit, tab
     Status → Antrean line); sengaja terlihat gagal daripada mendarat di hari yang salah.
+    Satu pengecualian yang disengaja: baris grading kartu NFC (`nfc_gradings`) pindah ke hari kerja
+    tap 2 saat ditutup (aturan 41, K14); janjangnya sendiri tetap di hari ingest-nya.
     `python:3.11-slim` butuh `tzdata`
     (sudah di Dockerfile): tanpa itu `ZoneInfo` gagal dan tanggal diam-diam balik ke UTC.
     **Cutoff hari kerja** (batch 5.11, 2026-10-05): support bisa menggeser awal hari kerja dari
@@ -513,7 +515,8 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"): **Rekap** = Rekap + Riwayat
+    **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
+    cuma muncul selama `NFC_READER` hidup, aturan 41): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
@@ -772,8 +775,10 @@ end of this file.
     **Yang TIDAK pernah dihapus tombol ini** (beda dengan `autograde reset-data-fresh`):
     `license.db*` (penjaga jam lisensi: menghapusnya membuat jam bisa dimundurkan) dan
     kunci `sync_state` berawalan `setelan_` (setelan grading yang diam-diam kembali ke
-    `.env` menggeser angka yang dibayar). Mode transaksi juga menyisakan truk, supplier,
-    akun, sesi, dan kursor tarik AutoERP. Tabel console.db digolongkan di
+    `.env` menggeser angka yang dibayar), serta tabel `nfc_urut` (urutan nomor grading kartu
+    NFC, golongan `disimpan`: nomor yang sudah tertulis di kartu tidak boleh keluar lagi,
+    aturan 41; `nfc_gradings` dan `nfc_assignments` ikut terhapus di kedua mode). Mode
+    transaksi juga menyisakan truk, supplier, akun, sesi, dan kursor tarik AutoERP. Tabel console.db digolongkan di
     `GOLONGAN_TABEL_KONSOL`; tabel baru membuat `test_semua_tabel_konsol_digolongkan` merah.
     **Hambatan (409)**: line mati, truk terpasang, antrean lama line yang gagal dipindah ke
     `state/` (`outbox_lama`, aturan 28), outbox line belum kosong (tak terbaca =
@@ -803,7 +808,8 @@ end of this file.
 26. **Riwayat (tab Rekap sejak 2026-09-28): grading lintas hari, baca saja, di koneksi SQLite sendiri** (2026-09-26).
     Untuk semua operator, bukan support: rentang tanggal kerja **maks 31 hari**
     (`domain/riwayat.py`, satu aturan untuk layar dan CSV), filter line, plat (potongan plat
-    ternormalisasi, aturan `normalisasi_plat` yang sama dengan timbangan), dan hasil (Per janjang
+    ternormalisasi, aturan `normalisasi_plat` yang sama dengan timbangan; truk kartu NFC, aturan 41,
+    tampil dan dicari dengan No SPB-nya), dan hasil (Per janjang
     saja), ringkasan periode, tiga tampilan (per hari, per truk, per janjang), dan unduh CSV.
     **Impor CSV (2026-09-27): SUPPORT saja**, unduh tetap untuk semua operator. Yang diterima cuma
     CSV Per janjang buatan konsol sendiri (`KEPALA_CSV` di `domain/riwayat.py`, satu definisi untuk
@@ -1267,7 +1273,8 @@ end of this file.
     timbang kosong, belum pernah di line, tidak dilewati, dan tiket terbarunya, terbuka atau
     tertutup: tiket lama yang tertinggal terbuka tidak pernah ditawarkan) dipasang ke line pilihan yang
     bebas, **asalkan** tidak ada line pilihan yang masih memegang truk yang belum timbang
-    kosong, atau truk yang timbang kosongnya masih melepas line. Kalau masih ada, truk baru
+    kosong, atau truk yang timbang kosongnya masih melepas line, atau truk grading kartu NFC
+    (`SPB-...`, aturan 41: tanpa tiket, masih disortir sampai tap 2). Kalau masih ada, truk baru
     menunggu; memasangnya sekarang membuat sisa janjang truk lama tercatat ke truk baru.
     Timbang kosong atau Lepas manual pada line TERAKHIR yang memegang truk memasang truk
     berikutnya. Setelannya di `sync_state` (`setelan_penugasan_line`, selamat dari Danger
@@ -1288,7 +1295,7 @@ end of this file.
     **Tugaskan sekarang** hanya memakai line pilihan yang BEBAS (tidak pernah mengambil line
     dari truk lain) dan melewati pemeriksaan satu-truk-satu-waktu; ditolak
     `line_semua_terpakai` kalau tidak ada line pilihan yang bebas ATAU selama timbang kosong
-    truk lain masih melepas line, dan `penugasan_tanpa_line` kalau support tidak menyimpan satu
+    truk lain masih melepas line ATAU selama satu line pilihan memegang truk SPB kartu NFC, dan `penugasan_tanpa_line` kalau support tidak menyimpan satu
     line pun. **Lewati** ditolak `bukan_antrean` selama truk itu sedang dipasang ke line. Kolom
     `weighings.unloading_queue_skipped_at` menandai truk yang dilewati. Jendela antrean =
     `JENDELA_ANTREAN_BONGKAR`, sama dengan `JENDELA_KUNJUNGAN_DETIK` (12 jam): satu angka
@@ -1514,6 +1521,83 @@ end of this file.
     `sawit/docs/runbooks/2026-10-13-kirim-video-ke-nexio-inbox.md`) reads the same four
     `TRAINING_INBOX_*` keys from the factory `.env` plus its own switch `TRAINING_INBOX_VIDEOS`
     (default off), which the console never reads. Changing a key changes both senders.
+
+41. **Grading by NFC card: two taps on the truck's card, a daily SQLite file for the client over FTP** (2026-12-02,
+    client trial; open questions in `sawit/docs/PERTANYAAN-TERBUKA.md` §4, K1 to K14). AutoGrade stands where
+    the client's Gradis handheld stood at the loading ramp and must look like one to their systems.
+    **Off by default** (`NFC_READER=off`): no tab, no worker, no FTP, a tap answers `nfc_mati`. An unknown
+    value reads as off with one WARNING at start. `NFC_READER=dummy` keeps each card's content in
+    `state/kartu_dummy.json`, so the whole flow runs without a reader; a real reader (`pcsc`) waits for the
+    client's card spec (K1).
+    **One row per trip, and the card decides the trip** (K13, user 2026-12-02): an SPB number may come back on a
+    later trip, so `nfc_gradings` has its own `id` and at most one OPEN row per SPB (partial unique index). Every
+    tap reads the grading number the card holds, and `domain/kartu_nfc.putuskan_tap` decides from it and this
+    SPB's rows: an open row = tap 2; the card holds one of our numbers for this SPB = `sudah_selesai` (that row is
+    marked written); the newest row closed within 2 h (`JENDELA_TULIS_ULANG_DETIK`) whose number never reached a
+    blank card = `tulis_ulang`; anything else (a blank card, or a number we never drew) = a new trip, tap 1. This
+    relies on the client's first weighbridge emptying the grading number on every new trip (to confirm, K13); a
+    card that still holds an old number of ours answers `sudah_selesai` with a hint on screen. In dummy mode the
+    **Trip baru** button on a dummy card stands for that weighbridge (`POST /api/console/nfc/dummy-cards/clear`,
+    body `{spb}`, operator; 409 `nfc_mati` with any other reader).
+    **Tap 1** (a new trip) reads the SPB number (`domain/kartu_nfc.baca_spb`: spaces dropped, upper
+    case, letters, digits and `/.-`, at most 40) and puts truck id `SPB-<number>` on the lines automatic
+    assignment uses (rule 36; all lines when none is chosen), through the same step (`_pasang_satu`: Update
+    now guard, the line accepts first, rule 13), under the same lock as automatic assignment and Tugaskan
+    sekarang (`_kunci_penugasan`), each line checked again right before its turn, so a truck put on a line
+    meanwhile is never pushed off. Refused `line_masih_dipegang` (409) while a chosen line still
+    holds any truck. The `nfc_gradings` row is written BEFORE the lines are asked and every accepted
+    assignment is linked in `nfc_assignments` at once (the id the line accepted), so a manual Lepas before
+    tap 2 keeps its bunches counted; tap 2 links every line holding the SPB truck again before releasing, for a
+    console that died between a line accepting and the link. No line answering = `line_tidak_menjawab`
+    (502) and the row is removed. An SPB truck is never stored in `trucks`, never reaches AutoERP, and its
+    release logs no "no ticket" WARNING. Its SPB number is shown where a plate would be (line card, capture
+    folders, Rekap per truck, the bunch list and History, where the plate filter finds it by SPB number: `spb_dari_truk`, `plat_spb`). It is still being
+    sorted until tap 2: automatic assignment and Tugaskan sekarang treat a line holding it as busy
+    (`line_sibuk`, rule 36), never putting a queued truck beside it. An Update now that starts between two
+    lines of tap 1 leaves the truck on the lines that took it (reported like a silent line).
+    **Tap 2** (open row) is refused `tap_terlalu_cepat` within 5 s of tap 1 (`JEDA_MINIMUM_DETIK`: a card left
+    on the reader is read again at once; a clock stepped back never counts as too fast). Otherwise every line
+    holding the SPB truck is released like a
+    weigh-out (`kirim=False`; a line that does not answer stops it and nothing closes), the grading number is
+    drawn in one transaction (`AG01-YYMMDD-NNN`: `GRADING_NO_PREFIX`, the working day of tap 2, sequence; a
+    placeholder until the client's format, K4) and written to the card. **A grading belongs to the working
+    day of its tap 2** (K14, user 2026-12-02): the row's `work_date` moves to that day, the number carries it,
+    and it goes into that day's file, so a trip that runs past the cutoff never lands in a file RSP already
+    pulled; while open, `work_date` is the start day. The sequence lives in `nfc_urut`,
+    which no Danger Zone mode empties: a number already on a card in the field is never drawn again. A card that refuses the write leaves
+    `card_written_at` empty and says so on screen; the next tap of that blank card within 2 h writes again
+    only (`tulis_ulang`), never grades again; after that, a blank card is a new trip (K13). Once the lines
+    are free, tap 2 runs `isi_line_otomatis` like a weigh-out or a Lepas, so a queued ticket truck goes on.
+    A Danger Zone wipe between the releases and the close answers 409 (`HapusBerjalan`), never a bare 500.
+    **Counts are live** (`KartuStore.nfc_hari`, the recap columns of `_KOLOM_REKAP`), never stored at tap 2: a
+    bunch reaching the console after its release is counted, like a visit (batch 2.3).
+    **Daily file**: `services/ekspor_grading.py` writes one SQLite file per working day,
+    `state/ekspor_grading/grading_<prefix>_<YYYYMMDD>.sqlite`, table `grading` (a placeholder until the client's
+    Gradis format, K5), the gradings finished that day only. Rewritten whole after every tap 2 and every 5 minutes for
+    today and yesterday (`workers/ekspor_grading_worker.py`), built in `ekspor_grading_tmp/` and renamed in, so
+    a download gets the old file or the new one. One writer at a time (tap 2 and the worker run on different
+    threads); rows unchanged since the last write leave the file and its modified time alone; the worker
+    removes the file of any day with no finished grading left (a Danger Zone wipe of any age, `buang_yatim`).
+    A write that fails (disk full, permission) is logged and the tab says so in the warning colour
+    (`berkas_gagal`) until the next good write of that day. The tab query reads only today's trips and the
+    open ones, each through its own index (no table scan on the 3 s poll); the dummy card list sends the
+    newest 50.
+    **FTP** (`FTP_ENABLED`, off by default; client 2026-12-02: AutoGrade is the server):
+    `workers/ftp_ekspor.py`, pyftpdlib, one account (`FTP_USER`, `FTP_PASSWORD`) with list and download only,
+    rooted at the export folder, no anonymous login. On with an empty password = stays off with one ERROR.
+    Port `FTP_PORT` (2121), passive range `FTP_PASSIVE_PORTS` (30000-30009), `FTP_MASQUERADE_ADDRESS` in
+    Docker. Plain FTP sends the password unencrypted: mill LAN only, only RSP's IP allowed to the port, and
+    `FTP_BIND` set to the mill-LAN IP so it is not offered on the internet card or ZeroTier (empty = every
+    card). pyftpdlib's per-login INFO lines stay out of the Log tab. A taken port, a wrong `FTP_BIND` or a dead FTP thread never stops the console: it is logged and the tab shows the status
+    (`ftp`: `up`, `off`, `no_password`, `down`; the last two in the warning colour, coding standard L7).
+    **Screen**: operator tab **Kartu NFC** (`#sec-kartu`), shown only while the server answers `aktif`. The tap
+    box stands for the reader in dummy mode; the result line is big and readable from the ramp; tables of
+    today's trips (one row each, an SPB may show twice) plus any trip still open from an earlier day (it
+    holds the lines), and what each dummy card holds; polled every 3 s while open; a failed poll dims the
+    tables and shows why. Routes `GET /api/console/nfc/gradings`, `POST /api/console/nfc/tap` and the dummy
+    `POST /api/console/nfc/dummy-cards/clear` (`routes/console_kartu.py`). Danger Zone
+    empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut`. Rolling back to an image below schema 6 is harmless: the old image
+    leaves the three `nfc_*` tables untouched and unused, and never shows the tab.
 
 ---
 

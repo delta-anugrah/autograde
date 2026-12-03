@@ -31,8 +31,9 @@ def test_versi_skema_naik_satu_per_perubahan_skema():
     # 3 = `weighings.unloading_queue_skipped_at` + `idx_weighings_terbuka` (PR #212),
     # 4 = `arrivals` + its three indexes + `weighings.left_at` (gate scans),
     # 5 = `arrivals.cancelled_at` + `arrivals.cancelled_by` + `arrivals.cancelled_by_name`
-    #     (Batal datang kept as history; 5 had not shipped when the name joined it).
-    assert VERSI_SKEMA == 5
+    #     (Batal datang kept as history; 5 had not shipped when the name joined it),
+    # 6 = `nfc_gradings` + `nfc_assignments` (grading by NFC card, 2026-12-02).
+    assert VERSI_SKEMA == 6
 
 
 def test_db_baru_diberi_nomor_versi_skema(tmp_path):

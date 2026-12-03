@@ -79,7 +79,7 @@ with an app assembled in the test, never `create_console_app()` (it opens the de
 7. `tp_status` is a boolean in the sidecar and `"PASS"`/`null` on the wire.
 8. Encode or write failure raises `OSError` from `LocalFileStorage.write_image`; no orphan JSON.
 9. Retention deletes all three WebP variants (`bbox/`, `clean/`, `thumb/`).
-10. Console: `work_date` is computed at ingest and stored; the day starts at a support-set cutoff (default 00:00), never recomputed.
+10. Console: `work_date` is computed at ingest and stored; the day starts at a support-set cutoff (default 00:00), never recomputed (an NFC grading moves to its tap 2 day, rule 41).
 11. The console never scans directories; the screen reads only from `console.db`.
 12. Sumber TBS: the edge mirrors AutoERP rules, never guesses.
 13. Truck assignment: the line accepts first, then it is recorded; only Lepas paksa clears a line that gives no answer at all.
@@ -110,6 +110,7 @@ with an app assembled in the test, never `create_console_app()` (it opens the de
 38. Update now: the console never touches Docker, it only writes a marker in `UPDATE_DIR` for the host watcher; it releases every assigned truck first (a line that does not answer stops the install), and a full-screen curtain holds the screen until the reload.
 39. Live scale: the console reads the weighbridge weight from a PLC word register on its own port and shows it; only a scan may save it as a ticket weight, and only when fit (stable, or the same kg for 2 s, at least 1,000 kg); a cut, stale or faulted reading shows a dash. Support can switch on a dummy scale (30,000 / 10,000 kg, still sent to AutoERP, orange band on every tab).
 40. Training photos: every `clean/` photo plus a JSON manifest goes to the nexio inbox bucket through its own outbox (`training_outbox.db`), photo before manifest, never sent twice; off while `TRAINING_INBOX_BUCKET` is empty; seen on the Status tab, not Last Sync.
+41. Grading by NFC card (client trial, off by default, `NFC_READER`): one row per trip, the grading number on the card decides the trip (an SPB may return); tap 1 puts `SPB-<number>` on the lines, tap 2 (not within 5 s) releases them and writes the grading number to the card; a grading belongs to the working day of tap 2; counts stay live; one SQLite file per working day for the client, served read-only over FTP; never reaches AutoERP.
 
 Conventions (full text in `docs/rules.md` § Conventions): process env vars beat `.env`
 (`override=False`); three image sources (`CAMERA_TYPE` = `hikrobot` / `opencv` / `photo`,

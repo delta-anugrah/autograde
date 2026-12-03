@@ -18,6 +18,56 @@ Next:           ...
 
 ---
 
+## 2026-12-02 · console · Grading by NFC card + daily SQLite file over FTP, client trial (branch feat/nfc-spb-grading, no PR yet)
+Changed:        Rule 41, all off by default (`NFC_READER=off`). Tap 1 of a truck's card reads the SPB and
+                puts `SPB-<number>` on the lines through the auto-assignment step; tap 2 (not within 5 s)
+                releases them, draws `AG01-YYMMDD-NNN` and writes it to the card (dummy file for now).
+                Counts live from `nfc_assignments` + `_KOLOM_REKAP`. One SQLite file per working day in
+                `state/ekspor_grading/` (placeholder table `grading`), served read-only by pyftpdlib
+                (`FTP_*`). Operator tab Kartu NFC. Schema 6. New dependency pyftpdlib==2.2.0.
+                FTP status on the tab (`up`/`off`/`no_password`/`down`, L7); a taken FTP port is logged
+                and no longer stops the console from starting. Independent review fixes: one export
+                writer at a time (two threads published an empty file), unchanged rows not rewritten,
+                a wiped day's file removed, grading sequence in `nfc_urut` (kept by the Danger Zone, so
+                a number on a card is never drawn twice), tap 1 under `_kunci_penugasan` with a per-line
+                recheck and the accepted assignment id, SPB truck = busy for automatic assignment, tap 2
+                relinks before release, open SPBs from an earlier day stay on the tab, SPB shown as the
+                plate, `FTP_BIND` (new env var, 9 compose lines), pyftpdlib INFO silenced, stale tab dimmed.
+                K13 + K14 (user 2026-12-02): one `nfc_gradings` row per trip (`id`, at most one open per
+                SPB); the grading number the card holds decides the trip, so a returning SPB is graded
+                again once the first weighbridge empties the card (a failed card write is re-written on
+                the next blank tap within 2 h, `JENDELA_TULIS_ULANG_DETIK`); a closed grading belongs to the working
+                day of tap 2 (number and file). Dummy "Trip baru" button stands for that weighbridge
+                (`POST /api/console/nfc/dummy-cards/clear`). Final independent review (2026-12-03, no
+                data-loss or security finding) fixed: SPB shown as the plate in Rekap, the bunch list
+                and History too; a clock stepped back no longer blocks tap 2; tap 2 refills the lines
+                from the unloading queue; tab query reads two indexes instead of scanning; a failed
+                daily file shows on the tab (`berkas_gagal`); files of wiped days removed by the worker;
+                dummy card list capped at 50; Update now mid tap 1 and a wipe mid tap 2 handled; the
+                History plate filter finds an SPB truck by its SPB number.
+                Docs: rules 25, 36, 41, CLAUDE.md index 40 + 41, backend-overview, overview, commands,
+                MANUAL 2.32 (+ PDF), README, .env.example, skills konsol-autograde, compose-host-pabrik,
+                panduan-autograde.
+Validated:      pytest tests/unit → 5809 passed, 28 skipped (after the final review fixes); ruff → All checks passed; e2e + integration →
+                1 failed (test_manual_pdf contents page, "9. Peta Repositori dan Dokumen"; fails the same
+                on a clean origin/staging checkout, skipped in CI). MANUAL.pdf rebuilt (51 pages);
+                browser chromium + firefox full run → 225 passed (an earlier run had 1 order-flaky
+                failure, timbangan dummy, that passes alone). Local run without hardware (real console on
+                :8130, fresh state, line calls stubbed in process, bunches through the real ingest lane,
+                FTP pull): 18 checks passed, incl. the same SPB returning for a second trip
+                (AG01-261202-003); the downloaded SQLite has 3 rows equal to the screen.
+Not validated:  a real NFC reader and card (spec unknown, K1); the client's SQLite format (K5) and grading
+                number format (K4); FTP from RSP over the mill LAN; the Docker image build with pyftpdlib.
+Decisions:      user 2026-12-02: follow every client request as their Gradis flow works; build with dummies
+                before asking the client; AutoGrade is the FTP server (client); Timbangan tab and AutoERP
+                sending stay as they are; one row per trip, card decides (K13); tap 2's day (K14).
+Not stored:     the card's chip UID: nothing reads it until the real reader; a nullable column later.
+Trap:           schema 6 changed shape before any release (`nfc_gradings.id`, `nfc_assignments.grading_id`);
+                a dev `console.db` made by this branch before K13 keeps the old tables (`CREATE ... IF NOT
+                EXISTS`) and its NFC queries fail. Use a fresh state folder; no released DB has them.
+Next:           PR to staging; client answers K1-K14 (`sawit/docs/PERTANYAAN-TERBUKA.md` §4); then the
+                pcsc reader and the real table format.
+
 ## 2026-10-15 · licence · Record which key signs AutoGrade licences (docs)
 Changed:        README "Which signing key": active key is license_ed25519_v2 (fingerprint f0910dda56b359bc), the
                 pair of LICENSE_PUBLIC_KEY_BAKED; v1 (86d78969238a5cad) unused by AutoERP; kid label "v1" is cosmetic.
