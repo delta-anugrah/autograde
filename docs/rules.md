@@ -1585,8 +1585,8 @@ end of this file.
     **FTP** (`FTP_ENABLED`, off by default; client 2026-12-02: AutoGrade is the server):
     `workers/ftp_ekspor.py`, pyftpdlib, one account (`FTP_USER`, `FTP_PASSWORD`) with list and download only,
     rooted at the export folder, no anonymous login. On with an empty password = stays off with one ERROR.
-    Port `FTP_PORT` (2121), passive range `FTP_PASSIVE_PORTS` (30000-30009), `FTP_MASQUERADE_ADDRESS` in
-    Docker. Plain FTP sends the password unencrypted: mill LAN only, only RSP's IP allowed to the port, and
+    Port `FTP_PORT` (2121), passive range `FTP_PASSIVE_PORTS` (30000-30009), `FTP_MASQUERADE_ADDRESS` only when the
+    console runs with mapped ports (every compose here uses host networking, so leave it empty). Plain FTP sends the password unencrypted: mill LAN only, only RSP's IP allowed to the port, and
     `FTP_BIND` set to the mill-LAN IP so it is not offered on the internet card or ZeroTier (empty = every
     card). pyftpdlib's per-login INFO lines stay out of the Log tab. A taken port, a wrong `FTP_BIND` or a dead FTP thread never stops the console: it is logged and the tab shows the status
     (`ftp`: `up`, `off`, `no_password`, `down`; the last two in the warning colour, coding standard L7).

@@ -3,7 +3,7 @@ judul: Manual AutoGrade
 subjudul: Cara pakai, daftar fitur, pemasangan dari nol, operasional harian, dan penanganan masalah, untuk orang yang ikut memegang AutoGrade.
 label: Internal · Tim Engineering
 versi: "2.32"
-tanggal: 13 Oktober 2026
+tanggal: 2 Desember 2026
 klasifikasi: Internal, tidak untuk dibagikan ke pihak luar
 pemilik: Tim Engineering AutoGrade
 sorotan: Isi = Fitur · Setup · Operasional · Troubleshooting; Pembaca = Pemegang baru AutoGrade; Bentuk = Ringkas, tabel, perintah siap tempel
@@ -453,7 +453,7 @@ Aturan angka yang dijaga konsol:
   tersimpan tidak pindah tanggal.
 - Buah REJ dinaikkan lagi ke truk dan ikut ditimbang saat keluar, jadi otomatis tidak dibayar.
 
-### 3.4 Empat tab operator
+### 3.4 Tab operator (empat, plus Kartu NFC kalau dipakai)
 
 | Tab | Isi | Yang bisa dilakukan |
 |---|---|---|
@@ -630,7 +630,7 @@ cp .env.example .env
 python3.12 -m venv .venv
 .venv/bin/pip install "fastapi==0.115.12" "uvicorn[standard]==0.34.0" "python-dotenv==1.1.0" \
   "httpx==0.28.1" "pydantic==2.11.3" "segno==1.6.6" \
-  pytest ruff cryptography aiosqlite psutil boto3 pyyaml
+  "pyftpdlib==2.2.0" pytest ruff cryptography aiosqlite psutil boto3 pyyaml
 
 make operator          # akun lokal: email + nama + sandi (min. 8 karakter)
 make demo              # opsional: 10 truk, seminggu riwayat, 2 kedatangan dibatalkan hari ini, akun operator@/support@demo.autoerp.test sandi sawit2026
@@ -764,6 +764,7 @@ Baris yang wajib disentuh. Sisanya biarkan bawaan.
 | `BORDER_THICKNESS`, `FONT_SCALE`, `FONT_THICKNESS` | 8, 2.5, 5 | frame kamera besar (1224×1024 di Lampung) butuh angka besar |
 | `R2_ACCOUNT_ID` … `R2_PUBLIC_URL` | dari Cloudflare, atau kosong | kosong = foto tidak diunggah, tidak ada `detail_url` di tiket ERP |
 | `TRAINING_INBOX_BUCKET`, `TRAINING_INBOX_ACCESS_KEY_ID`, `TRAINING_INBOX_SECRET_ACCESS_KEY` (+ `TRAINING_INBOX_ENDPOINT`, `TRAINING_INBOX_SEND`, `TRAINING_INBOX_LOW_CONFIDENCE` opsional) | `autograde-training` + token Object Read & Write yang dibatasi ke bucket `autograde-training` saja (dari tim AI), atau kosong | foto training ke nexio (§3.5). Kosong = tidak dikirim. Pakai token khusus inbox, bukan token `R2_*`. Di PC yang sudah terpasang, keenam baris juga ditulis tangan di blok `console:` `/opt/palmgrade/autograde/docker-compose.prod.yml`, lalu `autograde restart`. Skrip host `kirim-video.sh` (repo sawit) memakai kunci yang sama plus saklar `TRAINING_INBOX_VIDEOS` |
+| `NFC_READER`, `GRADING_NO_PREFIX`, `FTP_ENABLED`, `FTP_PORT`, `FTP_USER`, `FTP_PASSWORD`, `FTP_PASSIVE_PORTS`, `FTP_MASQUERADE_ADDRESS`, `FTP_BIND` | `off`, `AG01`, mati, kosong (bawaan) | hanya PC uji coba klien yang memakai kartu NFC (§3.4, aturan 41). Di PC itu: `NFC_READER=dummy` sampai alat asli ada, `FTP_ENABLED=true` dengan `FTP_PASSWORD` terisi (kosong = FTP tetap mati), `FTP_BIND` = IP LAN pabrik. Di PC yang sudah terpasang, kesembilan baris juga ditulis tangan di blok `console:` `/opt/palmgrade/autograde/docker-compose.prod.yml`, lalu `autograde restart`. Firewall: `docs/SETUP.md` §10 |
 | `UPLOAD_API_URL`, `UPLOAD_API_SECRET` | **kosong** | penerima teks per janjang sudah pensiun |
 | `UPLOAD_RETENTION_DAYS`, `UPLOAD_DISK_MIN_FREE_GB` | 180, 20 | penjaga disk membuang arsip `done` tertua saat disk tinggal 20 GB |
 | `DISK_PERINGATAN_GB`, `DISK_KRITIS_GB` | 15, 5 | pita disk di layar konsol (kuning / merah), dengan atau tanpa R2, tidak menghapus apa pun. Peringatan wajib di bawah `UPLOAD_DISK_MIN_FREE_GB` |

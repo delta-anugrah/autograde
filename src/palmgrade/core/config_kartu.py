@@ -22,8 +22,8 @@ PEMBACA_SAH = (PEMBACA_MATI, PEMBACA_DUMMY)
 AWALAN_BAWAAN = "AG01"
 _AWALAN_MAKS = 8
 
-#: FTP defaults. 2121, not 21: the console does not run as root. The passive range is what
-#: the compose file publishes; a different range there breaks every download in Docker.
+#: FTP defaults. 2121, not 21: the console does not run as root. With host networking (every
+#: compose here) the range is opened on the PC firewall; with mapped ports it must be published too.
 FTP_PORT_BAWAAN = 2121
 FTP_USER_BAWAAN = "rsp"
 FTP_PASIF_BAWAAN = (30000, 30009)
