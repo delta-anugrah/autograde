@@ -218,6 +218,23 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `console_deps.tolak_tulis_saat_demo` di router konsol dan keempat router yang dipasang di sampingnya di `console_main` (403 `mode_demo`). Hari demo mulai tengah malam pabrik (`awalHariDemo`, `zonaPabrik`); truk diurut plat (`trukDemo`). Test:
   `test_console_html_demo_truk.py`, `test_demo_hanya_baca.py`; tes browser memasang jam lewat
   `halaman.clock.set_system_time` ke saat ada truk bongkar.
+- Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-demo", "setform-utama",
+  "setform-kartu"]`. `#setform-demo` hanya kalau `modeDemo` (dari `s.demo_mode`, `terapkanSubSetelan`).
+  `#setform-kartu` = Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`, `isianSetelanNfc`, Simpan
+  `#set-nfc-simpan` di `denganSibuk`, `GET/POST /api/console/dev/nfc-settings`); tiap field punya
+  `data-sumber` (KAMUS `setelanDariEnv`/`setelanDariKonsol`; nilai dari konsol membawa tombol
+  `button.bahaya[data-pakai-env]` **Pakai bawaan PC** = `POST /api/console/dev/nfc-settings/use-env`,
+  delegasi klik di `#setform-kartu`; jawaban `applied:false` = `toastPeringatan` lewat `beritaSetelanNfc`); sandi FTP tidak pernah ditulis ke halaman
+  (`ftp_password_set`); format No Grading `#set-nfc-format` + pratinjau `#set-nfc-contoh` (`pratinjauFormat`,
+  jeda 300 ms, jawaban telat dibuang, `GET /api/console/dev/nfc-settings/preview`). **Demo manual**:
+  `#set-demo-manual` disimpan `localStorage` `demoManual` (tanpa API) lalu `location.reload()`;
+  `refresh()` memanggil `aktifkanDemo(s.demo_mode === true && !demoManual())`. Tombol `#demo-timbang-1`,
+  `#demo-tap`, `#demo-timbang-2`, `#demo-reset` (`tanyaKonfirmasi` bahaya dulu), dan `data-aksi="demo-janjang"`
+  di `kartuLine` (hanya `modeDemo && demoManual()`); rute `routes/console_demo_manual.py` (`require_demo`
+  = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear` dan
+  `/api/console/dev/demo/*` hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
+  `test_setelan_kartu.py`, `test_format_grading.py`, `test_demo_manual.py`,
+  `tests/browser/test_browser_hub_developer.py`, `tests/browser/test_browser_demo_manual.py`.
 
 - Tombol (2026-10-08, pemilik: "semua tombol berikon, ukurannya seragam"): tombol aksi membawa
   `data-ikon="<nama>"`; ikonnya mask CSS di `button[data-ikon]::before` (warna teks, tidak hilang

@@ -165,6 +165,35 @@ Yang perlu diketahui:
   `SCALE_PLC_HOST` atau `SCALE_PLC_REGISTER`: angka palsu di layar yang menggerakkan piston
   sungguhan terlalu mahal.
 
+## Demo manual (sejak 2026-12-03, aturan 42)
+
+Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
+tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer, bagian **Demo**:
+
+1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi browser berhenti, layar menampilkan
+   data server. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
+2. Ketik No SPB, klik **Timbangan 1** (mengosongkan kartu dummy), lalu **Tap kartu**: truk SPB
+   masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line).
+3. Di tab Grading, tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
+   (Ripe, Unripe, JK, TP) berjarak 1,5 detik. Satu kiriman per line; kiriman kedua ditolak.
+4. **Tap kartu** lagi = tap 2: line dilepas, No Grading ditulis ke kartu. **Timbangan 2** membaca
+   nomor itu dari kartu.
+5. **Reset demo** (minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
+   dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
+   tiap ganti hari kerja.
+
+Yang perlu diketahui:
+
+- **Dua orang di Demo manual bersamaan berbagi satu keadaan server**: line, kartu, dan trip yang
+  sama. Tap orang lain bisa menutup trip Anda.
+- Pengunjung tanpa masuk tetap hanya-baca (403 `mode_demo`); yang terbuka hanya tap, Trip baru,
+  dan rute `/api/console/dev/demo/*` untuk akun yang sudah masuk.
+- Video kamera di kartu line kosong (tidak ada line di droplet); angka dan tabel tetap bergerak.
+- Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di tab Log): pengganti
+  hanya menerima truk SPB.
+- Compose demo tidak perlu diubah: `DEMO_MODE` sudah diteruskan, dan pembaca kartu selalu dummy
+  selama demo.
+
 ## Pasang pertama kali
 
 1. Buat folder `/opt/autograde-demo` beserta `state/console`, `artifacts/line-1..3`, `media`,

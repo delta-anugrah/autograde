@@ -1596,8 +1596,59 @@ end of this file.
     holds the lines), and what each dummy card holds; polled every 3 s while open; a failed poll dims the
     tables and shows why. Routes `GET /api/console/nfc/gradings`, `POST /api/console/nfc/tap` and the dummy
     `POST /api/console/nfc/dummy-cards/clear` (`routes/console_kartu.py`). Danger Zone
-    empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut`. Rolling back to an image below schema 6 is harmless: the old image
+    empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut` and `nfc_nomor_terbit`. Rolling back to an image below schema 6 is harmless: the old image
     leaves the three `nfc_*` tables untouched and unused, and never shows the tab.
+    **Settings from the screen** (2026-12-03, rule 42): the reader, the device code (`GRADING_NO_PREFIX`), the
+    grading number format and the FTP account, port and switch may be set in the Developer hub; a value saved
+    there beats `.env` (key `setelan_kartu_nfc` in `sync_state`, which the Danger Zone keeps); only the fields
+    support changed are stored, so a field never saved keeps following `.env` and an old `.env` keeps working (C1). FTP passive ports, `FTP_BIND` and
+    `FTP_MASQUERADE_ADDRESS` stay `.env` only. A change to the reader or FTP applies at once (the FTP server
+    restarts); a change to the device code or the format is refused `nfc_trip_terbuka` (409) while a trip is open,
+    so one trip never gets a number in two shapes. A new device code applies to trips closed from then on:
+    each trip keeps the code of its tap 2 (`nfc_gradings.device`), and each daily file holds one code
+    (`grading_<code>_<YYYYMMDD>.sqlite`), so a file RSP already pulled is never renamed or rewritten and a day
+    with a code change has two files. The orphan sweep removes files of every code. **Pakai bawaan PC**
+    (`POST /api/console/dev/nfc-settings/use-env`, body `{field}`) forgets one screen value so `.env` is in force
+    again, with the same checks, apply and audit as a save. A save whose FTP server fails to start is still
+    stored: the answer says `applied: false`, the tab shows FTP `down`, the log says why (never a bare 500).
+    **Grading number format** (`domain/format_grading.py`, client K4): a template of literal characters (letters,
+    digits, `-`, `_`, `/`) and the tokens `{ALAT}` (device code), `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{YYMMDD}`,
+    `{YYYYMMDD}` and `{N...}` (the counter, as many digits as `N`s). It must carry the full date (year, month
+    and day) and a counter, and its number is at most 32 characters with the counter at its declared width or 4
+    digits, whichever is wider (the counter is never cut, so `{N}` still grows); each refusal has its
+    own code (`format_tanpa_tanggal`, `format_tanpa_urut`, `format_terlalu_panjang`, `format_karakter_tidak_sah`,
+    `format_token_asing`). Default `{ALAT}-{YYMMDD}-{NNN}` = the old `AG01-YYMMDD-NNN`. The format never touches
+    `nfc_urut`, and the daily file name keeps the device code whatever the format. **A number is never issued
+    twice**: two formats can render the same string on different days (`{YYMMDD}` on 2026-12-27 and
+    `{DD}{MM}{YY}` on 2027-12-26), so every number issued is kept in `nfc_nomor_terbit` (schema 7, filled from
+    the closed trips on upgrade, emptied by no Danger Zone mode) and tap 2 moves the counter past any number found
+    there, in the same transaction. No free number within 1,000 tries answers `nomor_grading_habis` (409) and
+    closes nothing; support changes the format.
+
+42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
+    (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy and
+    the NFC card + FTP form (rule 41). Each field says where its value comes from (`.env` or the screen). The FTP
+    password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
+    password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
+    (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
+    domain code. `GET /api/console/dev/nfc-settings/preview?format=&device=` renders a sample number for the live
+    preview. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
+    `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
+    simulation stops and the screen shows the server. Writes on a demo console stay refused `mode_demo` (403)
+    except, for a signed-in account, `POST /api/console/nfc/tap`, `POST /api/console/nfc/dummy-cards/clear` and
+    `/api/console/dev/demo/*` (`tolak_tulis_saat_demo`). In demo the reader is always the dummy, and the line
+    client is a stand-in (`integrations/notifications/line_client_demo.py`) that accepts an SPB truck without a
+    line container and refuses any other truck `line_tidak_menjawab`; it raises if built off demo, and
+    `rakit_line_client` builds it only when `DEMO_MODE` is on. Buttons: Timbangan 1 (empties the dummy card),
+    Tap kartu, Timbangan 2 (reads the number back), **Kirim 10 janjang** on each line card
+    (`POST /api/console/dev/demo/lines/{line_code}/send-bunches`: 10 events 1.5 s apart through the real ingest,
+    mixed Ripe, Unripe, JK and TP, `capture_type` `demo`; one send per line, a second answers
+    `demo_janjang_berjalan` 409; `.../cancel` stops it; the ingest runs in a thread, never on the event loop) and
+    **Reset demo** (`POST /api/console/dev/demo/reset`, asks first). Reset is scoped, not the Danger Zone: it
+    removes demo bunches and SPB-truck bunches, every NFC trip, releases SPB trucks from the lines and empties
+    the dummy cards, and keeps the seeded history and `nfc_urut`. `workers/demo_reset_worker.py` runs the same
+    reset once at the start of every new working day, demo only. Two visitors in Demo manual at once share one
+    server state (the same lines, cards and trips).
 
 ---
 
