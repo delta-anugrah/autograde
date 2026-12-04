@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
+from .kartu_nfc import adalah_truk_spb
 from .operator_error import LINE_TIDAK_DIKENAL, PENUGASAN_TANPA_LINE, InvalidInput
 from .working_day import JENDELA_KUNJUNGAN_DETIK
 
@@ -103,8 +104,14 @@ def line_sibuk(
     That truck is still being sorted: putting the next one on now would stamp its
     remaining bunches with the wrong truck (decision D10). A line holding a truck that
     already weighed out (its release failed) does not block: it is simply not free.
+
+    A truck of an NFC card (`SPB-...`, rule 41) has no ticket at all and is being sorted
+    until its tap 2: it blocks too, or a queued truck would go on the lines it left free.
     """
-    return any((pegangan.get(kode) or {}).get("truck_id") in truk_terbuka for kode in lines)
+    return any(
+        (truk := (pegangan.get(kode) or {}).get("truck_id")) in truk_terbuka or adalah_truk_spb(truk)
+        for kode in lines
+    )
 
 
 def line_tertahan(

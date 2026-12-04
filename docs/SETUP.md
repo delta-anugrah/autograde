@@ -359,6 +359,14 @@ Catatan:
   internet dan izinkan `127.0.0.1` / interface LAN kamera.
 - Verifikasi dari host lain: `curl http://<IP_PROD>:8001/health` harus **timeout/refused**
   dari luar allowlist, tapi jalan dari IP yang diizinkan.
+- PC dengan `FTP_ENABLED=true` (grading kartu NFC, aturan 41): konsol juga mendengar di
+  `FTP_PORT` (2121) dan rentang pasif 30000-30009. FTP biasa tidak terenkripsi, jadi buka
+  hanya untuk IP RSP dan isi `FTP_BIND` dengan IP LAN pabrik:
+
+  ```bash
+  sudo ufw allow from <IP_RSP> to any port 2121 proto tcp
+  sudo ufw allow from <IP_RSP> to any port 30000:30009 proto tcp
+  ```
 
 ---
 

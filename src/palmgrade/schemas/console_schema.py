@@ -109,6 +109,13 @@ class ShiftBody(_Body):
     cutoff: str | None = None
 
 
+class NfcTapBody(_Body):
+    """One tap of a truck's NFC card (client trial 2026-12-02): the SPB number the card
+    holds. Its content rules live in `domain/kartu_nfc.baca_spb`."""
+
+    spb: str | None = None
+
+
 class PasangBody(_Body):
     """Update now (batch 4.6). The version the screen showed, so a status file that moved
     on in between cannot make one press install a version nobody saw."""

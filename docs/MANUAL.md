@@ -2,8 +2,8 @@
 judul: Manual AutoGrade
 subjudul: Cara pakai, daftar fitur, pemasangan dari nol, operasional harian, dan penanganan masalah, untuk orang yang ikut memegang AutoGrade.
 label: Internal · Tim Engineering
-versi: "2.31"
-tanggal: 13 Oktober 2026
+versi: "2.32"
+tanggal: 2 Desember 2026
 klasifikasi: Internal, tidak untuk dibagikan ke pihak luar
 pemilik: Tim Engineering AutoGrade
 sorotan: Isi = Fitur · Setup · Operasional · Troubleshooting; Pembaca = Pemegang baru AutoGrade; Bentuk = Ringkas, tabel, perintah siap tempel
@@ -129,12 +129,12 @@ Dua akun bawaan ada di tiap PC: `operator@autograde.local` (pabrik) dan `support
 (kita, lewat AnyDesk). Sandinya beda tiap PKS, dibuat saat pasang PC (§5.5). Login tetap jalan
 tanpa internet karena hash sandi tersimpan lokal.
 
-Dua peran: **operator** (4 tab) dan **support** (9 tab: empat tab operator + lima tab support, lihat §3.5). Yang menjaga adalah backend:
+Dua peran: **operator** (4 tab) dan **support** (9 tab: empat tab operator + lima tab support, lihat §3.5). Di PC yang memakai kartu NFC (`NFC_READER` hidup, uji coba klien) ada satu tab operator lagi, **Kartu NFC** (§3.4). Yang menjaga adalah backend:
 endpoint support dijawab 403 untuk operator, dan 401 untuk yang belum masuk.
 
 ### 3.2 Layar utama
 
-- **Susunan layar** (sejak 7 Oktober 2026): **menu di kiri** (Grading, Truk, Timbangan, Rekap;
+- **Susunan layar** (sejak 7 Oktober 2026): **menu di kiri** (Grading, Truk, Timbangan, Rekap, dan Kartu NFC kalau dipakai;
   akun support juga Log, Status, Akun, Line, Setelan di bawah garis **Support**). Tombol
   berikon panel di kiri atas **menyembunyikan menu** supaya kamera dapat ruang lebih; ketuk lagi
   untuk memunculkannya. Pilihannya diingat browser itu. Di kepala layar: tulisan **AutoGrade**
@@ -453,13 +453,14 @@ Aturan angka yang dijaga konsol:
   tersimpan tidak pindah tanggal.
 - Buah REJ dinaikkan lagi ke truk dan ikut ditimbang saat keluar, jadi otomatis tidak dibayar.
 
-### 3.4 Empat tab operator
+### 3.4 Tab operator (empat, plus Kartu NFC kalau dipakai)
 
 | Tab | Isi | Yang bisa dilakukan |
 |---|---|---|
 | **Grading** | riwayat janjang: waktu, line, truk, sumber, hasil, kelas, confidence, foto | saringan **Line** dan **Truk** di atas tabel (ikut polling, kembali ke halaman 1 tiap ganti), pagination; tabel memuat foto kecil (400 px), klik foto → foto penuh |
 | **Truk** | master truk + supplier + asal data (ERP / manual) | **Daftar truk manual**, **Cetak QR truk** (kartu QR berisi plat, dibuat di server) |
 | **Timbangan** | di atas: **Neto hari ini** dan **Tiket hari ini** (jumlah tiket dan yang menunggu tara) sebagai dua kotak di samping judul; di bawah form ada **papan truk** empat kolom (Datang, Bongkar, Timbang kosong, Selesai): tiap truk satu kartu dengan plat, pemasok, jam, neto dan nomor tiket AutoERP, di kolom Bongkar juga "Di Line ..." atau "Antrean bongkar N"; tombol kartu sama dengan tombol tabel (**Timbang isi** memilih truknya di form Timbang isi lalu menunggu Bruto, **Timbang kosong** membuka bar tara, **Keluar**); kolom Selesai menampilkan 4 terbaru, sisanya di Rekap. Di bawahnya tabel **Semua tiket**: plus truk dari hari kerja lain yang belum selesai (belum timbang kosong: 12 jam; sudah timbang kosong tapi belum Keluar: 24 jam): status, jam timbang isi, jam timbang kosong, antre, lama, total, bruto, tara, neto; di bawahnya panel **Kedatangan dibatalkan** | **Catat datang**, **Timbang isi**, lalu **Timbang kosong** dan **Keluar** di baris tiket; **Batal datang** di baris Datang |
+| **Kartu NFC** (hanya di PC uji coba klien, `NFC_READER` hidup) | No SPB, No Grading, jam mulai dan selesai, line, hitungan Ripe/Unripe/JK/TP per trip hari ini (satu SPB bisa muncul dua kali kalau datang lagi); isi tiap kartu (mode dummy); nama berkas harian untuk RSP dan keadaan FTP | **Tap 1**: kartu truk ditempel, truk masuk line. **Tap 2** sesudah buahnya habis: line dilepas, No Grading ditulis ke kartu yang sama, tanpa tiket cetak. Kartu yang ditempel lagi kurang dari 5 detik ditolak. Isi kartu yang menentukan: kartu yang masih berisi No Grading dari kita dijawab **sudah selesai**; kartu yang No Grading-nya kosong (dikosongkan timbangan 1 untuk trip baru) digrading lagi walau No SPB-nya sama. Grading yang selesai lewat jam ganti hari ikut hari selesainya: nomornya bertanggal hari itu dan masuk berkas hari itu. Mode dummy: tombol **Trip baru** di tabel isi kartu menggantikan timbangan 1 (mengosongkan No Grading kartu itu). Kalau tulisan **BELUM tertulis di kartu** muncul, tempel lagi kartunya dalam 2 jam (yang ditulis ulang cuma nomornya, buah tidak digrading ulang); lewat 2 jam kartu kosong dianggap trip baru dan digrading lagi, jadi hubungi support. Mode dummy: ketik No SPB lalu Enter sama dengan menempelkan kartu. Selama SPB di line, kartu line menulis No SPB di tempat plat (begitu juga di Rekap dan Riwayat, dan No SPB bisa diketik di kolom cari plat), dan truk timbangan yang antre tidak ikut masuk line sampai tap 2. SPB yang mulai sebelum ganti hari tetap tampil di tabel sampai selesai. Tabel yang memudar berarti layar gagal memuat data terbaru (alasannya tertulis di bawah). Tulisan oranye **FTP untuk RSP berhenti**, **belum diberi sandi**, atau **berkas GAGAL diperbarui**: berkas hari ini tidak bisa diambil RSP atau isinya bisa sudah lama, hubungi support. Truk timbangan yang menunggu di antrean bongkar langsung masuk line sesudah tap 2 |
 | **Rekap** | grading per truk dan per hari, untuk hari ini atau hari-hari sebelumnya (paling panjang 31 hari). Dibuka di **Hari ini, Per truk**: satu baris per truk, ini yang diserahkan ke supplier | ganti tanggal untuk hari sebelumnya, **Unduh CSV**, **Impor CSV** untuk akun support; tombol **Cetak** di tiap baris truk kalau support menyalakan slip grading (satu lembar per truk per hari kerja: plat, supplier, sumber, jam grading, hitungan tiap kelas, rasio Ripe, neto, tiket timbang, tanda tangan Operator dan Supir); rinciannya di bawah |
 
 > Angka keyakinan ada di tabel Grading, tapi **tidak** digambar di kotak janjang pada layar
@@ -629,7 +630,7 @@ cp .env.example .env
 python3.12 -m venv .venv
 .venv/bin/pip install "fastapi==0.115.12" "uvicorn[standard]==0.34.0" "python-dotenv==1.1.0" \
   "httpx==0.28.1" "pydantic==2.11.3" "segno==1.6.6" \
-  pytest ruff cryptography aiosqlite psutil boto3 pyyaml
+  "pyftpdlib==2.2.0" pytest ruff cryptography aiosqlite psutil boto3 pyyaml
 
 make operator          # akun lokal: email + nama + sandi (min. 8 karakter)
 make demo              # opsional: 10 truk, seminggu riwayat, 2 kedatangan dibatalkan hari ini, akun operator@/support@demo.autoerp.test sandi sawit2026
@@ -763,6 +764,7 @@ Baris yang wajib disentuh. Sisanya biarkan bawaan.
 | `BORDER_THICKNESS`, `FONT_SCALE`, `FONT_THICKNESS` | 8, 2.5, 5 | frame kamera besar (1224×1024 di Lampung) butuh angka besar |
 | `R2_ACCOUNT_ID` … `R2_PUBLIC_URL` | dari Cloudflare, atau kosong | kosong = foto tidak diunggah, tidak ada `detail_url` di tiket ERP |
 | `TRAINING_INBOX_BUCKET`, `TRAINING_INBOX_ACCESS_KEY_ID`, `TRAINING_INBOX_SECRET_ACCESS_KEY` (+ `TRAINING_INBOX_ENDPOINT`, `TRAINING_INBOX_SEND`, `TRAINING_INBOX_LOW_CONFIDENCE` opsional) | `autograde-training` + token Object Read & Write yang dibatasi ke bucket `autograde-training` saja (dari tim AI), atau kosong | foto training ke nexio (§3.5). Kosong = tidak dikirim. Pakai token khusus inbox, bukan token `R2_*`. Di PC yang sudah terpasang, keenam baris juga ditulis tangan di blok `console:` `/opt/palmgrade/autograde/docker-compose.prod.yml`, lalu `autograde restart`. Skrip host `kirim-video.sh` (repo sawit) memakai kunci yang sama plus saklar `TRAINING_INBOX_VIDEOS` |
+| `NFC_READER`, `GRADING_NO_PREFIX`, `FTP_ENABLED`, `FTP_PORT`, `FTP_USER`, `FTP_PASSWORD`, `FTP_PASSIVE_PORTS`, `FTP_MASQUERADE_ADDRESS`, `FTP_BIND` | `off`, `AG01`, mati, kosong (bawaan) | hanya PC uji coba klien yang memakai kartu NFC (§3.4, aturan 41). Di PC itu: `NFC_READER=dummy` sampai alat asli ada, `FTP_ENABLED=true` dengan `FTP_PASSWORD` terisi (kosong = FTP tetap mati), `FTP_BIND` = IP LAN pabrik. Di PC yang sudah terpasang, kesembilan baris juga ditulis tangan di blok `console:` `/opt/palmgrade/autograde/docker-compose.prod.yml`, lalu `autograde restart`. Firewall: `docs/SETUP.md` §10 |
 | `UPLOAD_API_URL`, `UPLOAD_API_SECRET` | **kosong** | penerima teks per janjang sudah pensiun |
 | `UPLOAD_RETENTION_DAYS`, `UPLOAD_DISK_MIN_FREE_GB` | 180, 20 | penjaga disk membuang arsip `done` tertua saat disk tinggal 20 GB |
 | `DISK_PERINGATAN_GB`, `DISK_KRITIS_GB` | 15, 5 | pita disk di layar konsol (kuning / merah), dengan atau tanpa R2, tidak menghapus apa pun. Peringatan wajib di bawah `UPLOAD_DISK_MIN_FREE_GB` |
@@ -1117,6 +1119,7 @@ Yang membingungkan atau tampak keliru: **catat sebagai temuan**, jangan dianggap
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 2.32 | 2 Desember 2026 | §3.1, §3.2, §3.4: tab operator **Kartu NFC** untuk uji coba klien (hanya kalau `NFC_READER` hidup): tap 1 kartu memasukkan truk ke line, tap 2 menulis No Grading ke kartu, berkas SQLite harian untuk RSP lewat FTP baca-saja; isi kartu menentukan trip (SPB yang kembali digrading lagi, tombol dummy **Trip baru**), grading ikut hari kerja tap 2 |
 | 2.31 | 13 Oktober 2026 | §3.5: Status punya sub-tab keenam **Foto training** (antrean foto polos ke inbox nexio: menunggu, gagal, terakhir terkirim; "belum disetel" normal di PKS tanpa setelannya) dan satu paragraf tentangnya. §5.5: baris `TRAINING_INBOX_*` di `.env` produksi |
 | 2.30 | 8 Oktober 2026 | §3.2: kotak deteksi di video dan di foto bukti mengikuti desain konsol: sudut membulat, warna hijau / merah / kuning yang sama dengan hitungan di bawah video, nama kelas di pil berwarna dengan tulisan gelap. Angka FPS jadi pil gelap kecil di pojok kanan atas (`15 fps`). |
 | 2.29 | 8 Oktober 2026 | §3.2: semua tombol aksi berikon dan seukuran; kepala layar tanpa tanggal (perusahaan, versi, lisensi), pil dan tombol bundar setinggi sama. §3.3: popup scan berlatar padat, warna dan nomor per langkah sama dengan papan Timbangan. Tab Rekap: saringan dua baris, tombol Tampilkan / Unduh CSV / Impor CSV di kanan. Tab Log: level ERROR merah, WARNING kuning. |

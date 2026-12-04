@@ -34,7 +34,7 @@ PC pabrik tidak punya source code. Yang ada di `/opt/palmgrade/autograde/`: `doc
 
 - Menambah env var yang dibaca **konsol**? Tambahkan juga di blok `console:` di
   `docker-compose.prod.yml` (dijaga `tests/unit/test_console_compose_env.py`, prefiks
-  `ERP_`, `CONSOLE_`, `LOG_`, `R2_`, `MEDIA_`, `LICENSE_`, `DISCORD_`, `SCALE_`, `TRAINING_`), **lalu tulis di PR** bahwa compose
+  `ERP_`, `CONSOLE_`, `LOG_`, `R2_`, `MEDIA_`, `LICENSE_`, `DISCORD_`, `SCALE_`, `TRAINING_`, `NFC_`, `FTP_`, `GRADING_NO_`), **lalu tulis di PR** bahwa compose
   host pabrik harus ditambah tangan, lengkap dengan barisnya.
 - Menambah mount (folder `models/`, `engines/`, `videos/`, `media/`)? Sama: repo + langkah tangan.
 - Mengubah launcher? Ubah salinan di repo `sawit` (`docs/runbooks/files/`) dan beri langkah
@@ -55,6 +55,17 @@ PC pabrik tidak punya source code. Yang ada di `/opt/palmgrade/autograde/`: `doc
   `- SCALE_...` persis seperti `docker-compose.prod.yml` repo), nilainya di `.env`, port 1028
   dibuka di PLC, lalu `autograde restart`. Cek: `docker exec autograde-console-1 printenv
   SCALE_PLC_REGISTER`.
+- **Grading kartu NFC + FTP** (2026-12-02, aturan 41, uji coba klien): rilisnya sendiri "No host-side
+  change required" (tanpa variabel ini fitur mati, tab tersembunyi). Menyalakannya di PC klien butuh
+  sembilan baris di blok `console:` compose host (`- NFC_READER=...` sampai `- FTP_BIND=...`
+  persis seperti `docker-compose.prod.yml` repo), nilainya di `.env` (`FTP_PASSWORD` wajib, kalau
+  kosong FTP tetap mati), lalu `autograde restart`. Konsol pakai `network_mode: host`, jadi
+  `FTP_PORT` (2121) dan rentang pasif (30000-30009) terbuka langsung di PC: isi `FTP_BIND` dengan
+  IP LAN pabrik (kosong = ikut terbuka di kartu internet dan ZeroTier), dan firewall PC cuma
+  membuka port itu untuk IP RSP. `FTP_MASQUERADE_ADDRESS` kosong di host network. Kalau port 2121
+  sudah dipakai program lain atau `FTP_BIND` bukan IP milik PC, konsol tetap menyala tapi FTP tidak
+  melayani: log "FTP for RSP could not open", tab Kartu NFC menulis oranye "FTP untuk RSP berhenti". Cek:
+  `docker exec palmgrade_console printenv NFC_READER`.
 - **`DEMO_MODE`** (2026-10-09): **khusus demo droplet** (`deploy/demo/docker-compose.yml`).
   Jangan pernah menambah `- DEMO_MODE=...` ke compose host atau `.env` PC pabrik: layar akan
   menyimulasikan line dan timbangan, dan `Settings.validate_demo_mode` menolak boot kalau

@@ -18,6 +18,11 @@ opencv-python==4.11.0.86
 # console.html nol referensi https://, jadi pustaka dari CDN bukan pilihan.
 segno==1.6.6
 
+# ── FTP (grading by NFC card, 2026-12-02) ───────────────────
+# The client's RSP service pulls the daily grading file over FTP, with AutoGrade as the
+# server. Pure-Python, no dependency; started only when FTP_ENABLED is on.
+pyftpdlib==2.2.0
+
 # ── HTTP Client ──────────────────────────────────────────────
 httpx==0.28.1
 boto3==1.43.45

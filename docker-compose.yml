@@ -633,6 +633,16 @@ services:
       - TRAINING_INBOX_ENDPOINT=${TRAINING_INBOX_ENDPOINT:-}
       - TRAINING_INBOX_SEND=${TRAINING_INBOX_SEND:-all}
       - TRAINING_INBOX_LOW_CONFIDENCE=${TRAINING_INBOX_LOW_CONFIDENCE:-0.60}
+      # Grading by NFC card + daily SQLite file over FTP (rule 41, client trial). All off by default.
+      - NFC_READER=${NFC_READER:-off}
+      - GRADING_NO_PREFIX=${GRADING_NO_PREFIX:-AG01}
+      - FTP_ENABLED=${FTP_ENABLED:-false}
+      - FTP_PORT=${FTP_PORT:-2121}
+      - FTP_USER=${FTP_USER:-rsp}
+      - FTP_PASSWORD=${FTP_PASSWORD:-}
+      - FTP_PASSIVE_PORTS=${FTP_PASSIVE_PORTS:-30000-30009}
+      - FTP_MASQUERADE_ADDRESS=${FTP_MASQUERADE_ADDRESS:-}
+      - FTP_BIND=${FTP_BIND:-}
       - LICENSE_TOKEN=${LICENSE_TOKEN:-}
       # ⚠️ Saklar dan kunci publik WAJIB ikut, bukan cuma tokennya. Konsol
       # membaca `LICENSE_ENABLED` untuk memutuskan gerbang lisensi menyala, dan

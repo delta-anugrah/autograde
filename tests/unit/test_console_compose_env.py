@@ -28,12 +28,18 @@ COMPOSE_PROD = REPO_ROOT / "docker-compose.prod.yml"
 # DISCORD_ since batch 3.5: only the console sends the error digest.
 # SCALE_ since 2026-10-06: only the console reads the live weighbridge weight.
 # TRAINING_ since 2026-10-13: only the console sends training photos to the nexio inbox.
-CONSOLE_PREFIXES = ("ERP_", "CONSOLE_", "LOG_", "R2_", "MEDIA_", "LICENSE_", "DISCORD_", "SCALE_", "TRAINING_")
+# NFC_, FTP_, GRADING_NO_ since 2026-12-02 (rule 41): grading by NFC card lives in
+# `core/config_kartu.py`, which `Settings.kartu` reads, so that file is read too.
+CONSOLE_PREFIXES = (
+    "ERP_", "CONSOLE_", "LOG_", "R2_", "MEDIA_", "LICENSE_", "DISCORD_", "SCALE_", "TRAINING_",
+    "NFC_", "FTP_", "GRADING_NO_",
+)
+CONFIG_KARTU_PY = CONFIG_PY.with_name("config_kartu.py")
 
 
 def _settings_env_names() -> set[str]:
-    """Env vars `Settings` reads, as spelled in config.py."""
-    source = CONFIG_PY.read_text(encoding="utf-8")
+    """Env vars `Settings` reads, as spelled in config.py and config_kartu.py."""
+    source = CONFIG_PY.read_text(encoding="utf-8") + CONFIG_KARTU_PY.read_text(encoding="utf-8")
     names = set(re.findall(r'os\.getenv\(\s*"([A-Z0-9_]+)"', source))
     return {name for name in names if name.startswith(CONSOLE_PREFIXES)}
 

@@ -66,3 +66,7 @@ apscheduler==3.10.4
 # konfigurasi log uvicorn yang SAMA dengan saat boot dan menjalankan protokol HTTP-nya
 # tanpa socket, untuk membuktikan galat 500 dan access log melewati jalur kita.
 uvicorn==0.34.0
+
+# FTP server for the daily grading file (grading by NFC card, 2026-12-02): the test serves a
+# file and downloads it over a real socket. Pure python, does not pull torch.
+pyftpdlib==2.2.0

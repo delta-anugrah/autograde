@@ -21,7 +21,8 @@ import sqlite3
 #: 4 = `arrivals` + its three indexes + `weighings.left_at` (gate scans).
 #: 5 = `arrivals.cancelled_at` + `arrivals.cancelled_by` + `arrivals.cancelled_by_name`
 #:     (Batal datang kept as history; the name joined the same step before 5 shipped).
-VERSI_SKEMA = 5
+#: 6 = `nfc_gradings` + `nfc_assignments` + `nfc_urut` and their indexes (grading by NFC card).
+VERSI_SKEMA = 6
 
 _CREATE_SQL = """
 CREATE TABLE IF NOT EXISTS inspections (
@@ -228,6 +229,43 @@ CREATE TABLE IF NOT EXISTS grading_imports (
     undone_at        REAL,
     undone_by        TEXT,
     removed          INTEGER NOT NULL DEFAULT 0
+);
+
+-- Grading by NFC card (client trial 2026-12-02, `domain/kartu_nfc.py`). One row per trip,
+-- never per SPB: an SPB number may come back on a later trip (K13). Tap 1 writes it, tap 2
+-- closes it with a grading number, `card_written_at` once the card took that number.
+-- `work_date` = the working day it belongs to: its start day while open, the day of tap 2
+-- once closed (K14). Never reaches AutoERP; the daily SQLite file for the client reads it.
+CREATE TABLE IF NOT EXISTS nfc_gradings (
+    id              TEXT PRIMARY KEY,
+    spb_no          TEXT NOT NULL,
+    work_date       TEXT NOT NULL,
+    started_at      REAL NOT NULL,
+    finished_at     REAL,
+    grading_no      TEXT,
+    card_written_at REAL
+);
+CREATE INDEX IF NOT EXISTS idx_nfc_gradings_hari ON nfc_gradings (work_date);
+CREATE INDEX IF NOT EXISTS idx_nfc_gradings_spb ON nfc_gradings (spb_no);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_nfc_gradings_nomor ON nfc_gradings (grading_no);
+-- At most one open trip per SPB: two taps of one card can never start two gradings.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_nfc_gradings_terbuka ON nfc_gradings (spb_no)
+    WHERE finished_at IS NULL;
+-- Every line assignment of one trip, written the moment its line accepts the truck (tap 1),
+-- so a Lepas on the card before tap 2 still counts those bunches. Column `line`, not
+-- `line_code`: the recap columns join `inspections`, whose `line_code` must stay unambiguous.
+CREATE TABLE IF NOT EXISTS nfc_assignments (
+    assignment_id TEXT PRIMARY KEY,
+    grading_id    TEXT NOT NULL,
+    line          TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_nfc_assignments_grading ON nfc_assignments (grading_id);
+-- The last grading number drawn per working day. Its own table on purpose: the Danger Zone
+-- empties `nfc_gradings` but never this, so a number already written to a card in the
+-- field is never drawn again for another truck.
+CREATE TABLE IF NOT EXISTS nfc_urut (
+    work_date TEXT PRIMARY KEY,
+    urut      INTEGER NOT NULL
 );
 """
 

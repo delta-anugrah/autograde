@@ -66,6 +66,16 @@ services:
       - TRAINING_INBOX_ENDPOINT=
       - TRAINING_INBOX_SEND=
       - TRAINING_INBOX_LOW_CONFIDENCE=
+      # Grading by NFC card is a client trial, not the demo: off, and no FTP on the droplet.
+      - NFC_READER=
+      - GRADING_NO_PREFIX=
+      - FTP_ENABLED=
+      - FTP_PORT=
+      - FTP_USER=
+      - FTP_PASSWORD=
+      - FTP_PASSIVE_PORTS=
+      - FTP_MASQUERADE_ADDRESS=
+      - FTP_BIND=
       - LICENSE_TOKEN=${LICENSE_TOKEN}
       - LICENSE_ENABLED=${LICENSE_ENABLED}
       - LICENSE_PUBLIC_KEY=${LICENSE_PUBLIC_KEY}

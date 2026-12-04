@@ -28,6 +28,7 @@ from ..core.config import LineEndpoint, Settings
 from ..domain.bahaya import HapusBerjalan
 from ..domain.ffb_source import ffb_source_label
 from ..domain.grade_class import grade_class_or_none
+from ..domain.kartu_nfc import adalah_truk_spb, spb_dari_truk
 from ..domain.operator_error import (
     BUKAN_ANGKA,
     DI_BAWAH_MINIMUM,
@@ -668,7 +669,9 @@ class ConsoleService(LayarLineSupport, PenugasanOtomatis, GerbangKonsol, LepasPa
             # (the weigh-in and the daily resend only read links that exist), so whatever
             # it graded reaches no visit: say so in the Log tab instead of losing it quietly.
             hitungan = self.store.grading_counts(assignment_id)
-            if hitungan:
+            # An SPB truck (grading by NFC card) never has a ticket: its bunches go to the
+            # client's daily file instead (`services/grading_kartu.py`), not lost.
+            if hitungan and not adalah_truk_spb(truck_id):
                 logger.warning(
                     "Penugasan %s di %s (truk %s) dilepas dengan %s janjang, tapi tidak ada tiket "
                     "timbangan truk itu dalam %s jam terakhir: janjangnya TIDAK masuk kunjungan "
@@ -759,7 +762,8 @@ class ConsoleService(LayarLineSupport, PenugasanOtomatis, GerbangKonsol, LepasPa
         truck the store cannot read costs readability and nothing more.
         """
         truck = self.store.truck(truck_id) or {}
-        return truck.get("plate_number") or None
+        # An NFC card's truck is never in `trucks`: its SPB number is its label (rule 41).
+        return truck.get("plate_number") or spb_dari_truk(truck_id)
 
     async def assign_truck(self, line_code: str, truck_id: str) -> dict[str, Any]:
         line = self._require_line(line_code)
