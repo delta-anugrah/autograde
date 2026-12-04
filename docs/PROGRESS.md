@@ -48,10 +48,15 @@ Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is 
                 checked (a bad `.env` FTP_USER/FTP_PORT no longer blocks every save); an FTP port inside the
                 passive range is refused; `nomor_grading_habis` still runs `isi_line_otomatis`; a demo send
                 cancel awaits its ingest thread, sends are refused during a reset and capped at 100 between
-                resets; demo dummy cards capped at 200. Docs: rules, CLAUDE.md,
-                backend-overview, MANUAL 2.33 + PDF, skill konsol-autograde, runbook konsol-demo-droplet.
-Validated:      ruff check src/ tests/ scripts/smoke_image.py → All checks passed; pytest unit+e2e+integration
-                and make test-browser: counts in the branch report.
+                resets; demo dummy cards capped at 200. Docs audit (2026-12-05): the manual PDF contents
+                test normalises pypdf's "9 . Peta" before searching (pre-existing on staging too).
+                Docs: rules, CLAUDE.md, overview (schema 7, `nfc_nomor_terbit`, DemoResetWorker),
+                backend-overview (DEMO_MODE exception, env rows: screen beats `.env`, new 400/409 codes),
+                commands, README, `.env.example`, MANUAL 2.34 + PDF, skills konsol-autograde and
+                panduan-autograde, runbook konsol-demo-droplet, deploy/demo/docker-compose.yml comment.
+Validated:      ruff check src/ tests/ scripts/smoke_image.py → All checks passed; unit/e2e/integration
+                6542 passed, 48 skipped (one timing test flaky under load, passes alone); browser: final
+                full run pending. Browser full run: see PR.
 Not validated:  the droplet demo console (not deployed); two visitors in Demo manual at once (documented as
                 shared state).
 Decisions:      Reset demo is scoped (demo bunches, SPB trucks, NFC trips, dummy cards) instead of the

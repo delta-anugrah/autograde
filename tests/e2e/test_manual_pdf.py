@@ -88,6 +88,8 @@ def test_the_contents_page_prints_where_each_section_really_starts(pdf, bookmark
     titles = _section_titles()
     first_section = min(bookmarks[title] for title in titles)
     front_matter = _flat(" ".join(pdf.pages[i].extract_text() for i in range(first_section - 1)))
+    # pypdf may split a section number from its dot ("9 . Peta"); the titles carry "9. Peta".
+    front_matter = re.sub(r"(\d) \.", r"\1.", front_matter)
     wrong = [
         title
         for title in titles

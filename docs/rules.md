@@ -516,7 +516,7 @@ end of this file.
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
     **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
-    cuma muncul selama `NFC_READER` hidup, aturan 41): **Rekap** = Rekap + Riwayat
+    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
@@ -776,8 +776,8 @@ end of this file.
     `license.db*` (penjaga jam lisensi: menghapusnya membuat jam bisa dimundurkan) dan
     kunci `sync_state` berawalan `setelan_` (setelan grading yang diam-diam kembali ke
     `.env` menggeser angka yang dibayar), serta tabel `nfc_urut` (urutan nomor grading kartu
-    NFC, golongan `disimpan`: nomor yang sudah tertulis di kartu tidak boleh keluar lagi,
-    aturan 41; `nfc_gradings` dan `nfc_assignments` ikut terhapus di kedua mode). Mode
+    NFC) dan `nfc_nomor_terbit` (setiap nomor grading yang pernah terbit) (golongan `disimpan`:
+    nomor yang sudah tertulis di kartu tidak boleh keluar lagi, aturan 41; `nfc_gradings` dan `nfc_assignments` ikut terhapus di kedua mode). Mode
     transaksi juga menyisakan truk, supplier, akun, sesi, dan kursor tarik AutoERP. Tabel console.db digolongkan di
     `GOLONGAN_TABEL_KONSOL`; tabel baru membuat `test_semua_tabel_konsol_digolongkan` merah.
     **Hambatan (409)**: line mati, truk terpasang, antrean lama line yang gagal dipindah ke
@@ -1525,7 +1525,8 @@ end of this file.
 41. **Grading by NFC card: two taps on the truck's card, a daily SQLite file for the client over FTP** (2026-12-02,
     client trial; open questions in `sawit/docs/PERTANYAAN-TERBUKA.md` §4, K1 to K14). AutoGrade stands where
     the client's Gradis handheld stood at the loading ramp and must look like one to their systems.
-    **Off by default** (`NFC_READER=off`): no tab, no worker, no FTP, a tap answers `nfc_mati`. An unknown
+    **Off by default** (`NFC_READER=off`): no tab, the export worker idles, no FTP, a tap answers `nfc_mati`,
+    unless support switches the reader or FTP on from the Developer hub (below). An unknown
     value reads as off with one WARNING at start. `NFC_READER=dummy` keeps each card's content in
     `state/kartu_dummy.json`, so the whole flow runs without a reader; a real reader (`pcsc`) waits for the
     client's card spec (K1).
@@ -1597,7 +1598,9 @@ end of this file.
     tables and shows why. Routes `GET /api/console/nfc/gradings`, `POST /api/console/nfc/tap` and the dummy
     `POST /api/console/nfc/dummy-cards/clear` (`routes/console_kartu.py`). Danger Zone
     empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut` and `nfc_nomor_terbit`. Rolling back to an image below schema 6 is harmless: the old image
-    leaves the three `nfc_*` tables untouched and unused, and never shows the tab.
+    leaves the four `nfc_*` tables untouched and unused, and never shows the tab. Rolling back from schema 7 to 6
+    leaves `nfc_nomor_terbit` and `nfc_gradings.device` unused; on the next upgrade the boot backfill copies the
+    numbers of trips closed meanwhile into `nfc_nomor_terbit`.
     **Settings from the screen** (2026-12-03, rule 42): the reader, the device code (`GRADING_NO_PREFIX`), the
     grading number format and the FTP account, port and switch may be set in the Developer hub; a value saved
     there beats `.env` (key `setelan_kartu_nfc` in `sync_state`, which the Danger Zone keeps); only the fields

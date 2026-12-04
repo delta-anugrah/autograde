@@ -147,10 +147,11 @@ Menyalakannya, sekali, dari laptop (droplet tidak punya source code):
 
 Yang perlu diketahui:
 
-- **Semua cuma di browser.** Tidak ada yang ditulis ke database dan tidak ada yang dikirim ke
-  AutoERP demo.
+- **Semua cuma di browser**, kecuali Demo manual (lihat bagian di bawah). Tidak ada yang ditulis
+  ke database dan tidak ada yang dikirim ke AutoERP demo.
 - **Demo hanya-baca.** Selama `DEMO_MODE` nyala, server menolak semua penyimpanan dari layar
-  (Catat datang, Timbang, Lepas, Reject Manual, setelan, akun), kecuali masuk dan keluar.
+  (Catat datang, Timbang, Lepas, Reject Manual, setelan, akun), kecuali masuk dan keluar, dan
+  kecuali Demo manual (lihat bagian di bawah).
   Layar menjawab "Ini layar demo: tidak ada yang disimpan". Mengisi ulang data tetap lewat
   `demo-autograde reset` (seeder menulis langsung ke basis data, bukan lewat layar).
 - Baris simulasi hanya muncul di halaman 1 tabel tanpa saringan. Pilih satu line atau satu truk,
@@ -192,7 +193,12 @@ Yang perlu diketahui:
 - Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di tab Log): pengganti
   hanya menerima truk SPB.
 - Compose demo tidak perlu diubah: `DEMO_MODE` sudah diteruskan, dan pembaca kartu selalu dummy
-  selama demo.
+  selama demo, jadi tab **Kartu NFC** tampil di demo.
+- **Batas** (demo menghadap internet): 100 kali **Kirim 10 janjang** di antara dua reset, sesudah
+  itu ditolak `demo_batas_tercapai` (tekan **Reset demo**); paling banyak 200 kartu dummy, yang
+  tertua dibuang; kiriman selama Reset demo berjalan ditolak `demo_reset_berjalan`.
+- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), jadi FTP
+  tidak bisa dinyalakan di sana.
 
 ## Pasang pertama kali
 
