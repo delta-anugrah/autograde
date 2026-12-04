@@ -25,7 +25,9 @@ def demo_status(demo: DemoManualDep, operator: Support) -> dict:
 @router.post("/api/console/dev/demo/lines/{line_code}/send-bunches")
 async def demo_kirim_janjang(line_code: str, demo: DemoManualDep, operator: Support) -> dict:
     """Ten bunches on this line, about 1.5 s apart, through the console's own ingest. Answers
-    at once; 409 `demo_janjang_berjalan` while this line still sends, 404 for an unknown line."""
+    at once; 409 `demo_janjang_berjalan` while this line still sends, `demo_reset_berjalan` while
+    Reset demo runs, `demo_batas_tercapai` past the sends allowed since the last reset; 404 for an
+    unknown line."""
     try:
         return demo.kirim_janjang(line_code)
     except InvalidInput as exc:

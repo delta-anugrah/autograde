@@ -34,7 +34,7 @@ def test_the_default_format_is_todays_number():
     ("{YYMMDD}{NNN}", "261202007"),
 ])
 def test_every_token(format_, hasil):
-    assert f.nomor(f.baca_format(format_, "AG01"), "AG01", "2026-12-02", 7) == hasil
+    assert f.nomor(f.baca_format(format_), "AG01", "2026-12-02", 7) == hasil
 
 
 def test_a_counter_past_its_width_grows_instead_of_wrapping():
@@ -42,7 +42,7 @@ def test_a_counter_past_its_width_grows_instead_of_wrapping():
 
 
 def test_spaces_around_are_dropped():
-    assert f.baca_format("  {ALAT}-{YYMMDD}-{NNN} ", "AG01") == "{ALAT}-{YYMMDD}-{NNN}"
+    assert f.baca_format("  {ALAT}-{YYMMDD}-{NNN} ") == "{ALAT}-{YYMMDD}-{NNN}"
 
 
 @pytest.mark.parametrize(("format_", "kode"), [
@@ -55,30 +55,34 @@ def test_spaces_around_are_dropped():
     ("{ALAT} {YYMMDD} {NNN}", FORMAT_KARAKTER_TIDAK_SAH),
     ("{ALAT}.{YYMMDD}.{NNN}", FORMAT_KARAKTER_TIDAK_SAH),
     ("{ALAT}-{YYMMDD-{NNN}", FORMAT_KARAKTER_TIDAK_SAH),
+    # Upper case only: `ag-...` and `AG-...` would be two numbers to us and one to a
+    # case-blind reader (review 2026-12-04).
+    ("ag-{YYMMDD}-{NNN}", FORMAT_KARAKTER_TIDAK_SAH),
     ("", FORMAT_TANPA_TANGGAL),
     ("{ALAT}-{YYYYMMDD}-PANJANG-SEKALI-{NNNNNN}", FORMAT_TERLALU_PANJANG),
 ])
 def test_a_format_that_could_repeat_or_break_is_refused(format_, kode):
     with pytest.raises(InvalidInput) as e:
-        f.baca_format(format_, "AG01")
+        f.baca_format(format_)
     assert e.value.code == kode
     assert kode in CODES
 
 
-def test_the_length_is_checked_with_the_device_code_and_the_widest_counter():
+def test_the_length_is_checked_with_the_longest_device_code_and_the_widest_counter():
+    # Whatever code is in force now: a later GRADING_NO_PREFIX may be 8 characters (review 2026-12-04).
     # 8 + 1 + 8 + 1 + 14 = 32: fits. One more N would pass 32 once the counter is that wide.
-    assert f.baca_format("{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNN}", "ABCDEFGH")
+    assert f.baca_format("{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNN}")
     with pytest.raises(InvalidInput):
-        f.baca_format("{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNNN}", "ABCDEFGH")
+        f.baca_format("{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNNN}")
 
 
 def test_a_narrow_counter_is_checked_at_four_digits_because_it_grows():
     # {N} is never cut: the 10th trip of a day draws two digits. Checked at 9999 trips a day.
     # 8 + 1 + 8 + 1 + 10 + 1 = 29, plus 1 digit = 30, plus 4 digits = 33: refused.
     with pytest.raises(InvalidInput) as e:
-        f.baca_format("{ALAT}-{YYYYMMDD}-ABCDEFGHIJ-{N}", "ABCDEFGH")
+        f.baca_format("{ALAT}-{YYYYMMDD}-ABCDEFGHIJ-{N}")
     assert e.value.code == FORMAT_TERLALU_PANJANG
-    assert f.baca_format("{ALAT}-{YYYYMMDD}-ABCDEFG-{N}", "ABCDEFGH")
+    assert f.baca_format("{ALAT}-{YYYYMMDD}-ABCDEFG-{N}")
 
 
 def test_the_preview_is_the_first_number_of_a_day():

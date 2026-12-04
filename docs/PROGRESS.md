@@ -41,7 +41,14 @@ Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is 
                 unsticks its card; pre-schema-7 closed trips get the code in force at start; Reset demo
                 awaits the sends and runs under the card + assignment locks, raises off DEMO_MODE (also
                 `hapus_transaksi_demo`); shutdown awaits the sends; the daily reset day is kept in
-                `sync_state`; store reads and `ganti_awalan` moved off the event loop. Docs: rules, CLAUDE.md,
+                `sync_state`; store reads and `ganti_awalan` moved off the event loop. Branch review
+                (2026-12-04): an FTP port another program holds answers `applied: false`; the reader cannot be
+                switched off while a trip is on a line; the format length is checked with an 8-character
+                device code; format literals upper case only; a form field equal to the value in force is not
+                checked (a bad `.env` FTP_USER/FTP_PORT no longer blocks every save); an FTP port inside the
+                passive range is refused; `nomor_grading_habis` still runs `isi_line_otomatis`; a demo send
+                cancel awaits its ingest thread, sends are refused during a reset and capped at 100 between
+                resets; demo dummy cards capped at 200. Docs: rules, CLAUDE.md,
                 backend-overview, MANUAL 2.33 + PDF, skill konsol-autograde, runbook konsol-demo-droplet.
 Validated:      ruff check src/ tests/ scripts/smoke_image.py → All checks passed; pytest unit+e2e+integration
                 and make test-browser: counts in the branch report.

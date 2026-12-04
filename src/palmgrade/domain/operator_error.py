@@ -108,7 +108,7 @@ NFC_MATI = "nfc_mati"
 TAP_TERLALU_CEPAT = "tap_terlalu_cepat"
 LINE_MASIH_DIPEGANG = "line_masih_dipegang"
 # Kartu NFC and FTP settings from the Developer hub (2026-12-03, `domain/setelan_kartu.py`): a
-# refused value is 400; changing the device code or number format while an open trip is on a line is 409.
+# refused value is 400; changing the device code or number format, or switching the reader off, while an open trip is on a line is 409.
 PEMBACA_TIDAK_SAH = "pembaca_tidak_sah"
 ALAT_TIDAK_SAH = "alat_tidak_sah"
 FTP_USER_TIDAK_SAH = "ftp_user_tidak_sah"
@@ -123,6 +123,9 @@ FORMAT_KARAKTER_TIDAK_SAH = "format_karakter_tidak_sah"
 FORMAT_TOKEN_ASING = "format_token_asing"
 # Demo manual (DEMO_MODE only): "Kirim 10 janjang" pressed while that line still sends, 409.
 DEMO_JANJANG_BERJALAN = "demo_janjang_berjalan"
+# "Kirim 10 janjang" while Reset demo runs, or after `KIRIMAN_DEMO_MAKS` sends since the last reset, 409.
+DEMO_RESET_BERJALAN = "demo_reset_berjalan"
+DEMO_BATAS_TERCAPAI = "demo_batas_tercapai"
 # Tap 2 found no free grading number within `NOMOR_COBA_MAKS` tries (every candidate was issued
 # before, under another format): 409, nothing closed, support changes the format.
 NOMOR_GRADING_HABIS = "nomor_grading_habis"
@@ -198,6 +201,8 @@ CODES = (
     FORMAT_KARAKTER_TIDAK_SAH,
     FORMAT_TOKEN_ASING,
     DEMO_JANJANG_BERJALAN,
+    DEMO_RESET_BERJALAN,
+    DEMO_BATAS_TERCAPAI,
     NOMOR_GRADING_HABIS,
 )
 

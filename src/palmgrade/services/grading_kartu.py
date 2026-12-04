@@ -31,6 +31,7 @@ from ..domain.kartu_nfc import (
     truk_spb,
 )
 from ..domain.operator_error import (
+    FTP_PORT_TIDAK_SAH,
     INPUT_TIDAK_SAH,
     LINE_MASIH_DIPEGANG,
     LINE_TIDAK_MENJAWAB,
@@ -103,15 +104,26 @@ class GradingKartu:
         """The live preview: today's first number with this format, or `InvalidInput` with the
         same code the save would give."""
         alat = baca_alat(alat) if alat else self.setelan.awalan_grading
-        return contoh(baca_format(format_, alat), alat, self.console.today())
+        return contoh(baca_format(format_), alat, self.console.today())
 
     async def simpan_setelan(self, payload: dict[str, Any], *, oleh: str) -> dict[str, Any]:
         """Save from the Developer hub and apply at once: the reader and the number from the
         next tap, the export file name now, the FTP server restarted when one of its values
-        changed. Under the tap lock, so no tap runs half on the old values."""
+        changed. Under the tap lock, so no tap runs half on the old values.
+
+        The hub sends the whole form: a field equal to the value in force is not a change and
+        is not checked, so an `.env` value the screen rules refuse never blocks a save."""
         if self._konsol is None:
             raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
-        perubahan = bersihkan_setelan_kartu(payload)
+        sekarang = self.setelan
+        perubahan = bersihkan_setelan_kartu({
+            k: v for k, v in payload.items()
+            if k == "ftp_password" or k not in FIELD_LAYAR or str(v).strip() != str(getattr(sekarang, FIELD_LAYAR[k]))
+        })
+        awal, akhir = sekarang.ftp_pasif
+        if awal <= perubahan.get("ftp_port", 0) <= akhir:
+            # The passive range is `.env` only (FTP_PASSIVE_PORTS); one port cannot serve both.
+            raise InvalidInput(FTP_PORT_TIDAK_SAH, f"port FTP di dalam rentang pasif {awal}-{akhir}")
         async with self._kunci:
             await self._periksa_nomor(replace(self.setelan, **perubahan), perubahan)
             berubah = await asyncio.to_thread(self._konsol.simpan, perubahan, oleh=oleh)
@@ -132,17 +144,17 @@ class GradingKartu:
         return await self._terapkan(berubah)
 
     async def _periksa_nomor(self, baru: SetelanKartu, perubahan: dict[str, Any]) -> None:
-        """Refuse a device code or format change that cannot apply now. Mutates `perubahan`'s
-        format to the cleaned template when it is part of the change."""
+        """Refuse a device code or format change, or the reader switched off, that cannot apply
+        now. Mutates `perubahan`'s format to the cleaned template when it is part of the change."""
         nomor_berubah = {"awalan_grading", "format_grading"} & {
             k for k in perubahan if getattr(self.setelan, k) != getattr(baru, k)
         }
-        if not nomor_berubah:
+        # Off with a truck still on a line would hold that line with no tap 2 to free it.
+        dimatikan = self.setelan.aktif and not baru.aktif
+        if not (nomor_berubah or dimatikan):
             return
-        # Checked together: a longer device code can push a format past 32 characters.
-        bersih = baca_format(baru.format_grading, baru.awalan_grading)
         if "format_grading" in perubahan:
-            perubahan["format_grading"] = bersih
+            perubahan["format_grading"] = baca_format(baru.format_grading)
         # A trip still on a line draws its number at tap 2: changing its shape halfway is refused.
         # A trip on no line any more (released, then `nomor_grading_habis`) is let through, or
         # its card would be stuck: the change is exactly what lets that tap 2 close it.
@@ -174,8 +186,10 @@ class GradingKartu:
                     return True
                 baru = rakit_ftp_ekspor(setelan, self.ekspor.folder)
                 if baru is not None:
-                    await asyncio.to_thread(baru.mulai)
+                    # False = the bind failed (port taken, wrong FTP_BIND): kept so the tab says `down`.
+                    ok = await asyncio.to_thread(baru.mulai)
                     self.ftp = baru
+                    return ok
             except Exception:
                 logger.exception("FTP untuk RSP gagal dinyalakan ulang; tab Kartu NFC menulis berhenti")
                 return False
@@ -335,14 +349,15 @@ class GradingKartu:
                 baris["id"], finished_at=sekarang, work_date=hari, awalan=setelan.awalan_grading,
                 format_grading=setelan.format_grading,
             )
+            return await self._tulis(baris["id"], spb, nomor, hari, SELESAI)
         except LookupError as exc:
             # A Danger Zone wipe emptied the trip between the releases and the close.
             raise HapusBerjalan() from exc
-        hasil = await self._tulis(baris["id"], spb, nomor, hari, SELESAI)
-        # The lines are free: a ticket truck waiting in the unloading queue goes on now, as after
-        # a weigh-out or a Lepas (rule 36). Never raises; a failure stays in the queue and the log.
-        await self.console.isi_line_otomatis()
-        return hasil
+        finally:
+            # The lines are free, closed or not (`nomor_grading_habis`): a ticket truck waiting in
+            # the unloading queue goes on now, as after a weigh-out or a Lepas (rule 36). Never
+            # raises; a failure stays in the queue and the log.
+            await self.console.isi_line_otomatis()
 
     async def _tulis(self, grading_id: str, spb: str, nomor: str, work_date: str, langkah: str) -> dict[str, Any]:
         ditulis = False

@@ -26,7 +26,7 @@ from ..domain.role import ROLE_SUPPORT, parse_allowed_roles
 from ..domain.visit_manifest import detail_url_for
 from ..integrations.erp.client import ErpClient
 from ..integrations.erp.outbox_store import ErpOutboxStore
-from ..integrations.kartu.kartu_dummy import KartuDummy
+from ..integrations.kartu.kartu_dummy import rakit_kartu_dummy
 from ..integrations.notifications.line_client_demo import rakit_line_client
 from ..integrations.upload.r2_uploader import KIRIM_CONFIG, R2Uploader
 from ..integrations.upload.training_outbox_store import TrainingOutboxStore
@@ -388,7 +388,7 @@ def get_grading_kartu() -> GradingKartu:
     """Grading by NFC card. One instance on purpose: it holds the lock that serializes taps.
     The dummy card file is used only while the reader in force is `dummy` (`GradingKartu.kartu`)."""
     service = get_console_service()
-    kartu = KartuDummy(service.settings.state_dir / "kartu_dummy.json")
+    kartu = rakit_kartu_dummy(service.settings.state_dir / "kartu_dummy.json")
     return GradingKartu(service, get_setelan_kartu(), kartu, get_ekspor_grading())
 
 

@@ -25,12 +25,14 @@ from palmgrade.domain.grade_class import JK, RIPE, UNRIPE
 from palmgrade.domain.operator_error import (
     BUKAN_SUPPORT,
     CODES,
+    DEMO_BATAS_TERCAPAI,
     DEMO_JANJANG_BERJALAN,
+    DEMO_RESET_BERJALAN,
     LINE_TIDAK_MENJAWAB,
     MODE_DEMO,
     InvalidInput,
 )
-from palmgrade.integrations.kartu.kartu_dummy import KartuDummy
+from palmgrade.integrations.kartu.kartu_dummy import KARTU_DEMO_MAKS, KartuDummy, rakit_kartu_dummy
 from palmgrade.integrations.notifications.line_client import LineClient, LineUnavailable
 from palmgrade.integrations.notifications.line_client_demo import LineClientDemo, rakit_line_client
 from palmgrade.repositories.console_repository import ConsoleStore
@@ -70,7 +72,7 @@ def test_ten_mixed_bunches_built_like_a_line_builds_them():
 
 
 def test_the_new_code_is_known_to_the_screen():
-    assert DEMO_JANJANG_BERJALAN in CODES
+    assert {DEMO_JANJANG_BERJALAN, DEMO_RESET_BERJALAN, DEMO_BATAS_TERCAPAI} <= set(CODES)
 
 
 # ------------------------------------------------------- stand-in line
@@ -213,6 +215,69 @@ def test_batal_semua_cancels_and_awaits_every_send(demo):
         assert all(t.done() for t in tasks) and demo.berjalan() == []
 
     asyncio.run(jalan())
+
+
+def test_a_cancel_waits_for_the_bunch_already_in_its_ingest_thread(demo, monkeypatch):
+    """Review 2026-12-04: cancelling the task left `to_thread(ingest)` running, so a bunch could
+    land after Reset demo's delete."""
+    import time
+
+    selesai = []
+
+    def ingest_lambat(payload):
+        time.sleep(0.3)
+        selesai.append(payload["event_id"])
+
+    monkeypatch.setattr(demo.console, "ingest", ingest_lambat)
+
+    async def jalan():
+        demo.kirim_janjang("line-1")
+        await asyncio.sleep(0.05)
+        await demo.batal_semua()
+        assert len(selesai) == 1
+
+    asyncio.run(jalan())
+
+
+def test_a_send_is_refused_while_a_reset_runs(demo):
+    async def jalan():
+        await demo.grading._kunci.acquire()
+        task = asyncio.create_task(demo.reset(oleh="sup@x"))
+        await asyncio.sleep(0.05)
+        with pytest.raises(InvalidInput) as e:
+            demo.kirim_janjang("line-1")
+        assert e.value.code == DEMO_RESET_BERJALAN
+        demo.grading._kunci.release()
+        await asyncio.wait_for(task, 5)
+        demo.kirim_janjang("line-1")
+        await demo.batal_semua()
+
+    asyncio.run(jalan())
+
+
+def test_sends_are_capped_until_the_next_reset(demo, monkeypatch):
+    monkeypatch.setattr("palmgrade.services.demo_manual.KIRIMAN_DEMO_MAKS", 2)
+    monkeypatch.setattr(demo.console, "ingest", lambda payload: None)
+    _kirim_semua(demo, "line-1")
+    _kirim_semua(demo, "line-2")
+    with pytest.raises(InvalidInput) as e:
+        demo.kirim_janjang("line-3")
+    assert e.value.code == DEMO_BATAS_TERCAPAI
+    asyncio.run(demo.reset(oleh="sup@x"))
+    _kirim_semua(demo, "line-3")
+
+
+def test_dummy_cards_are_capped_on_the_demo_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "1")
+    kartu = rakit_kartu_dummy(tmp_path / "demo.json")
+    assert kartu.maks == KARTU_DEMO_MAKS
+    kartu.maks = 3
+    for i in range(5):
+        kartu.tempel(f"SPB-{i}")
+    kartu.kosongkan("SPB-9")
+    assert {k["spb_no"] for k in kartu.isi()} == {"SPB-3", "SPB-4", "SPB-9"}
+    monkeypatch.delenv("DEMO_MODE")
+    assert rakit_kartu_dummy(tmp_path / "pabrik.json").maks is None
 
 
 def test_the_console_teardown_awaits_the_demo_sends():

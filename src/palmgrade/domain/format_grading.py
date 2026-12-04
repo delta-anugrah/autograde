@@ -2,8 +2,8 @@
 
 `{ALAT}-{YYMMDD}-{NNN}` gives `AG01-261202-007`. Tokens: `{ALAT}` (device code), `{YYYY}`,
 `{YY}`, `{MM}`, `{DD}`, `{YYMMDD}`, `{YYYYMMDD}` and `{N...}` (the day's counter, as wide as the
-number of N, never cut when it grows past that). Between tokens only letters, digits, `-`, `_`
-and `/`: the number goes onto a card and into the client's SQLite file.
+number of N, never cut when it grows past that). Between tokens only upper-case letters, digits,
+`-`, `_` and `/`: the number goes onto a card and into the client's SQLite file.
 
 The counter (`nfc_urut`) restarts every working day, so a format must carry the day, the month
 and the year, and the counter; anything less draws the same number twice and is refused.
@@ -29,9 +29,13 @@ URUT_TERLEBAR_MIN = 4
 PANJANG_FORMAT_MAKS = 64
 #: Worst case for the length check: the widest date and the counter at its full width.
 _TANGGAL_TERPANJANG = "2026-12-31"
+#: And the longest device code (`GRADING_NO_PREFIX` or the screen allow 8): a later code
+#: change must never push a saved format past 32 characters.
+_ALAT_TERPANJANG = "X" * 8
 
 _TOKEN = re.compile(r"\{([^{}]*)\}")
-_LITERAL = re.compile(r"[A-Za-z0-9_/\-]*")
+#: Upper case only: `ag-...` and `AG-...` would be two numbers here and one to a case-blind reader.
+_LITERAL = re.compile(r"[A-Z0-9_/\-]*")
 _TANGGAL = {"YYYY", "YY", "MM", "DD", "YYMMDD", "YYYYMMDD"}
 _URUT = re.compile(r"N+")
 
@@ -60,7 +64,7 @@ def _ada_tanggal_lengkap(token: set[str]) -> bool:
     return bool(token & {"YYYY", "YY"}) and "MM" in token and "DD" in token
 
 
-def baca_format(format_: str | None, alat: str) -> str:
+def baca_format(format_: str | None) -> str:
     """The template as stored (spaces around dropped), or `InvalidInput` with its own code."""
     teks = (format_ or "").strip()
     if len(teks) > PANJANG_FORMAT_MAKS:
@@ -73,7 +77,7 @@ def baca_format(format_: str | None, alat: str) -> str:
     if not lebar:
         raise InvalidInput(FORMAT_TANPA_URUT, "format harus memuat nomor urut {N}")
     # The counter is never cut, so a narrow {N} still grows: checked at `URUT_TERLEBAR_MIN` digits.
-    if len(nomor(teks, alat, _TANGGAL_TERPANJANG, 10 ** max(max(lebar), URUT_TERLEBAR_MIN) - 1)) > PANJANG_NOMOR_MAKS:
+    if len(nomor(teks, _ALAT_TERPANJANG, _TANGGAL_TERPANJANG, 10 ** max(max(lebar), URUT_TERLEBAR_MIN) - 1)) > PANJANG_NOMOR_MAKS:
         raise InvalidInput(FORMAT_TERLALU_PANJANG, "nomor grading lebih dari 32 karakter")
     return teks
 

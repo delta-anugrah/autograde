@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import socket
 import sqlite3
 import threading
 from contextlib import closing
@@ -47,6 +48,7 @@ from palmgrade.services.console_service import ConsoleService
 from palmgrade.services.ekspor_grading import EksporGrading
 from palmgrade.services.grading_kartu import GradingKartu
 from palmgrade.services.setelan_kartu_konsol import KUNCI_SETELAN_KARTU, SetelanKartuKonsol
+from palmgrade.workers.ftp_ekspor import FtpEkspor
 
 SANDI = "rahasia-rsp-1"
 
@@ -310,16 +312,67 @@ def test_a_new_number_format_applies_from_the_next_tap_2_and_keeps_the_day_count
     assert gk.ekspor.berkas(gk.console.today()).name.startswith("grading_AG01_")
 
 
-def test_a_format_and_device_code_are_checked_together(gk):
+def test_a_format_is_checked_with_the_longest_device_code(gk):
     with pytest.raises(InvalidInput) as e:
         asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}-{YYMMDD}"}, oleh="sup@x"))
     assert e.value.code == FORMAT_TANPA_URUT
-    # 4 + 1 + 8 + 1 + 18 = 32 fits with AG01; an 8-letter code pushes it past 32.
-    asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNNNNNN}"}, oleh="sup@x"))
+    # 4 + 1 + 8 + 1 + 18 = 32 fits with AG01, but a later 8-letter code (screen or .env) would
+    # push it past 32: refused now, not at some tap 2 (review 2026-12-04).
     with pytest.raises(InvalidInput) as e:
-        asyncio.run(gk.simpan_setelan({"device_code": "ABCDEFGH"}, oleh="sup@x"))
+        asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNNNNNN}"}, oleh="sup@x"))
     assert e.value.code == FORMAT_TERLALU_PANJANG
-    assert gk.setelan.awalan_grading == "AG01"
+    asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}-{YYYYMMDD}-{NNNNNNNNNNNNNN}"}, oleh="sup@x"))
+    asyncio.run(gk.simpan_setelan({"device_code": "ABCDEFGH"}, oleh="sup@x"))
+    assert gk.setelan.awalan_grading == "ABCDEFGH"
+
+
+def test_an_ftp_port_another_program_holds_is_saved_but_not_applied(gk, monkeypatch):
+    """Review 2026-12-04: `mulai` answers False on a taken port; the save said applied."""
+    pemegang = socket.socket()
+    pemegang.bind(("127.0.0.1", 0))
+    pemegang.listen()
+    port = pemegang.getsockname()[1]
+    monkeypatch.setattr("palmgrade.services.grading_kartu.rakit_ftp_ekspor",
+                        lambda s, folder: FtpEkspor(folder, s, host="127.0.0.1"))
+    try:
+        hasil = asyncio.run(gk.simpan_setelan({"ftp_port": port}, oleh="sup@x"))
+    finally:
+        pemegang.close()
+        asyncio.run(gk.matikan_ftp())
+    assert hasil["ftp_port"] == port and hasil["applied"] is False
+
+
+def test_the_reader_cannot_be_switched_off_while_a_trip_is_on_a_line(gk):
+    asyncio.run(gk.tap("SPB-1"))
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({"reader": "off"}, oleh="sup@x"))
+    assert e.value.code == NFC_TRIP_TERBUKA
+    assert gk.setelan.aktif
+
+
+def test_a_form_sending_every_field_saves_even_when_dot_env_breaks_the_screen_rules(gk):
+    """Review 2026-12-04: the hub sends the whole form, so an `.env` FTP_USER or FTP_PORT the
+    screen would refuse blocked every save. A field equal to the value in force is not checked."""
+    gk._konsol._env = replace(gk._konsol._env, ftp_user="r s p", ftp_port=21)
+    gk._konsol._simpanan = None
+    form = {"reader": "dummy", "device_code": "AG02", "ftp_enabled": True, "ftp_user": "r s p",
+            "ftp_port": "21", "ftp_password": "", "grading_no_format": "{ALAT}-{YYMMDD}-{NNN}"}
+    hasil = asyncio.run(gk.simpan_setelan(form, oleh="sup@x"))
+    assert hasil["device_code"] == "AG02"
+    assert hasil["source"]["ftp_user"] == "env" and hasil["source"]["ftp_port"] == "env"
+    # A changed value is still checked.
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({**form, "ftp_port": "22"}, oleh="sup@x"))
+    assert e.value.code == FTP_PORT_TIDAK_SAH
+
+
+def test_an_ftp_port_inside_the_passive_range_is_refused(gk):
+    awal, akhir = gk.setelan.ftp_pasif
+    for port in (awal, akhir):
+        with pytest.raises(InvalidInput) as e:
+            asyncio.run(gk.simpan_setelan({"ftp_port": port}, oleh="sup@x"))
+        assert e.value.code == FTP_PORT_TIDAK_SAH
+    assert gk.setelan.ftp_port == 2121
 
 
 def test_habis_then_format_change_accepted_then_tap_closes_the_trip_with_a_fresh_number(gk, monkeypatch):
@@ -333,10 +386,18 @@ def test_habis_then_format_change_accepted_then_tap_closes_the_trip_with_a_fresh
         gk.store._db.execute("INSERT INTO nfc_nomor_terbit (grading_no, issued_at) VALUES (?, 0)",
                              (f"AG01-{hari[2:4]}{hari[5:7]}{hari[8:10]}-001",))
     gk._jam = lambda: 2_000.0
+    isi = []
+
+    async def isi_line_otomatis():
+        isi.append(1)
+
+    monkeypatch.setattr(gk.console, "isi_line_otomatis", isi_line_otomatis)
     with pytest.raises(InvalidInput) as e:
         asyncio.run(gk.tap("SPB-1"))
     assert e.value.code == NOMOR_GRADING_HABIS
     assert not any(r["truck_id"] for r in gk.store.assignments().values())
+    # The lines are free even though nothing closed: a queued truck goes on, as after a Lepas.
+    assert isi == [1]
     asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}/{YYYYMMDD}/{NNNN}"}, oleh="sup@x"))
     gk._jam = lambda: 3_000.0
     hasil = asyncio.run(gk.tap("SPB-1"))
