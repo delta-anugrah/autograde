@@ -62,6 +62,7 @@ GOLONGAN_TABEL_KONSOL: dict[str, str] = {
     # The last grading number per day: kept in both modes, because cards in the field still
     # carry the numbers drawn before the wipe and must never meet a second truck's.
     "nfc_urut": _DISIMPAN,
+    "nfc_nomor_terbit": _DISIMPAN,
     "trucks": _SEMUA,
     "suppliers": _SEMUA,
     "operators": _SEMUA,

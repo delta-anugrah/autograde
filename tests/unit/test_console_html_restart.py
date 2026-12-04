@@ -282,6 +282,8 @@ const tombolSambungUlang = () => "";
 const tombolLepas = () => "";
 const gayaRasioFeed = () => "";
 const htmlBarKelas = () => "";
+const modeDemo = false;
+const demoManual = () => false;
 """
 
 

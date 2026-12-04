@@ -20,10 +20,20 @@ _INTERVAL_S = 300
 
 
 class EksporGradingWorker:
-    def __init__(self, ekspor: EksporGrading, hari_ini: Callable[[], str], *, interval_s: int = _INTERVAL_S) -> None:
+    def __init__(
+        self,
+        ekspor: EksporGrading,
+        hari_ini: Callable[[], str],
+        *,
+        interval_s: int = _INTERVAL_S,
+        aktif: Callable[[], bool] = lambda: True,
+    ) -> None:
         self._ekspor = ekspor
         self._hari_ini = hari_ini
         self._interval_s = interval_s
+        #: Started at every boot since the reader can be switched on from the Developer hub
+        #: (2026-12-03); does nothing while it is off.
+        self._aktif = aktif
 
     async def run_loop(self) -> None:
         logger.info("EksporGradingWorker started, rewriting the grading files every %ss", self._interval_s)
@@ -35,6 +45,8 @@ class EksporGradingWorker:
             await asyncio.sleep(self._interval_s)
 
     async def run_once(self) -> None:
+        if not self._aktif():
+            return
         hari = self._hari_ini()
         kemarin = (date.fromisoformat(hari) - timedelta(days=1)).isoformat()
         for work_date in (kemarin, hari):

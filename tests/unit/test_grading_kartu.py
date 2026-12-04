@@ -235,7 +235,7 @@ class FtpPalsu:
 def test_status_ftp_di_tab_kartu(rakit, aktif, sandi, ftp, status):
     """A stopped FTP shows on the tab, not only in the log (coding standard L7)."""
     gk, _, _ = rakit()
-    gk.setelan = replace(gk.setelan, ftp_aktif=aktif, ftp_password=sandi)
+    gk._tetap = replace(gk.setelan, ftp_aktif=aktif, ftp_password=sandi)
     gk.ftp = ftp
     assert gk.ringkasan()["ftp"] == status
 

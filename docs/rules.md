@@ -516,7 +516,7 @@ end of this file.
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
     **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
-    cuma muncul selama `NFC_READER` hidup, aturan 41): **Rekap** = Rekap + Riwayat
+    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
@@ -776,8 +776,8 @@ end of this file.
     `license.db*` (penjaga jam lisensi: menghapusnya membuat jam bisa dimundurkan) dan
     kunci `sync_state` berawalan `setelan_` (setelan grading yang diam-diam kembali ke
     `.env` menggeser angka yang dibayar), serta tabel `nfc_urut` (urutan nomor grading kartu
-    NFC, golongan `disimpan`: nomor yang sudah tertulis di kartu tidak boleh keluar lagi,
-    aturan 41; `nfc_gradings` dan `nfc_assignments` ikut terhapus di kedua mode). Mode
+    NFC) dan `nfc_nomor_terbit` (setiap nomor grading yang pernah terbit) (golongan `disimpan`:
+    nomor yang sudah tertulis di kartu tidak boleh keluar lagi, aturan 41; `nfc_gradings` dan `nfc_assignments` ikut terhapus di kedua mode). Mode
     transaksi juga menyisakan truk, supplier, akun, sesi, dan kursor tarik AutoERP. Tabel console.db digolongkan di
     `GOLONGAN_TABEL_KONSOL`; tabel baru membuat `test_semua_tabel_konsol_digolongkan` merah.
     **Hambatan (409)**: line mati, truk terpasang, antrean lama line yang gagal dipindah ke
@@ -1525,7 +1525,8 @@ end of this file.
 41. **Grading by NFC card: two taps on the truck's card, a daily SQLite file for the client over FTP** (2026-12-02,
     client trial; open questions in `sawit/docs/PERTANYAAN-TERBUKA.md` §4, K1 to K14). AutoGrade stands where
     the client's Gradis handheld stood at the loading ramp and must look like one to their systems.
-    **Off by default** (`NFC_READER=off`): no tab, no worker, no FTP, a tap answers `nfc_mati`. An unknown
+    **Off by default** (`NFC_READER=off`): no tab, the export worker idles, no FTP, a tap answers `nfc_mati`,
+    unless support switches the reader or FTP on from the Developer hub (below). An unknown
     value reads as off with one WARNING at start. `NFC_READER=dummy` keeps each card's content in
     `state/kartu_dummy.json`, so the whole flow runs without a reader; a real reader (`pcsc`) waits for the
     client's card spec (K1).
@@ -1596,8 +1597,82 @@ end of this file.
     holds the lines), and what each dummy card holds; polled every 3 s while open; a failed poll dims the
     tables and shows why. Routes `GET /api/console/nfc/gradings`, `POST /api/console/nfc/tap` and the dummy
     `POST /api/console/nfc/dummy-cards/clear` (`routes/console_kartu.py`). Danger Zone
-    empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut`. Rolling back to an image below schema 6 is harmless: the old image
-    leaves the three `nfc_*` tables untouched and unused, and never shows the tab.
+    empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut` and `nfc_nomor_terbit`. Rolling back to an image below schema 6 is harmless: the old image
+    leaves the four `nfc_*` tables untouched and unused, and never shows the tab. Rolling back from schema 7 to 6
+    leaves `nfc_nomor_terbit` and `nfc_gradings.device` unused; on the next upgrade the boot backfill copies the
+    numbers of trips closed meanwhile into `nfc_nomor_terbit`.
+    **Settings from the screen** (2026-12-03, rule 42): the reader, the device code (`GRADING_NO_PREFIX`), the
+    grading number format and the FTP account, port and switch may be set in the Developer hub; a value saved
+    there beats `.env` (key `setelan_kartu_nfc` in `sync_state`, which the Danger Zone keeps); only the fields
+    support changed are stored, so a field never saved keeps following `.env` and an old `.env` keeps working (C1). FTP passive ports, `FTP_BIND` and
+    `FTP_MASQUERADE_ADDRESS` stay `.env` only. A change to the reader or FTP applies at once (the FTP server
+    restarts); a change to the device code or the format, or switching the reader off, is refused `nfc_trip_terbuka`
+    (409) while an open trip's SPB truck is still on a line (`nfc_terbuka_di_line`), so a trip being sorted never
+    changes shape and no line is left held with no tap 2 to free it. The hub sends the whole form; a field equal to
+    the value in force is not a change and is not checked, so an `.env` value the screen rules refuse (an
+    `FTP_USER` with a space, `FTP_PORT` 21) never blocks saving another field. An FTP port inside the passive range
+    (`FTP_PASSIVE_PORTS`) is refused `ftp_port_tidak_sah`. An open trip
+    on no line (tap 2 released the lines, then `nomor_grading_habis` rolled the close back) does not block it:
+    that change is what lets the next tap of its card close it. A new device code applies to trips closed from then on:
+    each trip keeps the code of its tap 2 (`nfc_gradings.device`; a trip closed before schema 7 gets the code in
+    force at the next console start, `nfc_isi_alat`, before any change can rename its file), and each daily file holds one code
+    (`grading_<code>_<YYYYMMDD>.sqlite`), so a file RSP already pulled is never renamed or rewritten and a day
+    with a code change has two files. The orphan sweep removes files of every code. **Pakai bawaan PC**
+    (`POST /api/console/dev/nfc-settings/use-env`, body `{field}`) forgets one screen value so `.env` is in force
+    again, with the same checks, apply and audit as a save. A save whose FTP server fails to start (an exception,
+    or a port another program holds) is still
+    stored: the answer says `applied: false`, the tab shows FTP `down`, the log says why (never a bare 500).
+    **Grading number format** (`domain/format_grading.py`, client K4): a template of literal characters (upper-case
+    letters only, so `ag-` and `AG-` never become two numbers, digits, `-`, `_`, `/`) and the tokens `{ALAT}` (device code), `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{YYMMDD}`,
+    `{YYYYMMDD}` and `{N...}` (the counter, as many digits as `N`s). It must carry the full date (year, month
+    and day) and a counter, and its number is at most 32 characters with an 8-character device code (the longest
+    the screen or `GRADING_NO_PREFIX` allow, whatever code is in force) and the counter at its declared width or 4
+    digits, whichever is wider (the counter is never cut, so `{N}` still grows); each refusal has its
+    own code (`format_tanpa_tanggal`, `format_tanpa_urut`, `format_terlalu_panjang`, `format_karakter_tidak_sah`,
+    `format_token_asing`). Default `{ALAT}-{YYMMDD}-{NNN}` = the old `AG01-YYMMDD-NNN`. The format never touches
+    `nfc_urut`, and the daily file name keeps the device code whatever the format. **A number is never issued
+    twice**: two formats can render the same string on different days (`{YYMMDD}` on 2026-12-27 and
+    `{DD}{MM}{YY}` on 2027-12-26), so every number issued is kept in `nfc_nomor_terbit` (schema 7, filled from
+    the closed trips on upgrade, emptied by no Danger Zone mode) and tap 2 moves the counter past any number found
+    there, in the same transaction. No free number within 1,000 tries answers `nomor_grading_habis` (409) and
+    closes nothing (the lines are already released, the trip stays open on none, and `isi_line_otomatis` still
+    runs so a queued ticket truck goes on); support changes the format
+    and the next tap of that card closes the trip with a number in the new format.
+
+42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
+    (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy and
+    the NFC card + FTP form (rule 41). Each field says where its value comes from (`.env` or the screen). The FTP
+    password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
+    password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
+    (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
+    domain code. `GET /api/console/dev/nfc-settings/preview?format=&device=` renders a sample number for the live
+    preview. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
+    `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
+    simulation stops and the screen shows the server. Writes on a demo console stay refused `mode_demo` (403)
+    except, for a signed-in account, `POST /api/console/nfc/tap`, `POST /api/console/nfc/dummy-cards/clear` and
+    `/api/console/dev/demo/*` (`tolak_tulis_saat_demo`). In demo the reader is always the dummy, and the line
+    client is a stand-in (`integrations/notifications/line_client_demo.py`) that accepts an SPB truck without a
+    line container and refuses any other truck `line_tidak_menjawab`; it raises if built off demo, and
+    `rakit_line_client` builds it only when `DEMO_MODE` is on. Buttons: Timbangan 1 (empties the dummy card),
+    Tap kartu, Timbangan 2 (reads the number back), **Kirim 10 janjang** on each line card
+    (`POST /api/console/dev/demo/lines/{line_code}/send-bunches`: 10 events 1.5 s apart through the real ingest,
+    mixed Ripe, Unripe, JK and TP, `capture_type` `demo`; one send per line, a second answers
+    `demo_janjang_berjalan` 409; `.../cancel` stops it, after the bunch already in its ingest thread lands (a
+    cancel cannot stop a thread, so it is awaited); the ingest runs in a thread, never on the event loop; refused
+    `demo_reset_berjalan` while a reset runs and `demo_batas_tercapai` after 100 sends since the last reset,
+    counted in memory) and
+    **Reset demo** (`POST /api/console/dev/demo/reset`, asks first). Reset is scoped, not the Danger Zone: it
+    removes demo bunches and SPB-truck bunches, every NFC trip, releases SPB trucks from the lines and empties
+    the dummy cards, and keeps the seeded history and `nfc_urut`. It first refuses new sends, cancels and awaits
+    every running one down to its ingest thread, then
+    runs under the card lock and the assignment lock (the order tap 1 takes them), so it never interleaves with
+    a tap; it and `hapus_transaksi_demo` raise off `DEMO_MODE`. The console shutdown awaits the sends too
+    (`batal_semua`). `workers/demo_reset_worker.py` runs the same
+    reset once at the start of every new working day, demo only; the day of the last reset is kept in
+    `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. The demo faces the
+    internet, so its dummy card file keeps at most 200 cards, the oldest dropped (`rakit_kartu_dummy`,
+    `KARTU_DEMO_MAKS`; a factory console keeps every card). Two visitors in Demo manual at once share one
+    server state (the same lines, cards and trips).
 
 ---
 

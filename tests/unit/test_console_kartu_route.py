@@ -87,8 +87,9 @@ def test_belum_masuk_ditolak():
 def test_router_dan_worker_dipasang_di_console_main():
     teks = (SRC / "console_main.py").read_text()
     assert "app.include_router(kartu_router)" in teks
-    assert "EksporGradingWorker(ekspor, service.today)" in teks
-    assert "ftp.berhenti()" in teks
+    assert "EksporGradingWorker(get_ekspor_grading(), service.today, aktif=" in teks
+    assert "await kartu.terapkan_ftp()" in teks
+    assert "await kartu.matikan_ftp()" in teks
 
 
 class FakeKartuBaru(FakeKartu):

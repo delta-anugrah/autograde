@@ -22,7 +22,8 @@ import sqlite3
 #: 5 = `arrivals.cancelled_at` + `arrivals.cancelled_by` + `arrivals.cancelled_by_name`
 #:     (Batal datang kept as history; the name joined the same step before 5 shipped).
 #: 6 = `nfc_gradings` + `nfc_assignments` + `nfc_urut` and their indexes (grading by NFC card).
-VERSI_SKEMA = 6
+#: 7 = `nfc_nomor_terbit` (every grading number issued) + `nfc_gradings.device`.
+VERSI_SKEMA = 7
 
 _CREATE_SQL = """
 CREATE TABLE IF NOT EXISTS inspections (
@@ -243,7 +244,8 @@ CREATE TABLE IF NOT EXISTS nfc_gradings (
     started_at      REAL NOT NULL,
     finished_at     REAL,
     grading_no      TEXT,
-    card_written_at REAL
+    card_written_at REAL,
+    device          TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_nfc_gradings_hari ON nfc_gradings (work_date);
 CREATE INDEX IF NOT EXISTS idx_nfc_gradings_spb ON nfc_gradings (spb_no);
@@ -266,6 +268,13 @@ CREATE INDEX IF NOT EXISTS idx_nfc_assignments_grading ON nfc_assignments (gradi
 CREATE TABLE IF NOT EXISTS nfc_urut (
     work_date TEXT PRIMARY KEY,
     urut      INTEGER NOT NULL
+);
+-- Every grading number ever issued, never emptied either (review 2026-12-03): two formats can
+-- render the same string on different days, and a wipe of `nfc_gradings` must not free a
+-- number a card in the field still carries. Tap 2 skips any number found here.
+CREATE TABLE IF NOT EXISTS nfc_nomor_terbit (
+    grading_no TEXT PRIMARY KEY,
+    issued_at  REAL NOT NULL
 );
 """
 
@@ -302,6 +311,9 @@ CREATE INDEX IF NOT EXISTS idx_weighings_truck ON weighings (truck_id, received_
 INSERT OR IGNORE INTO visit_assignments (assignment_id, weighing_id, line_code, linked_at)
     SELECT assignment_id, id, NULL, received_at FROM weighings
     WHERE assignment_id IS NOT NULL AND assignment_id != '';
+-- Numbers issued before `nfc_nomor_terbit` existed (schema 6). Safe to repeat on every boot.
+INSERT OR IGNORE INTO nfc_nomor_terbit (grading_no, issued_at)
+    SELECT grading_no, COALESCE(finished_at, 0) FROM nfc_gradings WHERE grading_no IS NOT NULL;
 """
 
 # Columns renamed to English after the schema had already been created on
@@ -386,6 +398,9 @@ def _migrate(db: sqlite3.Connection) -> None:
         ("arrivals", "cancelled_by"),
         # The operator's display name when the button was pressed. NULL = show the email.
         ("arrivals", "cancelled_by_name"),
+        # The device code in force at tap 2 (2026-12-04): a later code change never rewrites a
+        # closed trip. NULL = closed before the column existed; the export reads the code now.
+        ("nfc_gradings", "device"),
         # Konsol pabrik yang sudah jalan punya tabel `inspections` tanpa kolom ini;
         # `CREATE TABLE IF NOT EXISTS` di atas tidak akan menambahkannya. Baris lama
         # tetap NULL, sengaja: kelas aslinya memang tidak pernah direkam, dan

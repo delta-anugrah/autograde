@@ -1,0 +1,82 @@
+"""The Developer hub on the real screen (2026-12-03, rule 42).
+
+A console of its own (the settings saved here must not leak into the session console): support
+opens Setelan > Mode Developer, sees the Produksi section and no Demo section (not a demo
+console), switches the card reader to dummy and changes the FTP port from the screen. The save
+applies at once (the Kartu NFC tab appears), each changed field says it comes from the console,
+and a refused device code is worded, never saved.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+from harness import KonsolUji
+from langkah import SUPPORT, buka_setelan, kamus, masuk
+from playwright.sync_api import expect
+
+
+class TestHubDeveloper:
+    @pytest.fixture(scope="class")
+    def konsol(self, tmp_path_factory: pytest.TempPathFactory, lines: dict[str, Any]) -> Iterator[KonsolUji]:
+        k = KonsolUji(
+            tmp_path_factory.mktemp("konsol-hub"),
+            port_line=(lines["line-1"].port, lines["line-2"].port, lines["port-line-3"]),
+        )
+        k.seed(hari=1)
+        k.mulai()
+        try:
+            yield k
+        finally:
+            k.berhenti()
+
+    def test_support_changes_the_card_reader_and_ftp_from_the_screen(self, halaman, browser_name):
+        # One console for both browsers: each saves its own port, so the test runs twice.
+        nomor_port = "2299" if browser_name == "chromium" else "2298"
+        masuk(halaman, SUPPORT)
+        buka_setelan(halaman, "dev")
+        expect(halaman.locator("#setform-demo")).to_be_hidden()
+        expect(halaman.locator("#setform-utama .hub-judul")).to_have_text(kamus(halaman, "hubProduksi"))
+        expect(halaman.locator("#set-dev")).to_be_attached()
+        expect(halaman.locator("#set-ftp-sandi-status")).to_have_text(kamus(halaman, "ftpSandiKosong"))
+        port = halaman.locator('#setform-kartu [data-sumber="ftp_port"]')
+
+        # Wait for the form to be filled from the server, or the load overwrites what is typed.
+        expect(halaman.locator("#set-nfc-format")).to_have_value("{ALAT}-{YYMMDD}-{NNN}")
+        # Opening the tab may load the form twice; the second load must not overwrite what is typed.
+        halaman.wait_for_load_state("networkidle")
+        # A refused value: worded from its code, nothing saved.
+        halaman.fill("#set-nfc-alat", "AG-01")
+        expect(halaman.locator("#set-nfc-contoh")).to_have_text(kamus(halaman, "err_alat_tidak_sah"))
+        halaman.click("#set-nfc-simpan")
+        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "err_alat_tidak_sah"))
+
+        halaman.fill("#set-nfc-alat", "AG02")
+        # The number format: a live preview from the server, worded from its code when refused.
+        halaman.fill("#set-nfc-format", "{ALAT}-{YYMMDD}")
+        expect(halaman.locator("#set-nfc-contoh")).to_have_text(kamus(halaman, "err_format_tanpa_urut"))
+        halaman.fill("#set-nfc-format", "{ALAT}/{YYYYMMDD}/{NNNN}")
+        expect(halaman.locator("#set-nfc-contoh")).to_contain_text("AG02/")
+        expect(halaman.locator("#set-nfc-contoh")).to_contain_text("/0001")
+        halaman.fill("#set-nfc-format", "{ALAT}-{YYMMDD}-{NNN}")
+        halaman.click("#set-nfc-pembaca .pilih-tombol")
+        halaman.click('#set-nfc-pembaca [role="option"][data-nilai="dummy"]')
+        halaman.fill("#set-ftp-port", nomor_port)
+        halaman.click("#set-nfc-simpan")
+        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "nfcTersimpan"))
+        # The source line also carries the "back to the PC's value" button for a saved field.
+        expect(port).to_contain_text(kamus(halaman, "setelanDariKonsol"))
+        expect(port.locator("button")).to_be_visible()
+        # Never changed: still the PC's installation.
+        expect(halaman.locator('#setform-kartu [data-sumber="ftp_user"]')).to_have_text(kamus(halaman, "setelanDariEnv"))
+        expect(halaman.locator("#set-ftp-port")).to_have_value(nomor_port)
+        # Applied at once: the Kartu NFC tab shows without a restart or a new sign-in.
+        expect(halaman.locator('#tabs [data-tab="kartu"]')).to_be_visible()
+
+        # A reload reads the saved values back from the server.
+        halaman.reload()
+        buka_setelan(halaman, "dev")
+        expect(halaman.locator("#set-nfc-alat")).to_have_value("AG02")
+        expect(halaman.locator("#set-nfc-pembaca")).to_have_attribute("data-nilai", "dummy")

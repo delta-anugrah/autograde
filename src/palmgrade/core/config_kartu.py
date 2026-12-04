@@ -11,6 +11,8 @@ import os
 import re
 from dataclasses import dataclass, field
 
+from ..domain.format_grading import FORMAT_BAWAAN
+
 #: `NFC_READER` values. `off` (default) hides the Kartu NFC tab. `dummy` keeps each card's
 #: content in a file on this PC, so the whole flow runs without a reader. A real USB reader
 #: (`pcsc`) comes once the client sends the card spec (sawit PERTANYAAN-TERBUKA K1).
@@ -71,6 +73,8 @@ class SetelanKartu:
     #: PC set the mill-LAN IP, so the plain-text password is not offered on the internet card
     #: or ZeroTier too. A wrong address fails the bind and shows as stopped on the tab.
     ftp_alamat_dengar: str = FTP_DENGAR_BAWAAN
+    #: The grading number template; only the Developer hub changes it (no env var).
+    format_grading: str = FORMAT_BAWAAN
 
     @property
     def pembaca(self) -> str:

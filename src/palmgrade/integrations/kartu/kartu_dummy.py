@@ -17,15 +17,23 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ...core.config import demo_mode_dari_env
+
 
 class KartuGagalDitulis(Exception):
     """The card did not take the grading number (pulled away, unreadable, disk full)."""
 
 
+#: The demo faces the internet: at most this many cards, the oldest dropped (review 2026-12-04).
+KARTU_DEMO_MAKS = 200
+
+
 class KartuDummy:
-    def __init__(self, berkas: Path) -> None:
+    def __init__(self, berkas: Path, *, maks: int | None = None) -> None:
         self._berkas = berkas
         self._kunci = threading.Lock()
+        #: None = no cap (a factory console keeps every card it saw, as before).
+        self.maks = maks
 
     def _baca(self) -> dict[str, dict[str, Any]]:
         try:
@@ -35,6 +43,9 @@ class KartuDummy:
         return isi if isinstance(isi, dict) else {}
 
     def _simpan(self, isi: dict[str, dict[str, Any]]) -> None:
+        if self.maks is not None and len(isi) > self.maks:
+            terbaru = sorted(isi, key=lambda spb: _terakhir(isi[spb]), reverse=True)[: self.maks]
+            isi = {spb: isi[spb] for spb in terbaru}
         self._berkas.parent.mkdir(parents=True, exist_ok=True)
         sementara = self._berkas.with_suffix(".tmp")
         sementara.write_text(json.dumps(isi, indent=1, sort_keys=True), encoding="utf-8")
@@ -59,6 +70,11 @@ class KartuDummy:
             isi[spb_no] = {"grading_no": None, "ditulis_at": None, "dilihat_at": time.time()}
             self._simpan(isi)
 
+    def kosongkan_semua(self) -> None:
+        """Reset demo: every dummy card forgotten."""
+        with self._kunci:
+            self._simpan({})
+
     def tulis_grading(self, spb_no: str, grading_no: str) -> None:
         with self._kunci:
             try:
@@ -73,5 +89,13 @@ class KartuDummy:
         with self._kunci:
             isi = self._baca()
         baris = [{"spb_no": spb, "grading_no": v.get("grading_no")} for spb, v in isi.items()]
-        urut = {spb: max(v.get("ditulis_at") or 0, v.get("dilihat_at") or 0) for spb, v in isi.items()}
-        return sorted(baris, key=lambda b: urut[b["spb_no"]], reverse=True)
+        return sorted(baris, key=lambda b: _terakhir(isi[b["spb_no"]]), reverse=True)
+
+
+def _terakhir(kartu: dict[str, Any]) -> float:
+    return max(kartu.get("ditulis_at") or 0, kartu.get("dilihat_at") or 0)
+
+
+def rakit_kartu_dummy(berkas: Path) -> KartuDummy:
+    """Capped on the demo console only (`KARTU_DEMO_MAKS`); a factory console is unchanged."""
+    return KartuDummy(berkas, maks=KARTU_DEMO_MAKS if demo_mode_dari_env() else None)

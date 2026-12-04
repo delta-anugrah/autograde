@@ -110,7 +110,8 @@ with an app assembled in the test, never `create_console_app()` (it opens the de
 38. Update now: the console never touches Docker, it only writes a marker in `UPDATE_DIR` for the host watcher; it releases every assigned truck first (a line that does not answer stops the install), and a full-screen curtain holds the screen until the reload.
 39. Live scale: the console reads the weighbridge weight from a PLC word register on its own port and shows it; only a scan may save it as a ticket weight, and only when fit (stable, or the same kg for 2 s, at least 1,000 kg); a cut, stale or faulted reading shows a dash. Support can switch on a dummy scale (30,000 / 10,000 kg, still sent to AutoERP, orange band on every tab).
 40. Training photos: every `clean/` photo plus a JSON manifest goes to the nexio inbox bucket through its own outbox (`training_outbox.db`), photo before manifest, never sent twice; off while `TRAINING_INBOX_BUCKET` is empty; seen on the Status tab, not Last Sync.
-41. Grading by NFC card (client trial, off by default, `NFC_READER`): one row per trip, the grading number on the card decides the trip (an SPB may return); tap 1 puts `SPB-<number>` on the lines, tap 2 (not within 5 s) releases them and writes the grading number to the card; a grading belongs to the working day of tap 2; counts stay live; one SQLite file per working day for the client, served read-only over FTP; never reaches AutoERP.
+41. Grading by NFC card (client trial, off by default, `NFC_READER`): one row per trip, the grading number on the card decides the trip (an SPB may return); tap 1 puts `SPB-<number>` on the lines, tap 2 (not within 5 s) releases them and writes the grading number to the card; a grading belongs to the working day of tap 2; counts stay live; one SQLite file per working day for the client, served read-only over FTP; never reaches AutoERP. Reader, device code, number format (`{ALAT}`, date tokens, `{N...}`) and FTP may be set from the screen, which beats `.env`.
+42. Developer hub (Support only): Produksi (Mode dev, Timbangan dummy, NFC + FTP, each field shows its source, FTP password write-only, every change logged) and Demo (404 off `DEMO_MODE`); Demo manual is a per-browser switch that shows the server, with a stand-in line client, Kirim 10 janjang, card buttons and a scoped Reset demo (also nightly); two visitors share one state.
 
 Conventions (full text in `docs/rules.md` § Conventions): process env vars beat `.env`
 (`override=False`); three image sources (`CAMERA_TYPE` = `hikrobot` / `opencv` / `photo`,
@@ -170,7 +171,7 @@ never a "Co-Authored-By: Claude" or other AI mention.
 | Swapping or evaluating a detection model | skill `model-swap-eval`, `docs/runbooks/2026-09-24-model-deteksi-per-line.md` |
 | Image source per line (video/photo) | `docs/runbooks/2026-09-21-sumber-kamera-per-line.md` |
 | From-zero factory setup (NVIDIA, MVS, camera IP) | `docs/SETUP.md`; PC capacity: skill `spek-pc-pabrik` |
-| Demo console on the droplet, `DEMO_MODE` (live simulation, never at a factory), its automatic upgrade after every tag (`demo-deploy.yml`) | `deploy/demo/`, `docs/runbooks/2026-09-28-konsol-demo-droplet.md` |
+| Demo console on the droplet, `DEMO_MODE` (live simulation, never at a factory; Demo manual, rule 42), its automatic upgrade after every tag (`demo-deploy.yml`) | `deploy/demo/`, `docs/runbooks/2026-09-28-konsol-demo-droplet.md` |
 | Installing a factory PC, cutting a tag, deploying | skills `install-factory-pc`, `tag-release`, `deploy-production` in the `sawit` workspace |
 | Being new here | `docs/MANUAL.md`, skill `panduan-autograde` |
 | Reviewing a branch before a PR | `docs/REVIEW-CHECKLIST.md` (agent `rule-reviewer`) |

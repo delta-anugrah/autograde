@@ -112,11 +112,15 @@ def test_login_memuat_ulang_tab_dev_yang_sudah_terbuka():
     )
     # Rumusnya harus SAMA dengan pemulihan tab di init, bukan varian sendiri.
     rumus = (
-        'if (MUAT_TAB[tab] && document.querySelector(`button[data-tab="${tab}"]`)) '
+        'MUAT_TAB[tab] && document.querySelector(`button[data-tab="${tab}"]`)) '
         "await bukaTabDev(tab);"
     )
     assert rumus in kirim_sandi
     assert HTML.count(rumus) >= 2, "init dan kirimSandi harus memakai rumus yang sama"
+    # 2026-12-04: a tab clicked while the login loads run was loaded by that click; loading it
+    # again overwrote what support had typed into Setelan (flaky browser tests).
+    assert "if (tab === tabSaatMasuk && " + rumus in kirim_sandi
+    assert kirim_sandi.index("const tabSaatMasuk = tab;") < kirim_sandi.index("await muatTrucks();")
     # `$` di berkas ini adalah getElementById; diberi selector CSS ia selalu null,
     # jadi bentuk lama ini adalah kondisi yang diam-diam tidak pernah benar.
     assert '$(`button[data-tab=' not in HTML, (

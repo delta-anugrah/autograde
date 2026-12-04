@@ -18,6 +18,54 @@ Next:           ...
 
 ---
 
+## 2026-12-03 · console · Developer hub, grading number format, Demo manual (branch feat/developer-hub-demo-manual, no PR yet)
+Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is one hub: Produksi (Mode dev,
+                Timbangan dummy, Kartu NFC + FTP from the screen, value source shown per field, FTP password
+                write-only, every save logged) and Demo (DEMO_MODE only, 404 elsewhere). Grading number
+                format template (`domain/format_grading.py`, tokens {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD}
+                {YYYYMMDD} {N...}, full date + counter required, max 32 chars, live preview; default keeps
+                AG01-YYMMDD-NNN; refused while an open trip's truck is still on a line). Demo manual: per-browser switch stops the
+                simulation; stand-in line client (demo only, SPB trucks only); Kirim 10 janjang per line
+                through the real ingest; Timbangan 1 / Tap kartu / Timbangan 2; scoped Reset demo plus a
+                daily automatic reset (`workers/demo_reset_worker.py`). Signed-in accounts only; anonymous
+                writes stay 403 `mode_demo`. Review fixes (2026-12-04): every issued grading number kept in
+                `nfc_nomor_terbit` (schema 7, never wiped) and skipped at tap 2, so two formats can never
+                issue the same number and an IntegrityError never becomes a 500 (`nomor_grading_habis` 409);
+                length checked with a counter of at least 4 digits; a new device code applies to new trips
+                only (`nfc_gradings.device`, one file per code and day, old files never renamed); orphan
+                sweep covers every code; a failed FTP start after a save answers `applied: false`; per-field
+                Pakai bawaan PC (`/dev/nfc-settings/use-env`). Two screen races fixed: the format preview
+                timer after sign-out, and a login reloading a tab the user opened meanwhile (it overwrote
+                typed Setelan values; it made existing browser tests flaky). Second review (2026-12-04): a
+                trip left open on no line after `nomor_grading_habis` no longer blocks the format change that
+                unsticks its card; pre-schema-7 closed trips get the code in force at start; Reset demo
+                awaits the sends and runs under the card + assignment locks, raises off DEMO_MODE (also
+                `hapus_transaksi_demo`); shutdown awaits the sends; the daily reset day is kept in
+                `sync_state`; store reads and `ganti_awalan` moved off the event loop. Branch review
+                (2026-12-04): an FTP port another program holds answers `applied: false`; the reader cannot be
+                switched off while a trip is on a line; the format length is checked with an 8-character
+                device code; format literals upper case only; a form field equal to the value in force is not
+                checked (a bad `.env` FTP_USER/FTP_PORT no longer blocks every save); an FTP port inside the
+                passive range is refused; `nomor_grading_habis` still runs `isi_line_otomatis`; a demo send
+                cancel awaits its ingest thread, sends are refused during a reset and capped at 100 between
+                resets; demo dummy cards capped at 200. Docs audit (2026-12-05): the manual PDF contents
+                test normalises pypdf's "9 . Peta" before searching (pre-existing on staging too).
+                Docs: rules, CLAUDE.md, overview (schema 7, `nfc_nomor_terbit`, DemoResetWorker),
+                backend-overview (DEMO_MODE exception, env rows: screen beats `.env`, new 400/409 codes),
+                commands, README, `.env.example`, MANUAL 2.34 + PDF, skills konsol-autograde and
+                panduan-autograde, runbook konsol-demo-droplet, deploy/demo/docker-compose.yml comment.
+Validated:      ruff check src/ tests/ scripts/smoke_image.py → All checks passed; unit/e2e/integration
+                6542 passed, 48 skipped (one timing test flaky under load, passes alone); browser chromium +
+                firefox 434 passed, 11 failed, all 11 in test_browser_gerbang/batal_datang during a run that
+                crossed midnight (gate code untouched here); those two files rerun: 54 passed.
+Not validated:  the droplet demo console (not deployed); two visitors in Demo manual at once (documented as
+                shared state).
+Decisions:      Reset demo is scoped (demo bunches, SPB trucks, NFC trips, dummy cards) instead of the
+                Danger Zone wipe: a full wipe would erase the seeded history nightly and refuses with no line
+                answering. FTP passive ports, bind and masquerade stay `.env` only. The number format has no
+                env var. FTP password is stored in plain text in console.db (as `.env` already is).
+Next:           open the PR to staging with the NFC branch, then deploy the demo and try Demo manual there.
+
 ## 2026-12-02 · console · Grading by NFC card + daily SQLite file over FTP, client trial (branch feat/nfc-spb-grading, no PR yet)
 Changed:        Rule 41, all off by default (`NFC_READER=off`). Tap 1 of a truck's card reads the SPB and
                 puts `SPB-<number>` on the lines through the auto-assignment step; tap 2 (not within 5 s)

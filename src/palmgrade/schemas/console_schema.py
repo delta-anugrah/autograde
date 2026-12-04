@@ -116,6 +116,26 @@ class NfcTapBody(_Body):
     spb: str | None = None
 
 
+class SetelanKartuBody(_Body):
+    """Kartu NFC and FTP settings (support, Developer hub 2026-12-03). A field left out is not
+    changed; an empty `ftp_password` keeps the stored one. Content rules and their codes:
+    `domain/setelan_kartu.py` (a port typed as text is read there, not refused here)."""
+
+    reader: str | None = None
+    device_code: str | None = None
+    ftp_enabled: bool | None = None
+    ftp_user: str | None = None
+    ftp_password: str | None = None
+    ftp_port: int | str | None = None
+    grading_no_format: str | None = None
+
+
+class SetelanKartuEnvBody(_Body):
+    """"Pakai nilai .env" for one field of the Kartu NFC form; the name is checked in the service."""
+
+    field: str
+
+
 class PasangBody(_Body):
     """Update now (batch 4.6). The version the screen showed, so a status file that moved
     on in between cannot make one press install a version nobody saw."""

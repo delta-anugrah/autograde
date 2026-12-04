@@ -36,7 +36,7 @@ def test_setelan_punya_saklar_dan_tombol_simpan_sendiri():
     assert '"/api/console/dev/scanner-qr"' in _fungsi("muatScanner")
     assert "await muatScanner();" in HTML
     # Its own Settings sub-tab and form, so it is hidden with the other parts.
-    assert 'scanner: "setform-scanner"' in HTML
+    assert 'scanner: ["setform-scanner"]' in HTML
 
 
 def test_simpan_scanner_lewat_denganSibuk_dan_toast():

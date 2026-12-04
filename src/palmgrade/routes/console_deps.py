@@ -21,14 +21,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from ..core.config import Settings, demo_mode_dari_env
-from ..core.config_kartu import PEMBACA_DUMMY
 from ..domain.operator_error import BELUM_MASUK, BUKAN_SUPPORT, INPUT_TIDAK_SAH, MODE_DEMO, OperatorError
 from ..domain.role import ROLE_SUPPORT, parse_allowed_roles
 from ..domain.visit_manifest import detail_url_for
 from ..integrations.erp.client import ErpClient
 from ..integrations.erp.outbox_store import ErpOutboxStore
-from ..integrations.kartu.kartu_dummy import KartuDummy
-from ..integrations.notifications.line_client import LineClient
+from ..integrations.kartu.kartu_dummy import rakit_kartu_dummy
+from ..integrations.notifications.line_client_demo import rakit_line_client
 from ..integrations.upload.r2_uploader import KIRIM_CONFIG, R2Uploader
 from ..integrations.upload.training_outbox_store import TrainingOutboxStore
 from ..license.manager import LicenseManager
@@ -38,6 +37,7 @@ from ..repositories.riwayat_repository import RiwayatStore
 from ..services.auth_service import AuthService
 from ..services.bahaya_service import BahayaService
 from ..services.console_service import ConsoleService
+from ..services.demo_manual import DemoManual
 from ..services.dev_service import DevService
 from ..services.ekspor_grading import EksporGrading
 from ..services.erp_queue import ErpQueue
@@ -51,6 +51,7 @@ from ..services.pembaruan_service import PembaruanService
 from ..services.riwayat_service import RiwayatService
 from ..services.scan_otomatis import ScanOtomatis
 from ..services.scan_service import ScanService
+from ..services.setelan_kartu_konsol import SetelanKartuKonsol
 from ..services.slip_grading import SlipGrading
 from ..services.status_sinkron import StatusSinkron
 from ..services.timbangan_live import TimbanganLive
@@ -113,7 +114,8 @@ def get_console_service() -> ConsoleService:
     service = ConsoleService(
         settings,
         store,
-        LineClient(settings),
+        # The demo console has no camera lines: a stand-in answers SPB assignments (Demo manual).
+        rakit_line_client(settings),
         erp_queue=queue,
         manifest_queue=manifest_worker,
         status_sinkron=status_sinkron,
@@ -363,24 +365,38 @@ def get_timbangan_live() -> TimbanganLive:
     return TimbanganLive(dipakai=False)
 
 @lru_cache
+def get_setelan_kartu() -> SetelanKartuKonsol:
+    """Kartu NFC and FTP settings: `.env` plus what support saved on the Developer hub."""
+    service = get_console_service()
+    return SetelanKartuKonsol(service.store, service.settings.kartu)
+
+
+@lru_cache
 def get_ekspor_grading() -> EksporGrading:
     """The daily grading files for RSP (client trial 2026-12-02). The folder is what the FTP
     server serves; nothing else of `state/` is reachable from it."""
     service = get_console_service()
     settings = service.settings
     return EksporGrading(
-        service.store, settings.state_dir / "ekspor_grading", awalan=settings.kartu.awalan_grading, zona=service.tz
+        service.store, settings.state_dir / "ekspor_grading",
+        awalan=get_setelan_kartu().efektif().awalan_grading, zona=service.tz,
     )
 
 
 @lru_cache
 def get_grading_kartu() -> GradingKartu:
     """Grading by NFC card. One instance on purpose: it holds the lock that serializes taps.
-    The card is the dummy file while `NFC_READER=dummy`; no reader at all while off."""
+    The dummy card file is used only while the reader in force is `dummy` (`GradingKartu.kartu`)."""
     service = get_console_service()
-    setelan = service.settings.kartu
-    kartu = KartuDummy(service.settings.state_dir / "kartu_dummy.json") if setelan.pembaca == PEMBACA_DUMMY else None
-    return GradingKartu(service, setelan, kartu, get_ekspor_grading())
+    kartu = rakit_kartu_dummy(service.settings.state_dir / "kartu_dummy.json")
+    return GradingKartu(service, get_setelan_kartu(), kartu, get_ekspor_grading())
+
+
+@lru_cache
+def get_demo_manual() -> DemoManual:
+    """Demo manual (DEMO_MODE only). One instance: it holds the per-line sends. Built on every
+    console like the others (hangatkan_singleton), but its routes answer 404 off the demo."""
+    return DemoManual(get_console_service(), get_grading_kartu())
 
 
 @lru_cache
@@ -425,8 +441,10 @@ def hangatkan_singleton() -> None:
     get_pembaruan_service()
     get_timbangan_live()
     get_scan_otomatis()
+    get_setelan_kartu()
     get_ekspor_grading()
     get_grading_kartu()
+    get_demo_manual()
 
 Service = Annotated[ConsoleService, Depends(get_console_service)]
 Auth = Annotated[AuthService, Depends(get_auth_service)]
@@ -441,6 +459,7 @@ Riwayat = Annotated[RiwayatService, Depends(get_riwayat_service)]
 Slip = Annotated[SlipGrading, Depends(get_slip_service)]
 Impor = Annotated[ImporGradingService, Depends(get_impor_grading_service)]
 Pembaruan = Annotated[PembaruanService, Depends(get_pembaruan_service)]
+DemoManualDep = Annotated[DemoManual, Depends(get_demo_manual)]
 DemoMode = Annotated[bool, Depends(get_demo_mode)]
 
 
@@ -448,16 +467,37 @@ DemoMode = Annotated[bool, Depends(get_demo_mode)]
 _TULIS_BOLEH_SAAT_DEMO = frozenset({
     "/api/console/login", "/api/console/logout", "/api/console/session/renew",
 })
+#: Demo manual (2026-12-03): the writes of the real card flow, open in demo mode to a request
+#: that carries a session. The route's own role guard then checks that session; an anonymous
+#: request is refused here, `mode_demo`, as before.
+_TULIS_DEMO_MANUAL = frozenset({"/api/console/nfc/tap", "/api/console/nfc/dummy-cards/clear"})
+_AWALAN_DEMO_MANUAL = "/api/console/dev/demo/"
 _BACA = frozenset({"GET", "HEAD", "OPTIONS"})
 
 
-def tolak_tulis_saat_demo(request: Request, demo_mode: DemoMode) -> None:
+def _demo_manual(path: str) -> bool:
+    return path in _TULIS_DEMO_MANUAL or path.startswith(_AWALAN_DEMO_MANUAL)
+
+
+def tolak_tulis_saat_demo(
+    request: Request, demo_mode: DemoMode, konsol_sesi: Annotated[str | None, Cookie()] = None
+) -> None:
     """DEMO_MODE is read-only (2026-10-13). The demo faces the internet and its screen simulates
     trucks and weighings in the browser; a stored click would sit next to that simulation and
     an assignment would wait on lines that do not exist on the droplet. Router-wide, so a new
-    route is covered without anyone remembering it."""
-    if demo_mode and request.method not in _BACA and request.url.path not in _TULIS_BOLEH_SAAT_DEMO:
-        raise _operator_error(403, OperatorError(MODE_DEMO, "demo is read-only"))
+    route is covered without anyone remembering it. Demo manual's writes are the one exception,
+    for a signed-in visitor only."""
+    if not demo_mode or request.method in _BACA or request.url.path in _TULIS_BOLEH_SAAT_DEMO:
+        return
+    if konsol_sesi and _demo_manual(request.url.path):
+        return
+    raise _operator_error(403, OperatorError(MODE_DEMO, "demo is read-only"))
+
+
+def require_demo(demo_mode: DemoMode) -> None:
+    """Demo-only routes answer 404 on a factory console, as `GET /demo/<name>` does."""
+    if not demo_mode:
+        raise HTTPException(status_code=404)
 
 
 def require_operator(
