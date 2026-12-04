@@ -66,7 +66,9 @@ class TestHubDeveloper:
         halaman.fill("#set-ftp-port", nomor_port)
         halaman.click("#set-nfc-simpan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "nfcTersimpan"))
-        expect(port).to_have_text(kamus(halaman, "setelanDariKonsol"))
+        # The source line also carries the "back to the PC's value" button for a saved field.
+        expect(port).to_contain_text(kamus(halaman, "setelanDariKonsol"))
+        expect(port.locator("button")).to_be_visible()
         # Never changed: still the PC's installation.
         expect(halaman.locator('#setform-kartu [data-sumber="ftp_user"]')).to_have_text(kamus(halaman, "setelanDariEnv"))
         expect(halaman.locator("#set-ftp-port")).to_have_value(nomor_port)
