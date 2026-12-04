@@ -55,8 +55,9 @@ Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is 
                 commands, README, `.env.example`, MANUAL 2.34 + PDF, skills konsol-autograde and
                 panduan-autograde, runbook konsol-demo-droplet, deploy/demo/docker-compose.yml comment.
 Validated:      ruff check src/ tests/ scripts/smoke_image.py → All checks passed; unit/e2e/integration
-                6542 passed, 48 skipped (one timing test flaky under load, passes alone); browser: final
-                full run pending. Browser full run: see PR.
+                6542 passed, 48 skipped (one timing test flaky under load, passes alone); browser chromium +
+                firefox 434 passed, 11 failed, all 11 in test_browser_gerbang/batal_datang during a run that
+                crossed midnight (gate code untouched here); those two files rerun: 54 passed.
 Not validated:  the droplet demo console (not deployed); two visitors in Demo manual at once (documented as
                 shared state).
 Decisions:      Reset demo is scoped (demo bunches, SPB trucks, NFC trips, dummy cards) instead of the
