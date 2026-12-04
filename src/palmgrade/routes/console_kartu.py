@@ -40,7 +40,7 @@ def nfc_settings_preview(
 async def nfc_settings_simpan(kartu: Kartu, operator: Support, payload: SetelanKartuBody) -> dict:
     """Save and apply at once (reader, device code, number format, FTP restarted). 400 with the
     field's code for a refused value, 409 `nfc_trip_terbuka` for a device code or format change
-    while a trip is open."""
+    while an open trip's truck is still on a line."""
     try:
         return await kartu.simpan_setelan(payload.model_dump(), oleh=operator["email"])
     except InvalidInput as exc:

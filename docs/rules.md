@@ -1603,9 +1603,12 @@ end of this file.
     there beats `.env` (key `setelan_kartu_nfc` in `sync_state`, which the Danger Zone keeps); only the fields
     support changed are stored, so a field never saved keeps following `.env` and an old `.env` keeps working (C1). FTP passive ports, `FTP_BIND` and
     `FTP_MASQUERADE_ADDRESS` stay `.env` only. A change to the reader or FTP applies at once (the FTP server
-    restarts); a change to the device code or the format is refused `nfc_trip_terbuka` (409) while a trip is open,
-    so one trip never gets a number in two shapes. A new device code applies to trips closed from then on:
-    each trip keeps the code of its tap 2 (`nfc_gradings.device`), and each daily file holds one code
+    restarts); a change to the device code or the format is refused `nfc_trip_terbuka` (409) while an open trip's
+    SPB truck is still on a line (`nfc_terbuka_di_line`), so a trip being sorted never changes shape. An open trip
+    on no line (tap 2 released the lines, then `nomor_grading_habis` rolled the close back) does not block it:
+    that change is what lets the next tap of its card close it. A new device code applies to trips closed from then on:
+    each trip keeps the code of its tap 2 (`nfc_gradings.device`; a trip closed before schema 7 gets the code in
+    force at the next console start, `nfc_isi_alat`, before any change can rename its file), and each daily file holds one code
     (`grading_<code>_<YYYYMMDD>.sqlite`), so a file RSP already pulled is never renamed or rewritten and a day
     with a code change has two files. The orphan sweep removes files of every code. **Pakai bawaan PC**
     (`POST /api/console/dev/nfc-settings/use-env`, body `{field}`) forgets one screen value so `.env` is in force
@@ -1623,7 +1626,8 @@ end of this file.
     `{DD}{MM}{YY}` on 2027-12-26), so every number issued is kept in `nfc_nomor_terbit` (schema 7, filled from
     the closed trips on upgrade, emptied by no Danger Zone mode) and tap 2 moves the counter past any number found
     there, in the same transaction. No free number within 1,000 tries answers `nomor_grading_habis` (409) and
-    closes nothing; support changes the format.
+    closes nothing (the lines are already released, the trip stays open on none); support changes the format
+    and the next tap of that card closes the trip with a number in the new format.
 
 42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
     (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy and
@@ -1646,8 +1650,12 @@ end of this file.
     `demo_janjang_berjalan` 409; `.../cancel` stops it; the ingest runs in a thread, never on the event loop) and
     **Reset demo** (`POST /api/console/dev/demo/reset`, asks first). Reset is scoped, not the Danger Zone: it
     removes demo bunches and SPB-truck bunches, every NFC trip, releases SPB trucks from the lines and empties
-    the dummy cards, and keeps the seeded history and `nfc_urut`. `workers/demo_reset_worker.py` runs the same
-    reset once at the start of every new working day, demo only. Two visitors in Demo manual at once share one
+    the dummy cards, and keeps the seeded history and `nfc_urut`. It first cancels and awaits every send, then
+    runs under the card lock and the assignment lock (the order tap 1 takes them), so it never interleaves with
+    a tap; it and `hapus_transaksi_demo` raise off `DEMO_MODE`. The console shutdown awaits the sends too
+    (`batal_semua`). `workers/demo_reset_worker.py` runs the same
+    reset once at the start of every new working day, demo only; the day of the last reset is kept in
+    `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. Two visitors in Demo manual at once share one
     server state (the same lines, cards and trips).
 
 ---

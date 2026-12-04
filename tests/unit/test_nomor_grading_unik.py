@@ -53,7 +53,7 @@ def test_a_bounded_search_ends_with_its_own_code_and_closes_nothing(tmp_path, mo
         store.nfc_selesai(gid, finished_at=2.0, work_date="2026-12-27", awalan="AG01")
     assert e.value.code == NOMOR_GRADING_HABIS
     # Nothing half done: the trip is still open, so it can be closed once the cause is fixed.
-    assert store.nfc_ada_terbuka()
+    assert store.nfc_spb("SPB-1")[0]["finished_at"] is None
 
 
 def test_numbers_issued_before_the_table_existed_are_copied_in(tmp_path):

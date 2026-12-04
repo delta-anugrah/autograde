@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import sqlite3
+import threading
 from contextlib import closing
 from dataclasses import replace
 from zoneinfo import ZoneInfo
@@ -21,6 +22,7 @@ from fastapi.testclient import TestClient
 from palmgrade.core.config import Settings
 from palmgrade.core.config_kartu import PEMBACA_SAH, SetelanKartu
 from palmgrade.domain import setelan_kartu as d
+from palmgrade.domain.kartu_nfc import SELESAI
 from palmgrade.domain.operator_error import (
     ALAT_TIDAK_SAH,
     BUKAN_SUPPORT,
@@ -32,10 +34,12 @@ from palmgrade.domain.operator_error import (
     FTP_USER_TIDAK_SAH,
     INPUT_TIDAK_SAH,
     NFC_TRIP_TERBUKA,
+    NOMOR_GRADING_HABIS,
     PEMBACA_TIDAK_SAH,
     InvalidInput,
 )
 from palmgrade.integrations.kartu.kartu_dummy import KartuDummy
+from palmgrade.repositories import console_kartu_repository as repo
 from palmgrade.repositories.console_repository import ConsoleStore
 from palmgrade.routes import console_deps
 from palmgrade.routes.console_kartu import router
@@ -316,6 +320,61 @@ def test_a_format_and_device_code_are_checked_together(gk):
         asyncio.run(gk.simpan_setelan({"device_code": "ABCDEFGH"}, oleh="sup@x"))
     assert e.value.code == FORMAT_TERLALU_PANJANG
     assert gk.setelan.awalan_grading == "AG01"
+
+
+def test_habis_then_format_change_accepted_then_tap_closes_the_trip_with_a_fresh_number(gk, monkeypatch):
+    """Review 2026-12-04: tap 2 released the lines, then `nomor_grading_habis` rolled the close
+    back. The trip stays open but holds no line, so the format may change and the card closes it."""
+    hari = gk.console.today()
+    gk._jam = lambda: 1_000.0
+    asyncio.run(gk.tap("SPB-1"))
+    monkeypatch.setattr(repo, "NOMOR_COBA_MAKS", 1)
+    with gk.store._lock, gk.store._db:
+        gk.store._db.execute("INSERT INTO nfc_nomor_terbit (grading_no, issued_at) VALUES (?, 0)",
+                             (f"AG01-{hari[2:4]}{hari[5:7]}{hari[8:10]}-001",))
+    gk._jam = lambda: 2_000.0
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.tap("SPB-1"))
+    assert e.value.code == NOMOR_GRADING_HABIS
+    assert not any(r["truck_id"] for r in gk.store.assignments().values())
+    asyncio.run(gk.simpan_setelan({"grading_no_format": "{ALAT}/{YYYYMMDD}/{NNNN}"}, oleh="sup@x"))
+    gk._jam = lambda: 3_000.0
+    hasil = asyncio.run(gk.tap("SPB-1"))
+    assert hasil["langkah"] == SELESAI
+    assert hasil["grading_no"] == f"AG01/{hari.replace('-', '')}/0001"
+
+
+def test_a_trip_whose_truck_is_still_on_a_line_keeps_refusing_a_number_change(gk):
+    asyncio.run(gk.tap("SPB-1"))
+    asyncio.run(gk.console.release_truck("line-1", kirim=False))
+    # Released on one line only: the others still hold it, so the number may not change yet.
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
+    assert e.value.code == NFC_TRIP_TERBUKA
+
+
+def test_trips_closed_before_the_device_column_keep_the_code_in_force_at_start(tmp_path):
+    """Review 2026-12-04: a NULL `device` read the code in force at write time, so a code change
+    renamed their file. The start fills it with the code in force then, once."""
+    store = ConsoleStore(tmp_path / "console.db")
+    gid = store.nfc_mulai("SPB-1", work_date="2026-12-01", started_at=1.0)
+    store.nfc_selesai(gid, finished_at=2.0, work_date="2026-12-01", awalan="AG01")
+    with store._lock, store._db:
+        store._db.execute("UPDATE nfc_gradings SET device = NULL")
+    ekspor = EksporGrading(store, tmp_path / "ekspor", awalan="AG01", zona=ZoneInfo("Asia/Jakarta"))
+    # A second start with another code changes nothing already filled.
+    EksporGrading(store, tmp_path / "ekspor", awalan="AG09", zona=ZoneInfo("Asia/Jakarta"))
+    ekspor.ganti_awalan("AG02")
+    ekspor.tulis("2026-12-01")
+    assert ekspor.berkas("2026-12-01", "AG01").exists()
+    assert not ekspor.berkas("2026-12-01").exists()
+
+
+def test_a_device_code_change_renames_the_export_off_the_event_loop(gk, monkeypatch):
+    utas = []
+    monkeypatch.setattr(gk.ekspor, "ganti_awalan", lambda a: utas.append(threading.current_thread()))
+    asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
+    assert utas and utas[0] is not threading.main_thread()
 
 
 def test_the_preview_uses_the_typed_device_code_and_the_save_rules(gk):

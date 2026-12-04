@@ -94,7 +94,8 @@ class SetelanKartuKonsol:
 
     def lupakan(self, attr: str, *, oleh: str) -> list[str]:
         """Drop the screen value of `attr`: `.env` is in force for it again. Answers `[attr]`
-        when the value in force changed (what to apply), `[]` otherwise; logged either way."""
+        when the value in force changed (what to apply), `[]` otherwise. Logged whenever a
+        screen value was dropped; a field never saved changes nothing and logs nothing."""
         lama = self.efektif()
         with self._kunci:
             teks = self._store.get_state(KUNCI_SETELAN_KARTU)

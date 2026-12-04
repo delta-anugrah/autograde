@@ -13,6 +13,8 @@ from ..services.demo_manual import DemoManual
 logger = logging.getLogger(__name__)
 
 _INTERVAL_S = 60
+#: `sync_state` row holding the working day of the last reset (demo consoles only).
+KUNCI_HARI_RESET = "demo_reset_hari"
 
 
 class DemoResetWorker:
@@ -32,12 +34,18 @@ class DemoResetWorker:
 
     async def run_once(self) -> bool:
         hari = self._demo.console.today()
+        store = self._demo.console.store
         if self._hari is None:
-            # The first tick only learns the day: a console restart is not a new day.
-            self._hari = hari
-            return False
+            # The day of the last reset, on disk: a restart is not a new day, but a console that
+            # was down over the day boundary still resets once. No row yet = learn today.
+            self._hari = await asyncio.to_thread(store.get_state, KUNCI_HARI_RESET) or hari
+            if self._hari == hari:
+                await asyncio.to_thread(store.set_state, KUNCI_HARI_RESET, hari)
+                return False
         if hari == self._hari:
             return False
-        self._hari = hari
         await self._demo.reset(oleh="otomatis (hari kerja baru)")
+        # Only after a reset that ran: a failed one is tried again next tick.
+        self._hari = hari
+        await asyncio.to_thread(store.set_state, KUNCI_HARI_RESET, hari)
         return True

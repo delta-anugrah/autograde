@@ -184,6 +184,88 @@ def test_reset_removes_only_what_demo_manual_made(demo):
     assert store._db.execute("SELECT urut FROM nfc_urut").fetchall() == urut_sebelum
 
 
+@pytest.mark.parametrize("kunci", ["kartu", "penugasan"])
+def test_reset_waits_for_a_tap_in_progress(demo, kunci):
+    """Review 2026-12-04: Reset demo must never interleave with tap 1 (card lock, then the
+    assignment lock tap 1 takes while it asks the lines)."""
+    lock = demo.grading._kunci if kunci == "kartu" else demo.console._kunci_penugasan
+
+    async def jalan():
+        await lock.acquire()
+        task = asyncio.create_task(demo.reset(oleh="sup@x"))
+        await asyncio.sleep(0.05)
+        assert not task.done()
+        lock.release()
+        await asyncio.wait_for(task, 5)
+
+    asyncio.run(jalan())
+
+
+def test_batal_semua_cancels_and_awaits_every_send(demo):
+    demo._jeda_s = 30
+
+    async def jalan():
+        demo.kirim_janjang("line-1")
+        demo.kirim_janjang("line-2")
+        await asyncio.sleep(0.05)
+        tasks = list(demo._jalan.values())
+        await demo.batal_semua()
+        assert all(t.done() for t in tasks) and demo.berjalan() == []
+
+    asyncio.run(jalan())
+
+
+def test_the_console_teardown_awaits_the_demo_sends():
+    from pathlib import Path
+
+    main = Path(__file__).resolve().parents[2] / "src/palmgrade/console_main.py"
+    sesudah_yield = main.read_text(encoding="utf-8").split("    yield\n", 1)[1]
+    assert "await get_demo_manual().batal_semua()" in sesudah_yield
+
+
+def test_a_send_reads_the_line_off_the_event_loop(demo, monkeypatch):
+    import threading
+
+    store = demo.console.store
+    asli = store.assignments
+    utas = []
+
+    def assignments():
+        utas.append(threading.current_thread())
+        return asli()
+
+    monkeypatch.setattr(store, "assignments", assignments)
+    _kirim_semua(demo, "line-1")
+    assert utas and all(u is not threading.main_thread() for u in utas)
+
+
+def test_reset_and_its_delete_refuse_to_run_off_the_demo(demo, monkeypatch):
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    with pytest.raises(RuntimeError):
+        asyncio.run(demo.reset(oleh="sup@x"))
+    with pytest.raises(RuntimeError):
+        demo.console.store.hapus_transaksi_demo()
+
+
+def test_a_restart_after_the_day_boundary_still_resets_that_day(demo):
+    hari = ["2026-12-03"]
+    demo.console.today = lambda: hari[0]
+    dipanggil = []
+
+    async def reset(*, oleh):
+        dipanggil.append(oleh)
+        return {}
+
+    demo.reset = reset
+    assert asyncio.run(DemoResetWorker(demo).run_once()) is False  # learns and stores the day
+    # The console was down over midnight: the new process still sees a new day.
+    hari[0] = "2026-12-04"
+    w = DemoResetWorker(demo)
+    assert asyncio.run(w.run_once()) is True
+    assert asyncio.run(DemoResetWorker(demo).run_once()) is False
+    assert len(dipanggil) == 1
+
+
 def test_the_daily_reset_fires_on_a_new_working_day_only(demo):
     hari = ["2026-12-03"]
     demo.console.today = lambda: hari[0]

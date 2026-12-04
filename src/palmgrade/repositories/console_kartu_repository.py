@@ -11,6 +11,7 @@ import threading
 import uuid
 from typing import Any
 
+from ..core.config import demo_mode_dari_env
 from ..domain.format_grading import FORMAT_BAWAAN
 from ..domain.kartu_nfc import AWALAN_TRUK, nomor_grading
 from ..domain.operator_error import NOMOR_GRADING_HABIS, InvalidInput
@@ -146,18 +147,31 @@ class KartuStore:
                 (ditulis_at, grading_id),
             )
 
-    def nfc_ada_terbuka(self) -> bool:
-        """Any trip between tap 1 and tap 2 (the partial index of open trips answers it)."""
+    def nfc_terbuka_di_line(self) -> bool:
+        """Any open trip whose SPB truck a line still holds. An open trip on no line (tap 2
+        released them and then `nomor_grading_habis` rolled the close back) does not count."""
         with self._lock:
             row = self._db.execute(
-                "SELECT 1 FROM nfc_gradings INDEXED BY idx_nfc_gradings_terbuka WHERE finished_at IS NULL LIMIT 1"
+                f"""SELECT 1 FROM nfc_gradings g INDEXED BY idx_nfc_gradings_terbuka
+                    JOIN assignments a ON a.truck_id = '{AWALAN_TRUK}' || g.spb_no
+                    WHERE g.finished_at IS NULL LIMIT 1"""
             ).fetchone()
         return row is not None
+
+    def nfc_isi_alat(self, awalan: str) -> int:
+        """Console start: a trip closed before `nfc_gradings.device` existed (schema 6) gets the
+        device code in force now, before any change can rename its file. Safe to repeat."""
+        with self._lock, self._db:
+            return self._db.execute(
+                "UPDATE nfc_gradings SET device = ? WHERE device IS NULL AND grading_no IS NOT NULL", (awalan,)
+            ).rowcount
 
     def hapus_transaksi_demo(self) -> dict[str, int]:
         """Reset demo (DEMO_MODE only, `services/demo_manual.py`), one transaction: every NFC
         trip, the bunches Demo manual sent or an SPB truck got, and SPB trucks off the lines.
         The seeded history and `nfc_urut` stay (numbers on cards are never drawn twice)."""
+        if not demo_mode_dari_env():
+            raise RuntimeError("hapus_transaksi_demo dipanggil di luar DEMO_MODE")
         spb = f"substr(truck_id, 1, {len(AWALAN_TRUK)}) = '{AWALAN_TRUK}'"
         with self._lock, self._db:
             return {

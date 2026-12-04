@@ -143,9 +143,10 @@ class GradingKartu:
         bersih = baca_format(baru.format_grading, baru.awalan_grading)
         if "format_grading" in perubahan:
             perubahan["format_grading"] = bersih
-        # A trip open now draws its number at tap 2: changing what that number looks like
-        # halfway would give one truck a number nobody saw at tap 1 (and `nfc_urut` is per day).
-        if await asyncio.to_thread(self.store.nfc_ada_terbuka):
+        # A trip still on a line draws its number at tap 2: changing its shape halfway is refused.
+        # A trip on no line any more (released, then `nomor_grading_habis`) is let through, or
+        # its card would be stuck: the change is exactly what lets that tap 2 close it.
+        if await asyncio.to_thread(self.store.nfc_terbuka_di_line):
             raise InvalidInput(NFC_TRIP_TERBUKA, "masih ada trip kartu yang belum tap 2")
 
     async def _terapkan(self, berubah: list[str]) -> dict[str, Any]:
@@ -153,7 +154,8 @@ class GradingKartu:
         server or the export did not take it (the tab says which, the log says why)."""
         diterapkan = True
         if "awalan_grading" in berubah:
-            self.ekspor.ganti_awalan(self.setelan.awalan_grading)
+            # Off the loop (rule 30): it waits for a file write in progress.
+            await asyncio.to_thread(self.ekspor.ganti_awalan, self.setelan.awalan_grading)
         if {"pembaca_mentah", "ftp_aktif", "ftp_user", "ftp_password", "ftp_port"} & set(berubah):
             diterapkan = await self.terapkan_ftp()
         return {**self._konsol.tampil(), "applied": diterapkan}

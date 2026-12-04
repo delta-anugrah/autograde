@@ -108,7 +108,7 @@ NFC_MATI = "nfc_mati"
 TAP_TERLALU_CEPAT = "tap_terlalu_cepat"
 LINE_MASIH_DIPEGANG = "line_masih_dipegang"
 # Kartu NFC and FTP settings from the Developer hub (2026-12-03, `domain/setelan_kartu.py`): a
-# refused value is 400; changing the device code or number format while a trip is open is 409.
+# refused value is 400; changing the device code or number format while an open trip is on a line is 409.
 PEMBACA_TIDAK_SAH = "pembaca_tidak_sah"
 ALAT_TIDAK_SAH = "alat_tidak_sah"
 FTP_USER_TIDAK_SAH = "ftp_user_tidak_sah"

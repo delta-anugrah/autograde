@@ -192,6 +192,8 @@ async def lifespan(app: FastAPI):
     yield
     for task in tasks:
         task.cancel()
+    # Demo manual's per-line sends are not in `tasks`: stopped here so none ingests mid-shutdown.
+    await get_demo_manual().batal_semua()
     await kartu.matikan_ftp()
     # The line client keeps one HTTP client for the life of the console (batch 6.5).
     await service.line_client.aclose()

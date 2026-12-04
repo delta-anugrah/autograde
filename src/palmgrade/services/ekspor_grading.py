@@ -64,6 +64,9 @@ class EksporGrading:
         self._terakhir: dict[str, dict[str, list[tuple[Any, ...]]]] = {}
         #: Days whose last write failed; cleared by the next good write of that day.
         self.gagal: set[str] = set()
+        # Built once at console start with the code in force: trips closed before schema 7 take
+        # it now, so a later code change never renames their file.
+        store.nfc_isi_alat(awalan)
 
     def berkas(self, work_date: str, awalan: str | None = None) -> Path:
         """The day's file of `awalan` (default: the device code in force now)."""
@@ -78,7 +81,7 @@ class EksporGrading:
         )
 
     def _alat(self, r: dict[str, Any]) -> str:
-        # NULL = closed before the column existed (schema 6): the code in force reads it.
+        # NULL only for a trip an older image closed after this start (filled at the next start).
         return r.get("device") or self.awalan
 
     def tulis(self, work_date: str) -> Path | None:

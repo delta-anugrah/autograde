@@ -24,7 +24,7 @@ Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is 
                 write-only, every save logged) and Demo (DEMO_MODE only, 404 elsewhere). Grading number
                 format template (`domain/format_grading.py`, tokens {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD}
                 {YYYYMMDD} {N...}, full date + counter required, max 32 chars, live preview; default keeps
-                AG01-YYMMDD-NNN; refused while a trip is open). Demo manual: per-browser switch stops the
+                AG01-YYMMDD-NNN; refused while an open trip's truck is still on a line). Demo manual: per-browser switch stops the
                 simulation; stand-in line client (demo only, SPB trucks only); Kirim 10 janjang per line
                 through the real ingest; Timbangan 1 / Tap kartu / Timbangan 2; scoped Reset demo plus a
                 daily automatic reset (`workers/demo_reset_worker.py`). Signed-in accounts only; anonymous
@@ -36,7 +36,12 @@ Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is 
                 sweep covers every code; a failed FTP start after a save answers `applied: false`; per-field
                 Pakai bawaan PC (`/dev/nfc-settings/use-env`). Two screen races fixed: the format preview
                 timer after sign-out, and a login reloading a tab the user opened meanwhile (it overwrote
-                typed Setelan values; it made existing browser tests flaky). Docs: rules, CLAUDE.md,
+                typed Setelan values; it made existing browser tests flaky). Second review (2026-12-04): a
+                trip left open on no line after `nomor_grading_habis` no longer blocks the format change that
+                unsticks its card; pre-schema-7 closed trips get the code in force at start; Reset demo
+                awaits the sends and runs under the card + assignment locks, raises off DEMO_MODE (also
+                `hapus_transaksi_demo`); shutdown awaits the sends; the daily reset day is kept in
+                `sync_state`; store reads and `ganti_awalan` moved off the event loop. Docs: rules, CLAUDE.md,
                 backend-overview, MANUAL 2.33 + PDF, skill konsol-autograde, runbook konsol-demo-droplet.
 Validated:      ruff check src/ tests/ scripts/smoke_image.py → All checks passed; pytest unit+e2e+integration
                 and make test-browser: counts in the branch report.

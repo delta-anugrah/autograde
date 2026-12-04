@@ -18,6 +18,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
+from ..core.config import demo_mode_dari_env
 from ..domain.demo_manual import JEDA_JANJANG_DETIK, JUMLAH_JANJANG, payload_janjang
 from ..domain.operator_error import DEMO_JANJANG_BERJALAN, InvalidInput
 from .console_service import ConsoleService
@@ -54,12 +55,20 @@ class DemoManual:
         task.cancel()
         return True
 
+    async def batal_semua(self) -> None:
+        """Cancel every send and wait until each has stopped (Reset demo, console shutdown)."""
+        tasks = list(self._jalan.values())
+        self._jalan.clear()
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
     async def _kirim(self, line_code: str, machine_id: str) -> None:
         kunci = uuid.uuid4().hex
         try:
             for urut in range(JUMLAH_JANJANG):
                 # Read per bunch: a tap 2 halfway through releases the truck, as on a real line.
-                pegangan = self.console.store.assignments().get(line_code) or {}
+                pegangan = (await asyncio.to_thread(self.console.store.assignments)).get(line_code) or {}
                 payload = payload_janjang(
                     machine_id=machine_id,
                     assignment_id=pegangan.get("assignment_id") or None,
@@ -78,12 +87,17 @@ class DemoManual:
             logger.exception("Demo: kirim janjang di %s berhenti", line_code)
 
     async def reset(self, *, oleh: str) -> dict[str, int]:
-        """Remove what Demo manual made (see the module docstring); keep everything else."""
-        for kode in list(self._jalan):
-            self.batal(kode)
-        hasil = await asyncio.to_thread(self.console.store.hapus_transaksi_demo)
-        if (kartu := self.grading.kartu) is not None:
-            await asyncio.to_thread(kartu.kosongkan_semua)
-        await asyncio.to_thread(self.grading.ekspor.buang_yatim)
+        """Remove what Demo manual made (see the module docstring); keep everything else. Under
+        the card lock and then the assignment lock, the order tap 1 takes them, so a reset never
+        runs halfway through a tap."""
+        if not demo_mode_dari_env():
+            raise RuntimeError("Reset demo dipanggil di luar DEMO_MODE")
+        # Awaited: a bunch already in its ingest thread must not land after the delete.
+        await self.batal_semua()
+        async with self.grading._kunci, self.console._kunci_penugasan:
+            hasil = await asyncio.to_thread(self.console.store.hapus_transaksi_demo)
+            if (kartu := self.grading.kartu) is not None:
+                await asyncio.to_thread(kartu.kosongkan_semua)
+            await asyncio.to_thread(self.grading.ekspor.buang_yatim)
         logger.warning("Reset demo oleh %s: %s", oleh, ", ".join(f"{k} {v}" for k, v in sorted(hasil.items())))
         return hasil
