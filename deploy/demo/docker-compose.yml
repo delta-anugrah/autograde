@@ -66,6 +66,17 @@ services:
       - TRAINING_INBOX_ENDPOINT=
       - TRAINING_INBOX_SEND=
       - TRAINING_INBOX_LOW_CONFIDENCE=
+      # NFC_READER is ignored on the demo (the reader is forced to dummy for Demo manual).
+      # FTP stays off: the Produksi form cannot save on the demo, so nothing switches it on.
+      - NFC_READER=
+      - GRADING_NO_PREFIX=
+      - FTP_ENABLED=
+      - FTP_PORT=
+      - FTP_USER=
+      - FTP_PASSWORD=
+      - FTP_PASSIVE_PORTS=
+      - FTP_MASQUERADE_ADDRESS=
+      - FTP_BIND=
       - LICENSE_TOKEN=${LICENSE_TOKEN}
       - LICENSE_ENABLED=${LICENSE_ENABLED}
       - LICENSE_PUBLIC_KEY=${LICENSE_PUBLIC_KEY}

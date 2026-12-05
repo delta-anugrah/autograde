@@ -22,9 +22,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from ..domain.kartu_nfc import truk_spb
 from ..domain.plate import normalisasi_plat
 from ..domain.riwayat import ANGKA as _ANGKA
 from ..domain.riwayat import FilterRiwayat
+from .console_kartu_repository import PLAT_SPB_I, plat_spb
 from .console_repository import SOURCE_FACTS
 
 _HASIL_SQL = {
@@ -49,7 +51,7 @@ _HITUNG = """COUNT(*) AS total,
 # `import_batch`: janjang dari impor CSV (support) diberi label di layar.
 _KOLOM_JANJANG = """i.event_id, i.line_code, i.work_date, i.timestamp, i.ripeness_status,
     i.grade_class, i.tp_confidence, i.capture_type, i.image_path, i.truck_id, i.import_batch,
-    t.plate_number, s.name AS supplier_name, """ + SOURCE_FACTS
+    COALESCE(t.plate_number, """ + PLAT_SPB_I + """) AS plate_number, s.name AS supplier_name, """ + SOURCE_FACTS
 
 _JOIN_TRUK = """LEFT JOIN trucks t ON t.id = i.truck_id
     LEFT JOIN suppliers s ON s.id = t.supplier_id"""
@@ -91,7 +93,8 @@ class RiwayatStore:
 
     @staticmethod
     def _truk_cocok(db: sqlite3.Connection, fragmen: str) -> list[str]:
-        """Id truk yang platnya (dinormalkan) memuat potongan itu.
+        """Id truk yang platnya (dinormalkan) memuat potongan itu, ditambah id truk kartu NFC
+        (`SPB-<no>`, aturan 41) yang No SPB-nya memuat potongan itu: truk itu tidak ada di `trucks`.
 
         Dicocokkan di Python dengan `normalisasi_plat`, aturan yang sama dengan
         timbangan dan scan QR: SQLite tidak punya regex, dan `REPLACE` berlapis
@@ -102,6 +105,13 @@ class RiwayatStore:
             try:
                 if fragmen in normalisasi_plat(row["plate_number"] or ""):
                     cocok.append(row["id"])
+            except ValueError:
+                continue
+        # An NFC card's truck (rule 41) is never in `trucks`; its SPB number is its plate on screen.
+        for row in db.execute("SELECT DISTINCT spb_no FROM nfc_gradings"):
+            try:
+                if fragmen in normalisasi_plat(row["spb_no"]):
+                    cocok.append(truk_spb(row["spb_no"]))
             except ValueError:
                 continue
         return cocok
@@ -223,7 +233,8 @@ class RiwayatStore:
             rows = [
                 _angka(r)
                 for r in db.execute(
-                    f"""SELECT g.*, t.plate_number, s.name AS supplier_name, {SOURCE_FACTS}
+                    f"""SELECT g.*, COALESCE(t.plate_number, {plat_spb("g.truck_id")}) AS plate_number,
+                               s.name AS supplier_name, {SOURCE_FACTS}
                         FROM (SELECT i.work_date, i.truck_id, {_HITUNG},
                                      MIN(i.timestamp) AS mulai, MAX(i.timestamp) AS selesai
                               FROM inspections i WHERE {where}

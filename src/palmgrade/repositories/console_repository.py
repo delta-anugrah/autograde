@@ -21,6 +21,7 @@ from ..domain.bahaya import kunci_state_dihapus, tabel_dihapus
 from ..domain.plate import normalisasi_plat
 from .console_akun_repository import AkunStore
 from .console_gerbang_repository import GerbangStore
+from .console_kartu_repository import PLAT_SPB, PLAT_SPB_I, KartuStore
 from .console_skema import siapkan_skema
 
 # What the FFB source label needs from a truck (`domain/ffb_source.py`). One
@@ -70,7 +71,7 @@ _TERBARU_DULU = f"{_saat_isi('w')} DESC, w.received_at DESC, w.rowid DESC"
 _PENUGASAN_KUNJUNGAN = "SELECT assignment_id FROM visit_assignments WHERE weighing_id = ?"
 
 
-class ConsoleStore(AkunStore, GerbangStore):
+class ConsoleStore(AkunStore, GerbangStore, KartuStore):
     def __init__(self, db_path: Path, *, erp_allowed_roles: frozenset[str] | None = None) -> None:
         db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
@@ -196,7 +197,7 @@ class ConsoleStore(AkunStore, GerbangStore):
         params += [limit, offset]
         with self._lock:
             rows = self._db.execute(
-                f"""SELECT i.*, t.plate_number, s.name AS supplier_name, {SOURCE_FACTS}
+                f"""SELECT i.*, COALESCE(t.plate_number, {PLAT_SPB_I}) AS plate_number, s.name AS supplier_name, {SOURCE_FACTS}
                     FROM inspections i
                     LEFT JOIN trucks t ON t.id = i.truck_id
                     LEFT JOIN suppliers s ON s.id = t.supplier_id
@@ -216,7 +217,7 @@ class ConsoleStore(AkunStore, GerbangStore):
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT i.truck_id,
-                          t.plate_number,
+                          COALESCE(t.plate_number, {PLAT_SPB_I}) AS plate_number,
                           s.name AS supplier_name,
                           {SOURCE_FACTS},
                           COUNT(*) AS total,
@@ -502,7 +503,7 @@ class ConsoleStore(AkunStore, GerbangStore):
         """
         with self._lock:
             rows = self._db.execute(
-                """SELECT a.*, t.plate_number
+                f"""SELECT a.*, COALESCE(t.plate_number, {PLAT_SPB}) AS plate_number
                    FROM assignments a
                    LEFT JOIN trucks t ON t.id = a.truck_id
                    WHERE a.truck_id = ?""",
@@ -779,7 +780,8 @@ class ConsoleStore(AkunStore, GerbangStore):
     def assignments(self) -> dict[str, dict[str, Any]]:
         with self._lock:
             rows = self._db.execute(
-                f"""SELECT a.*, t.plate_number, s.name AS supplier_name, {SOURCE_FACTS}
+                f"""SELECT a.*, COALESCE(t.plate_number, {PLAT_SPB}) AS plate_number,
+                          s.name AS supplier_name, {SOURCE_FACTS}
                    FROM assignments a
                    LEFT JOIN trucks t ON t.id = a.truck_id
                    LEFT JOIN suppliers s ON s.id = t.supplier_id"""

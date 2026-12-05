@@ -344,7 +344,9 @@ def test_line_mati_saat_timbang_kosong_dilaporkan_tertahan(service):
     _isi(service, "BE 2 BB", 10)
     service.line_client.mati.add("line-2")
     row = _kosong(service, "BE 1 AA")
-    assert row["dipasang"] == [
+    # `assignment_id` rides along on a line that accepted (grading by NFC card links it).
+    dipasang = [{k: v for k, v in r.items() if k != "assignment_id"} for r in row["dipasang"]]
+    assert dipasang == [
         {"line_code": "line-1", "plate_number": "BE 2 BB", "terpasang": True},
         {"line_code": "line-2", "plate_number": "BE 2 BB", "terpasang": False, "tertahan": True,
          "plate_lama": "BE 1 AA"},

@@ -82,7 +82,8 @@ def test_no_lines_yet_means_no_tick():
 
 
 def test_simulation_is_off_unless_the_server_says_so():
-    assert "aktifkanDemo(s.demo_mode === true)" in HTML
+    # Off too while this browser chose Demo manual (2026-12-03): real server data instead.
+    assert "aktifkanDemo(s.demo_mode === true && !demoManual())" in HTML
 
 
 def test_tick_pauses_while_the_tab_is_hidden():

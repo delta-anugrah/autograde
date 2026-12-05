@@ -40,6 +40,7 @@ KODE_PERINGATAN = (
 _TRANSAKSI = "transaksi"  # dihapus di kedua mode
 _SEMUA = "semua"  # dihapus di mode semua saja
 _SEBAGIAN = "sebagian"  # tidak pernah dikosongkan utuh; dipilah per kunci
+_DISIMPAN = "disimpan"  # tidak pernah dikosongkan sama sekali
 
 #: Tiap tabel `console.db` dan golongannya. `test_semua_tabel_konsol_digolongkan`
 #: membandingkannya dengan `sqlite_master`: tabel baru membuat test merah sampai
@@ -55,6 +56,13 @@ GOLONGAN_TABEL_KONSOL: dict[str, str] = {
     "arrivals": _TRANSAKSI,
     # Catatan impor CSV: janjangnya ikut terhapus bersama `inspections`.
     "grading_imports": _TRANSAKSI,
+    # Grading by NFC card (2026-12-02): an SPB's grading and its line links, like a visit.
+    "nfc_gradings": _TRANSAKSI,
+    "nfc_assignments": _TRANSAKSI,
+    # The last grading number per day: kept in both modes, because cards in the field still
+    # carry the numbers drawn before the wipe and must never meet a second truck's.
+    "nfc_urut": _DISIMPAN,
+    "nfc_nomor_terbit": _DISIMPAN,
     "trucks": _SEMUA,
     "suppliers": _SEMUA,
     "operators": _SEMUA,

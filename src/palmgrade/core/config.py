@@ -9,22 +9,24 @@ from typing import NamedTuple
 from ..domain.kesehatan_ai import AMBANG_BAWAAN_DETIK, ambang_dari_teks
 from ..domain.kesehatan_disk import KRITIS_BAWAAN_GB, PERINGATAN_BAWAAN_GB, gb_dari_teks
 from ..domain.pilihan_model import ModelTidakSah, bersihkan_nama_model
+from .config_kartu import SetelanKartu
 
 logger = logging.getLogger(__name__)
 
 
 # Production license public key, baked into the image.
 #
-# One key pair serves every mill and it is never rotated, so putting it in each
+# One key pair serves every mill and is rarely rotated (last: 2026-08-21), so putting it in each
 # factory PC's `.env` only adds a manual step that can be missed — and was: the
 # Lampung PC ran for months with no `LICENSE_*` at all, which means the guard
 # checked nothing. Baked in, a new factory PC is protected from first boot.
 #
 # Safe to commit: a public key can only VERIFY a signature. Forging one needs
-# the private key, and that never leaves the cloud API.
+# the private key, which AutoERP keeps in its production `site_config.json`.
 #
 # `LICENSE_PUBLIC_KEY` still wins when set, so a developer laptop can use its
-# own DEV key pair. palmgrade-api's `utils/license.ts` bakes the same constant.
+# own DEV key pair. This is the v2 pair (fingerprint f0910dda56b359bc), README
+# "Which signing key".
 LICENSE_PUBLIC_KEY_BAKED = (
     "-----BEGIN PUBLIC KEY-----\n"
     "MCowBQYDK2VwAyEARvT6i531BDKvqg/j4glZoIAgvuKofP87Q6gkodLizyM=\n"
@@ -612,6 +614,8 @@ class Settings:
     # Demo only (demo-autograde.smagri.id): the screen simulates live lines and a scale in the
     # browser. Nothing simulated is stored or sent. The factory compose never forwards it.
     demo_mode: bool = field(default_factory=lambda: demo_mode_dari_env())
+    # NFC card grading + daily SQLite export over FTP (client trial 2026-12-02), all off by default.
+    kartu: SetelanKartu = field(default_factory=SetelanKartu.dari_env)
 
     # ------------------------------------------------------------------ sumber kamera
 

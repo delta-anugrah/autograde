@@ -155,7 +155,7 @@ cp .env.example .env
 # segno (pure Python) renders the truck QR cards on the server, so console.html needs no CDN.
 python3.12 -m venv .venv
 .venv/bin/pip install "fastapi==0.115.12" "uvicorn[standard]==0.34.0" "python-dotenv==1.1.0" \
-  "httpx==0.28.1" "pydantic==2.11.3" "segno==1.6.6" \
+  "httpx==0.28.1" "pydantic==2.11.3" "segno==1.6.6" "pyftpdlib==2.2.0" \
   pytest ruff cryptography aiosqlite psutil boto3 pyyaml
 
 make operator        # once: a local account to sign in with (asks for email, name, password)
@@ -275,7 +275,7 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   Cloud Photo); a day summary (bunches, live scale, trucks on the lines, unloading queue); one
   card per camera line (live stream, latest photos, manual reject, piston, a menu to assign or
   release a truck).
-- **Tabs.** Operators see Grading, Truk, Timbangan and Rekap. Support accounts also see Log,
+- **Tabs.** Operators see Grading, Truk, Timbangan and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Log,
   Status, Akun, Line and Setelan. Indonesian and English, light (default) and dark theme; the
   choices live in `localStorage`.
 - **Sign-in.** Email and password. Every `/api/console/*` call answers 401 without the
@@ -328,7 +328,8 @@ For a moving screen (camera frames, counters, a scale that rises and falls) like
 `demo-autograde.smagri.id`: `DEMO_MODE=1 make console`. Trucks arrive, weigh in, queue, unload on
 the lines, weigh out and leave, computed from the clock in the browser; the Weighbridge and Rekap tabs
 follow. Nothing is written: the server refuses every write except sign-in while `DEMO_MODE` is on,
-and the console refuses to boot with `DEMO_MODE` next to a PLC or scale setting
+except Demo manual (support, switched on per browser: card taps, dummy cards and
+`/api/console/dev/demo/*` for a signed-in session, rule 42), and the console refuses to boot with `DEMO_MODE` next to a PLC or scale setting
 ([runbook](docs/runbooks/2026-09-28-konsol-demo-droplet.md) § Mode demo hidup).
 
 After seeding, `CONSOLE_EMAIL=operator@demo.autoerp.test CONSOLE_SANDI=sawit2026 scripts/smoke-console.sh`
@@ -533,6 +534,28 @@ the launcher, `palmgrade license <token>`. With an expired licence every route e
 `/api/video_feed` and `/captures` is blocked, `FrameProcessingWorker` stops inference, and the
 PLC alive coil drops, so an expired subscription is visible on the floor. Details:
 [`docs/overview.md`](docs/overview.md) §10.
+
+### Which signing key (checked on the server 2026-10-15)
+
+No key material belongs here or anywhere in this repo. Fingerprint = first 16 hex characters of
+the sha256 of the raw 32-byte ed25519 public key.
+
+| Key | Fingerprint | Status |
+|---|---|---|
+| `license_ed25519_v2` | `f0910dda56b359bc` | **Active.** `LICENSE_PUBLIC_KEY_BAKED` in `core/config.py` is this key's public half; AutoERP signs with its private half (`autograde_license_private_key` in the production `site_config.json`) |
+| `license_ed25519` (v1) | `86d78969238a5cad` | Not used by AutoERP. Kept only for an AutoGrade installed before the 2026-08-21 rotation |
+
+- AutoERP's `autograde_license_kid` says `v1` although the key is v2. It is only a label:
+  `license/manager.py` checks that the header `kid` equals the payload `kid` and never compares it
+  with a fixed value. Leave it as it is.
+- The demo console sets its own `LICENSE_PUBLIC_KEY`, neither v1 nor v2, so a mismatch there
+  proves nothing about the factory key.
+- The pair came from palmgrade-api (retired; removed from the droplet on 2026-10-15, archived).
+  That removal did not retire this key: losing v2 means no licence can be issued or extended for any
+  mill. Replacing it is its own project: release an image with the new public key first, then
+  reissue every mill's token.
+- Where the private key is kept and how to check a fingerprint without printing the key:
+  `autoerp/docs/operations.md` § Lisensi AutoGrade.
 
 ## Testing
 

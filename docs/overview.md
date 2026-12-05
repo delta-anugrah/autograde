@@ -593,7 +593,19 @@ Konvensinya sama dengan `OutboxStore`: WAL, `synchronous=FULL`, satu `threading.
 `INSERT OR IGNORE` dengan kunci `event_id`. Layar polling tiap 2 detik lewat
 `GET /api/console/state`; tidak ada `listdir` di jalur manapun.
 Tabelnya: `inspections` (+ index `(work_date, line_code)` dan `(work_date, timestamp)`),
-`trucks`, `suppliers`, `assignments`, `weighings`, `arrivals`, `sync_state`. Tiga index tambahan (batch 2.5):
+`trucks`, `suppliers`, `assignments`, `auto_releases`, `weighings`, `visit_assignments`, `arrivals`,
+`grading_imports`, `nfc_gradings` + `nfc_assignments` + `nfc_urut` + `nfc_nomor_terbit` (grading kartu NFC,
+aturan 41; skema versi 7; satu baris `nfc_gradings` per trip, kunci `id`, paling banyak satu trip terbuka per SPB,
+kolom `device` = kode alat saat trip dibuka; `nfc_assignments.grading_id`; `nfc_urut` = urutan nomor grading per hari;
+`nfc_nomor_terbit` = setiap nomor grading yang pernah terbit, diisi ulang dari trip yang sudah tutup tiap boot;
+`nfc_urut` dan `nfc_nomor_terbit` tidak dikosongkan Danger Zone), `sync_state`.
+Grading kartu NFC juga punya dua worker konsol: `workers/ekspor_grading_worker.py` (berkas SQLite harian
+untuk RSP, tiap 5 menit; satu penulis sekaligus, lihat aturan 41; selalu jalan, menganggur selama
+pembaca yang berlaku `off`) dan `workers/ftp_ekspor.py` (FTP baca-saja, thread sendiri; port terpakai atau
+thread mati tidak menjatuhkan konsol, statusnya tampil di tab Kartu NFC), FTP ikut nilai yang berlaku
+(setelan layar mengalahkan `.env`). Khusus konsol demo (`DEMO_MODE`), `workers/demo_reset_worker.py`
+(`DemoResetWorker`) menjalankan Reset demo sekali tiap hari kerja baru; hari reset terakhir disimpan di
+`sync_state` kunci `demo_reset_hari`, jadi restart bukan hari baru. Tiga index tambahan (batch 2.5):
 `idx_inspections_assignment` (`inspections(assignment_id, timestamp)`, dipakai query per
 penugasan), `idx_weighings_assignment` (`weighings(assignment_id)`), dan
 `idx_auto_releases_waktu` (`auto_releases(released_at)`, dipakai pencarian pelepasan
