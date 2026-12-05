@@ -80,8 +80,11 @@ class TestDemoManual:
         expect(kartu.locator(".feed img")).to_have_attribute("src", frame)
         expect(kartu).not_to_have_class(re.compile(r"\bputus\b"))
         foto = halaman.locator('#recent button.foto[data-foto^="/demo/frame-"]')
-        expect(foto.first).to_be_visible()
-        assert foto.count() >= 10
+        # The total updates before the table poll redraws its rows, so wait for the rows too.
+        halaman.wait_for_function(
+            "() => document.querySelectorAll('#recent button.foto[data-foto^=\"/demo/frame-\"]').length >= 10",
+            timeout=JANJANG_MAKS_MS,
+        )
         foto.first.click()
         expect(halaman.locator("#foto-modal")).to_be_visible()
         expect(halaman.locator("#foto-besar")).to_have_attribute("src", frame)
