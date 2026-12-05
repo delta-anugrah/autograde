@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-05 · console · Demo photos, line state colours, truck flow switch (PR pending)
+## 2026-12-05 · console · Demo photos, line state colours, truck flow switch (PR #278)
 Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alur_truk.py`, `services/alur_truk.py`,
                 sync_state `setelan_alur_truk`, `GET/POST /api/console/dev/truck-flow` + `/use-default`, Support,
                 WARNING per change, `alur_truk` in `/state`); default `nfc` when the reader in force (without the
@@ -29,9 +29,12 @@ Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alu
                 `data-truk` patched every poll, `frame-berhenti` now toggled live). Demo manual keeps the demo
                 frames in the camera boxes (`aktifkanDemo(on, manual)`, `gilirFrameDemo`) and its bunch rows get
                 `/demo/frame-N.webp` from the server (`_with_foto`, DEMO_MODE only, frame of the bunch's class).
-                MANUAL 2.35 + PDFs rebuilt (MANUAL.pdf and plc-mc-handoff.pdf, the page-break CSS commit).
-Validated:      see the PR body (ruff, unit + e2e + integration, browser Firefox + Chromium).
-Not validated:  looks on a real kiosk at 1366 px; the demo droplet after deploy.
+                MANUAL 2.35 + PDFs rebuilt (MANUAL.pdf 52 to 44 pages, plc-mc-handoff.pdf 13 to 9).
+Validated:      ruff clean; unit 5992 tests 0 failed (28 skipped); e2e + integration 644 tests 0 failed
+                (20 skipped); browser Chromium 232 tests, 1 race in the new photo assert fixed, the 100 ms timer
+                test failed under load and passes alone, rerun 7 passed.
+Not validated:  browser Firefox locally (Playwright Firefox stopped launching after a macOS update, CI
+                runs it); looks on a real kiosk at 1366 px; the demo droplet after deploy.
 Decisions:      demo default stays `autoerp` (its screen simulates trucks; writes there are 403 anyway);
                 with `nfc` the top row keeps two cards that share the width (auto-fit grid, no gap).
 Next:           try `nfc` on the client trial PC once the reader is set.
