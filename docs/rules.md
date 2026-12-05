@@ -1649,8 +1649,8 @@ end of this file.
     preview. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
     `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
     simulation stops and the screen shows the server. Writes on a demo console stay refused `mode_demo` (403)
-    except, for a signed-in account, `POST /api/console/nfc/tap`, `POST /api/console/nfc/dummy-cards/clear` and
-    `/api/console/dev/demo/*` (`tolak_tulis_saat_demo`). In demo the reader is always the dummy, and the line
+    except, for a signed-in account, `POST /api/console/nfc/tap`, `POST /api/console/nfc/dummy-cards/clear`,
+    `/api/console/dev/demo/*` and the Alur truk switch (rule 43) (`tolak_tulis_saat_demo`). In demo the reader is always the dummy, and the line
     client is a stand-in (`integrations/notifications/line_client_demo.py`) that accepts an SPB truck without a
     line container and refuses any other truck `line_tidak_menjawab`; it raises if built off demo, and
     `rakit_line_client` builds it only when `DEMO_MODE` is on. Buttons: Timbangan 1 (empties the dummy card),
@@ -1686,7 +1686,8 @@ end of this file.
     when the card reader in force (`NFC_READER` or the hub, rule 41) is not `off`, else `autoerp`
     (`domain/alur_truk.py`); the demo's forced dummy reader does not count, so the demo keeps its truck screen.
     On the demo a signed-in support account may still change it (the one Produksi setting open there, to
-    show the NFC screen; `_TULIS_DEMO_MANUAL`).
+    show the NFC screen; `_TULIS_DEMO_MANUAL`); the daily demo reset puts it back to the default.
+    Switching to `nfc` from the screen asks first (`tanyaKonfirmasi`): it hides weigh-out on every screen.
     Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
     ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
     value, on Setelan > Mode Developer (Produksi). `nfc` only **hides** (`body[data-alur="nfc"]` in CSS, never

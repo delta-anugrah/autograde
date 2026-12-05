@@ -116,6 +116,13 @@ class TestAlurTruk:
         halaman.click("#set-alur .pilih-tombol")
         halaman.click('#set-alur [role="option"][data-nilai="nfc"]')
         halaman.click("#set-alur-simpan")
+        # Asked first: Batal changes nothing, Pindah saves.
+        expect(halaman.locator("#konfirmasi-judul")).to_have_text(kamus(halaman, "konfirmasiAlurNfcJudul"))
+        halaman.click("#konfirmasi-tidak")
+        expect(truk_tab).to_be_visible()
+        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
+        halaman.click("#set-alur-simpan")
+        halaman.click("#konfirmasi-ya")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "alurTersimpan"))
         expect(sumber).to_contain_text(kamus(halaman, "setelanDariKonsol"))
 

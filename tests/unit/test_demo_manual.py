@@ -350,6 +350,26 @@ def test_the_daily_reset_fires_on_a_new_working_day_only(demo):
     assert len(dipanggil) == 1
 
 
+def test_the_daily_reset_puts_the_truck_flow_back_to_the_default(demo):
+    """A visitor who switched the public demo to the NFC flow does not leave it there for the next
+    day's visitors (review 2026-12-05). Only the daily reset: the Reset demo button keeps it."""
+    from palmgrade.domain.alur_truk import KUNCI_ALUR_TRUK
+
+    hari = ["2026-12-03"]
+    demo.console.today = lambda: hari[0]
+
+    async def reset(*, oleh):
+        return {}
+
+    demo.reset = reset
+    w = DemoResetWorker(demo)
+    asyncio.run(w.run_once())
+    demo.console.store.set_state(KUNCI_ALUR_TRUK, "nfc")
+    hari[0] = "2026-12-04"
+    assert asyncio.run(w.run_once()) is True
+    assert not demo.console.store.get_state(KUNCI_ALUR_TRUK)
+
+
 def test_the_daily_reset_runs_only_on_a_demo_console():
     from pathlib import Path
 

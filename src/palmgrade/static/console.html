@@ -4225,6 +4225,7 @@ const KAMUS = {
     alurNfc:"Kartu NFC",
     bantuAlur:"Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, dan pilihan truk di kartu line. Tidak ada data yang dihapus.",
     btnSimpanAlur:"Simpan alur truk", alurTersimpan:"Alur truk tersimpan, semua layar mengikuti",
+    konfirmasiAlurNfcJudul:"Pindah ke alur kartu NFC?", konfirmasiAlurNfc:"Tab Truk, Timbangan, antrean bongkar, scan QR dan pilihan truk disembunyikan di semua layar. Truk yang belum timbang kosong tidak bisa diselesaikan dari layar ini sampai alur dikembalikan. Tidak ada data yang dihapus.", btnPindahAlurNfc:"Pindah ke kartu NFC",
     alurPakaiBawaan:"Alur truk kembali memakai bawaan PC",
     labelHariIni:"Hari ini", labelRasio:"Rasio Ripe",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
@@ -4902,6 +4903,7 @@ const KAMUS = {
     alurNfc:"NFC card",
     bantuAlur:"NFC card hides the Trucks tab, the Weighbridge tab, the Scale now card, the unloading queue, the QR scan field and the truck picker on the line cards. No data is deleted.",
     btnSimpanAlur:"Save truck flow", alurTersimpan:"Truck flow saved, every screen follows",
+    konfirmasiAlurNfcJudul:"Switch to the NFC card flow?", konfirmasiAlurNfc:"The Trucks and Weighbridge tabs, the unloading queue, QR scan and the truck picker are hidden on every screen. A truck not yet weighed out cannot be finished from this screen until the flow is switched back. No data is deleted.", btnPindahAlurNfc:"Switch to NFC card",
     alurPakaiBawaan:"Truck flow uses the PC default again",
     labelHariIni:"Today", labelRasio:"Ripe rate",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
@@ -12484,17 +12486,26 @@ async function muatAlurSetelan() {
   }
 }
 
-$("set-alur-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
-  try {
-    tulisAlurSetelan(await api("/api/console/dev/truck-flow", {
-      method: "POST", body: JSON.stringify({ flow: $("set-alur").dataset.nilai }),
-    }));
-    toastSukses(t("alurTersimpan"));
-    await refresh();
-  } catch (e) {
-    toastGagal(alasan(e, "gagalSetelan"));
-  }
-}));
+$("set-alur-simpan").addEventListener("click", async (ev) => {
+  const tombol = ev.currentTarget;
+  // Hiding weigh-out while trucks wait for it strands them until someone switches back: ask first
+  // (review 2026-12-05, F12). Back to AutoERP hides nothing, so no question.
+  if ($("set-alur").dataset.nilai === "nfc" && alurTruk !== "nfc" && !(await tanyaKonfirmasi({
+    judul: t("konfirmasiAlurNfcJudul"), pesan: t("konfirmasiAlurNfc"), ya: t("btnPindahAlurNfc"),
+    asal: () => $("set-alur-simpan"),
+  }))) return;
+  await denganSibuk(tombol, async () => {
+    try {
+      tulisAlurSetelan(await api("/api/console/dev/truck-flow", {
+        method: "POST", body: JSON.stringify({ flow: $("set-alur").dataset.nilai }),
+      }));
+      toastSukses(t("alurTersimpan"));
+      await refresh();
+    } catch (e) {
+      toastGagal(alasan(e, "gagalSetelan"));
+    }
+  });
+});
 
 $("setform-alur").addEventListener("click", (ev) => {
   const tombol = ev.target.closest("#set-alur-bawaan");
