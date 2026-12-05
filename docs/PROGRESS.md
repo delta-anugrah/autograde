@@ -30,6 +30,8 @@ Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alu
                 frames in the camera boxes (`aktifkanDemo(on, manual)`, `gilirFrameDemo`) and its bunch rows get
                 `/demo/frame-N.webp` from the server (`_with_foto`, DEMO_MODE only, frame of the bunch's class).
                 MANUAL 2.35 + PDFs rebuilt (MANUAL.pdf 52 to 44 pages, plc-mc-handoff.pdf 13 to 9).
+                Follow-up: Mode Developer split into Produksi / Demo tabs (`#dev-sub`, demo console only,
+                pick kept in `hubDev`); header clock no longer jiggles (`font:` had reset `tabular-nums`).
 Validated:      ruff clean; unit 5992 tests 0 failed (28 skipped); e2e + integration 644 tests 0 failed
                 (20 skipped); browser Chromium 232 tests, 1 race in the new photo assert fixed, the 100 ms timer
                 test failed under load and passes alone, rerun 7 passed.

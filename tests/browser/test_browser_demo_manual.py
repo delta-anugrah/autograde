@@ -47,6 +47,21 @@ class TestDemoManual:
         spb = "SPB-CHR" if browser_name == "chromium" else "SPB-FFX"
         masuk(halaman, SUPPORT)
         buka_setelan(halaman, "dev")
+        # Two tabs (2026-12-05): the demo console opens on Demo, without the Produksi Save.
+        demo_tab = halaman.locator('#dev-sub button[data-hub="demo"]')
+        expect(demo_tab).to_have_attribute("aria-pressed", "true")
+        expect(halaman.locator("#setform-demo")).to_be_visible()
+        expect(halaman.locator("#set-simpan")).to_be_hidden()
+        expect(halaman.locator("#setform-kartu")).to_be_hidden()
+        halaman.click('#dev-sub button[data-hub="produksi"]')
+        expect(halaman.locator("#setform-demo")).to_be_hidden()
+        expect(halaman.locator("#set-simpan")).to_be_visible()
+        expect(halaman.locator("#setform-alur")).to_be_visible()
+        # The pick is remembered: a reload opens Produksi again.
+        halaman.reload()
+        buka_setelan(halaman, "dev")
+        expect(halaman.locator('#dev-sub button[data-hub="produksi"]')).to_have_attribute("aria-pressed", "true")
+        demo_tab.click()
         expect(halaman.locator("#setform-demo")).to_be_visible()
         with halaman.expect_navigation():
             halaman.check("#set-demo-manual")

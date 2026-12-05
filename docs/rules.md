@@ -1641,7 +1641,9 @@ end of this file.
     and the next tap of that card closes the trip with a number in the new format.
 
 42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
-    (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy,
+    (`require_support` on every route, rule 21), with two tabs since 2026-12-05 (Produksi and Demo, the sub-tab
+    component, the pick kept in `localStorage`; a factory console has no tab bar, only Produksi; the demo console
+    opens on Demo, which never shows the Produksi Simpan). **Produksi**: Mode dev, Timbangan dummy,
     the NFC card + FTP form (rule 41) and the Alur truk switch (rule 43). Each field says where its value comes from (`.env` or the screen). The FTP
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
     password field keeps the saved one. Every save logs one WARNING with the account and the fields changed

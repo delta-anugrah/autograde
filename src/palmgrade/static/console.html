@@ -162,7 +162,9 @@
   .jam.pil { display:inline-grid; grid-template-columns:auto auto; align-items:baseline; align-content:center;
              gap:0 6px; padding:0 16px; height:var(--tinggi-kepala); }
   .jam.pil #segar { grid-column:1 / -1; line-height:1.15; font-size:.7rem; }
-  .jam.pil #jam { font:600 1.3rem/1.1 var(--angka); letter-spacing:0; }
+  /* `font:` resets `font-variant-numeric`, so the tabular digits from `body` are set again: without
+     them "11:11:11" is narrower than "00:00:00" and the header jiggled every second (2026-12-05). */
+  .jam.pil #jam { font:600 1.3rem/1.1 var(--angka); font-variant-numeric:tabular-nums; letter-spacing:0; }
   h1 { font-size:1.5rem; margin:0; font-weight:800; letter-spacing:-.015em;
        display:flex; align-items:center; gap:10px; }
   /* Tombol berikon di kepala layar: ikon dan kata di tengah vertikal, satu jarak. */
@@ -1874,9 +1876,9 @@
   .setelan-grup-isi input[type="password"],
   .setelan-grup-isi .pilih { max-width:22rem; }
   .setelan-bagian-isi input[type="password"] { box-sizing:border-box; }
-  /* Developer hub (2026-12-03): the two section names above the cards of Mode Developer. */
-  .hub-judul { margin:8px 0 0; font-size:.85rem; font-weight:800; letter-spacing:.06em;
-               text-transform:uppercase; color:var(--muted); }
+  /* Developer hub tabs (2026-12-05): Produksi and Demo, the sub-tab component; demo console only. */
+  #dev-sub { flex:1 1 100%; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  #dev-sub-bar[hidden] { display:none; }
   /* Demo manual: the three card buttons share one width (F5). */
   .baris-tombol { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; max-width:36rem; }
 
@@ -2890,13 +2892,19 @@
     </div>
   </div>
   <!--
-    Developer hub (2026-12-03, rule 42): Mode Developer holds two sections. "Demo" shows only on
-    the demo console (`demo_mode` from /state); its routes answer 404 anywhere else, so hiding it
-    here is tidiness. "Produksi" is Mode dev + Timbangan dummy (saved by Simpan below) and the
-    Kartu NFC + FTP form with its own Simpan.
+    Developer hub (2026-12-03, rule 42): Mode Developer has two tabs since 2026-12-05 (user: the
+    stacked sections read as one long form). "Demo" exists only on the demo console (`demo_mode`
+    from /state); its routes answer 404 anywhere else, so hiding it here is tidiness. A factory
+    console has no tab bar, only Produksi: Mode dev + Timbangan dummy (saved by Simpan below), the
+    Kartu NFC + FTP form and the Alur truk form, each with its own Simpan.
   -->
+  <div class="line-sub-bar" id="dev-sub-bar" hidden>
+    <div class="sub-tab" id="dev-sub" role="group">
+      <button type="button" data-hub="produksi" data-t="hubProduksi">Produksi</button>
+      <button type="button" data-hub="demo" data-t="hubDemo">Demo</button>
+    </div>
+  </div>
   <div class="setelan-form" id="setform-demo" hidden>
-    <h3 class="hub-judul" data-t="hubDemo">Demo</h3>
     <div class="setelan-grup">
       <div class="setelan-grup-isi">
         <details class="setelan-bagian" data-bagian="demo-manual" open>
@@ -2933,9 +2941,6 @@
     </div>
   </div>
   <div class="setelan-form" id="setform-utama">
-    <div class="setelan-grup" data-setelan-grup="dev">
-      <h3 class="hub-judul" data-t="hubProduksi">Produksi</h3>
-    </div>
     <!--
       Dibagi tiga kelompok, bukan satu daftar panjang: yang diubah sehari-hari
       cuma dua angka grading, sisanya disetel sekali saat pemasangan. Yang
@@ -5793,19 +5798,35 @@ $("tabs").addEventListener("click", (ev) => {
 // Simpan live in one form (`setform-utama`); the others have their own form and button.
 const SUB_SETELAN = ["grading", "kamera", "dev", "penugasan", "scanner", "slip", "harikerja", "bahaya"];
 // Mode Developer is the Developer hub (2026-12-03): the Demo form (demo console only), then
-// Produksi (Mode dev + Timbangan dummy in the main form, Kartu NFC + FTP in its own).
+// Produksi (Mode dev + Timbangan dummy in the main form, Kartu NFC + FTP and Alur truk in their own).
 const FORM_SETELAN = {
   grading: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-demo", "setform-utama", "setform-kartu", "setform-alur"],
   penugasan: ["setform-penugasan"], scanner: ["setform-scanner"], slip: ["setform-slip"],
   harikerja: ["setform-harikerja"], bahaya: ["setform-bahaya"],
 };
 let subSetelan = SUB_SETELAN.includes(baca("subSetelan", "grading")) ? baca("subSetelan", "grading") : "grading";
-// `demo_mode` of the last /state: the hub's Demo section shows only on the demo console.
+// `demo_mode` of the last /state: the hub's Demo tab exists only on the demo console.
 let modeDemo = false;
+
+// Mode Developer's two tabs (user 2026-12-05). A factory console has Produksi only; the demo
+// console opens on Demo until the reader picks a tab, and the pick is remembered.
+function hubDev() {
+  if (!modeDemo) return "produksi";
+  const pilihan = baca("hubDev", "demo");
+  return pilihan === "produksi" ? "produksi" : "demo";
+}
 
 function terapkanSubSetelan() {
   document.querySelectorAll("#setelan-sub button[data-sub]").forEach((b) => {
     const aktif = b.dataset.sub === subSetelan;
+    b.classList.toggle("aktif", aktif);
+    b.setAttribute("aria-pressed", String(aktif));
+  });
+  const hub = hubDev();
+  const bar = $("dev-sub-bar");
+  if (bar) bar.hidden = subSetelan !== "dev" || !modeDemo;
+  document.querySelectorAll("#dev-sub button[data-hub]").forEach((b) => {
+    const aktif = b.dataset.hub === hub;
     b.classList.toggle("aktif", aktif);
     b.setAttribute("aria-pressed", String(aktif));
   });
@@ -5816,7 +5837,9 @@ function terapkanSubSetelan() {
   for (const id of new Set(Object.values(FORM_SETELAN).flat())) {
     const form = $(id);
     // Support's form is removed for an operator (`data-dev`); nothing to show or hide then.
-    if (form) form.hidden = !tampil.has(id) || (id === "setform-demo" && !modeDemo);
+    // In Mode Developer the Demo tab shows the Demo form alone and Produksi every other one, so
+    // the Produksi Save (`set-simpan` in `setform-utama`) never shows on the Demo tab.
+    if (form) form.hidden = !tampil.has(id) || (subSetelan === "dev" && (id === "setform-demo") !== (hub === "demo"));
   }
 }
 
@@ -5838,6 +5861,12 @@ $("setelan-sub").addEventListener("click", (ev) => {
   if (!b || b.dataset.sub === subSetelan) return;
   subSetelan = b.dataset.sub;
   simpan("subSetelan", subSetelan);
+  terapkanSubSetelan();
+});
+$("dev-sub").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-hub]");
+  if (!b) return;
+  simpan("hubDev", b.dataset.hub);
   terapkanSubSetelan();
 });
 

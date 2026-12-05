@@ -219,7 +219,11 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `test_console_html_demo_truk.py`, `test_demo_hanya_baca.py`; tes browser memasang jam lewat
   `halaman.clock.set_system_time` ke saat ada truk bongkar.
 - Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-demo", "setform-utama",
-  "setform-kartu", "setform-alur"]`. `#setform-demo` hanya kalau `modeDemo` (dari `s.demo_mode`, `terapkanSubSetelan`).
+  "setform-kartu", "setform-alur"]`. Sejak 2026-12-05 dua tab di dalamnya: bar `#dev-sub-bar` / `#dev-sub`
+  (komponen `.sub-tab`, tombol `data-hub="produksi"|"demo"`) tampil hanya kalau `modeDemo` (dari `s.demo_mode`,
+  `terapkanSubSetelan`); `hubDev()` = `produksi` di PC pabrik, di konsol demo pilihan `localStorage` `hubDev`
+  (bawaan `demo`). Tab Demo = `#setform-demo` saja, tab Produksi = tiga form lain (jadi `#set-simpan` tidak
+  pernah tampil di Demo). Tes browser klik tab lewat `#dev-sub button[data-hub=...]`.
   `#setform-kartu` = Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`, `isianSetelanNfc`, Simpan
   `#set-nfc-simpan` di `denganSibuk`, `GET/POST /api/console/dev/nfc-settings`); tiap field punya
   `data-sumber` (KAMUS `setelanDariEnv`/`setelanDariKonsol`; nilai dari konsol membawa tombol
@@ -351,6 +355,9 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
 
 - Tanpa em dash dan tanpa " - " sebagai jeda di teks layar dan KAMUS (`test_console_copy.py`).
 - Setiap string layar lewat `KAMUS` dua bahasa, id dan en; kunci tidak boleh dobel.
+- Shorthand `font:` me-reset `font-variant-numeric`: angka yang berdetak (jam kepala `#jam`) wajib
+  menulis ulang `font-variant-numeric:tabular-nums`, kalau tidak lebar pil berubah tiap detik
+  (2026-12-05, `test_console_html_jam_kepala.py`, `tests/browser/test_browser_jam_kepala.py`).
 - Di luar tab Log tidak ada teks galat sistem (keputusan user 2026-10-01, aturan 21): tidak ada
   kode HTTP, alamat, teks server atau exception, nama env, nama berkas, atau kode galat. Pakai
   `alasan(e, kunciKonteks)` / `gagalKarena(kunci, e)`, jangan pernah `e.message`; data mentah
