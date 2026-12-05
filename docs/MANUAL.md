@@ -238,7 +238,7 @@ bawaan pemasangan PC = `.env`); nilai dari konsol menang. **Pakai bawaan PC** me
 | **Timbangan dummy** | scan menyimpan 30.000 kg isi dan 10.000 kg kosong, tetap dikirim ke AutoERP, pita oranye di semua tab. Matikan sebelum kerja sungguhan |
 | **Kartu NFC** | **Pembaca kartu** (Mati / Dummy), **Kode alat** (1 sampai 8 huruf/angka), **Format nomor grading** (contoh nomor tampil langsung) |
 | **FTP untuk RSP** | **FTP nyala**, user, **Sandi FTP baru** (tidak pernah ditampilkan; kosongkan untuk tetap memakai yang lama; tanpa sandi FTP tidak menyala), port. Port pasif dan alamat tetap dari `.env` |
-| **Alur truk** | **AutoERP (timbangan dan scan QR)** atau **Kartu NFC**. Kartu NFC menyembunyikan tab Truk dan Timbangan, kartu Timbangan sekarang, Antrean bongkar, kolom scan, dan pilihan truk di kartu line. Tidak ada data yang dihapus. Bawaan: Kartu NFC kalau pembaca hidup |
+| **Alur truk** | **AutoERP (timbangan dan scan QR)** atau **Kartu NFC**. Kartu NFC menyembunyikan tab Truk dan Timbangan, kartu Timbangan sekarang, Antrean bongkar, kolom scan, dan pilihan truk di kartu line. Tidak ada data yang dihapus. Pindah ke Kartu NFC minta konfirmasi dulu: truk yang belum timbang kosong tidak bisa diselesaikan dari layar sampai alur dikembalikan. Bawaan: Kartu NFC kalau pembaca hidup |
 
 **Format No Grading**: token `{ALAT}`, `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{YYMMDD}`, `{YYYYMMDD}`,
 `{NNN}` (jumlah N = jumlah digit urut). Wajib ada tanggal lengkap dan nomor urut; selain token cuma
@@ -250,7 +250,8 @@ huruf besar, angka, `-`, `_`, `/`; maksimal 32 huruf. Bawaan `{ALAT}-{YYMMDD}-{N
 - Kode alat baru berlaku untuk trip berikutnya; hari itu bisa punya dua berkas.
 
 Bagian **Demo** hanya muncul di konsol demo (`DEMO_MODE`), tidak pernah di pabrik. Di sana bagian
-Produksi cuma bisa dilihat dan tab Kartu NFC selalu tampil (pembaca dummy).
+Produksi cuma bisa dilihat, kecuali **Alur truk** yang boleh diubah akun support (kembali ke bawaan
+tiap reset harian). Tab Kartu NFC selalu tampil (pembaca dummy).
 
 - **Demo manual di browser ini**: simulasi berhenti, layar menampilkan data server. Pengunjung lain
   tetap melihat simulasi; dua orang di Demo manual melihat data yang sama.

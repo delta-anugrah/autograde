@@ -30,7 +30,8 @@ Changed:        `docs/MANUAL.md` rewritten as "Panduan AutoGrade" v3.0 (1179 →
                 skills `panduan-autograde` and `compose-host-pabrik`, KAMUS `antreanLineDitolak` (id/en) and the
                 console log line now name the section "Janjang ditolak konsol" instead of "MANUAL §7".
                 `tests/unit/test_perintah_janjang_ditolak.py` finds that section by title, not by number.
-Validated:      ruff check src/ tests/ → All checks passed; pytest tests/unit -q → see PR;
+Validated:      ruff check src/ tests/ → All checks passed; pytest tests/unit -q → 5971 passed, 28 skipped (after merging the base's Alur truk confirm and
+                demo-reset commit, whose two facts the guide now carries);
                 pytest tests/e2e/test_manual_pdf.py -rs → 3 passed; pypdf: no near-empty page.
 Not validated:  the PDF was not read page by page by a person; sawit-side docs that cite old MANUAL § numbers untouched.
 Next:           open the PR after #278 merges; retire the old Palmgrade onboarding guides in sawit.

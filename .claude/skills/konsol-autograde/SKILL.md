@@ -231,8 +231,8 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `refresh()` memanggil `aktifkanDemo(s.demo_mode === true && !demoManual())`. Tombol `#demo-timbang-1`,
   `#demo-tap`, `#demo-timbang-2`, `#demo-reset` (`tanyaKonfirmasi` bahaya dulu), dan `data-aksi="demo-janjang"`
   di `kartuLine` (hanya `modeDemo && demoManual()`); rute `routes/console_demo_manual.py` (`require_demo`
-  = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear` dan
-  `/api/console/dev/demo/*` hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
+  = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear`,
+  `/api/console/dev/demo/*` dan saklar Alur truk (`/api/console/dev/truck-flow*`, aturan 43) hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
   `test_setelan_kartu.py`, `test_format_grading.py`, `test_demo_manual.py`,
   `tests/browser/test_browser_hub_developer.py`, `tests/browser/test_browser_demo_manual.py`.
   Sejak 2026-12-05 Demo manual tetap memuat foto demo: `aktifkanDemo(on, manual)` mengisi

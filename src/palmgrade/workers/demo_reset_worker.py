@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from ..domain.alur_truk import KUNCI_ALUR_TRUK
 from ..services.demo_manual import DemoManual
 
 logger = logging.getLogger(__name__)
@@ -45,6 +46,9 @@ class DemoResetWorker:
         if hari == self._hari:
             return False
         await self._demo.reset(oleh="otomatis (hari kerja baru)")
+        # The public demo starts every day on its default truck flow (rule 43): a visitor's switch to
+        # the NFC screen is not left for the next day. Empty = never set (the store has no delete).
+        await asyncio.to_thread(store.set_state, KUNCI_ALUR_TRUK, "")
         # Only after a reset that ran: a failed one is tried again next tick.
         self._hari = hari
         await asyncio.to_thread(store.set_state, KUNCI_HARI_RESET, hari)
