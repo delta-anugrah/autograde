@@ -880,7 +880,8 @@
   .sinkron-baris.tersambung .titik { background:var(--acc); }
   .sinkron-baris.terputus .titik { background:var(--warn); }
   .sinkron-baris b { font-weight:600; }
-  .sinkron-baris .jam { display:inline; font-family:var(--angka); font-weight:600; color:var(--muted); }
+  .sinkron-baris .jam { display:inline-block; min-width:5ch; text-align:right; font-family:var(--angka); font-weight:600;
+                        font-variant-numeric:tabular-nums; color:var(--muted); }
   .sinkron-baris.tidak_dipakai .jam, .sinkron-baris.memeriksa .jam { font-family:inherit;
                                                                     font-weight:400; color:var(--muted); }
   .sinkron-baris .ket { color:var(--warn); font-size:.75rem; font-weight:600; }
