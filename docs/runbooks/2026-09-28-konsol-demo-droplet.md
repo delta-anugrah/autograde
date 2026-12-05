@@ -171,8 +171,8 @@ Yang perlu diketahui:
 Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
 tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer, bagian **Demo**:
 
-1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi browser berhenti, layar menampilkan
-   data server. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
+1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi angka dan tabel di browser berhenti,
+   layar menampilkan data server; kotak kamera tetap berganti foto demo. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
 2. Ketik No SPB, klik **Timbangan 1** (mengosongkan kartu dummy), lalu **Tap kartu**: truk SPB
    masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line).
 3. Di tab Grading, tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
@@ -189,7 +189,10 @@ Yang perlu diketahui:
   sama. Tap orang lain bisa menutup trip Anda.
 - Pengunjung tanpa masuk tetap hanya-baca (403 `mode_demo`); yang terbuka hanya tap, Trip baru,
   dan rute `/api/console/dev/demo/*` untuk akun yang sudah masuk.
-- Video kamera di kartu line kosong (tidak ada line di droplet); angka dan tabel tetap bergerak.
+- Kotak kamera di kartu line tetap menampilkan foto demo (tidak ada line di droplet; satu line
+  berganti foto tiap 2,6 detik, bergiliran). Baris janjang dari Kirim 10 janjang memakai foto demo
+  kelasnya di kolom Foto: server memetakan baris `capture_type` `demo` tanpa `image_path` ke
+  `/demo/frame-N.webp`, hanya selama `DEMO_MODE` nyala (sejak 2026-12-05).
 - Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di tab Log): pengganti
   hanya menerima truk SPB.
 - Compose demo tidak perlu diubah: `DEMO_MODE` sudah diteruskan, dan pembaca kartu selalu dummy

@@ -7,7 +7,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..core.config import demo_mode_dari_env
 from ..domain.capture_layout import thumb_key_of
+from ..domain.demo_manual import CAPTURE_DEMO, frame_demo
 from ..domain.ffb_source import ffb_source_label
 from ..domain.gerbang import durasi_kunjungan, tahap_tiket
 from ..domain.jawaban_kunjungan import golongkan
@@ -58,9 +60,21 @@ def _with_foto(row: dict[str, Any]) -> dict[str, Any]:
     """`image_url` (full size, for the photo dialog) and `thumb_url` (the 400 px copy the
     line writes beside it, for tables; batch 5.12). No small copy for a photo written before
     the bbox/clean/thumb layout: `thumb_url` is None and the screen uses the full one."""
+    if _foto_demo(row):
+        # Demo manual sends bunches with no photo; the demo shows a bundled frame of its class.
+        row["image_url"] = row["thumb_url"] = (
+            f"/demo/frame-{frame_demo(str(row.get('event_id') or ''), row.get('grade_class'))}.webp"
+        )
+        return row
     row["image_url"] = _capture_url(row.get("line_code"), row.get("image_path"))
     row["thumb_url"] = thumb_key_of(row["image_url"]) if row["image_url"] else None
     return row
+
+
+def _foto_demo(row: dict[str, Any]) -> bool:
+    """Only on the demo console: a factory console never points a row at `/demo/` (which
+    answers 404 there), whatever a row says. The env is read only for a "demo" row."""
+    return row.get("capture_type") == CAPTURE_DEMO and not row.get("image_path") and demo_mode_dari_env()
 
 
 def _capture_url(line_code: str | None, image_path: str | None) -> str | None:

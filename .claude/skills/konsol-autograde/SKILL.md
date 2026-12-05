@@ -235,6 +235,23 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `/api/console/dev/demo/*` hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
   `test_setelan_kartu.py`, `test_format_grading.py`, `test_demo_manual.py`,
   `tests/browser/test_browser_hub_developer.py`, `tests/browser/test_browser_demo_manual.py`.
+  Sejak 2026-12-05 Demo manual tetap memuat foto demo: `aktifkanDemo(on, manual)` mengisi
+  `demoHidup.frames` tapi `aktif = !manual`; yang menyangkut foto (`kartuLine` feed, `feedMemuat`,
+  `cekKamera`) membaca `demoHidup.frames`, yang menyangkut simulasi membaca `demoHidup.aktif`;
+  `gilirFrameDemo` menggeser satu line per detak tanpa baris. Foto baris janjang demo dari server
+  (`tampilan_baris._with_foto`, `capture_type` `demo`, hanya `DEMO_MODE`).
+- Alur truk (2026-12-05, aturan 43): `s.alur_truk` -> `aturAlurTruk` menulis `body[data-alur]`;
+  CSS `body[data-alur="nfc"] :is(...)` menyembunyikan tab Truk/Timbangan, `#timbang`,
+  `#antrean-bongkar`, `#scan-otomatis-grup`, `.assign > .pilih` dan Tugaskan (Lepas tetap); tab
+  Truk/Timbangan yang terbuka jatuh ke Grading; `tampilkanKolomScan(... && alurTruk !== "nfc")`.
+  Form `#setform-alur` di hub (`tulisAlurSetelan`, `muatAlurSetelan`, `#set-alur-simpan`,
+  `#set-alur-bawaan`), `GET/POST /api/console/dev/truck-flow` + `/use-default`
+  (`routes/console_kartu.py`, `services/alur_truk.py`). Tes: `test_console_html_alur_truk.py`,
+  `test_alur_truk.py`, `tests/browser/test_browser_alur_truk.py`.
+- Warna bingkai kartu line (2026-12-05): `--tepi-truk`/`--tepi-kosong`/`--tepi-galat` di `:root`
+  dua tema; `perbaruiKartu` menulis `data-truk` tiap poll; merah dari kelas `.putus` (bukan saat
+  `.sedang-restart`), `.ai-mati`, `.frame-berhenti` (kini juga di-toggle `perbaruiAi`), ditulis
+  paling akhir supaya menang.
 
 - Tombol (2026-10-08, pemilik: "semua tombol berikon, ukurannya seragam"): tombol aksi membawa
   `data-ikon="<nama>"`; ikonnya mask CSS di `button[data-ikon]::before` (warna teks, tidak hilang

@@ -9,7 +9,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 from starlette.concurrency import run_in_threadpool
 
-from .console_deps import DemoMode, Dev, Operator, Pembaruan, Service, Slip
+from .console_deps import AlurTrukDep, DemoMode, Dev, Operator, Pembaruan, Service, Slip
 
 keadaan_router = APIRouter(tags=["console"])
 
@@ -17,7 +17,7 @@ keadaan_router = APIRouter(tags=["console"])
 @keadaan_router.get("/api/console/state")
 async def console_state(
     service: Service, dev: Dev, pembaruan: Pembaruan, slip: Slip, operator: Operator,
-    demo_mode: DemoMode,
+    demo_mode: DemoMode, alur: AlurTrukDep,
 ) -> dict:
     """Ringkasan hari kerja, plus keadaan langganan untuk banner operator.
 
@@ -46,4 +46,7 @@ async def console_state(
         "slip_cetak": slip.aktif(),
         # demo-autograde.smagri.id only: the screen simulates live lines and a scale.
         "demo_mode": demo_mode,
+        # Rule 43: which flow the screen shows (`autoerp` or `nfc`); every open screen follows
+        # a change within one poll. One small read, off the event loop.
+        "alur_truk": await run_in_threadpool(alur.berlaku),
     }

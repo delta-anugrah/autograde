@@ -18,6 +18,24 @@ Next:           ...
 
 ---
 
+## 2026-12-05 · console · Demo photos, line state colours, truck flow switch (PR pending)
+Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alur_truk.py`, `services/alur_truk.py`,
+                sync_state `setelan_alur_truk`, `GET/POST /api/console/dev/truck-flow` + `/use-default`, Support,
+                WARNING per change, `alur_truk` in `/state`); default `nfc` when the reader in force (without the
+                demo's forced dummy) is on. `nfc` hides through `body[data-alur]` CSS only: Truk + Timbangan tabs,
+                Timbangan sekarang card, unloading queue, QR field (scan listening off too), truck picker +
+                Tugaskan in the line card menu; open Truk/Timbangan tab falls back to Grading. Line card border:
+                green truck, yellow none, red OFFLINE / AI dead / frames stopped (theme vars `--tepi-*`,
+                `data-truk` patched every poll, `frame-berhenti` now toggled live). Demo manual keeps the demo
+                frames in the camera boxes (`aktifkanDemo(on, manual)`, `gilirFrameDemo`) and its bunch rows get
+                `/demo/frame-N.webp` from the server (`_with_foto`, DEMO_MODE only, frame of the bunch's class).
+                MANUAL 2.35 + PDFs rebuilt (MANUAL.pdf and plc-mc-handoff.pdf, the page-break CSS commit).
+Validated:      see the PR body (ruff, unit + e2e + integration, browser Firefox + Chromium).
+Not validated:  looks on a real kiosk at 1366 px; the demo droplet after deploy.
+Decisions:      demo default stays `autoerp` (its screen simulates trucks; writes there are 403 anyway);
+                with `nfc` the top row keeps two cards that share the width (auto-fit grid, no gap).
+Next:           try `nfc` on the client trial PC once the reader is set.
+
 ## 2026-12-03 · console · Developer hub, grading number format, Demo manual (branch feat/developer-hub-demo-manual, no PR yet)
 Changed:        Rule 42 (new) and rule 41 extended. Setelan > Mode Developer is one hub: Produksi (Mode dev,
                 Timbangan dummy, Kartu NFC + FTP from the screen, value source shown per field, FTP password

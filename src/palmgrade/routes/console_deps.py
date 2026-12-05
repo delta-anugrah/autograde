@@ -34,6 +34,7 @@ from ..license.manager import LicenseManager
 from ..repositories.console_repository import ConsoleStore
 from ..repositories.log_repository import LogStore
 from ..repositories.riwayat_repository import RiwayatStore
+from ..services.alur_truk import AlurTruk
 from ..services.auth_service import AuthService
 from ..services.bahaya_service import BahayaService
 from ..services.console_service import ConsoleService
@@ -372,6 +373,12 @@ def get_setelan_kartu() -> SetelanKartuKonsol:
 
 
 @lru_cache
+def get_alur_truk() -> AlurTruk:
+    """Truck flow switch (rule 43): which flow the screen shows, read by the 2 s poll."""
+    return AlurTruk(get_console_service().store, get_setelan_kartu())
+
+
+@lru_cache
 def get_ekspor_grading() -> EksporGrading:
     """The daily grading files for RSP (client trial 2026-12-02). The folder is what the FTP
     server serves; nothing else of `state/` is reachable from it."""
@@ -442,6 +449,7 @@ def hangatkan_singleton() -> None:
     get_timbangan_live()
     get_scan_otomatis()
     get_setelan_kartu()
+    get_alur_truk()
     get_ekspor_grading()
     get_grading_kartu()
     get_demo_manual()
@@ -452,6 +460,7 @@ Scan = Annotated[ScanService, Depends(get_scan_service)]
 Gate = Annotated[GateService, Depends(get_gate_service)]
 ScanAuto = Annotated[ScanOtomatis, Depends(get_scan_otomatis)]
 Kartu = Annotated[GradingKartu, Depends(get_grading_kartu)]
+AlurTrukDep = Annotated[AlurTruk, Depends(get_alur_truk)]
 Dev = Annotated[DevService, Depends(get_dev_service)]
 Bahaya = Annotated[BahayaService, Depends(get_bahaya_service)]
 Admin = Annotated[OperatorAdmin, Depends(get_operator_admin)]

@@ -6,6 +6,7 @@ through the console's own ingest, so the screen counts them the way it counts re
 """
 from __future__ import annotations
 
+import zlib
 from typing import Any
 
 from .grade_class import JK, RIPE, TP, UNRIPE, verdict_for_class
@@ -17,6 +18,18 @@ JEDA_JANJANG_DETIK = 1.5
 #: A mix like a real load: mostly ripe, some unripe and empty bunches, a few with a TP tag.
 URUTAN_KELAS = (RIPE, RIPE, UNRIPE, RIPE, TP, JK, RIPE, UNRIPE, TP, RIPE)
 assert len(URUTAN_KELAS) == JUMLAH_JANJANG
+
+#: The bundled demo frames (`static/demo/frames.json`, `GET /demo/frame-N.webp`) and the class
+#: each one shows; a test keeps this equal to the file (the domain reads no file).
+JUMLAH_FRAME_DEMO = 5
+FRAME_DEMO_PER_KELAS = {RIPE: (1, 2, 5), UNRIPE: (3, 4)}
+
+
+def frame_demo(event_id: str, kelas: str | None) -> int:
+    """The demo frame (1-based) a Demo manual bunch shows: one of its class when there is one,
+    else any; always the same for one bunch (crc32, not `hash`, which changes per process)."""
+    pilihan = FRAME_DEMO_PER_KELAS.get(kelas or "", tuple(range(1, JUMLAH_FRAME_DEMO + 1)))
+    return pilihan[zlib.crc32(event_id.encode()) % len(pilihan)]
 
 
 def payload_janjang(

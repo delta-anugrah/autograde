@@ -1672,7 +1672,28 @@ end of this file.
     `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. The demo faces the
     internet, so its dummy card file keeps at most 200 cards, the oldest dropped (`rakit_kartu_dummy`,
     `KARTU_DEMO_MAKS`; a factory console keeps every card). Two visitors in Demo manual at once share one
-    server state (the same lines, cards and trips).
+    server state (the same lines, cards and trips). Since 2026-12-05 Demo manual keeps the demo frames in the
+    camera boxes (one line moves to its next photo every 2.6 s, in turn; no row or count is made up), and every
+    Demo manual bunch row shows a demo frame as its photo: the server maps a row with `capture_type` `demo` and
+    no `image_path` to `/demo/frame-N.webp` (`services/tampilan_baris._with_foto`, N from
+    `domain/demo_manual.frame_demo`: a frame of the bunch's class where one exists, else a fixed one per
+    `event_id`). Only while `DEMO_MODE` is on: a factory console never maps a row to `/demo/`, and `/demo/*`
+    answers 404 there (`tests/unit/test_demo_foto.py`).
+
+43. **Alur truk: the screen shows the AutoERP flow or the NFC card flow** (2026-12-05). One switch, `autoerp` or
+    `nfc`, kept in `sync_state` (`setelan_alur_truk`, survives every Danger Zone mode) and read by the 2 s poll
+    (`alur_truk` in `/api/console/state`), so every open screen follows a change within one poll. Never set: `nfc`
+    when the card reader in force (`NFC_READER` or the hub, rule 41) is not `off`, else `autoerp`
+    (`domain/alur_truk.py`); the demo's forced dummy reader does not count, so the demo keeps its truck screen.
+    Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
+    ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
+    value, on Setelan > Mode Developer (Produksi). `nfc` only **hides** (`body[data-alur="nfc"]` in CSS, never
+    removed, F3): the Truk and Timbangan tabs, the Timbangan sekarang card, the unloading queue, the QR scan
+    field (the screen also stops listening for scans), and the truck picker and Tugaskan in the line card menu
+    (Lepas, Lepas paksa and card order stay); an open Truk or Timbangan tab falls back to Grading. The Kartu NFC
+    tab still follows the reader (rule 41). Every route and the backend stay as they are: automatic assignment,
+    the weighbridge lane and AutoERP keep working for whatever reaches them. The top row is an auto-fit grid, so
+    the two cards left share its width with no gap. `autoerp` is the screen as it was before.
 
 ---
 

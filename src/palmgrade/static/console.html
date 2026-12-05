@@ -81,6 +81,8 @@
           --plat-bg:#0B0F14; --plat-fg:#F4F6F8;
           --input:#ffffff; --hover:#46566B;
           --danger-bg:#fde8e6; --danger-line:#d99a94; --danger-fg:#8c1d18;
+          /* Line card border by state (2026-12-05): truck on the line, no truck, fault. */
+          --tepi-truk:#0E9A62; --tepi-kosong:#D99A0B; --tepi-galat:#D32F2F;
           --bayang:rgba(12,19,16,.22);
           /* One radius scale. Rounding is the only thing softened here: sizes,
              contrast and the light-by-default rule are set by sunlight and
@@ -118,6 +120,7 @@
           --oranye:#ff9a3c; --oranye-bg:#3a1f05;
           --input:#152033; --hover:#A6B3C6;
           --danger-bg:#40211f; --danger-line:#6b312d; --danger-fg:#ffc4bf;
+          --tepi-truk:#3DDC97; --tepi-kosong:#FFC54D; --tepi-galat:#FF6B7D;
           --bayang:rgba(0,0,0,.55);
           --tinggi-1:0 1px 2px rgba(0,0,0,.5), 0 3px 10px rgba(0,0,0,.45);
           --tinggi-2:0 2px 6px rgba(0,0,0,.55), 0 12px 28px rgba(0,0,0,.55);
@@ -1280,6 +1283,15 @@
      next: with their icons, four columns squeezed the words into each other (2026-10-08). */
   .lagi-isi .assign { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .lagi-isi .assign .pilih { grid-column:1 / -1; }
+  /* Alur truk = nfc (rule 43): the card decides the trip, so the weighbridge and manual truck
+     controls are hidden, never removed (F3: the routes stay; `aturAlurTruk` writes the body
+     attribute from /state). `!important`: an element shown by its own `hidden` toggle stays
+     hidden. #tally is an auto-fit grid, so the two cards left share the row without a gap. */
+  body[data-alur="nfc"] :is(#tabs button[data-tab="truk"], #tabs button[data-tab="timbangan"], #timbang,
+    #antrean-bongkar, #scan-otomatis-grup, #lines .assign > .pilih, #lines .assign > button[data-aksi="tugaskan"]) {
+    display:none !important; }
+  body[data-alur="nfc"] .lagi-isi .assign { grid-template-columns:minmax(0, 1fr); }
+  body[data-alur="nfc"] .ringkas-truk:has(#antrean-bongkar) { grid-template-columns:minmax(0, 1fr); }
   .assign button { min-width:0; padding-left:8px; padding-right:8px; }
   /* Lepas or Lepas paksa (tombolLepas), rewritten by the poll: the slot itself is no box. */
   .slot-lepas { display:contents; }
@@ -1460,7 +1472,14 @@
   /* AI line berhenti memproses (batch 2.1): kamera jalan, buah lewat tanpa
      disortir. Palet dan denyut bahaya yang sama dengan pita piston, plus kartu
      berbingkai merah supaya line yang mana terbaca dari jauh. */
-  .card.ai-mati { border-color:var(--danger-fg); box-shadow:0 0 0 3px var(--danger-fg); }
+  /* Line state at a glance (2026-12-05): green = a truck is on the line (`data-truk`, written by
+     `perbaruiKartu` every poll), yellow = no truck, red = a fault the card already says in words
+     (OFFLINE, AI dead, frames stopped). Red wins: same specificity, written last. A restart in
+     progress is not a fault (its own spinner says so). */
+  #lines .card { --tepi:var(--tepi-kosong); border-color:var(--tepi); box-shadow:0 0 0 2px var(--tepi), var(--bayang-kartu); }
+  #lines .card[data-truk="1"] { --tepi:var(--tepi-truk); }
+  #lines .card:is(.putus:not(.sedang-restart), .ai-mati, .frame-berhenti) { --tepi:var(--tepi-galat);
+    box-shadow:0 0 0 3px var(--tepi), var(--bayang-kartu); }
   .pita-ai { margin:10px 13px 0; padding:11px 13px; border-radius:var(--r-sm);
              background:var(--danger-fg); color:var(--danger-bg);
              animation:denyut-pita 1.6s ease-in-out infinite; }
@@ -3157,6 +3176,38 @@
   </div>
 
   <!--
+    Alur truk (rule 43, 2026-12-05): which flow this screen shows. Its own Simpan, applied to every
+    open screen by the next 2 s poll. "nfc" only hides the weighbridge and manual truck controls;
+    the routes stay. Never set = from the card reader (on = nfc).
+  -->
+  <div class="setelan-form" id="setform-alur">
+    <div class="setelan-grup">
+      <div class="setelan-grup-isi">
+        <details class="setelan-bagian" data-bagian="alur">
+          <summary class="setelan-bagian-judul"><span data-t="bagianAlur">Alur truk</span></summary>
+          <div class="setelan-bagian-isi">
+            <div class="label">
+              <span data-t="labelAlur">Alur truk di layar</span>
+              <div class="pilih" id="set-alur" data-nilai="autoerp">
+                <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="alurAutoerp">AutoERP (timbangan dan scan QR)</span></button>
+                <div class="pilih-panel" role="listbox" hidden>
+                  <div role="option" tabindex="-1" data-nilai="autoerp" aria-selected="true" data-t="alurAutoerp">AutoERP (timbangan dan scan QR)</div>
+                  <div role="option" tabindex="-1" data-nilai="nfc" aria-selected="false" data-t="alurNfc">Kartu NFC</div>
+                </div>
+              </div>
+              <small class="muted" data-t="bantuAlur">Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, dan pilihan truk di kartu line. Tidak ada data yang dihapus.</small>
+              <small class="muted" id="set-alur-sumber"></small>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="tools lepas">
+      <button id="set-alur-simpan" class="utama" data-t="btnSimpanAlur" data-ikon="simpan">Simpan alur truk</button>
+    </div>
+  </div>
+
+  <!--
     Penugasan line otomatis (2026-10-01). Tombol simpannya SENDIRI, bukan Simpan setelan
     di atas: jalurnya lain, dan berlaku seketika untuk truk berikutnya. Support saja,
     seperti setelan grading: ini menentukan janjang dihitung ke truk mana.
@@ -4170,6 +4221,11 @@ const KAMUS = {
     btnSimpanNfc:"Simpan Kartu NFC", nfcTersimpan:"Setelan Kartu NFC tersimpan dan langsung dipakai",
     nfcBelumBerlaku:"Tersimpan, tetapi FTP untuk RSP belum jalan. Lihat tab Kartu NFC dan tab Log",
     btnPakaiEnv:"Pakai bawaan PC", nfcPakaiEnv:"Kolom ini kembali memakai bawaan pemasangan PC",
+    bagianAlur:"Alur truk", labelAlur:"Alur truk di layar", alurAutoerp:"AutoERP (timbangan dan scan QR)",
+    alurNfc:"Kartu NFC",
+    bantuAlur:"Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, dan pilihan truk di kartu line. Tidak ada data yang dihapus.",
+    btnSimpanAlur:"Simpan alur truk", alurTersimpan:"Alur truk tersimpan, semua layar mengikuti",
+    alurPakaiBawaan:"Alur truk kembali memakai bawaan PC",
     labelHariIni:"Hari ini", labelRasio:"Rasio Ripe",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
     sinkronTersambung:"Tersambung", sinkronTerputus:"Terputus sejak {jam}", sinkronMenunggu:"{n} menunggu",
@@ -4842,6 +4898,11 @@ const KAMUS = {
     btnSimpanNfc:"Save NFC card", nfcTersimpan:"NFC card settings saved and in use now",
     nfcBelumBerlaku:"Saved, but FTP for RSP is not running. See the NFC card tab and the Log tab",
     btnPakaiEnv:"Use PC default", nfcPakaiEnv:"This field uses the PC's installation default again",
+    bagianAlur:"Truck flow", labelAlur:"Truck flow on screen", alurAutoerp:"AutoERP (weighbridge and QR scan)",
+    alurNfc:"NFC card",
+    bantuAlur:"NFC card hides the Trucks tab, the Weighbridge tab, the Scale now card, the unloading queue, the QR scan field and the truck picker on the line cards. No data is deleted.",
+    btnSimpanAlur:"Save truck flow", alurTersimpan:"Truck flow saved, every screen follows",
+    alurPakaiBawaan:"Truck flow uses the PC default again",
     labelHariIni:"Today", labelRasio:"Ripe rate",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
     sinkronTersambung:"Connected", sinkronTerputus:"Disconnected since {jam}", sinkronMenunggu:"{n} waiting",
@@ -5732,7 +5793,7 @@ const SUB_SETELAN = ["grading", "kamera", "dev", "penugasan", "scanner", "slip",
 // Mode Developer is the Developer hub (2026-12-03): the Demo form (demo console only), then
 // Produksi (Mode dev + Timbangan dummy in the main form, Kartu NFC + FTP in its own).
 const FORM_SETELAN = {
-  grading: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-demo", "setform-utama", "setform-kartu"],
+  grading: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-demo", "setform-utama", "setform-kartu", "setform-alur"],
   penugasan: ["setform-penugasan"], scanner: ["setform-scanner"], slip: ["setform-slip"],
   harikerja: ["setform-harikerja"], bahaya: ["setform-bahaya"],
 };
@@ -6622,6 +6683,8 @@ function pitaAi(l, sekarang = Date.now() / 1000) {
 // ulang tiap 2 detik (denyutnya tidak mulai dari awal lagi).
 function perbaruiAi(kartu, l) {
   kartu.classList.toggle("ai-mati", aiMati(l));
+  // Also live (was set at render only): frames that start again clear the red border.
+  kartu.classList.toggle("frame-berhenti", frameBerhenti(l));
   const slot = kartu.querySelector(".slot-ai");
   if (slot) tulisKalauBeda(slot, pitaAi(l));
 }
@@ -6769,7 +6832,7 @@ function kartuLine(l, sekarang = Date.now()) {
   // milliseconds with the OLD frame, and a stream that already ended stays a
   // frozen picture after a language switch, truck registration, or login.
   // Demo mode: a bundled photo with its box, not a line's stream (no line on the droplet).
-  const feed = demoHidup.aktif ? srcFeedDemo(l.line_code) : l.port
+  const feed = demoHidup.frames ? srcFeedDemo(l.line_code) : l.port
     ? urlFeedBaru(`${location.protocol}//${location.hostname}:${l.port}/api/video_feed`, sekarang) : "";
   const opsi = opsiTrukKartu();
   // line_code only rides along as data-line and is read via dataset - it never
@@ -7713,6 +7776,22 @@ function gambarPitaDummy(aktif) {
   if (berubah && timbangLive.r) gambarTimbanganLive(timbangLive.r);
 }
 
+// Alur truk (rule 43): `nfc` hides the weighbridge and manual truck controls through CSS on
+// `body[data-alur]`; nothing is removed and no route changes (F3). An open Truk or Timbangan tab
+// falls back to Grading, as a tab support lost does (`pastikanTabTersedia`).
+const TAB_ALUR_AUTOERP = ["truk", "timbangan"];
+let alurTruk = "autoerp";
+function aturAlurTruk(alur) {
+  // An older server has no field: the flow as it always was.
+  alurTruk = alur === "nfc" ? "nfc" : "autoerp";
+  if (document.body.dataset.alur !== alurTruk) document.body.dataset.alur = alurTruk;
+  if (alurTruk === "nfc" && TAB_ALUR_AUTOERP.includes(tab)) {
+    tab = "grading";
+    simpan("tab", tab);
+    terapkanTab();
+  }
+}
+
 function tampilkanKolomScan(aktif) {
   scannerQrAktif = aktif;
   const grup = $("scan-otomatis-grup");
@@ -8358,7 +8437,7 @@ function feedMemuat(img) {
   const kartu = img.closest(".card");
   const rasio = `${img.naturalWidth} / ${img.naturalHeight}`;
   // Demo photos come in two shapes: the box keeps its own, so it does not jump every tick.
-  if (!demoHidup.aktif && rasioFeed.get(kartu.dataset.line) !== rasio) {
+  if (!demoHidup.frames && rasioFeed.get(kartu.dataset.line) !== rasio) {
     rasioFeed.set(kartu.dataset.line, rasio);
     img.parentElement.style.aspectRatio = rasio;
   }
@@ -8408,9 +8487,12 @@ const JEDA_DEMO_MS = 2600;
 const BATAS_BARIS_DEMO = 30;
 const demoHidup = { aktif: false, memuat: false, frames: null, lines: [], mulai: 0, langkah: 0, idx: {}, baris: [], keadaan: null };
 
-async function aktifkanDemo(on) {
+// `manual` (Demo manual, this browser): the frames still fill the camera boxes, each line moving
+// to its next photo in turn, but nothing is simulated (`aktif` stays false): the server's own
+// data shows, and its Demo manual bunches carry a demo frame as their photo (server side).
+async function aktifkanDemo(on, manual = false) {
   // refresh() calls this every 2 s: `memuat` keeps a slow first fetch from starting twice.
-  if (!on || demoHidup.aktif || demoHidup.memuat) return;
+  if (!on || demoHidup.frames || demoHidup.memuat) return;
   demoHidup.memuat = true;
   // A refusal with a JSON body (a proxy in front) must not switch it on with no frames: the
   // camera boxes would vanish and every tick would throw. Off, and the next poll tries again.
@@ -8422,13 +8504,25 @@ async function aktifkanDemo(on) {
   demoHidup.memuat = false;
   if (!Array.isArray(frames) || !frames.length) return;
   demoHidup.frames = frames;
-  demoHidup.aktif = true;
+  demoHidup.aktif = !manual;
   demoHidup.mulai = Date.now();
   dipasang = false;  // redraw the cards so their <img> points at the demo frames
   // A hidden tab (left open overnight) does no work: nothing moves that nobody sees.
   setInterval(() => {
-    if (!document.hidden) { majuDemo(Date.now(), demoHidup.keadaan && demoHidup.keadaan.diLine); gambarFeedDemo(); }
+    if (document.hidden) return;
+    if (demoHidup.aktif) majuDemo(Date.now(), demoHidup.keadaan && demoHidup.keadaan.diLine);
+    else gilirFrameDemo();
+    gambarFeedDemo();
   }, JEDA_DEMO_MS);
+}
+
+// Demo manual: one line moves to its next photo per tick, in turn, with or without a truck (the
+// camera boxes never stay black). No row, no count: those come from the server.
+function gilirFrameDemo() {
+  if (!demoHidup.lines.length) return;
+  const line = demoHidup.lines[demoHidup.langkah % demoHidup.lines.length];
+  demoHidup.langkah += 1;
+  demoHidup.idx[line] = (idxDemo(line) + 1) % demoHidup.frames.length;
 }
 
 // Five photos shared by every line. Line n starts at photo 2n (mod 5) so neighbours never
@@ -8644,8 +8738,8 @@ function janjangHariDemo(kunjungan, awalHariMs, sekarangMs, jumlahLine) {
 }
 
 async function cekKamera() {
-  // No line answers /health on the demo droplet: the demo frames are the picture.
-  if (demoHidup.aktif) return;
+  // No line answers /health on the demo droplet: the demo frames are the picture (Demo manual too).
+  if (demoHidup.frames) return;
   await Promise.all([...document.querySelectorAll(".feed img")].map(async (img) => {
     // no-cors: the answer is unreadable (different port), but a failed connect
     // still throws - and that is all this needs.
@@ -9478,6 +9572,9 @@ function sekaliJalan(kerja) {
 // on the piston button during the swap was lost. `terapkanUrutan` repaints the P+n hint.
 function perbaruiKartu(c, l) {
   if (!c) return;
+  // The border colour (green with a truck, yellow without; red from the fault classes in CSS).
+  const truk = l.assignment ? "1" : "0";
+  if (c.dataset.truk !== truk) c.dataset.truk = truk;
   tulisKalauBeda(c.querySelector(".truk"), isiTruk(l.assignment));
   ikutiPenugasan(c, l.assignment ? l.assignment.truck_id : "");
   // Lepas, or Lepas paksa while the line does not answer and holds a truck.
@@ -9588,16 +9685,16 @@ async function refresh() {
     const s = await api("/api/console/state");
     // `=== true`: an older server has no field, and that reads as off.
     // Demo manual (this browser only): no simulation, the real server data shows instead.
-    aktifkanDemo(s.demo_mode === true && !demoManual());
+    // Demo manual still shows the demo frames in the camera boxes (2026-12-05).
+    aktifkanDemo(s.demo_mode === true, demoManual());
     if (modeDemo !== (s.demo_mode === true)) {
       modeDemo = s.demo_mode === true;
       terapkanSubSetelan();  // the Developer hub's Demo section
       dipasang = false;  // the line cards carry Demo manual's button
     }
-    if (demoHidup.aktif) {
-      demoHidup.lines = s.lines.map((l) => l.line_code);
-      terapkanDemoState(s, Date.now());
-    }
+    if (demoHidup.frames) demoHidup.lines = s.lines.map((l) => l.line_code);
+    if (demoHidup.aktif) terapkanDemoState(s, Date.now());
+    aturAlurTruk(s.alur_truk);
     cekVersiBaru(s.versi);
     $("tz").textContent = "(" + s.timezone + ")";
     zonaPabrik = s.timezone;
@@ -9621,7 +9718,8 @@ async function refresh() {
     }
     tulisKalauBeda($("truk-di-line"), htmlTrukDiLine(s.lines));
     // `=== true`: an older server has no field, and that reads as off.
-    tampilkanKolomScan(s.scanner_qr === true);
+    // Card flow (rule 43): no QR scan, the card decides the trip.
+    tampilkanKolomScan(s.scanner_qr === true && alurTruk !== "nfc");
     gambarPitaDummy(s.timbangan_dummy === true);
     selarasUrutan(s.lines);
     segarkanSaringGrading();
@@ -12071,6 +12169,7 @@ async function muatSetelan() {
   await muatScanner();
   await muatDummy();
   await muatSetelanNfc();
+  await muatAlurSetelan();
   $("set-demo-manual").checked = demoManual();
   await muatSlipSetelan();
   await muatCutoffSetelan();
@@ -12359,6 +12458,52 @@ $("setform-kartu").addEventListener("click", (ev) => {
       tulisSetelanNfc(r);
       beritaSetelanNfc(r, "nfcPakaiEnv");
       await muatKartu();
+    } catch (e) {
+      toastGagal(alasan(e, "gagalSetelan"));
+    }
+  });
+});
+
+// ── Developer hub: Alur truk (rule 43) ───────────────────────────────────────
+// GET /api/console/dev/truck-flow: the flow in force and where it comes from. A value saved here
+// carries "Pakai bawaan PC" (the default from the card reader again). Every screen follows the
+// change through the 2 s poll (`aturAlurTruk`); this screen refreshes at once.
+function tulisAlurSetelan(r) {
+  aturPilih($("set-alur"), r.flow === "nfc" ? "nfc" : "autoerp");
+  const dariKonsol = r.source === "konsol";
+  $("set-alur-sumber").innerHTML = esc(t(dariKonsol ? "setelanDariKonsol" : "setelanDariEnv")) + (dariKonsol
+    ? ` <button type="button" class="bahaya" data-ikon="reset" id="set-alur-bawaan">${esc(t("btnPakaiEnv"))}</button>`
+    : "");
+}
+
+async function muatAlurSetelan() {
+  try {
+    tulisAlurSetelan(await api("/api/console/dev/truck-flow"));
+  } catch (e) {
+    if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
+  }
+}
+
+$("set-alur-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
+  try {
+    tulisAlurSetelan(await api("/api/console/dev/truck-flow", {
+      method: "POST", body: JSON.stringify({ flow: $("set-alur").dataset.nilai }),
+    }));
+    toastSukses(t("alurTersimpan"));
+    await refresh();
+  } catch (e) {
+    toastGagal(alasan(e, "gagalSetelan"));
+  }
+}));
+
+$("setform-alur").addEventListener("click", (ev) => {
+  const tombol = ev.target.closest("#set-alur-bawaan");
+  if (!tombol) return;
+  denganSibuk(tombol, async () => {
+    try {
+      tulisAlurSetelan(await api("/api/console/dev/truck-flow/use-default", { method: "POST" }));
+      toastSukses(t("alurPakaiBawaan"));
+      await refresh();
     } catch (e) {
       toastGagal(alasan(e, "gagalSetelan"));
     }

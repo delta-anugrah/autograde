@@ -22,7 +22,8 @@ def test_saklar_memunculkan_grup_kolom_scan():
 
 def test_polling_menampilkan_kolom_dan_server_lama_berarti_mati():
     # `=== true`: a server older than the screen has no field, and that must read as off.
-    assert "tampilkanKolomScan(s.scanner_qr === true)" in _fungsi("refresh")
+    # Off as well while the truck flow is the NFC card (rule 43).
+    assert 'tampilkanKolomScan(s.scanner_qr === true && alurTruk !== "nfc")' in _fungsi("refresh")
 
 
 def test_hidden_cuma_ditulis_kalau_berubah():

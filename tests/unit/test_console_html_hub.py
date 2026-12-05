@@ -17,9 +17,10 @@ def _bagian() -> str:
 
 
 def test_mode_developer_shows_demo_produksi_and_the_card_form_together():
-    assert 'dev: ["setform-demo", "setform-utama", "setform-kartu"]' in HTML
+    assert 'dev: ["setform-demo", "setform-utama", "setform-kartu", "setform-alur"]' in HTML
     bagian = _bagian()
-    assert bagian.index('id="setform-demo"') < bagian.index('id="setform-utama"') < bagian.index('id="setform-kartu"')
+    assert (bagian.index('id="setform-demo"') < bagian.index('id="setform-utama"')
+            < bagian.index('id="setform-kartu"') < bagian.index('id="setform-alur"'))
     assert '<div class="setelan-form" id="setform-demo" hidden>' in bagian
 
 
@@ -98,7 +99,7 @@ def test_demo_manual_is_kept_in_this_browser_only():
 def test_demo_manual_switch_reloads_and_stops_the_simulation():
     pendengar = HTML.split('$("set-demo-manual").addEventListener("change"', 1)[1].split("});", 1)[0]
     assert "location.reload();" in pendengar
-    assert "aktifkanDemo(s.demo_mode === true && !demoManual());" in fungsi("refresh")
+    assert "aktifkanDemo(s.demo_mode === true, demoManual());" in fungsi("refresh")
 
 
 def test_send_bunches_button_only_on_a_demo_manual_screen_and_busy():

@@ -8,6 +8,7 @@ Timbangan 2 reads back, and Reset demo clears it. Anonymous writes stay refused.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 import httpx
@@ -73,6 +74,18 @@ class TestDemoManual:
             "([el, n]) => Number(el.textContent.replace(/\\./g, '')) >= n",
             arg=[total.element_handle(), awal + 10], timeout=JANJANG_MAKS_MS,
         )
+        # Photos (2026-12-05): the camera box shows a demo frame, not a black "camera cut" box,
+        # and every Demo manual row in the Grading table carries a demo frame as its photo.
+        frame = re.compile(r"/demo/frame-[1-5]\.webp")
+        expect(kartu.locator(".feed img")).to_have_attribute("src", frame)
+        expect(kartu).not_to_have_class(re.compile(r"\bputus\b"))
+        foto = halaman.locator('#recent button.foto[data-foto^="/demo/frame-"]')
+        expect(foto.first).to_be_visible()
+        assert foto.count() >= 10
+        foto.first.click()
+        expect(halaman.locator("#foto-modal")).to_be_visible()
+        expect(halaman.locator("#foto-besar")).to_have_attribute("src", frame)
+        halaman.click("#foto-tutup")
 
         buka_setelan(halaman, "dev")
         halaman.fill("#demo-spb", spb)
