@@ -1685,6 +1685,8 @@ end of this file.
     (`alur_truk` in `/api/console/state`), so every open screen follows a change within one poll. Never set: `nfc`
     when the card reader in force (`NFC_READER` or the hub, rule 41) is not `off`, else `autoerp`
     (`domain/alur_truk.py`); the demo's forced dummy reader does not count, so the demo keeps its truck screen.
+    On the demo a signed-in support account may still change it (the one Produksi setting open there, to
+    show the NFC screen; `_TULIS_DEMO_MANUAL`).
     Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
     ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
     value, on Setelan > Mode Developer (Produksi). `nfc` only **hides** (`body[data-alur="nfc"]` in CSS, never

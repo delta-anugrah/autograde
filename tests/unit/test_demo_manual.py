@@ -366,6 +366,8 @@ def test_the_daily_reset_runs_only_on_a_demo_console():
 @pytest.mark.parametrize("path", [
     "/api/console/nfc/tap", "/api/console/nfc/dummy-cards/clear",
     "/api/console/dev/demo/reset", "/api/console/dev/demo/lines/line-1/send-bunches",
+    # The Alur truk switch (user 2026-12-05): the demo is where the NFC screen is shown off.
+    "/api/console/dev/truck-flow", "/api/console/dev/truck-flow/use-default",
 ])
 def test_demo_manual_writes_pass_with_a_session_and_never_without(path):
     console_deps.tolak_tulis_saat_demo(_Req("POST", path), True, "sesi")

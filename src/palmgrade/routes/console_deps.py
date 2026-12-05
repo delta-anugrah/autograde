@@ -479,7 +479,12 @@ _TULIS_BOLEH_SAAT_DEMO = frozenset({
 #: Demo manual (2026-12-03): the writes of the real card flow, open in demo mode to a request
 #: that carries a session. The route's own role guard then checks that session; an anonymous
 #: request is refused here, `mode_demo`, as before.
-_TULIS_DEMO_MANUAL = frozenset({"/api/console/nfc/tap", "/api/console/nfc/dummy-cards/clear"})
+#: The Alur truk switch (rule 43) too: the demo is where the NFC screen is shown off (user
+#: 2026-12-05). The route's support guard still applies.
+_TULIS_DEMO_MANUAL = frozenset({
+    "/api/console/nfc/tap", "/api/console/nfc/dummy-cards/clear",
+    "/api/console/dev/truck-flow", "/api/console/dev/truck-flow/use-default",
+})
 _AWALAN_DEMO_MANUAL = "/api/console/dev/demo/"
 _BACA = frozenset({"GET", "HEAD", "OPTIONS"})
 
