@@ -111,8 +111,11 @@ di kotak tengah layar: **Batal** sudah terpilih, jadi Enter yang tidak disengaja
   untuk peringatan.
 - Berat diambil dari timbangan kalau **Stabil** (atau diam 2 detik) dan minimal 1.000 kg. Kalau
   tidak, popup meminta berat: ketik lalu Enter.
-- Truk yang sama di-scan lagi dalam 3 menit: konsol bertanya dulu. Biasanya itu scan ganda, pilih
-  **Batal**. Kalau memang mau dicatat, scan sekali lagi.
+- Truk yang sama di-scan lagi kurang dari 3 menit sesudah langkah sebelumnya: konsol bertanya dulu
+  (kecuali untuk **Keluar**). Biasanya itu scan ganda, pilih **Batal**. Kalau memang mau dicatat,
+  scan sekali lagi atau tekan **Catat**.
+- Scan lebih dari 2 jam sesudah timbang kosong tidak dicatat sebagai **Keluar**, tapi sebagai
+  **Datang** untuk kunjungan baru.
 - Truk belum terdaftar boleh dicatat datang, tapi harus didaftarkan di tab **Truk** sebelum ditimbang.
 
 **Penugasan otomatis** (bawaan nyala): truk yang timbang isi langsung masuk line; truk berikutnya
@@ -128,7 +131,7 @@ menunggu di **Antrean bongkar** sampai truk sebelumnya timbang kosong.
   terbaca 14,82 kg.
 - Neto selalu dihitung konsol, tidak pernah diketik.
 - Truk yang timbang isi sebelum tengah malam tetap bisa ditimbang kosong sampai 12 jam sesudahnya.
-- Truk yang tidak pernah **Keluar** selesai sendiri sesudah 24 jam (atau saat datang lagi),
+- Truk yang tidak pernah **Keluar** selesai sendiri 24 jam sesudah timbang kosong (atau saat datang lagi),
   bertanda **tanpa scan 4**.
 - **Batal datang** (klik dua kali dalam 5 detik): untuk truk yang salah pilih atau ditolak di gerbang.
   Tercatat di panel **Kedatangan dibatalkan**.
@@ -378,8 +381,8 @@ Compose di host **tidak ikut** `autograde pull`; env atau mount baru ditambah ta
 
 **Ganti versi**: launcher menyalin database ke `state/backup/`, menyalakan versi baru, dan menunggu
 sampai 90 detik sampai tiga line dan konsol menjawab. Tidak lulus: balik sendiri ke versi lama.
-Riwayat di `/opt/palmgrade/logs/update.log`. Versi baru diunduh di latar sesudah Start dan dipasang
-di Start berikutnya. Pasang PC baru dari nol: skill `install-factory-pc` di workspace sawit.
+Riwayat di `/opt/palmgrade/logs/update.log`. Versi baru dicek dan diunduh di latar tiap jam (dan
+sesudah Start), lalu dipasang lewat **Pasang sekarang** atau di Start berikutnya. Pasang PC baru dari nol: skill `install-factory-pc` di workspace sawit.
 
 ### 3.3 Dari source dan laptop: `make`
 
@@ -427,7 +430,7 @@ atas `.env`; nilai yang benar-benar dipakai terlihat di `/health/detail`.
 | `ERP_URL`, `ERP_API_KEY`, `ERP_API_SECRET`, `ERP_COMPANY` | dari AutoERP | `ERP_COMPANY` = nama Company di AutoERP |
 | `R2_*` | dari Cloudflare, atau kosong | kosong = foto tidak diunggah |
 | `TRAINING_INBOX_*` | token khusus bucket `autograde-training`, atau kosong | foto training ke nexio |
-| `UPLOAD_RETENTION_DAYS`, `UPLOAD_DISK_MIN_FREE_GB` | 180, 20 | umur foto lokal; penjaga disk |
+| `UPLOAD_RETENTION_DAYS`, `UPLOAD_DISK_MIN_FREE_GB` | 180, 20 | umur foto lokal (bawaan kode 7 hari); penjaga disk |
 | `DISK_PERINGATAN_GB`, `DISK_KRITIS_GB` | 15, 5 | pita disk di layar |
 | `PLC_ENABLED`, `PLC_HOST`, `SCALE_PLC_*` | saat commissioning | §3.6 |
 | `LICENSE_ENABLED`, `LICENSE_TOKEN` | lewat `autograde licence` | kunci privat **tidak boleh** di PC |
@@ -444,8 +447,8 @@ atas `.env`; nilai yang benar-benar dipakai terlihat di `/health/detail`.
 | Log tab Log | `log_kejadian.db` (konsol), `log_line.db` (tiap line) |
 | Antrean line ke konsol | `state/line-N/outbox.db` |
 | Foto janjang (`bbox/`, `clean/`, `thumb/`) | `artifacts/line-N/results/<tanggal>/` |
-| Berkas harian kartu NFC untuk RSP | folder `ekspor_grading` di state konsol |
-| Lisensi | `license.db` |
+| Berkas harian kartu NFC untuk RSP | `state/console/ekspor_grading/grading_<KODE>_<YYYYMMDD>.sqlite` |
+| Lisensi | `state/line-N/license.db` |
 | Salinan sebelum ganti versi (5 terakhir) | `state/backup/` |
 
 - Foto `bbox/` dan `thumb/` naik ke R2 tiap jam kalau `R2_BUCKET` diisi. `clean/` ke inbox training
@@ -497,7 +500,7 @@ Kontraknya: `../autoerp/docs/autograde-integration.md`.
 | Cloud Photo kuning | internet, kunci `R2_*`, atau `UPLOAD_API_URL` lama | kosongkan `UPLOAD_API_URL`, cek kunci |
 | Disk hampir penuh | image lama, video, tanpa R2 | `docker image prune`, hapus video lama |
 | Kartu merah sesudah update | versi baru gagal pada frame sungguhan | `autograde use <versi sebelumnya>` |
-| **Pasang sekarang** gagal, "Pembaruan tidak selesai" | penunggu pembaruan mati | `systemctl status autograde-update.path` |
+| **Pasang sekarang** gagal, "Pembaruan vX.Y.Z tidak selesai" | penunggu pembaruan mati atau macet | `systemctl status autograde-update.path` (harus `active`), lalu baca `/opt/palmgrade/logs/update.log` |
 | Sesudah ganti versi tampilan lama | kiosk memegang halaman lama | klik layar, Ctrl+Shift+R |
 | Tab Log "Lapor ke Discord DITOLAK" | webhook salah | isi `DISCORD_WEBHOOK_URL` baru, restart |
 
