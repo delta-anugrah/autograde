@@ -219,7 +219,7 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `test_console_html_demo_truk.py`, `test_demo_hanya_baca.py`; tes browser memasang jam lewat
   `halaman.clock.set_system_time` ke saat ada truk bongkar.
 - Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-demo", "setform-utama",
-  "setform-kartu"]`. `#setform-demo` hanya kalau `modeDemo` (dari `s.demo_mode`, `terapkanSubSetelan`).
+  "setform-kartu", "setform-alur"]`. `#setform-demo` hanya kalau `modeDemo` (dari `s.demo_mode`, `terapkanSubSetelan`).
   `#setform-kartu` = Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`, `isianSetelanNfc`, Simpan
   `#set-nfc-simpan` di `denganSibuk`, `GET/POST /api/console/dev/nfc-settings`); tiap field punya
   `data-sumber` (KAMUS `setelanDariEnv`/`setelanDariKonsol`; nilai dari konsol membawa tombol

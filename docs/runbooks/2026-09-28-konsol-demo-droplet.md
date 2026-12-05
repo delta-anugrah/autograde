@@ -151,7 +151,8 @@ Yang perlu diketahui:
   ke database dan tidak ada yang dikirim ke AutoERP demo.
 - **Demo hanya-baca.** Selama `DEMO_MODE` nyala, server menolak semua penyimpanan dari layar
   (Catat datang, Timbang, Lepas, Reject Manual, setelan, akun), kecuali masuk dan keluar, dan
-  kecuali Demo manual (lihat bagian di bawah).
+  kecuali Demo manual (lihat bagian di bawah). Saklar **Alur truk** (aturan 43) juga terbuka untuk
+  akun support yang sudah masuk, dengan atau tanpa Demo manual.
   Layar menjawab "Ini layar demo: tidak ada yang disimpan". Mengisi ulang data tetap lewat
   `demo-autograde reset` (seeder menulis langsung ke basis data, bukan lewat layar).
 - Baris simulasi hanya muncul di halaman 1 tabel tanpa saringan. Pilih satu line atau satu truk,
@@ -181,14 +182,16 @@ tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer
    nomor itu dari kartu.
 5. **Reset demo** (minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
    dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
-   tiap ganti hari kerja.
+   tiap ganti hari kerja; reset otomatis itu juga mengembalikan Alur truk ke bawaannya (`autoerp`
+   di demo), tombol Reset demo tidak.
 
 Yang perlu diketahui:
 
 - **Dua orang di Demo manual bersamaan berbagi satu keadaan server**: line, kartu, dan trip yang
   sama. Tap orang lain bisa menutup trip Anda.
 - Pengunjung tanpa masuk tetap hanya-baca (403 `mode_demo`); yang terbuka hanya tap, Trip baru,
-  dan rute `/api/console/dev/demo/*` untuk akun yang sudah masuk.
+  rute `/api/console/dev/demo/*`, dan rute Alur truk (`/api/console/dev/truck-flow`,
+  `/api/console/dev/truck-flow/use-default`) untuk akun yang sudah masuk.
 - Kotak kamera di kartu line tetap menampilkan foto demo (tidak ada line di droplet; satu line
   berganti foto tiap 2,6 detik, bergiliran). Baris janjang dari Kirim 10 janjang memakai foto demo
   kelasnya di kolom Foto: server memetakan baris `capture_type` `demo` tanpa `image_path` ke
@@ -200,8 +203,8 @@ Yang perlu diketahui:
 - **Batas** (demo menghadap internet): 100 kali **Kirim 10 janjang** di antara dua reset, sesudah
   itu ditolak `demo_batas_tercapai` (tekan **Reset demo**); paling banyak 200 kartu dummy, yang
   tertua dibuang; kiriman selama Reset demo berjalan ditolak `demo_reset_berjalan`.
-- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), jadi FTP
-  tidak bisa dinyalakan di sana.
+- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), kecuali
+  saklar Alur truk; FTP tetap tidak bisa dinyalakan di sana.
 
 ## Pasang pertama kali
 

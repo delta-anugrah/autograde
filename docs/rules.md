@@ -516,7 +516,8 @@ end of this file.
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
     **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
-    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41): **Rekap** = Rekap + Riwayat
+    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
+    `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
@@ -1640,8 +1641,8 @@ end of this file.
     and the next tap of that card closes the trip with a number in the new format.
 
 42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
-    (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy and
-    the NFC card + FTP form (rule 41). Each field says where its value comes from (`.env` or the screen). The FTP
+    (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy,
+    the NFC card + FTP form (rule 41) and the Alur truk switch (rule 43). Each field says where its value comes from (`.env` or the screen). The FTP
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
     password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
     (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
@@ -1669,7 +1670,8 @@ end of this file.
     a tap; it and `hapus_transaksi_demo` raise off `DEMO_MODE`. The console shutdown awaits the sends too
     (`batal_semua`). `workers/demo_reset_worker.py` runs the same
     reset once at the start of every new working day, demo only; the day of the last reset is kept in
-    `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. The demo faces the
+    `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. That daily reset also puts the Alur truk switch back
+    to its default (rule 43); the Reset demo button does not. The demo faces the
     internet, so its dummy card file keeps at most 200 cards, the oldest dropped (`rakit_kartu_dummy`,
     `KARTU_DEMO_MAKS`; a factory console keeps every card). Two visitors in Demo manual at once share one
     server state (the same lines, cards and trips). Since 2026-12-05 Demo manual keeps the demo frames in the
