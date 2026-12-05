@@ -18,6 +18,23 @@ Next:           ...
 
 ---
 
+## 2026-12-05 · docs · Panduan AutoGrade: one short guide replaces three (branch docs/panduan-autograde)
+Changed:        `docs/MANUAL.md` rewritten as "Panduan AutoGrade" v3.0 (1179 → 538 lines) in three parts:
+                §1 Pengguna (tabs, colours and statuses, AutoERP flow, Kartu NFC flow, operator
+                troubleshooting), §2 Admin dan Support (accounts, support tabs, Setelan, Mode Developer hub,
+                Danger Zone, licence and Update now), §3 Teknis (architecture and ports, `autograde` launcher,
+                `make`, `.env` keys, data and backup, AutoERP/PLC, health and troubleshooting, rejected bunches).
+                Feature history, dated narration and the developer onboarding (folder map, first steps) dropped;
+                depth points to rules/overview/backend-overview/SETUP/commands (D1). `docs/MANUAL.pdf` rebuilt:
+                44 → 18 pages. Pointers fixed: README, SETUP, overview, rules (31 and the docs index),
+                skills `panduan-autograde` and `compose-host-pabrik`, KAMUS `antreanLineDitolak` (id/en) and the
+                console log line now name the section "Janjang ditolak konsol" instead of "MANUAL §7".
+                `tests/unit/test_perintah_janjang_ditolak.py` finds that section by title, not by number.
+Validated:      ruff check src/ tests/ → All checks passed; pytest tests/unit -q → see PR;
+                pytest tests/e2e/test_manual_pdf.py -rs → 3 passed; pypdf: no near-empty page.
+Not validated:  the PDF was not read page by page by a person; sawit-side docs that cite old MANUAL § numbers untouched.
+Next:           open the PR after #278 merges; retire the old Palmgrade onboarding guides in sawit.
+
 ## 2026-12-05 · console · Demo photos, line state colours, truck flow switch (PR #278)
 Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alur_truk.py`, `services/alur_truk.py`,
                 sync_state `setelan_alur_truk`, `GET/POST /api/console/dev/truck-flow` + `/use-default`, Support,

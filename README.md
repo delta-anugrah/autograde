@@ -18,8 +18,8 @@ The console never imports torch or OpenCV, so a dead camera line cannot take the
 down, and it keeps working with the internet down.
 
 New to the project? Start with [`docs/MANUAL.md`](docs/MANUAL.md) (Indonesian, printed version
-`docs/MANUAL.pdf`): what the system does, how the console is used, installation, operations, the
-folder map (§9.1) and first steps (§9.2).
+`docs/MANUAL.pdf`, titled "Panduan AutoGrade"): one guide in three parts, operators (§1),
+admin and support (§2), and technical work: launcher, `make`, `.env`, ports, data, troubleshooting (§3).
 
 ## Contents
 
@@ -609,7 +609,7 @@ New logic gets a failing pure-logic test first; hardware never enters CI
   `/opt/palmgrade/` with three compose files that live on the host. `:latest` is downloaded after a
   healthy start and installed at the next start, or at once with **Update now** in the Status tab.
   A version that fails its health check at start is rolled back by the launcher. Install steps:
-  [`docs/SETUP.md`](docs/SETUP.md), [`docs/MANUAL.md`](docs/MANUAL.md) §5, and the
+  [`docs/SETUP.md`](docs/SETUP.md), [`docs/MANUAL.md`](docs/MANUAL.md) §3, and the
   `install-factory-pc` skill in the sawit workspace.
 - **Demo:** `demo-autograde.smagri.id` is upgraded by the job `deploy-demo` after both images of a
   tag are released ([runbook](docs/runbooks/2026-09-28-konsol-demo-droplet.md) § Upgrade otomatis).

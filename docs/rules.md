@@ -1043,7 +1043,7 @@ end of this file.
     WARNING sisi konsol ini tetap dicatat supaya transisinya terbaca dari sudut konsol.
     **Tetap tidak ada yang dibuang otomatis**:
     cara melihat, menyimpan ke berkas, lalu menghapus satu baris ditolak dengan tangan ada di
-    `docs/MANUAL.md` §7.1 (perintahnya dijaga `tests/unit/test_perintah_janjang_ditolak.py`,
+    `docs/MANUAL.md` §3.8 Janjang ditolak konsol (perintahnya dijaga `tests/unit/test_perintah_janjang_ditolak.py`,
     dijalankan lawan `OutboxStore` sungguhan).
 
 32. **AI mati: satu penjaga, tiga pembaca** (batch 2.1, 2026-09-28). Sebelum ini, loop deteksi
@@ -1871,7 +1871,7 @@ memang khas satu mesin.
 
 ## Pointers
 
-- **`docs/MANUAL.md`**: manual untuk orang yang ikut memegang AutoGrade, termasuk orang baru: cara pakai konsol, fitur, setup dari nol (laptop + PC pabrik), operasional, troubleshooting, aturan, peta folder dan langkah pertama (§9). PDF-nya `scripts/md_to_pdf.py docs/MANUAL.md` (butuh Chrome + `pip install markdown pypdf`), diagram di `docs/assets/manual/`: blok ```` ```diagram:<nama> ```` di `.md` tetap ASCII, PDF menukarnya dengan `<nama>.svg`, jadi ubah keduanya bersamaan. Skill ringkasnya `.claude/skills/panduan-autograde/` (juga tersambung di `.agents/skills/` untuk Codex).
+- **`docs/MANUAL.md`**: "Panduan AutoGrade", satu panduan dalam tiga bagian: Pengguna (operator, §1), Admin dan Support (§2), Teknis (launcher, `make`, `.env`, port, data, masalah teknis, §3). PDF-nya `scripts/md_to_pdf.py docs/MANUAL.md` (butuh Chrome + `pip install markdown pypdf`), diagram di `docs/assets/manual/`: blok ```` ```diagram:<nama> ```` di `.md` tetap ASCII, PDF menukarnya dengan `<nama>.svg`, jadi ubah keduanya bersamaan. Skill ringkasnya `.claude/skills/panduan-autograde/` (juga tersambung di `.agents/skills/` untuk Codex).
 - **`docs/overview.md`**: deep flows, ASCII diagrams, all invariants with rationale, worker/state model, Docker/SDK/GPU internals, edge cases.
 - `docs/backend-overview.md`: satu-satunya tabel lengkap endpoint + event + env var.
 - `docs/plc-integration.md`: referensi teknis PLC (env vars, pulse, throughput, commissioning); `docs/plc-mc-handoff.md`: dokumen tim PLC, peta alamat M final (Ocit 2026-09-23); skill `plc-mc-protocol`.
