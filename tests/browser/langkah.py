@@ -70,18 +70,17 @@ def buka_menu_line(kartu) -> None:
         expect(lagi.locator(".lagi-isi")).to_be_visible()
 
 
-def buka_setelan(page: Page, sub: str) -> None:
-    """The Settings tab, then one of its sub-tabs (2026-10-05). The open sub-tab is remembered
-    in the browser, so a test names the one it needs rather than relying on the last test."""
+def buka_setelan(page: Page, sub: str, bagian: str | None = None) -> None:
+    """The Settings tab, then one of its sub-tabs (2026-10-05), then, in a tab with several
+    sections, one section from its second row (`bagian`, 2026-12-07). Both are remembered in the
+    browser, so a test names the one it needs rather than relying on the last test."""
     buka_tab(page, "setelan")
     page.click(f'#setelan-sub button[data-sub="{sub}"]')
     expect(page.locator(f'#setelan-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
-    # Each category is a collapsible section since 2026-10-08: open every one of this sub-tab.
-    page.evaluate(
-        "(sub) => document.querySelectorAll(`#setform-utama [data-setelan-grup='${sub}'] details.setelan-bagian,"
-        " .setelan-form:not([hidden]) details.setelan-bagian`).forEach((d) => { d.open = true; })",
-        sub,
-    )
+    if bagian is not None:
+        tombol = page.locator(f'[data-bagian-sub="{sub}"] button[data-bagian="{bagian}"]')
+        tombol.click()
+        expect(tombol).to_have_attribute("aria-pressed", "true")
 
 
 def buka_status(page: Page, sub: str) -> None:

@@ -37,11 +37,14 @@ def test_the_detection_box_and_the_two_show_switches_reach_the_lines(halaman, li
     for kode in _HIDUP:
         lines[kode].diterima.clear()
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "kamera")
+    buka_setelan(halaman, "kamera", "garis")
     expect(halaman.locator("#set-garis")).not_to_have_value("")
+    halaman.uncheck("#set-tampil-garis")
+    # One section at a time (2026-12-07): the other one hides, its values stay in the one Save.
+    buka_setelan(halaman, "kamera", "kotak")
+    expect(halaman.locator("#set-garis")).to_be_hidden()
     for sisi, nilai in (("x1", "100"), ("y1", "50"), ("x2", "1180"), ("y2", "620")):
         halaman.fill(f"#set-roi-{sisi}", nilai)
-    halaman.uncheck("#set-tampil-garis")
     halaman.click("#set-simpan")
     # By its text: earlier tests leave automatic-release warnings that signing in announces,
     # and a pointer resting on the stack pauses their countdown.
@@ -63,6 +66,7 @@ def test_the_detection_box_and_the_two_show_switches_reach_the_lines(halaman, li
     # Back to "not set here": all four empty, and the switch on again for the next test.
     for sisi in ("x1", "y1", "x2", "y2"):
         halaman.fill(f"#set-roi-{sisi}", "")
+    buka_setelan(halaman, "kamera", "garis")
     halaman.check("#set-tampil-garis")
     halaman.click("#set-simpan")
     # Not a toast count: the first toast closes by itself and may be gone on a slow runner.
@@ -80,7 +84,7 @@ def test_the_label_size_reaches_the_lines(halaman, lines):
     for kode in _HIDUP:
         lines[kode].diterima.clear()
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "kamera")
+    buka_setelan(halaman, "kamera", "conveyor")
     expect(halaman.locator("#set-ukuran-label")).to_have_value("100")
     halaman.fill("#set-ukuran-label", "150")
     halaman.click("#set-simpan")
@@ -110,8 +114,8 @@ def test_the_pc_default_box_is_shown_and_one_button_goes_back_to_it(halaman, lin
     for kode in _HIDUP:
         lines[kode].diterima.clear()
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "kamera")
-    expect(halaman.locator("#set-garis")).not_to_have_value("")
+    buka_setelan(halaman, "kamera", "kotak")
+    expect(halaman.locator("#set-roi-x1")).to_be_visible()
     expect(halaman.locator("#set-roi-bawaan")).to_contain_text("1180")
     expect(halaman.locator("#set-roi-x2")).to_have_attribute("placeholder", "1180")
 
