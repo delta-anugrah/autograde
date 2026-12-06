@@ -70,8 +70,10 @@ def jalankan(
             f"console.log(JSON.stringify({ekspresi}));",
         ]
     )
+    # Through stdin, not `-e`: Linux caps one argument at 128 KB (MAX_ARG_STRLEN) and the KAMUS
+    # plus a few functions passed it in CI on 2026-12-05 ("Argument list too long"); macOS does not.
     hasil = subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, timeout=30,
+        [NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30,
         env={**os.environ, "TZ": tz},
     )
     assert hasil.returncode == 0, hasil.stderr[-800:]

@@ -516,7 +516,8 @@ end of this file.
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
     **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
-    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41): **Rekap** = Rekap + Riwayat
+    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
+    `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
@@ -1640,8 +1641,10 @@ end of this file.
     and the next tap of that card closes the trip with a number in the new format.
 
 42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
-    (`require_support` on every route, rule 21), with two sections. **Produksi**: Mode dev, Timbangan dummy and
-    the NFC card + FTP form (rule 41). Each field says where its value comes from (`.env` or the screen). The FTP
+    (`require_support` on every route, rule 21), with two tabs since 2026-12-05 (Produksi and Demo, the sub-tab
+    component, the pick kept in `localStorage`; a factory console has no tab bar, only Produksi; the demo console
+    opens on Demo, which never shows the Produksi Simpan). **Produksi**: Mode dev, Timbangan dummy,
+    the NFC card + FTP form (rule 41) and the Alur truk switch (rule 43). Each field says where its value comes from (`.env` or the screen). The FTP
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
     password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
     (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
@@ -1649,8 +1652,8 @@ end of this file.
     preview. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
     `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
     simulation stops and the screen shows the server. Writes on a demo console stay refused `mode_demo` (403)
-    except, for a signed-in account, `POST /api/console/nfc/tap`, `POST /api/console/nfc/dummy-cards/clear` and
-    `/api/console/dev/demo/*` (`tolak_tulis_saat_demo`). In demo the reader is always the dummy, and the line
+    except, for a signed-in account, `POST /api/console/nfc/tap`, `POST /api/console/nfc/dummy-cards/clear`,
+    `/api/console/dev/demo/*` and the Alur truk switch (rule 43) (`tolak_tulis_saat_demo`). In demo the reader is always the dummy, and the line
     client is a stand-in (`integrations/notifications/line_client_demo.py`) that accepts an SPB truck without a
     line container and refuses any other truck `line_tidak_menjawab`; it raises if built off demo, and
     `rakit_line_client` builds it only when `DEMO_MODE` is on. Buttons: Timbangan 1 (empties the dummy card),
@@ -1669,10 +1672,35 @@ end of this file.
     a tap; it and `hapus_transaksi_demo` raise off `DEMO_MODE`. The console shutdown awaits the sends too
     (`batal_semua`). `workers/demo_reset_worker.py` runs the same
     reset once at the start of every new working day, demo only; the day of the last reset is kept in
-    `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. The demo faces the
+    `sync_state` (`demo_reset_hari`), so a console down over the day boundary still resets once. That daily reset also puts the Alur truk switch back
+    to its default (rule 43); the Reset demo button does not. The demo faces the
     internet, so its dummy card file keeps at most 200 cards, the oldest dropped (`rakit_kartu_dummy`,
     `KARTU_DEMO_MAKS`; a factory console keeps every card). Two visitors in Demo manual at once share one
-    server state (the same lines, cards and trips).
+    server state (the same lines, cards and trips). Since 2026-12-05 Demo manual keeps the demo frames in the
+    camera boxes (one line moves to its next photo every 2.6 s, in turn; no row or count is made up), and every
+    Demo manual bunch row shows a demo frame as its photo: the server maps a row with `capture_type` `demo` and
+    no `image_path` to `/demo/frame-N.webp` (`services/tampilan_baris._with_foto`, N from
+    `domain/demo_manual.frame_demo`: a frame of the bunch's class where one exists, else a fixed one per
+    `event_id`). Only while `DEMO_MODE` is on: a factory console never maps a row to `/demo/`, and `/demo/*`
+    answers 404 there (`tests/unit/test_demo_foto.py`).
+
+43. **Alur truk: the screen shows the AutoERP flow or the NFC card flow** (2026-12-05). One switch, `autoerp` or
+    `nfc`, kept in `sync_state` (`setelan_alur_truk`, survives every Danger Zone mode) and read by the 2 s poll
+    (`alur_truk` in `/api/console/state`), so every open screen follows a change within one poll. Never set: `nfc`
+    when the card reader in force (`NFC_READER` or the hub, rule 41) is not `off`, else `autoerp`
+    (`domain/alur_truk.py`); the demo's forced dummy reader does not count, so the demo keeps its truck screen.
+    On the demo a signed-in support account may still change it (the one Produksi setting open there, to
+    show the NFC screen; `_TULIS_DEMO_MANUAL`); the daily demo reset puts it back to the default.
+    Switching to `nfc` from the screen asks first (`tanyaKonfirmasi`): it hides weigh-out on every screen.
+    Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
+    ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
+    value, on Setelan > Mode Developer (Produksi). `nfc` only **hides** (`body[data-alur="nfc"]` in CSS, never
+    removed, F3): the Truk and Timbangan tabs, the Timbangan sekarang card, the unloading queue, the QR scan
+    field (the screen also stops listening for scans), and the truck picker and Tugaskan in the line card menu
+    (Lepas, Lepas paksa and card order stay); an open Truk or Timbangan tab falls back to Grading. The Kartu NFC
+    tab still follows the reader (rule 41). Every route and the backend stay as they are: automatic assignment,
+    the weighbridge lane and AutoERP keep working for whatever reaches them. The top row is an auto-fit grid, so
+    the two cards left share its width with no gap. `autoerp` is the screen as it was before.
 
 ---
 

@@ -60,7 +60,8 @@ def test_pita_ai_memakai_esc():
 
 
 def test_gaya_kartu_ai_mati_ada():
-    assert re.search(r"\.card\.ai-mati\s*\{[^}]*--danger-fg", HTML)
+    # Since 2026-12-05 one red border rule for every fault (`--tepi-galat`), AI dead included.
+    assert re.search(r"\.ai-mati, \.frame-berhenti\)\s*\{\s*--tepi:var\(--tepi-galat\)", HTML)
     assert re.search(r"\.pita-ai\s*\{[^}]*--danger-fg", HTML)
 
 

@@ -8,6 +8,7 @@ Timbangan 2 reads back, and Reset demo clears it. Anonymous writes stay refused.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 import httpx
@@ -46,6 +47,21 @@ class TestDemoManual:
         spb = "SPB-CHR" if browser_name == "chromium" else "SPB-FFX"
         masuk(halaman, SUPPORT)
         buka_setelan(halaman, "dev")
+        # Two tabs (2026-12-05): the demo console opens on Demo, without the Produksi Save.
+        demo_tab = halaman.locator('#dev-sub button[data-hub="demo"]')
+        expect(demo_tab).to_have_attribute("aria-pressed", "true")
+        expect(halaman.locator("#setform-demo")).to_be_visible()
+        expect(halaman.locator("#set-simpan")).to_be_hidden()
+        expect(halaman.locator("#setform-kartu")).to_be_hidden()
+        halaman.click('#dev-sub button[data-hub="produksi"]')
+        expect(halaman.locator("#setform-demo")).to_be_hidden()
+        expect(halaman.locator("#set-simpan")).to_be_visible()
+        expect(halaman.locator("#setform-alur")).to_be_visible()
+        # The pick is remembered: a reload opens Produksi again.
+        halaman.reload()
+        buka_setelan(halaman, "dev")
+        expect(halaman.locator('#dev-sub button[data-hub="produksi"]')).to_have_attribute("aria-pressed", "true")
+        demo_tab.click()
         expect(halaman.locator("#setform-demo")).to_be_visible()
         with halaman.expect_navigation():
             halaman.check("#set-demo-manual")
@@ -73,6 +89,21 @@ class TestDemoManual:
             "([el, n]) => Number(el.textContent.replace(/\\./g, '')) >= n",
             arg=[total.element_handle(), awal + 10], timeout=JANJANG_MAKS_MS,
         )
+        # Photos (2026-12-05): the camera box shows a demo frame, not a black "camera cut" box,
+        # and every Demo manual row in the Grading table carries a demo frame as its photo.
+        frame = re.compile(r"/demo/frame-[1-5]\.webp")
+        expect(kartu.locator(".feed img")).to_have_attribute("src", frame)
+        expect(kartu).not_to_have_class(re.compile(r"\bputus\b"))
+        foto = halaman.locator('#recent button.foto[data-foto^="/demo/frame-"]')
+        # The total updates before the table poll redraws its rows, so wait for the rows too.
+        halaman.wait_for_function(
+            "() => document.querySelectorAll('#recent button.foto[data-foto^=\"/demo/frame-\"]').length >= 10",
+            timeout=JANJANG_MAKS_MS,
+        )
+        foto.first.click()
+        expect(halaman.locator("#foto-modal")).to_be_visible()
+        expect(halaman.locator("#foto-besar")).to_have_attribute("src", frame)
+        halaman.click("#foto-tutup")
 
         buka_setelan(halaman, "dev")
         halaman.fill("#demo-spb", spb)

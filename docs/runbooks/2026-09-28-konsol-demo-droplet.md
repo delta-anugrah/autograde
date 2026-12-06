@@ -151,7 +151,8 @@ Yang perlu diketahui:
   ke database dan tidak ada yang dikirim ke AutoERP demo.
 - **Demo hanya-baca.** Selama `DEMO_MODE` nyala, server menolak semua penyimpanan dari layar
   (Catat datang, Timbang, Lepas, Reject Manual, setelan, akun), kecuali masuk dan keluar, dan
-  kecuali Demo manual (lihat bagian di bawah).
+  kecuali Demo manual (lihat bagian di bawah). Saklar **Alur truk** (aturan 43) juga terbuka untuk
+  akun support yang sudah masuk, dengan atau tanpa Demo manual.
   Layar menjawab "Ini layar demo: tidak ada yang disimpan". Mengisi ulang data tetap lewat
   `demo-autograde reset` (seeder menulis langsung ke basis data, bukan lewat layar).
 - Baris simulasi hanya muncul di halaman 1 tabel tanpa saringan. Pilih satu line atau satu truk,
@@ -171,8 +172,8 @@ Yang perlu diketahui:
 Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
 tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer, bagian **Demo**:
 
-1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi browser berhenti, layar menampilkan
-   data server. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
+1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi angka dan tabel di browser berhenti,
+   layar menampilkan data server; kotak kamera tetap berganti foto demo. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
 2. Ketik No SPB, klik **Timbangan 1** (mengosongkan kartu dummy), lalu **Tap kartu**: truk SPB
    masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line).
 3. Di tab Grading, tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
@@ -181,15 +182,20 @@ tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer
    nomor itu dari kartu.
 5. **Reset demo** (minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
    dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
-   tiap ganti hari kerja.
+   tiap ganti hari kerja; reset otomatis itu juga mengembalikan Alur truk ke bawaannya (`autoerp`
+   di demo), tombol Reset demo tidak.
 
 Yang perlu diketahui:
 
 - **Dua orang di Demo manual bersamaan berbagi satu keadaan server**: line, kartu, dan trip yang
   sama. Tap orang lain bisa menutup trip Anda.
 - Pengunjung tanpa masuk tetap hanya-baca (403 `mode_demo`); yang terbuka hanya tap, Trip baru,
-  dan rute `/api/console/dev/demo/*` untuk akun yang sudah masuk.
-- Video kamera di kartu line kosong (tidak ada line di droplet); angka dan tabel tetap bergerak.
+  rute `/api/console/dev/demo/*`, dan rute Alur truk (`/api/console/dev/truck-flow`,
+  `/api/console/dev/truck-flow/use-default`) untuk akun yang sudah masuk.
+- Kotak kamera di kartu line tetap menampilkan foto demo (tidak ada line di droplet; satu line
+  berganti foto tiap 2,6 detik, bergiliran). Baris janjang dari Kirim 10 janjang memakai foto demo
+  kelasnya di kolom Foto: server memetakan baris `capture_type` `demo` tanpa `image_path` ke
+  `/demo/frame-N.webp`, hanya selama `DEMO_MODE` nyala (sejak 2026-12-05).
 - Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di tab Log): pengganti
   hanya menerima truk SPB.
 - Compose demo tidak perlu diubah: `DEMO_MODE` sudah diteruskan, dan pembaca kartu selalu dummy
@@ -197,8 +203,8 @@ Yang perlu diketahui:
 - **Batas** (demo menghadap internet): 100 kali **Kirim 10 janjang** di antara dua reset, sesudah
   itu ditolak `demo_batas_tercapai` (tekan **Reset demo**); paling banyak 200 kartu dummy, yang
   tertua dibuang; kiriman selama Reset demo berjalan ditolak `demo_reset_berjalan`.
-- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), jadi FTP
-  tidak bisa dinyalakan di sana.
+- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), kecuali
+  saklar Alur truk; FTP tetap tidak bisa dinyalakan di sana.
 
 ## Pasang pertama kali
 

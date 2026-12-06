@@ -82,14 +82,26 @@ def test_no_lines_yet_means_no_tick():
 
 
 def test_simulation_is_off_unless_the_server_says_so():
-    # Off too while this browser chose Demo manual (2026-12-03): real server data instead.
-    assert "aktifkanDemo(s.demo_mode === true && !demoManual())" in HTML
+    # Demo manual (2026-12-03) keeps the frames but not the simulation (2026-12-05): `manual`
+    # leaves `aktif` false, so the real server data shows.
+    assert "aktifkanDemo(s.demo_mode === true, demoManual())" in HTML
+    assert "demoHidup.aktif = !manual;" in fungsi("aktifkanDemo")
+
+
+@butuh_node
+def test_demo_manual_moves_one_camera_box_per_tick_without_rows():
+    out = _jalan("""
+      for (let i = 0; i < 3; i++) gilirFrameDemo();
+      return [demoHidup.baris.length, ['Line 1', 'Line 2', 'Line 3'].map(srcFeedDemo)];
+    """, FUNGSI + ["gilirFrameDemo"])
+    # Each line one step on from its start (frames 1, 3, 5): no Grading row is made up.
+    assert out == [0, ["/demo/frame-2.webp", "/demo/frame-4.webp", "/demo/frame-1.webp"]]
 
 
 def test_tick_pauses_while_the_tab_is_hidden():
     """A demo tab left open overnight does no work in the background (review focus 3)."""
     awal = HTML.index("async function aktifkanDemo(")
-    assert "if (!document.hidden)" in HTML[awal : HTML.index("\n}", awal)]
+    assert "if (document.hidden) return;" in HTML[awal : HTML.index("\n}", awal)]
 
 
 def test_demo_cards_skip_the_camera_probe_and_keep_one_shape():
@@ -97,9 +109,10 @@ def test_demo_cards_skip_the_camera_probe_and_keep_one_shape():
     the camera box jump every tick."""
     cek = HTML[HTML.index("async function cekKamera()") :]
     kode = [b.strip() for b in cek.split("\n")[1:] if not b.strip().startswith("//")]
-    assert kode[0] == "if (demoHidup.aktif) return;"
+    # `frames`, not `aktif`: Demo manual shows the frames too.
+    assert kode[0] == "if (demoHidup.frames) return;"
     muat = HTML[HTML.index("function feedMemuat(img)") :]
-    assert "demoHidup.aktif" in muat[: muat.index("\n}")]
+    assert "demoHidup.frames" in muat[: muat.index("\n}")]
 
 
 # ── grading table and scale (Task 4) ─────────────────────────────────────
@@ -166,7 +179,7 @@ const api = async () => ({ items: [{ line_code: "Line 1", image_url: "/seed.webp
 def test_a_bad_frames_answer_leaves_the_demo_off(jawaban):
     """A proxy refusal with a JSON body must not switch the demo on with no frames: the camera
     boxes would vanish and every tick would throw (final review 2026-10-09)."""
-    skrip = "\n".join([SIAP.replace("aktif: true", "aktif: false"), f"""
+    skrip = "\n".join([SIAP.replace("aktif: true", "aktif: false") + "demoHidup.frames = null;", f"""
 let dipasang = true;
 const document = {{ hidden: false }};
 const setInterval = () => 0;
@@ -177,3 +190,5 @@ const fetch = async () => ({jawaban});
     hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     assert json.loads(hasil.stdout) == [False, False]
+    # Still off with Demo manual: no frames, and the next poll tries again.
+    assert "if (!on || demoHidup.frames || demoHidup.memuat) return;" in fungsi("aktifkanDemo")

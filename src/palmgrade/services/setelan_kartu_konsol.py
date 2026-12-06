@@ -66,6 +66,11 @@ class SetelanKartuKonsol:
         simpanan.pop(attr, None)
         return self._dengan(simpanan)
 
+    def pembaca_pabrik(self) -> str:
+        """The reader `.env` plus the hub say, without the demo's forced dummy card: what the
+        truck flow's default follows (rule 43), so the demo keeps its truck screen."""
+        return replace(self._env, **self._tersimpan()).pembaca
+
     def _dengan(self, simpanan: dict[str, Any]) -> SetelanKartu:
         setelan = replace(self._env, **simpanan)
         if self._demo_mode():
