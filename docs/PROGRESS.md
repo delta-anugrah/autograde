@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-07 · console · Settings sub-tabs, one save, loading veil, empty line hint (PR #PRNUM)
+## 2026-12-07 · console · Settings sub-tabs, one save, loading veil, empty line hint (PR #280)
 Changed:        Setelan has no accordion left: a tab with several sections shows a second row of sub-tabs
                 (`.bagian-sub`), one section at a time, the pick per tab kept in `localStorage` `bagianSetelan`.
                 Mode Developer = one row Mode dev (dev + dummy scale) | Kartu NFC | FTP | Alur truk | Demo
