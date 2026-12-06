@@ -44,7 +44,7 @@ def test_tiap_bagian_punya_panelnya():
     bagian = _bagian()
     for kunci in SUB[:-1]:
         assert f'<div class="setelan-grup" data-setelan-grup="{kunci}">' in bagian, kunci
-    assert '<div id="setform-bahaya">' in bagian and '<details id="bahaya" class="bahaya">' in bagian
+    assert '<div id="setform-bahaya">' in bagian and '<div id="bahaya" class="bahaya">' in bagian
 
 
 def test_tiga_bagian_satu_tombol_simpan_dalam_satu_form():
@@ -54,15 +54,16 @@ def test_tiga_bagian_satu_tombol_simpan_dalam_satu_form():
     for kunci in ("grading", "kamera", "dev"):
         assert f'data-setelan-grup="{kunci}"' in utama, kunci
     assert utama.index('id="set-simpan"') > utama.index('data-setelan-grup="dev"')
+    assert utama.index('id="set-simpan-bar"') < utama.index('id="set-simpan"')
 
 
 def test_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
     js = HTML.split("function terapkanSubSetelan()", 1)[1].split("\n}", 1)[0]
     assert "g.hidden = g.dataset.setelanGrup !== subSetelan" in js
-    # A sub-tab may show more than one form (Mode Developer, the Developer hub of 2026-12-03).
     assert "const tampil = new Set(FORM_SETELAN[subSetelan]);" in js
-    # Mode Developer splits its forms over the Produksi and Demo tabs (2026-12-05).
-    assert 'form.hidden = !tampil.has(id) || (subSetelan === "dev" && (id === "setform-demo") !== (hub === "demo"))' in js
+    # Mode Developer is one form since 2026-12-07; its sections are sub-tabs, not forms.
+    assert "if (form) form.hidden = !tampil.has(id);" in js
+    assert 'bilah.hidden = subSetelan === "dev" && bagianAktif("dev") === "demo";' in js
     assert 'simpan("subSetelan", subSetelan)' in HTML
     assert 'baca("subSetelan", "grading")' in HTML
 

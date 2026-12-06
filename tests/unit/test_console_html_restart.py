@@ -272,6 +272,7 @@ const trucks = [];
 const komponenPilih = () => "";
 const opsiTrukKartu = () => [];
 const pitaPiston = () => "";
+const pitaLineKosong = () => "";
 const pitaKunciDitolak = () => "";
 const pitaAi = () => "";
 const aiMati = () => false;

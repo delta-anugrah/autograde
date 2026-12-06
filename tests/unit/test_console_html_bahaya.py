@@ -89,10 +89,16 @@ def _jalankan(ekspresi: str, *, stub: str = "", fungsi: tuple[str, ...] = ()):
 # ── letak & struktur ────────────────────────────────────────────────────────
 
 
-def test_kotak_ada_di_tab_setelan_dan_tertutup():
-    tag = re.search(r'<details id="bahaya"[^>]*>', SETELAN)
-    assert tag, "kotak Danger Zone tidak ada di tab Setelan"
-    assert " open" not in tag.group(0)
+def _kotak() -> str:
+    return SETELAN.split('<div id="bahaya" class="bahaya">', 1)[1]
+
+
+def test_kotak_ada_di_tab_setelan_dan_selalu_terbuka():
+    """Sejak 2026-12-07 bukan akordeon lagi: judul plus lima aksi langsung terlihat; tiap aksi
+    tetap berhambatan panel konfirmasinya sendiri."""
+    assert '<div id="bahaya" class="bahaya">' in SETELAN, "kotak Danger Zone tidak ada di tab Setelan"
+    assert '<details id="bahaya"' not in HTML
+    assert '<h3 class="bahaya-judul" data-t="bahayaJudul">' in _kotak()
 
 
 def test_kotak_di_bawah_tombol_simpan_setelan():
@@ -121,7 +127,7 @@ def test_label_tombol_tanpa_titik_tiga():
         for aksi in ("Restart", "Logout", "Rekaman", "Transaksi", "Semua"):
             teks = re.search(rf'bahaya{aksi}Tombol:"([^"]+)"', isi).group(1)
             assert not teks.endswith(("…", "...")), (bahasa, teks)
-    kotak = SETELAN.split('<details id="bahaya"', 1)[1].split("</details>", 1)[0]
+    kotak = _kotak()
     assert "…" not in kotak and "..." not in kotak
 
 
@@ -133,7 +139,7 @@ def test_tiap_aksi_punya_panel_tersembunyi_sendiri():
 
 
 def test_label_statis_ikut_bahasa():
-    kotak = SETELAN.split('<details id="bahaya"', 1)[1].split("</details>", 1)[0]
+    kotak = _kotak()
     for aksi in ("Restart", "Logout", "Rekaman", "Transaksi", "Semua"):
         for bagian in ("Judul", "Teks", "Tombol"):
             assert f'data-t="bahaya{aksi}{bagian}"' in kotak, f"bahaya{aksi}{bagian}"
@@ -208,11 +214,12 @@ def test_tanpa_dialog_bawaan_browser():
         assert "confirm(" not in fn and "prompt(" not in fn and "alert(" not in fn, nama
 
 
-def test_membuka_tab_setelan_menutup_kotak_danger_zone():
-    """Kotaknya tertutup tiap kali tab dibuka (spec §2): panel yang tertinggal
-    terbuka dengan angka lama mengundang tombol ditekan tanpa dibaca ulang."""
+def test_membuka_tab_setelan_menutup_panel_danger_zone():
+    """Panel konfirmasi ditutup tiap kali tab dibuka (spec §2): panel yang tertinggal
+    terbuka dengan angka lama mengundang tombol ditekan tanpa dibaca ulang. Kotaknya sendiri
+    selalu terbuka sejak 2026-12-07, jadi tidak ada `.open` lagi."""
     fn = _fungsi("muatSetelan")
-    assert '$("bahaya").open = false' in fn
+    assert '$("bahaya").open' not in fn
     assert "tutupPanelBahaya()" in fn
 
 
