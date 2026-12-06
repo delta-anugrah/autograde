@@ -12,6 +12,8 @@ ignored, as `payload.get()` ignored them.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -134,6 +136,12 @@ class SetelanKartuEnvBody(_Body):
     """"Pakai nilai .env" for one field of the Kartu NFC form; the name is checked in the service."""
 
     field: str
+
+
+class AlurTrukBody(_Body):
+    """Truck flow switch (rule 43): one of two words, so the shape is the whole rule."""
+
+    flow: Literal["autoerp", "nfc"]
 
 
 class PasangBody(_Body):

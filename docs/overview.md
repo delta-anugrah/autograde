@@ -604,8 +604,10 @@ untuk RSP, tiap 5 menit; satu penulis sekaligus, lihat aturan 41; selalu jalan, 
 pembaca yang berlaku `off`) dan `workers/ftp_ekspor.py` (FTP baca-saja, thread sendiri; port terpakai atau
 thread mati tidak menjatuhkan konsol, statusnya tampil di tab Kartu NFC), FTP ikut nilai yang berlaku
 (setelan layar mengalahkan `.env`). Khusus konsol demo (`DEMO_MODE`), `workers/demo_reset_worker.py`
-(`DemoResetWorker`) menjalankan Reset demo sekali tiap hari kerja baru; hari reset terakhir disimpan di
-`sync_state` kunci `demo_reset_hari`, jadi restart bukan hari baru. Tiga index tambahan (batch 2.5):
+(`DemoResetWorker`) menjalankan Reset demo sekali tiap hari kerja baru dan mengembalikan Alur truk ke
+bawaannya (aturan 43); hari reset terakhir disimpan di `sync_state` kunci `demo_reset_hari`, jadi restart
+bukan hari baru. Kunci `sync_state` lain untuk setelan layar: `setelan_kartu_nfc` (aturan 42) dan
+`setelan_alur_truk` (aturan 43). Tiga index tambahan (batch 2.5):
 `idx_inspections_assignment` (`inspections(assignment_id, timestamp)`, dipakai query per
 penugasan), `idx_weighings_assignment` (`weighings(assignment_id)`), dan
 `idx_auto_releases_waktu` (`auto_releases(released_at)`, dipakai pencarian pelepasan

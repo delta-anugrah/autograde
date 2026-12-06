@@ -11,8 +11,8 @@ from ..domain.bahaya import HapusBerjalan
 from ..domain.operator_error import LINE_TIDAK_MENJAWAB, NFC_TRIP_TERBUKA, SPB_TIDAK_SAH, InvalidInput
 from ..domain.pembaruan import PembaruanBerjalan
 from ..integrations.notifications.line_client import LineUnavailable
-from ..schemas.console_schema import NfcTapBody, SetelanKartuBody, SetelanKartuEnvBody
-from .console_deps import Kartu, Operator, Support, _operator_error, tolak_tulis_saat_demo
+from ..schemas.console_schema import AlurTrukBody, NfcTapBody, SetelanKartuBody, SetelanKartuEnvBody
+from .console_deps import AlurTrukDep, Kartu, Operator, Support, _operator_error, tolak_tulis_saat_demo
 
 router = APIRouter(tags=["console"], dependencies=[Depends(tolak_tulis_saat_demo)])
 
@@ -55,6 +55,25 @@ async def nfc_settings_pakai_env(kartu: Kartu, operator: Support, payload: Setel
         return await kartu.pakai_env(payload.field, oleh=operator["email"])
     except InvalidInput as exc:
         raise _operator_error(409 if exc.code == NFC_TRIP_TERBUKA else 400, exc) from exc
+
+
+@router.get("/api/console/dev/truck-flow")
+def truck_flow(alur: AlurTrukDep, operator: Support) -> dict:
+    """Truck flow switch (rule 43): the flow in force, the PC default, and where it comes from.
+    Plain `def` (rule 30): one SQLite read."""
+    return alur.tampil()
+
+
+@router.post("/api/console/dev/truck-flow")
+def truck_flow_simpan(alur: AlurTrukDep, operator: Support, payload: AlurTrukBody) -> dict:
+    """Support only, logged WARNING with who. The screen only hides; no route changes (F3)."""
+    return alur.simpan(payload.flow, oleh=operator["email"])
+
+
+@router.post("/api/console/dev/truck-flow/use-default")
+def truck_flow_bawaan(alur: AlurTrukDep, operator: Support) -> dict:
+    """"Pakai bawaan PC": the default from the card reader is in force again."""
+    return alur.pakai_bawaan(oleh=operator["email"])
 
 
 @router.get("/api/console/nfc/gradings")

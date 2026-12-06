@@ -1,8 +1,8 @@
 """The Developer hub on the real screen (2026-12-03, rule 42).
 
 A console of its own (the settings saved here must not leak into the session console): support
-opens Setelan > Mode Developer, sees the Produksi section and no Demo section (not a demo
-console), switches the card reader to dummy and changes the FTP port from the screen. The save
+opens Setelan > Mode Developer, sees the Produksi forms and no Produksi / Demo tab bar (not a
+demo console), switches the card reader to dummy and changes the FTP port from the screen. The save
 applies at once (the Kartu NFC tab appears), each changed field says it comes from the console,
 and a refused device code is worded, never saved.
 """
@@ -37,8 +37,10 @@ class TestHubDeveloper:
         nomor_port = "2299" if browser_name == "chromium" else "2298"
         masuk(halaman, SUPPORT)
         buka_setelan(halaman, "dev")
+        # Not a demo console: no Produksi / Demo tab bar, only the Produksi forms (2026-12-05).
         expect(halaman.locator("#setform-demo")).to_be_hidden()
-        expect(halaman.locator("#setform-utama .hub-judul")).to_have_text(kamus(halaman, "hubProduksi"))
+        expect(halaman.locator("#dev-sub-bar")).to_be_hidden()
+        expect(halaman.locator("#set-simpan")).to_be_visible()
         expect(halaman.locator("#set-dev")).to_be_attached()
         expect(halaman.locator("#set-ftp-sandi-status")).to_have_text(kamus(halaman, "ftpSandiKosong"))
         port = halaman.locator('#setform-kartu [data-sumber="ftp_port"]')

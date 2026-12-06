@@ -308,7 +308,7 @@ def main() -> None:
 _CSS = """
 @page {
   size: A4;
-  margin: 24mm 18mm 22mm 18mm;
+  margin: 18mm 16mm 16mm 16mm;
   @top-left     { content: %%HEADER_LEFT%%;  font-family: %%FONT%%; font-size: 8pt; color: #6b7780; }
   @top-right    { content: %%HEADER_RIGHT%%; font-family: %%FONT%%; font-size: 7.5pt; font-weight: 700;
                   letter-spacing: .14em; color: %%ACCENT%%; }
@@ -330,7 +330,7 @@ _CSS = """
 }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; color: var(--ink); font-family: %%FONT%%; font-size: 10.2pt; line-height: 1.6; }
+body { margin: 0; color: var(--ink); font-family: %%FONT%%; font-size: 10.2pt; line-height: 1.5; }
 
 /* cover */
 .cover {
@@ -375,12 +375,14 @@ ol.toc .dots { flex: 1; border-bottom: 1px dotted #b3bec2; transform: translateY
 ol.toc .n { min-width: 7mm; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* body */
+/* A section follows the previous one on the same page: a page break per section left half-empty
+   pages and doubled the page count (user 2026-12-05). The heading never sits alone at a page foot. */
 h2 {
-  break-before: page; break-after: avoid;
-  font-size: 17pt; line-height: 1.25; color: var(--accent);
-  border-bottom: 2px solid var(--accent); padding-bottom: 3mm; margin: 0 0 5mm;
+  break-after: avoid;
+  font-size: 15pt; line-height: 1.25; color: var(--accent);
+  border-bottom: 2px solid var(--accent); padding-bottom: 2mm; margin: 8mm 0 4mm;
 }
-.body > h2:first-of-type { break-before: avoid; margin-top: 9mm; }
+.body > h2:first-of-type { margin-top: 0; }
 h3 { break-after: avoid; font-size: 12pt; color: var(--ink); margin: 7mm 0 2.5mm; }
 p { margin: 0 0 3mm; }
 ul, ol { margin: 0 0 3.5mm; padding-left: 6mm; }

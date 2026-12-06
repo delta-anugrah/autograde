@@ -61,7 +61,8 @@ def test_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
     assert "g.hidden = g.dataset.setelanGrup !== subSetelan" in js
     # A sub-tab may show more than one form (Mode Developer, the Developer hub of 2026-12-03).
     assert "const tampil = new Set(FORM_SETELAN[subSetelan]);" in js
-    assert 'form.hidden = !tampil.has(id) || (id === "setform-demo" && !modeDemo)' in js
+    # Mode Developer splits its forms over the Produksi and Demo tabs (2026-12-05).
+    assert 'form.hidden = !tampil.has(id) || (subSetelan === "dev" && (id === "setform-demo") !== (hub === "demo"))' in js
     assert 'simpan("subSetelan", subSetelan)' in HTML
     assert 'baca("subSetelan", "grading")' in HTML
 

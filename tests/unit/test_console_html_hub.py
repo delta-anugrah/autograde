@@ -16,16 +16,36 @@ def _bagian() -> str:
     return HTML.split('<section id="sec-setelan"', 1)[1].split("</section>", 1)[0]
 
 
-def test_mode_developer_shows_demo_produksi_and_the_card_form_together():
-    assert 'dev: ["setform-demo", "setform-utama", "setform-kartu"]' in HTML
+def test_mode_developer_holds_the_demo_and_produksi_forms():
+    assert 'dev: ["setform-demo", "setform-utama", "setform-kartu", "setform-alur"]' in HTML
     bagian = _bagian()
-    assert bagian.index('id="setform-demo"') < bagian.index('id="setform-utama"') < bagian.index('id="setform-kartu"')
+    assert (bagian.index('id="setform-demo"') < bagian.index('id="setform-utama"')
+            < bagian.index('id="setform-kartu"') < bagian.index('id="setform-alur"'))
     assert '<div class="setelan-form" id="setform-demo" hidden>' in bagian
 
 
-def test_the_demo_section_follows_demo_mode_from_the_state():
+def test_produksi_and_demo_are_tabs_of_the_one_sub_tab_component():
+    # User 2026-12-05: two tabs, not two stacked headings over one long Save.
+    bagian = _bagian()
+    assert "hub-judul" not in HTML
+    bar = bagian.split('<div class="line-sub-bar" id="dev-sub-bar" hidden>', 1)[1].split("</div>\n  </div>", 1)[0]
+    assert '<div class="sub-tab" id="dev-sub" role="group">' in bar
+    assert bar.index('data-hub="produksi" data-t="hubProduksi"') < bar.index('data-hub="demo" data-t="hubDemo"')
+    assert bagian.index('id="dev-sub-bar"') < bagian.index('id="setform-demo"')
+    assert "#dev-sub-bar[hidden] { display:none; }" in HTML
+
+
+def test_the_demo_tab_follows_demo_mode_and_hides_the_produksi_save():
+    hub = fungsi("hubDev")
+    # A factory console has only Produksi; the demo console opens on Demo; the pick is remembered.
+    assert 'if (!modeDemo) return "produksi";' in hub
+    assert 'baca("hubDev", "demo")' in hub
     js = fungsi("terapkanSubSetelan")
-    assert '(id === "setform-demo" && !modeDemo)' in js
+    assert 'bar.hidden = subSetelan !== "dev" || !modeDemo;' in js
+    # On the Demo tab only the Demo form: `set-simpan` lives in `setform-utama`, which is hidden.
+    assert '(subSetelan === "dev" && (id === "setform-demo") !== (hub === "demo"))' in js
+    klik = HTML.split('$("dev-sub").addEventListener("click"', 1)[1].split("});", 1)[0]
+    assert 'simpan("hubDev", b.dataset.hub);' in klik and "terapkanSubSetelan();" in klik
     refresh = fungsi("refresh")
     assert "modeDemo = s.demo_mode === true;" in refresh
     assert "terapkanSubSetelan();" in refresh
@@ -98,7 +118,7 @@ def test_demo_manual_is_kept_in_this_browser_only():
 def test_demo_manual_switch_reloads_and_stops_the_simulation():
     pendengar = HTML.split('$("set-demo-manual").addEventListener("change"', 1)[1].split("});", 1)[0]
     assert "location.reload();" in pendengar
-    assert "aktifkanDemo(s.demo_mode === true && !demoManual());" in fungsi("refresh")
+    assert "aktifkanDemo(s.demo_mode === true, demoManual());" in fungsi("refresh")
 
 
 def test_send_bunches_button_only_on_a_demo_manual_screen_and_busy():

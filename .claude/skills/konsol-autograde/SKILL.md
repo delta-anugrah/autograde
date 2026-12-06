@@ -219,7 +219,11 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `test_console_html_demo_truk.py`, `test_demo_hanya_baca.py`; tes browser memasang jam lewat
   `halaman.clock.set_system_time` ke saat ada truk bongkar.
 - Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-demo", "setform-utama",
-  "setform-kartu"]`. `#setform-demo` hanya kalau `modeDemo` (dari `s.demo_mode`, `terapkanSubSetelan`).
+  "setform-kartu", "setform-alur"]`. Sejak 2026-12-05 dua tab di dalamnya: bar `#dev-sub-bar` / `#dev-sub`
+  (komponen `.sub-tab`, tombol `data-hub="produksi"|"demo"`) tampil hanya kalau `modeDemo` (dari `s.demo_mode`,
+  `terapkanSubSetelan`); `hubDev()` = `produksi` di PC pabrik, di konsol demo pilihan `localStorage` `hubDev`
+  (bawaan `demo`). Tab Demo = `#setform-demo` saja, tab Produksi = tiga form lain (jadi `#set-simpan` tidak
+  pernah tampil di Demo). Tes browser klik tab lewat `#dev-sub button[data-hub=...]`.
   `#setform-kartu` = Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`, `isianSetelanNfc`, Simpan
   `#set-nfc-simpan` di `denganSibuk`, `GET/POST /api/console/dev/nfc-settings`); tiap field punya
   `data-sumber` (KAMUS `setelanDariEnv`/`setelanDariKonsol`; nilai dari konsol membawa tombol
@@ -231,10 +235,27 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `refresh()` memanggil `aktifkanDemo(s.demo_mode === true && !demoManual())`. Tombol `#demo-timbang-1`,
   `#demo-tap`, `#demo-timbang-2`, `#demo-reset` (`tanyaKonfirmasi` bahaya dulu), dan `data-aksi="demo-janjang"`
   di `kartuLine` (hanya `modeDemo && demoManual()`); rute `routes/console_demo_manual.py` (`require_demo`
-  = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear` dan
-  `/api/console/dev/demo/*` hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
+  = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear`,
+  `/api/console/dev/demo/*` dan saklar Alur truk (`/api/console/dev/truck-flow*`, aturan 43) hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
   `test_setelan_kartu.py`, `test_format_grading.py`, `test_demo_manual.py`,
   `tests/browser/test_browser_hub_developer.py`, `tests/browser/test_browser_demo_manual.py`.
+  Sejak 2026-12-05 Demo manual tetap memuat foto demo: `aktifkanDemo(on, manual)` mengisi
+  `demoHidup.frames` tapi `aktif = !manual`; yang menyangkut foto (`kartuLine` feed, `feedMemuat`,
+  `cekKamera`) membaca `demoHidup.frames`, yang menyangkut simulasi membaca `demoHidup.aktif`;
+  `gilirFrameDemo` menggeser satu line per detak tanpa baris. Foto baris janjang demo dari server
+  (`tampilan_baris._with_foto`, `capture_type` `demo`, hanya `DEMO_MODE`).
+- Alur truk (2026-12-05, aturan 43): `s.alur_truk` -> `aturAlurTruk` menulis `body[data-alur]`;
+  CSS `body[data-alur="nfc"] :is(...)` menyembunyikan tab Truk/Timbangan, `#timbang`,
+  `#antrean-bongkar`, `#scan-otomatis-grup`, `.assign > .pilih` dan Tugaskan (Lepas tetap); tab
+  Truk/Timbangan yang terbuka jatuh ke Grading; `tampilkanKolomScan(... && alurTruk !== "nfc")`.
+  Form `#setform-alur` di hub (`tulisAlurSetelan`, `muatAlurSetelan`, `#set-alur-simpan`,
+  `#set-alur-bawaan`), `GET/POST /api/console/dev/truck-flow` + `/use-default`
+  (`routes/console_kartu.py`, `services/alur_truk.py`). Tes: `test_console_html_alur_truk.py`,
+  `test_alur_truk.py`, `tests/browser/test_browser_alur_truk.py`.
+- Warna bingkai kartu line (2026-12-05): `--tepi-truk`/`--tepi-kosong`/`--tepi-galat` di `:root`
+  dua tema; `perbaruiKartu` menulis `data-truk` tiap poll; merah dari kelas `.putus` (bukan saat
+  `.sedang-restart`), `.ai-mati`, `.frame-berhenti` (kini juga di-toggle `perbaruiAi`), ditulis
+  paling akhir supaya menang.
 
 - Tombol (2026-10-08, pemilik: "semua tombol berikon, ukurannya seragam"): tombol aksi membawa
   `data-ikon="<nama>"`; ikonnya mask CSS di `button[data-ikon]::before` (warna teks, tidak hilang
@@ -334,6 +355,9 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
 
 - Tanpa em dash dan tanpa " - " sebagai jeda di teks layar dan KAMUS (`test_console_copy.py`).
 - Setiap string layar lewat `KAMUS` dua bahasa, id dan en; kunci tidak boleh dobel.
+- Shorthand `font:` me-reset `font-variant-numeric`: angka yang berdetak (jam kepala `#jam`) wajib
+  menulis ulang `font-variant-numeric:tabular-nums`, kalau tidak lebar pil berubah tiap detik
+  (2026-12-05, `test_console_html_jam_kepala.py`, `tests/browser/test_browser_jam_kepala.py`).
 - Di luar tab Log tidak ada teks galat sistem (keputusan user 2026-10-01, aturan 21): tidak ada
   kode HTTP, alamat, teks server atau exception, nama env, nama berkas, atau kode galat. Pakai
   `alasan(e, kunciKonteks)` / `gagalKarena(kunci, e)`, jangan pernah `e.message`; data mentah

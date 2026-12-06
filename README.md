@@ -277,7 +277,9 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   release a truck).
 - **Tabs.** Operators see Grading, Truk, Timbangan and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Log,
   Status, Akun, Line and Setelan. Indonesian and English, light (default) and dark theme; the
-  choices live in `localStorage`.
+  choices live in `localStorage`. With Alur truk `nfc` (the default when a card reader is on,
+  rule 43) the Truk and Timbangan tabs, the scale card, the unloading queue, the QR field and the
+  line card truck picker are hidden.
 - **Sign-in.** Email and password. Every `/api/console/*` call answers 401 without the
   `konsol_sesi` cookie, except the page itself, the account list and `login`. A session ends 12 h
   after the screen was last touched (polls do not extend it). Manual rejects are recorded under the
@@ -329,7 +331,8 @@ For a moving screen (camera frames, counters, a scale that rises and falls) like
 the lines, weigh out and leave, computed from the clock in the browser; the Weighbridge and Rekap tabs
 follow. Nothing is written: the server refuses every write except sign-in while `DEMO_MODE` is on,
 except Demo manual (support, switched on per browser: card taps, dummy cards and
-`/api/console/dev/demo/*` for a signed-in session, rule 42), and the console refuses to boot with `DEMO_MODE` next to a PLC or scale setting
+`/api/console/dev/demo/*` for a signed-in session, rule 42) and the Alur truk switch
+(`/api/console/dev/truck-flow*`, rule 43), and the console refuses to boot with `DEMO_MODE` next to a PLC or scale setting
 ([runbook](docs/runbooks/2026-09-28-konsol-demo-droplet.md) § Mode demo hidup).
 
 After seeding, `CONSOLE_EMAIL=operator@demo.autoerp.test CONSOLE_SANDI=sawit2026 scripts/smoke-console.sh`
