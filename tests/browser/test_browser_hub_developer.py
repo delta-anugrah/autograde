@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 from harness import KonsolUji
-from langkah import SUPPORT, buka_setelan, buka_tab, kamus, masuk
+from langkah import SUPPORT, buka_setelan, buka_tab, kamus, masuk, pilih_bagian
 from playwright.sync_api import expect
 
 
@@ -45,12 +45,12 @@ class TestHubDeveloper:
         expect(halaman.locator("#set-nfc-alat")).to_be_hidden()
         expect(halaman.locator("#set-simpan")).to_be_visible()
 
-        buka_setelan(halaman, "dev", "ftp")
+        pilih_bagian(halaman, "dev", "ftp")
         expect(halaman.locator("#set-dev")).to_be_hidden()
         expect(halaman.locator("#set-ftp-sandi-status")).to_have_text(kamus(halaman, "ftpSandiKosong"))
         port = halaman.locator('#setform-utama [data-sumber="ftp_port"]')
 
-        buka_setelan(halaman, "dev", "nfc")
+        pilih_bagian(halaman, "dev", "nfc")
         # Wait for the form to be filled from the server, or the load overwrites what is typed.
         expect(halaman.locator("#set-nfc-format")).to_have_value("{ALAT}-{YYMMDD}-{NNN}")
         # Opening the tab may load the form twice; the second load must not overwrite what is typed.
@@ -73,7 +73,7 @@ class TestHubDeveloper:
         halaman.click("#set-nfc-pembaca .pilih-tombol")
         halaman.click('#set-nfc-pembaca [role="option"][data-nilai="dummy"]')
         # Fields of two sections, one Save.
-        buka_setelan(halaman, "dev", "ftp")
+        pilih_bagian(halaman, "dev", "ftp")
         halaman.fill("#set-ftp-port", nomor_port)
         halaman.click("#set-simpan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))

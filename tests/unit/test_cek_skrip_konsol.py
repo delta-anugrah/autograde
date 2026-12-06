@@ -5,7 +5,6 @@ membuat browser menolak SELURUH skrip (layar kosong) sementara semua test tetap 
 """
 from __future__ import annotations
 
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -137,9 +136,7 @@ def test_syntax_error_di_luar_fungsi_ketahuan_padahal_fungsinya_sehat(tmp_path, 
 
     assert main([str(berkas)]) == RUSAK
     err = capsys.readouterr().err
-    # The main script is not the first block since the loading veil's one-line script (2026-12-07):
-    # the line of its tag is what pins it.
-    assert re.search(rf"blok <script> #\d+ \(tag di baris {tag}\)", err), err
+    assert f"blok <script> #1 (tag di baris {tag})" in err
     assert f"di baris HTML {tag + 1}" in err
     assert "SyntaxError" in err
 

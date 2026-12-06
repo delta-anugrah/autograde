@@ -78,9 +78,15 @@ def buka_setelan(page: Page, sub: str, bagian: str | None = None) -> None:
     page.click(f'#setelan-sub button[data-sub="{sub}"]')
     expect(page.locator(f'#setelan-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
     if bagian is not None:
-        tombol = page.locator(f'[data-bagian-sub="{sub}"] button[data-bagian="{bagian}"]')
-        tombol.click()
-        expect(tombol).to_have_attribute("aria-pressed", "true")
+        pilih_bagian(page, sub, bagian)
+
+
+def pilih_bagian(page: Page, sub: str, bagian: str) -> None:
+    """Another section of the open Settings tab. Unlike `buka_setelan` it does not open the tab
+    again, which reloads the form from the server and drops what was typed but not saved."""
+    tombol = page.locator(f'[data-bagian-sub="{sub}"] button[data-bagian="{bagian}"]')
+    tombol.click()
+    expect(tombol).to_have_attribute("aria-pressed", "true")
 
 
 def buka_status(page: Page, sub: str) -> None:

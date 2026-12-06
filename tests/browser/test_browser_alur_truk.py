@@ -91,7 +91,10 @@ class TestAlurTruk:
         # The yellow border says why in words (2026-12-07); the red card keeps its own message.
         pita = halaman.locator('#lines .card[data-line="line-1"] .pita-kosong')
         expect(pita).to_be_visible()
-        expect(pita).to_have_text(kamus(halaman, "lineKosongAutoerp"))
+        # Both sentences are in the strip; CSS shows the one of the flow in force.
+        expect(pita.locator(".alur-autoerp")).to_have_text(kamus(halaman, "lineKosongAutoerp"))
+        expect(pita.locator(".alur-autoerp")).to_be_visible()
+        expect(pita.locator(".alur-nfc")).to_be_hidden()
         expect(halaman.locator('#lines .card[data-line="line-3"] .pita-kosong')).to_be_hidden()
 
         # A truck put on line-1 elsewhere turns its border green within one poll, no redraw.
@@ -117,9 +120,9 @@ class TestAlurTruk:
         buka_tab(halaman, "timbangan")
 
         setelan_sub = halaman.locator("#setelan-sub")
-        expect(setelan_sub.locator('button[data-sub="penugasan"]')).to_be_visible()
 
         buka_setelan(halaman, "dev", "alur")
+        expect(setelan_sub.locator('button[data-sub="penugasan"]')).to_be_visible()
         sumber = halaman.locator("#set-alur-sumber")
         expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
         expect(halaman.locator("#set-alur")).to_have_attribute("data-nilai", "autoerp")
@@ -141,12 +144,16 @@ class TestAlurTruk:
         expect(truk_tab).to_be_hidden()
         expect(timbang_tab).to_be_hidden()
         # The AutoERP-only Setelan tabs and status go too (2026-12-07).
+        # Still on Setelan, so a hidden button here is the flow's doing, not a hidden tab.
+        expect(setelan_sub.locator('button[data-sub="grading"]')).to_be_visible()
         expect(setelan_sub.locator('button[data-sub="penugasan"]')).to_be_hidden()
         expect(setelan_sub.locator('button[data-sub="scanner"]')).to_be_hidden()
-        expect(halaman.locator("#sinkron-erp")).to_be_hidden()
+        expect(halaman.locator("#sinkron-erp")).to_have_css("display", "none")
         buka_tab(halaman, "grading")
         pita = halaman.locator('#lines .card[data-line="line-1"] .pita-kosong')
-        expect(pita).to_have_text(kamus(halaman, "lineKosongNfc"))
+        expect(pita.locator(".alur-nfc")).to_have_text(kamus(halaman, "lineKosongNfc"))
+        expect(pita.locator(".alur-nfc")).to_be_visible()
+        expect(pita.locator(".alur-autoerp")).to_be_hidden()
         expect(halaman.locator("#timbang")).to_be_hidden()
         expect(halaman.locator("#antrean-bongkar")).to_be_hidden()
         expect(halaman.locator("#truk-di-line")).to_be_visible()

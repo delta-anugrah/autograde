@@ -59,10 +59,11 @@ def test_the_demo_help_explains_four_taps():
 
 
 def test_the_veil_is_up_before_the_first_paint_after_a_reload():
-    tirai = HTML.split('<div id="tirai-muat"', 1)[1]
-    assert 'role="status"' in tirai.split(">", 1)[0] and "hidden" in tirai.split(">", 1)[0]
-    script = tirai.split("<script>", 1)[1].split("</script>", 1)[0]
-    assert 'sessionStorage.getItem("tiraiMuat")' in script
+    tag = HTML.split('<div id="tirai-muat"', 1)[1].split(">", 1)[0]
+    assert 'role="status"' in tag and "hidden" in tag
+    # Still one <script> block (the CI script check counts it): the veil is its first statement.
+    awal = HTML.split("<script>\n", 1)[1].split("\n", 3)[:3]
+    assert 'sessionStorage.getItem("tiraiMuat")' in awal[2], awal
 
 
 def test_demo_manual_raises_the_veil_across_the_reload():

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from langkah import SUPPORT, buka_setelan, kamus, masuk
+from langkah import SUPPORT, buka_setelan, kamus, masuk, pilih_bagian
 from playwright.sync_api import expect
 
 _HIDUP = ("line-1", "line-2")
@@ -41,7 +41,7 @@ def test_the_detection_box_and_the_two_show_switches_reach_the_lines(halaman, li
     expect(halaman.locator("#set-garis")).not_to_have_value("")
     halaman.uncheck("#set-tampil-garis")
     # One section at a time (2026-12-07): the other one hides, its values stay in the one Save.
-    buka_setelan(halaman, "kamera", "kotak")
+    pilih_bagian(halaman, "kamera", "kotak")
     expect(halaman.locator("#set-garis")).to_be_hidden()
     for sisi, nilai in (("x1", "100"), ("y1", "50"), ("x2", "1180"), ("y2", "620")):
         halaman.fill(f"#set-roi-{sisi}", nilai)
@@ -66,7 +66,7 @@ def test_the_detection_box_and_the_two_show_switches_reach_the_lines(halaman, li
     # Back to "not set here": all four empty, and the switch on again for the next test.
     for sisi in ("x1", "y1", "x2", "y2"):
         halaman.fill(f"#set-roi-{sisi}", "")
-    buka_setelan(halaman, "kamera", "garis")
+    pilih_bagian(halaman, "kamera", "garis")
     halaman.check("#set-tampil-garis")
     halaman.click("#set-simpan")
     # Not a toast count: the first toast closes by itself and may be gone on a slow runner.

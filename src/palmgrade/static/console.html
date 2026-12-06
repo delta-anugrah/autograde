@@ -3864,14 +3864,13 @@
 <!--
   Loading veil (user 2026-12-07: the screen flickered between simulated and real data). Covers the
   screen while Demo manual reloads the page and while a developer save is being applied, and
-  lifts once the new /state has been drawn (`denganTiraiMuat`, `tutupTiraiMuat`). Shown before
-  the main script runs when a reload asked for it, so the old data never flashes.
+  lifts once the new /state has been drawn (`denganTiraiMuat`, `tutupTiraiMuat`). Raised by the
+  first line of the script when a reload asked for it, before any data is drawn.
 -->
 <div id="tirai-muat" role="status" aria-busy="true" hidden>
   <div class="restart-putar" aria-hidden="true"></div>
   <p data-t="tiraiMuat">Memuat data terbaru…</p>
 </div>
-<script>try { if (sessionStorage.getItem("tiraiMuat")) document.getElementById("tirai-muat").hidden = false; } catch (e) { /* storage blocked: no veil */ }</script>
 
 <!--
   Hasil scan (`tampilkanPopupScan`). Sengaja BUKAN <dialog>: scan harus tetap jalan selagi ini
@@ -3951,6 +3950,8 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+// Loading veil after a reload that asked for it (Demo manual): up before anything is drawn.
+try { if (sessionStorage.getItem("tiraiMuat")) $("tirai-muat").hidden = false; } catch (e) { /* storage blocked: no veil */ }
 // Escapes ' and ` too: these values go into HTML attributes, and line_code can
 // hold a raw machine_id from an event (a line unknown to the registry).
 const esc = (s) => String(s ?? "").replace(/[&<>"'`]/g, (c) =>
