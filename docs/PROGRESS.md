@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-07 · console · Demo on one screen, trip order guard, Panduan demo, line columns (PR #NN)
+## 2026-12-07 · console · Demo on one screen, trip order guard, Panduan demo, line columns (PR #283)
 Changed:        Grading view: a demo strip above the line cards (SPB field, Simulasi timbangan 1 klien, Tempel
                 kartu, Simulasi timbangan 2 klien, Panduan demo), shown on a demo console with Demo manual on
                 and the `nfc` flow; Setelan > Mode Developer > Demo keeps only Demo manual, Reset demo and a
@@ -30,8 +30,9 @@ Changed:        Grading view: a demo strip above the line cards (SPB field, Simu
                 exactly when the line card is red), the unloading queue moved under the columns. Docs: rules 42
                 and 43, CLAUDE.md index, backend-overview, MANUAL 2.37 + PDF, skill konsol-autograde, demo runbook,
                 commands.
-Validated:      see the PR (unit + e2e + integration, ruff, Chromium browser files for demo manual, truck flow,
-                layout, demo hidup and assignment); screenshots at 1366 x 768 checked by eye.
+Validated:      unit + e2e + integration 6634 passed, 48 skipped, 3 errors (`tests/e2e/test_manual_pdf.py`: local
+                Chrome exits 2 on teardown, environment); ruff clean; Chromium: demo_manual 2, alur_truk +
+                konsol_rapi 7, alur_truk + demo_hidup + penugasan 18 passed; screenshots at 1366 x 768 checked by eye.
 Not validated:  Firefox locally (CI runs it). PDF built with Chrome's exit code ignored (Chrome on this Mac
                 crashes on teardown after writing the PDF; 45 pages, cover text checked).
 Decisions:      the strip also needs Demo manual (without it the browser simulation hides the server's lines,
