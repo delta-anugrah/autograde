@@ -213,6 +213,11 @@
   #info-sistem[data-tingkat="grace"] { color:var(--rej); }
   #info-sistem[data-tingkat="blocked"] { color:var(--rej); }
   #info-sistem-modal { width:min(92vw, 32rem); }
+  /* Panduan demo (2026-12-07): numbered steps, each ending in the demo button that plays it. */
+  #demo-panduan-modal { width:min(94vw, 44rem); }
+  .panduan-demo { margin:0; padding-left:1.4rem; display:flex; flex-direction:column; gap:10px; line-height:1.45; }
+  .panduan-demo li > b:first-child { display:block; }
+  .panduan-demo-tombol { display:block; margin-top:2px; color:var(--acc); font-size:.9rem; }
   #info-sistem-daftar { grid-template-columns:1fr; }
   #info-sistem-daftar > div { grid-template-columns:7rem 1fr; }
   /* Di dalam modal, judul Pembaruan dibaca seperti judul bagian tab Status, bukan judul kedua. */
@@ -773,6 +778,14 @@
      Three cards for the glance from ten metres: the day, the scale now, the truck. */
   /* Same grid as the line cards below (owner 2026-10-07): three equal columns that line up. */
   #tally { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:12px; margin:0 var(--pad) 12px; }
+  /* Demo strip (2026-12-07): the card trip of the demo above the line cards. */
+  .demo-strip { display:flex; flex-wrap:wrap; align-items:end; gap:10px 14px; margin:0 var(--pad) 12px; padding:12px 16px;
+                background:var(--card); border:1px dashed var(--line-kuat); border-radius:var(--r-kartu); }
+  .demo-strip[hidden] { display:none; }
+  .demo-strip-spb { display:flex; flex-direction:column; gap:4px; flex:0 1 14rem; }
+  .baris-tombol.demo-strip-tombol { flex:1 1 40rem; grid-template-columns:repeat(4, minmax(0, 1fr)); max-width:none; }
+  #demo-kartu-hasil { flex:1 1 100%; margin:0; font-weight:600; }
+  #demo-kartu-hasil:empty { display:none; }
   .ringkas { min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:8px;
              padding:13px 18px 14px; background:var(--card); border:1px solid var(--line);
              border-radius:var(--r-kartu); box-shadow:var(--bayang-kartu); }
@@ -859,19 +872,28 @@
   @keyframes titik-hidup { 0% { box-shadow:0 0 0 0 rgba(61,220,151,.55); } 70% { box-shadow:0 0 0 7px rgba(61,220,151,0); }
                            100% { box-shadow:0 0 0 0 rgba(61,220,151,0); } }
   /* Truck card: the truck on the lines, and the queue beside it while assignment is automatic. */
+  /* Since 2026-12-07 the queue sits under the three line columns, not beside them: a column
+     beside the queue was too narrow for a plate and its Lepas. */
   .ringkas-truk { padding:0; display:grid; grid-template-columns:minmax(0, 1fr); overflow:hidden; }
-  .ringkas-truk:has(#antrean-bongkar:not([hidden])) { grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); }
   .truk-di-line { min-width:0; display:flex; flex-direction:column; gap:8px; padding:13px 16px 14px; }
   .truk-di-line .lb { display:inline-flex; align-items:center; gap:8px; }
   .titik-hidup { width:7px; height:7px; border-radius:50%; background:var(--acc); animation:titik-hidup 1.8s ease-out infinite; }
-  .truk-kosong { font-size:1.05rem; }
-  .truk-grup { display:flex; flex-direction:column; gap:1px; min-width:0; }
-  .truk-grup + .truk-grup { padding-top:8px; border-top:1px solid var(--line); }
-  /* Wraps: at 1366 px with the queue beside it this half is about 200 px, and Lepas went
-     under the queue's edge (screenshot pass, PR 5). */
-  .truk-grup-atas { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 8px; margin-bottom:4px; }
-  .truk-grup .plat { font-size:1.3rem; }
-  .truk-grup button { min-height:var(--tinggi-tombol); padding:0 14px; }
+  /* One column per line (`htmlKolomLine`), coloured like its line card border: green = truck,
+     yellow = none yet, red = its line card is red (OFFLINE, AI dead, frames stopped). */
+  .truk-kolom-baris { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px; }
+  .truk-kolom { --tepi:var(--tepi-kosong); display:flex; flex-direction:column; gap:3px; min-width:0;
+                padding:8px 10px; border:2px solid var(--tepi); border-radius:var(--r-sm); background:var(--warn-bg); }
+  .truk-kolom[data-keadaan="truk"] { --tepi:var(--tepi-truk); background:var(--acc-bg); }
+  .truk-kolom[data-keadaan="galat"] { --tepi:var(--tepi-galat); background:var(--rej-bg); }
+  .truk-kolom-nama { font-size:.8rem; font-weight:700; color:var(--muted); }
+  .truk-kolom-status { display:flex; align-items:center; gap:6px; font-size:.95rem; color:var(--warn); }
+  .truk-kolom[data-keadaan="galat"] .truk-kolom-status { color:var(--rej); }
+  .truk-kolom-status .ikon-pita { flex:none; width:1.15rem; height:1.15rem; }
+  .truk-kolom small { color:var(--muted2); font-size:.78rem; }
+  body[data-alur="nfc"] .truk-kolom .alur-autoerp, body:not([data-alur="nfc"]) .truk-kolom .alur-nfc { display:none; }
+  .truk-grup { min-width:0; }
+  .truk-grup .plat { font-size:1.1rem; overflow-wrap:anywhere; }
+  .truk-grup button { min-height:var(--tinggi-tombol); margin-top:auto; padding:0 10px; }
   .truk-sup { overflow:hidden; font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
   .truk-ket { overflow:hidden; color:var(--muted2); font-size:.8rem; white-space:nowrap; text-overflow:ellipsis; }
   /* Last Sync (2026-09-27), a pill each in the header since 2026-10-07: dot + name + time;
@@ -1506,10 +1528,10 @@
      memakai palet --warn dengan denyut pelan supaya operator melihatnya; kritis
      memakai palet dan denyut bahaya yang sama dengan pita AI. */
   #pita-disk { margin:10px var(--pad) 0; }
-  /* ---- antrean bongkar (2026-10-01): trucks waiting for the lines; since 2026-10-07 the
-     right half of the truck card, an ordered list ---- */
+  /* ---- antrean bongkar (2026-10-01): trucks waiting for the lines; since 2026-12-07 the
+     lower part of the truck card, an ordered list ---- */
   .antrean-bongkar { min-width:0; display:flex; flex-direction:column; gap:7px; padding:13px 16px 14px;
-                     border-left:1px solid var(--line); background:var(--panel2); }
+                     border-top:1px solid var(--line); background:var(--panel2); }
   .antrean-bongkar[hidden] { display:none; }
   .antrean-kepala { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .antrean-jumlah { min-width:26px; padding:0 8px; border-radius:999px; background:var(--line);
@@ -1664,7 +1686,7 @@
                      text-align:center; font-size:.7rem; font-weight:700; color:var(--muted2); }
   /* Cameras and the day summary belong to the Grading view. Hidden, never removed: Space + n
      and P + n reach the cards from every view, and the streams keep their connection. */
-  body:not([data-tab="grading"]) :is(#tally, #lines) { display:none; }
+  body:not([data-tab="grading"]) :is(#tally, #lines, #demo-strip) { display:none; }
   @media (max-width:760px) {
     body { padding-left:0; display:flex; flex-direction:column; }
     #tabs { position:sticky; top:0; order:-1; width:auto; flex-direction:row; overflow-x:auto;
@@ -2414,6 +2436,25 @@
   </div>
 </section>
 
+<!--
+  Demo strip (user 2026-12-07): the whole card trip on the Grading view, above the line cards.
+  Shown only on a demo console, with Demo manual on in this browser and the card flow
+  (`tampilkanStripDemo`); "Kirim 10 janjang" stays on each line card.
+-->
+<section id="demo-strip" class="demo-strip" hidden>
+  <label class="demo-strip-spb">
+    <span class="lb" data-t="labelDemoSpb">Nomor SPB di kartu</span>
+    <input id="demo-spb" type="text" autocomplete="off" maxlength="40" value="SPB-DEMO-1">
+  </label>
+  <div class="baris-tombol demo-strip-tombol">
+    <button type="button" id="demo-timbang-1" data-ikon="timbang" data-t="btnDemoTimbang1">Simulasi timbangan 1 klien</button>
+    <button type="button" id="demo-tap" class="utama" data-ikon="tugaskan" data-t="btnDemoTap">Tempel kartu di AutoGrade (tap 1 / tap 2)</button>
+    <button type="button" id="demo-timbang-2" data-ikon="timbang" data-t="btnDemoTimbang2">Simulasi timbangan 2 klien</button>
+    <button type="button" id="demo-panduan" data-ikon="daftar" data-t="btnDemoPanduan">Panduan demo</button>
+  </div>
+  <p id="demo-kartu-hasil" aria-live="polite"></p>
+</section>
+
 <div id="lines"></div>
 
 <nav id="tabs">
@@ -3155,18 +3196,7 @@
                 <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
               </span>
             </label>
-            <b data-t="bagianDemoKartu">Kartu NFC demo</b>
-            <label>
-              <span data-t="labelDemoSpb">Nomor SPB di kartu</span>
-              <input id="demo-spb" type="text" autocomplete="off" maxlength="40" value="SPB-DEMO-1">
-              <small class="muted" data-t="bantuDemoKartu">Satu trip = 4 kali tempel kartu: (1) timbangan 1 klien mengosongkan nomor grading di kartu (trip baru), (2) tap 1 di AutoGrade memasang truk di line, (3) tap 2 di AutoGrade menutup grading dan menulis nomor grading ke kartu, (4) timbangan 2 klien membaca nomor grading dari kartu.</small>
-            </label>
-            <div class="baris-tombol">
-              <button type="button" id="demo-timbang-1" data-ikon="tugaskan" data-t="btnDemoTimbang1">Simulasi timbangan 1 klien</button>
-              <button type="button" id="demo-tap" class="utama" data-ikon="tugaskan" data-t="btnDemoTap">Tempel kartu di AutoGrade (tap 1 / tap 2)</button>
-              <button type="button" id="demo-timbang-2" data-ikon="tugaskan" data-t="btnDemoTimbang2">Simulasi timbangan 2 klien</button>
-            </div>
-            <p id="demo-kartu-hasil" aria-live="polite"></p>
+            <small class="muted" data-t="bantuDemoDiGrading">Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.</small>
             <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
             <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
           </div>
@@ -3940,6 +3970,34 @@
     </div>
   </div>
 </dialog>
+<!-- Panduan demo (user 2026-12-07): the card trip in order, each step with the demo button that
+     plays it. Button names come from their own KAMUS keys, so the guide never drifts from them. -->
+<dialog id="demo-panduan-modal" class="modal" aria-labelledby="demo-panduan-judul">
+  <div class="modal-isi">
+    <h2 id="demo-panduan-judul" data-t="panduanDemoJudul">Alur truk masuk sampai keluar (uji coba kartu NFC)</h2>
+    <ol class="panduan-demo">
+      <li><b data-t="panduanDemo1Judul">Tap 1, Timbangan 1 (sistem klien)</b>
+        <span data-t="panduanDemo1">Truk datang membawa kartu NFC berisi No SPB dan naik ke timbangan. Timbangan klien membaca No SPB, menimbang truk penuh (bruto) dan mengosongkan No Grading di kartu (trip baru).</span>
+        <span class="panduan-demo-tombol"><span data-t="panduanDiDemo">Di demo:</span> <b data-t="btnDemoTimbang1">Simulasi timbangan 1 klien</b></span></li>
+      <li><b data-t="panduanDemo2Judul">Tap 2, Loading ramp sebelum buah dituang (AutoGrade tap 1)</b>
+        <span data-t="panduanDemo2">Petugas menempelkan kartu. AutoGrade membaca No SPB dan memasang truk ke line, kartu line berubah hijau.</span>
+        <span class="panduan-demo-tombol"><span data-t="panduanDiDemo">Di demo:</span> <b data-t="btnDemoTap">Tempel kartu di AutoGrade (tap 1 / tap 2)</b></span></li>
+      <li><b data-t="panduanDemo3Judul">Grading (tanpa tap)</b>
+        <span data-t="panduanDemo3">Buah dituang ke conveyor. Kamera dan AI menilai setiap janjang (Ripe, Unripe, JK, TP), PLC menggerakkan piston membuang janjang yang ditolak.</span>
+        <span class="panduan-demo-tombol"><span data-t="panduanDiDemo">Di demo:</span> <b data-t="btnDemoJanjang">Kirim 10 janjang</b> <span data-t="panduanDiKartuLine">di kartu line</span></span></li>
+      <li><b data-t="panduanDemo4Judul">Tap 3, Loading ramp sesudah buah habis (AutoGrade tap 2)</b>
+        <span data-t="panduanDemo4">Kartu ditempel lagi. Grading ditutup, No Grading (contoh AG01-261207-001) ditulis ke kartu, line kembali kuning dan siap untuk truk berikutnya.</span>
+        <span class="panduan-demo-tombol"><span data-t="panduanDiDemo">Di demo:</span> <b data-t="btnDemoTap">Tempel kartu di AutoGrade (tap 1 / tap 2)</b></span></li>
+      <li><b data-t="panduanDemo5Judul">Tap 4, Timbangan 2 (sistem klien)</b>
+        <span data-t="panduanDemo5">Truk kosong ditimbang (tara). Timbangan membaca No SPB dan No Grading, tiket timbang dicetak, truk keluar.</span>
+        <span class="panduan-demo-tombol"><span data-t="panduanDiDemo">Di demo:</span> <b data-t="btnDemoTimbang2">Simulasi timbangan 2 klien</b></span></li>
+    </ol>
+    <p class="muted" data-t="panduanDemoSesudah">Sesudahnya: hasil grading harian masuk ke berkas SQLite yang ditarik sistem RSP klien lewat FTP (di demo FTP mati). Rekap per SPB ada di menu Rekap.</p>
+    <div class="modal-tombol">
+      <button type="button" id="demo-panduan-tutup" class="bahaya" data-t="btnTutup" data-ikon="tutup">Tutup</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="foto-modal" aria-labelledby="foto-judul">
   <div class="foto-kepala">
     <span id="foto-judul"></span>
@@ -4013,6 +4071,7 @@ const KAMUS = {
     err_demo_janjang_berjalan:"Line ini masih mengirim janjang demo. Tunggu sampai selesai",
     err_demo_reset_berjalan:"Reset demo sedang berjalan. Tunggu sampai selesai",
     err_demo_batas_tercapai:"Batas kiriman janjang demo tercapai. Tekan Reset demo dulu",
+    err_demo_trip_berjalan:"Trip {spb} masih berjalan. Tempel kartu (tap 2) dulu sebelum timbangan 1 trip berikutnya",
     err_nomor_grading_habis:"Tidak ada No Grading bebas dengan format ini. Ganti format di Mode Developer, lalu tempel lagi",
     menuSembunyikan:"Sembunyikan menu samping", menuTampilkan:"Tampilkan menu samping",
     tipMenuSamping:"Sembunyikan atau tampilkan menu, kamera dapat ruang lebih", relSupport:"Support",
@@ -4027,6 +4086,8 @@ const KAMUS = {
     timbangSaranPutus:"Tidak ada bacaan baru dari PLC", timbangSaranError:"PLC melaporkan error timbangan",
     timbangSaranMemeriksa:"Menunggu bacaan pertama",
     trukDiLineJudul:"Sedang dibongkar", trukDiLineJudulKosong:"Di line sekarang", trukDiLineKosong:"Belum ada truk",
+    trukDiLineGalat:"Line bermasalah, lihat kartunya",
+    trukDiLineSaranAutoerp:"Tugaskan truk ke line ini", trukDiLineSaranNfc:"Tempelkan kartu NFC (tap 1)",
     trukDiLineDi:"di {line}", sukLepasTruk:"{truk} dilepas dari {line}", antreanBongkarKosong:"Tidak ada truk menunggu",
     riwayatHariIni:"Hari ini", judulStatus:"Status", judulLine:"Line",
     riwayatDari:"Dari", riwayatSampai:"Sampai",
@@ -4174,9 +4235,22 @@ const KAMUS = {
     labelNfcFormat:"Format nomor grading",
     bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada hari, bulan, tahun dan {N}.",
     nfcContoh:"Contoh nomor pertama hari ini:",
-    bagianDemoKartu:"Kartu NFC demo",
     labelDemoSpb:"Nomor SPB di kartu",
-    bantuDemoKartu:"Satu trip = 4 kali tempel kartu: (1) timbangan 1 klien mengosongkan nomor grading di kartu (trip baru), (2) tap 1 di AutoGrade memasang truk di line, (3) tap 2 di AutoGrade menutup grading dan menulis nomor grading ke kartu, (4) timbangan 2 klien membaca nomor grading dari kartu.",
+    bantuDemoDiGrading:"Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.",
+    btnDemoPanduan:"Panduan demo",
+    panduanDemoJudul:"Alur truk masuk sampai keluar (uji coba kartu NFC)",
+    panduanDiDemo:"Di demo:", panduanDiKartuLine:"di kartu line",
+    panduanDemo1Judul:"Tap 1, Timbangan 1 (sistem klien)",
+    panduanDemo1:"Truk datang membawa kartu NFC berisi No SPB dan naik ke timbangan. Timbangan klien membaca No SPB, menimbang truk penuh (bruto) dan mengosongkan No Grading di kartu (trip baru).",
+    panduanDemo2Judul:"Tap 2, Loading ramp sebelum buah dituang (AutoGrade tap 1)",
+    panduanDemo2:"Petugas menempelkan kartu. AutoGrade membaca No SPB dan memasang truk ke line, kartu line berubah hijau.",
+    panduanDemo3Judul:"Grading (tanpa tap)",
+    panduanDemo3:"Buah dituang ke conveyor. Kamera dan AI menilai setiap janjang (Ripe, Unripe, JK, TP), PLC menggerakkan piston membuang janjang yang ditolak.",
+    panduanDemo4Judul:"Tap 3, Loading ramp sesudah buah habis (AutoGrade tap 2)",
+    panduanDemo4:"Kartu ditempel lagi. Grading ditutup, No Grading (contoh AG01-261207-001) ditulis ke kartu, line kembali kuning dan siap untuk truk berikutnya.",
+    panduanDemo5Judul:"Tap 4, Timbangan 2 (sistem klien)",
+    panduanDemo5:"Truk kosong ditimbang (tara). Timbangan membaca No SPB dan No Grading, tiket timbang dicetak, truk keluar.",
+    panduanDemoSesudah:"Sesudahnya: hasil grading harian masuk ke berkas SQLite yang ditarik sistem RSP klien lewat FTP (di demo FTP mati). Rekap per SPB ada di menu Rekap.",
     btnDemoTimbang1:"Simulasi timbangan 1 klien",
     btnDemoTap:"Tempel kartu di AutoGrade (tap 1 / tap 2)",
     btnDemoTimbang2:"Simulasi timbangan 2 klien",
@@ -4689,6 +4763,7 @@ const KAMUS = {
     err_demo_janjang_berjalan:"This line is still sending demo bunches. Wait until it is done",
     err_demo_reset_berjalan:"Reset demo is running. Wait until it is done",
     err_demo_batas_tercapai:"The demo bunch limit is reached. Press Reset demo first",
+    err_demo_trip_berjalan:"Trip {spb} is still running. Tap the card (tap 2) first, before weighbridge 1 of the next trip",
     err_nomor_grading_habis:"No free grading number with this format. Change the format in Developer mode, then tap again",
     menuSembunyikan:"Hide the side menu", menuTampilkan:"Show the side menu",
     tipMenuSamping:"Hide or show the menu to give the cameras more room", relSupport:"Support",
@@ -4703,6 +4778,8 @@ const KAMUS = {
     timbangSaranPutus:"No fresh reading from the PLC", timbangSaranError:"The PLC reports a scale error",
     timbangSaranMemeriksa:"Waiting for the first reading",
     trukDiLineJudul:"Unloading", trukDiLineJudulKosong:"On the lines now", trukDiLineKosong:"No truck yet",
+    trukDiLineGalat:"Line fault, see its card",
+    trukDiLineSaranAutoerp:"Assign a truck to this line", trukDiLineSaranNfc:"Tap the NFC card (tap 1)",
     trukDiLineDi:"on {line}", sukLepasTruk:"{truk} released from {line}", antreanBongkarKosong:"No truck waiting",
     riwayatHariIni:"Today", judulStatus:"Status", judulLine:"Line",
     riwayatDari:"From", riwayatSampai:"To",
@@ -4850,9 +4927,22 @@ const KAMUS = {
     labelNfcFormat:"Grading number format",
     bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Day, month, year and {N} are required.",
     nfcContoh:"First number today:",
-    bagianDemoKartu:"Demo NFC card",
     labelDemoSpb:"SPB number on the card",
-    bantuDemoKartu:"One trip = 4 card taps: (1) the client's weighbridge 1 empties the card's grading number (a new trip), (2) tap 1 on AutoGrade puts the truck on the lines, (3) tap 2 on AutoGrade closes the grading and writes the grading number to the card, (4) the client's weighbridge 2 reads the grading number from the card.",
+    bantuDemoDiGrading:"The NFC card simulation buttons (weighbridge 1, tap card, weighbridge 2) and the Demo guide are on the Grading view, above the line cards, while Demo manual is on and the truck flow is NFC card.",
+    btnDemoPanduan:"Demo guide",
+    panduanDemoJudul:"A truck from arrival to exit (NFC card trial)",
+    panduanDiDemo:"In the demo:", panduanDiKartuLine:"on the line card",
+    panduanDemo1Judul:"Tap 1, Weighbridge 1 (client system)",
+    panduanDemo1:"The truck arrives with an NFC card holding the SPB number and drives onto the weighbridge. The client's weighbridge reads the SPB number, weighs the full truck (gross) and empties the grading number on the card (a new trip).",
+    panduanDemo2Judul:"Tap 2, Loading ramp before the fruit is tipped (AutoGrade tap 1)",
+    panduanDemo2:"The attendant taps the card. AutoGrade reads the SPB number and puts the truck on the lines; the line card turns green.",
+    panduanDemo3Judul:"Grading (no tap)",
+    panduanDemo3:"The fruit is tipped onto the conveyor. The camera and AI grade every bunch (Ripe, Unripe, JK, TP); the PLC drives the piston that pushes rejected bunches off.",
+    panduanDemo4Judul:"Tap 3, Loading ramp once the fruit is out (AutoGrade tap 2)",
+    panduanDemo4:"The card is tapped again. The grading closes, the grading number (for example AG01-261207-001) is written to the card, and the line turns yellow again, ready for the next truck.",
+    panduanDemo5Judul:"Tap 4, Weighbridge 2 (client system)",
+    panduanDemo5:"The empty truck is weighed (tare). The weighbridge reads the SPB number and the grading number, prints the weighing ticket, and the truck leaves.",
+    panduanDemoSesudah:"Afterwards: the day's grading results go into a SQLite file that the client's RSP system pulls over FTP (FTP is off in the demo). The recap per SPB is in the Recap menu.",
     btnDemoTimbang1:"Simulate client weighbridge 1",
     btnDemoTap:"Tap card on AutoGrade (tap 1 / tap 2)",
     btnDemoTimbang2:"Simulate client weighbridge 2",
@@ -6837,9 +6927,7 @@ function segarkanPilihTruk() {
 // the flow on screen. Both sentences are drawn; CSS shows the one for `body[data-alur]` and hides
 // the strip once a truck is on (`data-truk`, written every poll) or the card is red (its own words).
 function pitaLineKosong() {
-  const ikon = '<svg class="ikon-pita" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
-  return `<p class="pita-kosong" role="status">${ikon}<span class="alur-autoerp">${esc(t("lineKosongAutoerp"))}</span>`
+  return `<p class="pita-kosong" role="status">${ikonPeringatan()}<span class="alur-autoerp">${esc(t("lineKosongAutoerp"))}</span>`
     + `<span class="alur-nfc">${esc(t("lineKosongNfc"))}</span></p>`;
 }
 
@@ -9410,18 +9498,48 @@ function trukDiLine(lines) {
   });
   return [...per.values()];
 }
-function htmlTrukDiLine(lines) {
-  const grup = trukDiLine(lines);
-  if (!grup.length) {
-    return `<span class="lb">${esc(t("trukDiLineJudulKosong"))}</span><strong class="truk-kosong">${esc(t("trukDiLineKosong"))}</strong>`;
+// Since 2026-12-07 (user): one column per line, Line 1 | Line 2 | Line 3, coloured like the line
+// cards. A truck's Lepas still releases it from every line holding it (`data-lines`).
+// `putus`: the line codes whose card says OFFLINE now (`linePutus`).
+function htmlTrukDiLine(lines, putus = new Set()) {
+  const grup = new Map(trukDiLine(lines).map((g) => [g.a.truck_id, g.lines.map((l) => l.line_code).join(",")]));
+  const judul = grup.size
+    ? `<span class="lb"><i class="titik-hidup"></i>${esc(t("trukDiLineJudul"))}</span>`
+    : `<span class="lb">${esc(t("trukDiLineJudulKosong"))}</span>`;
+  return judul + `<div class="truk-kolom-baris">${lines.map((l) => htmlKolomLine(l, grup, keadaanKolomLine(l, putus))).join("")}</div>`;
+}
+
+// Red exactly when the line card is red: OFFLINE (its camera stream is cut), AI dead, or no frames.
+function keadaanKolomLine(l, putus) {
+  if (putus.has(l.line_code) || aiMati(l)) return "galat";
+  return l.assignment ? "truk" : "kosong";
+}
+
+// OFFLINE is the card's own state (the stream's `error` event, `.putus`), not a /state field; a
+// restart in progress is not a fault. Read on every poll, so the column follows within 2 s.
+function linePutus() {
+  return new Set([...document.querySelectorAll("#lines .card.putus:not(.sedang-restart)")].map((k) => k.dataset.line));
+}
+
+function ikonPeringatan() {
+  return '<svg class="ikon-pita" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+}
+
+function htmlKolomLine(l, grup, keadaan) {
+  const nama = `<span class="truk-kolom-nama">${esc(l.name || l.line_code)}</span>`;
+  const galat = keadaan === "galat" ? `<strong class="truk-kolom-status">${ikonPeringatan()}${esc(t("trukDiLineGalat"))}</strong>` : "";
+  const a = l.assignment;
+  if (a) {
+    return `<div class="truk-kolom truk-grup" data-keadaan="${keadaan}" data-line="${esc(l.line_code)}"
+      data-truk="${esc(a.truck_id)}" data-lines="${esc(grup.get(a.truck_id) || l.line_code)}">
+      ${nama}<b class="plat">${dash(a.plate_number)}</b>${a.supplier_name ? `<span class="truk-sup">${esc(a.supplier_name)}</span>` : ""}${galat}
+      <button class="bahaya" data-aksi="lepas-truk" data-ikon="lepas">${esc(t("btnLepas"))}</button></div>`;
   }
-  return `<span class="lb"><i class="titik-hidup"></i>${esc(t("trukDiLineJudul"))}</span>` + grup.map(({ a, lines: ls }) => `
-    <div class="truk-grup" data-truk="${esc(a.truck_id)}" data-lines="${esc(ls.map((l) => l.line_code).join(","))}">
-      <div class="truk-grup-atas"><b class="plat">${dash(a.plate_number)}</b>
-        <button class="bahaya" data-aksi="lepas-truk" data-ikon="lepas">${esc(t("btnLepas"))}</button></div>
-      <span class="truk-sup">${dash(a.supplier_name)}</span>
-      <span class="truk-ket">${dash(a.source_label)} · ${esc(t("trukDiLineDi").replace("{line}", ls.map((l) => l.name || l.line_code).join(", ")))}</span>
-    </div>`).join("");
+  if (galat) return `<div class="truk-kolom" data-keadaan="galat" data-line="${esc(l.line_code)}">${nama}${galat}</div>`;
+  return `<div class="truk-kolom" data-keadaan="kosong" data-line="${esc(l.line_code)}">${nama}
+    <strong class="truk-kolom-status truk-kosong">${ikonPeringatan()}${esc(t("trukDiLineKosong"))}</strong>
+    <small class="alur-autoerp">${esc(t("trukDiLineSaranAutoerp"))}</small><small class="alur-nfc">${esc(t("trukDiLineSaranNfc"))}</small></div>`;
 }
 
 // Lepas on the truck card = the plain Lepas on every line holding that truck, one after the
@@ -9726,6 +9844,7 @@ async function refresh() {
     if (demoHidup.frames) demoHidup.lines = s.lines.map((l) => l.line_code);
     if (demoHidup.aktif) terapkanDemoState(s, Date.now());
     aturAlurTruk(s.alur_truk);
+    tampilkanStripDemo();
     cekVersiBaru(s.versi);
     $("tz").textContent = "(" + s.timezone + ")";
     zonaPabrik = s.timezone;
@@ -9747,7 +9866,7 @@ async function refresh() {
       if (demoHidup.aktif && timbanganAsli) gambarTimbangan(timbanganAsli);
       else gambarPapan();
     }
-    tulisKalauBeda($("truk-di-line"), htmlTrukDiLine(s.lines));
+    tulisKalauBeda($("truk-di-line"), htmlTrukDiLine(s.lines, linePutus()));
     // `=== true`: an older server has no field, and that reads as off.
     // Card flow (rule 43): no QR scan, the card decides the trip.
     tampilkanKolomScan(s.scanner_qr === true && alurTruk !== "nfc");
@@ -12615,14 +12734,28 @@ $("set-demo-manual").addEventListener("change", (ev) => {
   location.reload();
 });
 
-// Demo manual's card buttons: the real NFC routes on the dummy card (the demo has no reader).
+// Demo manual's card buttons, on the Grading view's demo strip since 2026-12-07: the dummy card
+// (the demo has no reader). Timbangan 1 goes through the demo route, which refuses it while
+// this SPB's trip still runs (`demo_trip_berjalan`); the tap and Timbangan 2 are the NFC routes.
 function tulisHasilDemo(teks) {
   $("demo-kartu-hasil").textContent = teks;
 }
 
+// A demo console, Demo manual on in this browser (the simulation would hide the server's lines),
+// and the card flow. Called on every state pull.
+function tampilkanStripDemo() {
+  $("demo-strip").hidden = !(modeDemo && demoManual() && alurTruk === "nfc");
+}
+
+$("demo-panduan").addEventListener("click", () => $("demo-panduan-modal").showModal());
+$("demo-panduan-tutup").addEventListener("click", () => $("demo-panduan-modal").close());
+$("demo-panduan-modal").addEventListener("click", (ev) => {
+  if (ev.target === ev.currentTarget) ev.currentTarget.close();
+});
+
 $("demo-timbang-1").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
   try {
-    const r = await api("/api/console/nfc/dummy-cards/clear", { method: "POST", body: JSON.stringify({ spb: $("demo-spb").value }) });
+    const r = await api("/api/console/dev/demo/weighbridge-1", { method: "POST", body: JSON.stringify({ spb: $("demo-spb").value }) });
     tulisHasilDemo(t("demoTimbang1").replace("{spb}", r.spb_no));
   } catch (e) {
     toastGagal(alasan(e, "gagalDemo"));

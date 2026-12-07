@@ -126,6 +126,8 @@ DEMO_JANJANG_BERJALAN = "demo_janjang_berjalan"
 # "Kirim 10 janjang" while Reset demo runs, or after `KIRIMAN_DEMO_MAKS` sends since the last reset, 409.
 DEMO_RESET_BERJALAN = "demo_reset_berjalan"
 DEMO_BATAS_TERCAPAI = "demo_batas_tercapai"
+# "Simulasi timbangan 1 klien" while this SPB's trip still runs (tap 1 done, no tap 2), 409, param `spb`.
+DEMO_TRIP_BERJALAN = "demo_trip_berjalan"
 # Tap 2 found no free grading number within `NOMOR_COBA_MAKS` tries (every candidate was issued
 # before, under another format): 409, nothing closed, support changes the format.
 NOMOR_GRADING_HABIS = "nomor_grading_habis"
@@ -203,6 +205,7 @@ CODES = (
     DEMO_JANJANG_BERJALAN,
     DEMO_RESET_BERJALAN,
     DEMO_BATAS_TERCAPAI,
+    DEMO_TRIP_BERJALAN,
     NOMOR_GRADING_HABIS,
 )
 

@@ -170,19 +170,25 @@ Yang perlu diketahui:
 ## Demo manual (sejak 2026-12-03, aturan 42)
 
 Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
-tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer, bagian **Demo**:
+tanpa line kamera. Masuk sebagai akun **support**. Saklar Demo manual dan Reset demo ada di Setelan >
+Mode Developer, bagian **Demo**; tombol trip kartu ada di strip demo layar Grading:
 
 1. Nyalakan **Demo manual**. Halaman memuat ulang di balik layar "Memuat data terbaru…" (sejak
    2026-12-07, supaya data simulasi tidak sempat berkedip), simulasi angka dan tabel di browser berhenti,
    layar menampilkan data server; kotak kamera tetap berganti foto demo. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
-2. Satu trip = 4 kali tempel kartu. Ketik No SPB, klik **Simulasi timbangan 1 klien** (mengosongkan
+2. Pindahkan **Alur truk** ke **Kartu NFC** (bagian Alur truk, Simpan). Sejak 2026-12-07 semua tombol
+   simulasi ada di satu layar: **strip demo** di layar Grading, di atas kartu line (hanya tampil selama
+   Demo manual menyala dan alur Kartu NFC). Tombol **Panduan demo** di strip itu menjelaskan urutan
+   truk masuk sampai keluar dan tombol untuk tiap langkah.
+3. Satu trip = 4 kali tempel kartu. Ketik No SPB, klik **Simulasi timbangan 1 klien** (mengosongkan
    kartu dummy), lalu **Tempel kartu di AutoGrade (tap 1 / tap 2)**: truk SPB
-   masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line).
-3. Di tab Grading, tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
+   masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line); kolom line di
+   kartu **Di line sekarang** jadi hijau. Simulasi timbangan 1 untuk SPB yang sama ditolak sampai tap 2.
+4. Tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
    (Ripe, Unripe, JK, TP) berjarak 1,5 detik. Satu kiriman per line; kiriman kedua ditolak.
-4. **Tempel kartu di AutoGrade (tap 1 / tap 2)** lagi = tap 2: line dilepas, No Grading ditulis ke
+5. **Tempel kartu di AutoGrade (tap 1 / tap 2)** lagi = tap 2: line dilepas, No Grading ditulis ke
    kartu. **Simulasi timbangan 2 klien** membaca nomor itu dari kartu.
-5. **Reset demo** (minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
+6. **Reset demo** (Setelan > Mode Developer > Demo, minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
    dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
    tiap ganti hari kerja; reset otomatis itu juga mengembalikan Alur truk ke bawaannya (`autoerp`
    di demo), tombol Reset demo tidak.

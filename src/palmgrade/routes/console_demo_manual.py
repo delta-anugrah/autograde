@@ -2,14 +2,16 @@
 
 404 on a factory console (`require_demo`), 403 `mode_demo` without a session
 (`tolak_tulis_saat_demo`), 403 `bukan_support` for an operator: the buttons sit on the
-Developer hub. The card buttons (Timbangan 1, Tap kartu) use the existing NFC routes.
+Developer hub. The card buttons sit on the Grading view's demo strip (2026-12-07): Timbangan 1
+has its own route here (it guards the trip order); Tempel kartu and Timbangan 2 use the NFC routes.
 """
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from ..domain.operator_error import LINE_TIDAK_DIKENAL, InvalidInput
-from .console_deps import DemoManualDep, Support, _operator_error, require_demo, tolak_tulis_saat_demo
+from ..domain.operator_error import LINE_TIDAK_DIKENAL, SPB_TIDAK_SAH, InvalidInput
+from ..schemas.console_schema import NfcTapBody
+from .console_deps import DemoManualDep, Kartu, Support, _operator_error, require_demo, tolak_tulis_saat_demo
 
 router = APIRouter(
     tags=["console"], dependencies=[Depends(require_demo), Depends(tolak_tulis_saat_demo)]
@@ -37,6 +39,16 @@ async def demo_kirim_janjang(line_code: str, demo: DemoManualDep, operator: Supp
 @router.post("/api/console/dev/demo/lines/{line_code}/cancel")
 async def demo_batal(line_code: str, demo: DemoManualDep, operator: Support) -> dict:
     return {"line_code": line_code, "cancelled": demo.batal(line_code)}
+
+
+@router.post("/api/console/dev/demo/weighbridge-1")
+async def demo_timbang_1(kartu: Kartu, operator: Support, payload: NfcTapBody) -> dict:
+    """The client's weighbridge 1 on the dummy card: empties its grading number (a new trip).
+    409 `demo_trip_berjalan` while this SPB's trip still runs (tap 1 done, no tap 2)."""
+    try:
+        return await kartu.kartu_baru(payload.spb or "", tolak_trip_berjalan=True)
+    except InvalidInput as exc:
+        raise _operator_error(400 if exc.code == SPB_TIDAK_SAH else 409, exc) from exc
 
 
 @router.post("/api/console/dev/demo/reset")

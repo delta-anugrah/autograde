@@ -67,6 +67,11 @@ def spb_dari_truk(truck_id: str | None) -> str | None:
     return str(truck_id)[len(AWALAN_TRUK):] if adalah_truk_spb(truck_id) else None
 
 
+def trip_terbuka(baris: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """This SPB's trip still running (tap 1 done, no tap 2), if any."""
+    return next((b for b in baris if b.get("finished_at") is None), None)
+
+
 def putuskan_tap(
     baris: list[dict[str, Any]], nomor_di_kartu: str | None, sekarang: float
 ) -> tuple[str, dict[str, Any] | None]:
@@ -83,7 +88,7 @@ def putuskan_tap(
       reached a blank card: write it again, never grade again.
     - Anything else (a blank card, or a number that is not ours): a new trip, start (tap 1).
     """
-    terbuka = next((b for b in baris if b.get("finished_at") is None), None)
+    terbuka = trip_terbuka(baris)
     if terbuka is not None:
         return SELESAI, terbuka
     if nomor_di_kartu:

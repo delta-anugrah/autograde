@@ -28,9 +28,11 @@ from ..domain.kartu_nfc import (
     baca_spb,
     putuskan_tap,
     terlalu_cepat,
+    trip_terbuka,
     truk_spb,
 )
 from ..domain.operator_error import (
+    DEMO_TRIP_BERJALAN,
     FTP_PORT_TIDAK_SAH,
     INPUT_TIDAK_SAH,
     LINE_MASIH_DIPEGANG,
@@ -261,13 +263,18 @@ class GradingKartu:
             self.store.nfc_kartu_ditulis(baris["id"], self._jam())
             return {"langkah": SUDAH_SELESAI, "spb_no": spb, "grading_no": baris["grading_no"], "kartu_ditulis": True}
 
-    async def kartu_baru(self, teks: str) -> dict[str, Any]:
+    async def kartu_baru(self, teks: str, *, tolak_trip_berjalan: bool = False) -> dict[str, Any]:
         """Dummy only: what the client's first weighbridge does on a new trip, so the flow of
-        a returning SPB (K13) can be shown and tested without their weighbridge."""
+        a returning SPB (K13) can be shown and tested without their weighbridge.
+
+        `tolak_trip_berjalan` (the demo's Grading strip): refuse while this SPB's trip still
+        runs, since a truck cannot reach weighbridge 1 of its next trip before tap 2."""
         if self.setelan.pembaca != PEMBACA_DUMMY or not isinstance(self.kartu, KartuDummy):
             raise InvalidInput(NFC_MATI, "kartu dummy tidak dipakai di konsol ini")
         spb = baca_spb(teks)
         async with self._kunci:
+            if tolak_trip_berjalan and trip_terbuka(await asyncio.to_thread(self.store.nfc_spb, spb)):
+                raise InvalidInput(DEMO_TRIP_BERJALAN, "trip SPB ini belum tap 2", spb=spb)
             await asyncio.to_thread(self.kartu.kosongkan, spb)
         logger.info("Kartu dummy SPB %s dikosongkan (trip baru dari timbangan 1)", spb)
         return {"spb_no": spb}
