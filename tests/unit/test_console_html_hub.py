@@ -124,7 +124,8 @@ def test_send_bunches_button_only_on_a_demo_manual_screen_and_busy():
 
 
 def test_demo_card_buttons_use_the_real_nfc_routes_and_reset_asks_first():
-    for tombol, rute in (("demo-timbang-1", '"/api/console/nfc/dummy-cards/clear"'),
+    # Timbangan 1 goes through the demo route that guards the trip order (2026-12-07).
+    for tombol, rute in (("demo-timbang-1", '"/api/console/dev/demo/weighbridge-1"'),
                          ("demo-tap", '"/api/console/nfc/tap"'),
                          ("demo-timbang-2", '"/api/console/nfc/gradings"')):
         blok = HTML.split(f'$("{tombol}").addEventListener("click"', 1)[1].split("}));", 1)[0]
@@ -134,6 +135,7 @@ def test_demo_card_buttons_use_the_real_nfc_routes_and_reset_asks_first():
     assert "bahaya: true" in reset and "denganSibuk(tombol" in reset
     assert 'id="demo-reset" class="bahaya"' in HTML
     assert HTML.count("err_demo_janjang_berjalan:") == 2
+    assert HTML.count("err_demo_trip_berjalan:") == 2
 
 
 def test_every_new_label_is_in_both_languages():

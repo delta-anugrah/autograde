@@ -18,6 +18,29 @@ Next:           ...
 
 ---
 
+## 2026-12-07 · console · Demo on one screen, trip order guard, Panduan demo, line columns (PR #NN)
+Changed:        Grading view: a demo strip above the line cards (SPB field, Simulasi timbangan 1 klien, Tempel
+                kartu, Simulasi timbangan 2 klien, Panduan demo), shown on a demo console with Demo manual on
+                and the `nfc` flow; Setelan > Mode Developer > Demo keeps only Demo manual, Reset demo and a
+                pointer. New `POST /api/console/dev/demo/weighbridge-1` (Support) refuses `demo_trip_berjalan`
+                409 while that SPB's trip runs (`GradingKartu.kartu_baru(tolak_trip_berjalan=True)`,
+                `domain/kartu_nfc.trip_terbuka`); the Kartu NFC tab's Trip baru is unchanged. "Panduan demo"
+                modal: five steps, each naming its demo button by the button's own KAMUS key. "Di line
+                sekarang" is one column per line (green truck with Lepas, yellow with icon and flow hint, red
+                exactly when the line card is red), the unloading queue moved under the columns. Docs: rules 42
+                and 43, CLAUDE.md index, backend-overview, MANUAL 2.37 + PDF, skill konsol-autograde, demo runbook,
+                commands.
+Validated:      see the PR (unit + e2e + integration, ruff, Chromium browser files for demo manual, truck flow,
+                layout, demo hidup and assignment); screenshots at 1366 x 768 checked by eye.
+Not validated:  Firefox locally (CI runs it). PDF built with Chrome's exit code ignored (Chrome on this Mac
+                crashes on teardown after writing the PDF; 45 pages, cover text checked).
+Decisions:      the strip also needs Demo manual (without it the browser simulation hides the server's lines,
+                so a tap would not show); red column = the card's own red state, not `plc.reachable` (the demo
+                has no line container, so every column would be red); short per-flow hints in the columns
+                ("Tempelkan kartu NFC (tap 1)") instead of the card's full sentence; the new route is Support,
+                like every other demo route.
+Next:           try the strip on demo-autograde.smagri.id after the next tag.
+
 ## 2026-12-07 · tests · Demo hidup counter test read its baseline before the clock move took effect (PR #282)
 Changed:        `tests/browser/test_browser_demo_hidup.py::_saat_truk_bongkar` runs one `refresh()` after
                 `clock.set_system_time`, so every read comes from a draw at the moved time.

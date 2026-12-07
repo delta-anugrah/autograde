@@ -28,6 +28,7 @@ from palmgrade.domain.operator_error import (
     DEMO_BATAS_TERCAPAI,
     DEMO_JANJANG_BERJALAN,
     DEMO_RESET_BERJALAN,
+    DEMO_TRIP_BERJALAN,
     LINE_TIDAK_MENJAWAB,
     MODE_DEMO,
     InvalidInput,
@@ -72,7 +73,7 @@ def test_ten_mixed_bunches_built_like_a_line_builds_them():
 
 
 def test_the_new_code_is_known_to_the_screen():
-    assert {DEMO_JANJANG_BERJALAN, DEMO_RESET_BERJALAN, DEMO_BATAS_TERCAPAI} <= set(CODES)
+    assert {DEMO_JANJANG_BERJALAN, DEMO_RESET_BERJALAN, DEMO_BATAS_TERCAPAI, DEMO_TRIP_BERJALAN} <= set(CODES)
 
 
 # ------------------------------------------------------- stand-in line
@@ -135,6 +136,22 @@ def test_tap_1_send_bunches_tap_2_without_any_line_container(demo):
     assert selesai["grading_no"].startswith("AG01-") and selesai["kartu_ditulis"]
     baris = gk.ringkasan()["rows"][0]
     assert (baris["total"], baris["tp"]) == (10, 2)
+
+
+def test_weighbridge_1_is_refused_while_that_spb_trip_still_runs(demo):
+    """Order guard (user 2026-12-07): the client's weighbridge 1 of the next trip cannot come
+    before tap 2 of this one; another SPB, and the same SPB once closed, are free."""
+    gk = demo.grading
+    asyncio.run(gk.tap("SPB-DEMO-1"))
+    with pytest.raises(InvalidInput) as e:
+        asyncio.run(gk.kartu_baru("spb-demo-1", tolak_trip_berjalan=True))
+    assert (e.value.code, e.value.params) == (DEMO_TRIP_BERJALAN, {"spb": "SPB-DEMO-1"})
+    # The Kartu NFC tab's own "Trip baru" keeps its behaviour.
+    assert asyncio.run(gk.kartu_baru("SPB-DEMO-1")) == {"spb_no": "SPB-DEMO-1"}
+    assert asyncio.run(gk.kartu_baru("SPB-LAIN", tolak_trip_berjalan=True)) == {"spb_no": "SPB-LAIN"}
+    demo.jam[0] += 60
+    asyncio.run(gk.tap("SPB-DEMO-1"))
+    assert asyncio.run(gk.kartu_baru("SPB-DEMO-1", tolak_trip_berjalan=True)) == {"spb_no": "SPB-DEMO-1"}
 
 
 def test_a_second_send_on_the_same_line_is_refused_and_cancel_stops_it(demo):
@@ -451,3 +468,28 @@ def test_the_routes_are_support_only_and_anonymous_is_refused(monkeypatch):
     assert klien.post("/api/console/dev/demo/lines/line-1/send-bunches").json() == {"line_code": "line-1", "jumlah": 10}
     assert klien.post("/api/console/dev/demo/lines/sibuk/send-bunches").status_code == 409
     assert palsu.reset_n == 1
+
+
+class _KartuPalsu:
+    def __init__(self) -> None:
+        self.panggil: list[tuple[str, bool]] = []
+
+    async def kartu_baru(self, teks, *, tolak_trip_berjalan=False):
+        self.panggil.append((teks, tolak_trip_berjalan))
+        if teks == "SPB-JALAN":
+            raise InvalidInput(DEMO_TRIP_BERJALAN, "x", spb=teks)
+        return {"spb_no": teks}
+
+
+def test_weighbridge_1_route_guards_the_order_and_answers_409(monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "1")
+    kartu = _KartuPalsu()
+    klien = _klien(_DemoPalsu())
+    klien.app.dependency_overrides[console_deps.get_grading_kartu] = lambda: kartu
+    klien.cookies.set("konsol_sesi", "x")
+    r = klien.post("/api/console/dev/demo/weighbridge-1", json={"spb": "SPB-DEMO-1"})
+    assert (r.status_code, r.json()) == (200, {"spb_no": "SPB-DEMO-1"})
+    r = klien.post("/api/console/dev/demo/weighbridge-1", json={"spb": "SPB-JALAN"})
+    assert (r.status_code, r.json()["detail"]["code"], r.json()["detail"]["params"]) == (
+        409, DEMO_TRIP_BERJALAN, {"spb": "SPB-JALAN"})
+    assert kartu.panggil == [("SPB-DEMO-1", True), ("SPB-JALAN", True)]
