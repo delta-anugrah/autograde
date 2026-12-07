@@ -47,29 +47,34 @@ class TestDemoManual:
         spb = "SPB-CHR" if browser_name == "chromium" else "SPB-FFX"
         masuk(halaman, SUPPORT)
         buka_setelan(halaman, "dev")
-        # Two tabs (2026-12-05): the demo console opens on Demo, without the Produksi Save.
-        demo_tab = halaman.locator('#dev-sub button[data-hub="demo"]')
+        # One row of sections (2026-12-07): the demo console opens on Demo, without the Save.
+        demo_tab = halaman.locator('#dev-sub button[data-bagian="demo"]')
         expect(demo_tab).to_have_attribute("aria-pressed", "true")
-        expect(halaman.locator("#setform-demo")).to_be_visible()
-        expect(halaman.locator("#set-simpan")).to_be_hidden()
-        expect(halaman.locator("#setform-kartu")).to_be_hidden()
-        halaman.click('#dev-sub button[data-hub="produksi"]')
-        expect(halaman.locator("#setform-demo")).to_be_hidden()
+        expect(halaman.locator("#set-demo-manual")).to_be_visible()
+        expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+        expect(halaman.locator("#set-nfc-alat")).to_be_hidden()
+        halaman.click('#dev-sub button[data-bagian="alur"]')
+        expect(halaman.locator("#set-demo-manual")).to_be_hidden()
         expect(halaman.locator("#set-simpan")).to_be_visible()
-        expect(halaman.locator("#setform-alur")).to_be_visible()
-        # The pick is remembered: a reload opens Produksi again.
+        expect(halaman.locator("#set-alur")).to_be_visible()
+        # The pick is remembered: a reload opens Alur truk again.
         halaman.reload()
         buka_setelan(halaman, "dev")
-        expect(halaman.locator('#dev-sub button[data-hub="produksi"]')).to_have_attribute("aria-pressed", "true")
+        expect(halaman.locator('#dev-sub button[data-bagian="alur"]')).to_have_attribute("aria-pressed", "true")
         demo_tab.click()
-        expect(halaman.locator("#setform-demo")).to_be_visible()
+        expect(halaman.locator("#set-demo-manual")).to_be_visible()
         with halaman.expect_navigation():
             halaman.check("#set-demo-manual")
-        # The switch reloads the page: wait until the reloaded screen is up and idle.
+        # The switch reloads the page under the loading veil, lifted once /state is drawn: no
+        # simulated data flashes before the server's (2026-12-07).
         halaman.wait_for_load_state("networkidle")
+        expect(halaman.locator("#tirai-muat")).to_be_hidden()
         expect(halaman.locator('#tabs button[data-tab="setelan"]')).to_be_visible()
-        buka_setelan(halaman, "dev")
+        buka_setelan(halaman, "dev", "demo")
         expect(halaman.locator("#set-demo-manual")).to_be_checked()
+        # The clearer labels (2026-12-07).
+        expect(halaman.locator("#demo-timbang-1")).to_have_text(kamus(halaman, "btnDemoTimbang1"))
+        expect(halaman.locator("#demo-tap")).to_have_text(kamus(halaman, "btnDemoTap"))
 
         hasil = halaman.locator("#demo-kartu-hasil")
         halaman.fill("#demo-spb", spb)
@@ -105,7 +110,7 @@ class TestDemoManual:
         expect(halaman.locator("#foto-besar")).to_have_attribute("src", frame)
         halaman.click("#foto-tutup")
 
-        buka_setelan(halaman, "dev")
+        buka_setelan(halaman, "dev", "demo")
         halaman.fill("#demo-spb", spb)
         halaman.click("#demo-tap")
         expect(hasil).to_contain_text("AG01-")

@@ -18,6 +18,40 @@ Next:           ...
 
 ---
 
+## 2026-12-07 · tests · Demo hidup counter test read its baseline before the clock move took effect (PR #282)
+Changed:        `tests/browser/test_browser_demo_hidup.py::_saat_truk_bongkar` runs one `refresh()` after
+                `clock.set_system_time`, so every read comes from a draw at the moved time.
+Validated:      before: `TZ=UTC pytest tests/browser/test_browser_demo_hidup.py --browser chromium` 1 failed
+                (03:39 UTC, clock moved back to 03:06); after: 4 passed, and with the header clock file 6 passed.
+                Probe: main's first draw after sign-in was unsimulated (302), staging's simulated (11812, since
+                #280 awaits `aktifkanDemo`), later counts at the moved time about 11163.
+Not validated:  Firefox locally (CI runs it).
+Decisions:      test-only fix: the console is right to count fewer bunches at an earlier time of day.
+Next:           none.
+
+## 2026-12-07 · console · Settings sub-tabs, one save, loading veil, empty line hint (PR #280)
+Changed:        Setelan has no accordion left: a tab with several sections shows a second row of sub-tabs
+                (`.bagian-sub`), one section at a time, the pick per tab kept in `localStorage` `bagianSetelan`.
+                Mode Developer = one row Mode dev (dev + dummy scale) | Kartu NFC | FTP | Alur truk | Demo
+                (demo only; the old Produksi / Demo row is gone). One Simpan for Grading, Kamera and Mode
+                Developer: `bagianBerubah()` sends only the parts that changed to the existing endpoints, resends
+                the line settings when nothing changed, never sends a part whose load failed; one toast; a
+                refused value opens its section; NFC flow still asks first. Danger Zone always open. Loading veil
+                `#tirai-muat` while Demo manual reloads and while a dummy/reader/flow save is applied (15 s
+                ceiling). Yellow line card says why under the camera, per flow (`pitaLineKosong`). Demo buttons
+                renamed for the 4 taps. `nfc` also hides `#sinkron-erp`, `#pita-dummy` and the Penugasan line and
+                Scanner QR setting tabs, falling back to Grading. Rules 42 and 43, CLAUDE.md index, skills
+                konsol-autograde + panduan-autograde, MANUAL 2.36 + PDF (44 pages), demo runbook, backend-overview.
+Validated:      ruff clean; unit + e2e + integration 6620 passed, 48 skipped, then the 2 script-block failures
+                fixed (veil check moved into the one `<script>`) and rerun 38 passed; browser Chromium 229 passed,
+                5 failed: 4 from the new tests (reopening the tab reloads the form; `pilih_bagian` added), rerun
+                12 passed; the 100 ms timer test failed under load as in PR #278 and passes alone.
+Not validated:  Firefox locally (CI runs it); looks on a real kiosk at 1366 px; the demo droplet after deploy.
+Decisions:      one Simpan for the whole Setelan tab, not per section (the brief's "per top tab" read as the
+                shared form Grading + Kamera + Mode Developer, which already shared one button); Penugasan
+                merged into one section; the veil is a full-screen cover, not a per-card skeleton.
+Next:           check the Demo manual veil on the demo droplet after the release.
+
 ## 2026-12-05 · console · Demo photos, line state colours, truck flow switch (PR #278)
 Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alur_truk.py`, `services/alur_truk.py`,
                 sync_state `setelan_alur_truk`, `GET/POST /api/console/dev/truck-flow` + `/use-default`, Support,

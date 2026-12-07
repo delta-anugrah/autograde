@@ -83,7 +83,7 @@ def test_aturan_danger_zone_tidak_bocor_ke_tombol_bahaya():
     """`.bahaya { margin; border }` tanpa nama elemen memberi setiap tombol Batal bingkai
     Danger Zone."""
     assert not re.search(r"\n  \.bahaya \{", HTML)
-    assert "details.bahaya {" in HTML
+    assert "#bahaya {" in HTML
 
 
 def test_setiap_tombol_batal_hapus_reset_lepas_memakai_varian_bahaya():

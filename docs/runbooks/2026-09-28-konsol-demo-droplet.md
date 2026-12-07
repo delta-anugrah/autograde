@@ -172,14 +172,16 @@ Yang perlu diketahui:
 Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
 tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer, bagian **Demo**:
 
-1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi angka dan tabel di browser berhenti,
+1. Nyalakan **Demo manual**. Halaman memuat ulang di balik layar "Memuat data terbaru…" (sejak
+   2026-12-07, supaya data simulasi tidak sempat berkedip), simulasi angka dan tabel di browser berhenti,
    layar menampilkan data server; kotak kamera tetap berganti foto demo. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
-2. Ketik No SPB, klik **Timbangan 1** (mengosongkan kartu dummy), lalu **Tap kartu**: truk SPB
+2. Satu trip = 4 kali tempel kartu. Ketik No SPB, klik **Simulasi timbangan 1 klien** (mengosongkan
+   kartu dummy), lalu **Tempel kartu di AutoGrade (tap 1 / tap 2)**: truk SPB
    masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line).
 3. Di tab Grading, tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
    (Ripe, Unripe, JK, TP) berjarak 1,5 detik. Satu kiriman per line; kiriman kedua ditolak.
-4. **Tap kartu** lagi = tap 2: line dilepas, No Grading ditulis ke kartu. **Timbangan 2** membaca
-   nomor itu dari kartu.
+4. **Tempel kartu di AutoGrade (tap 1 / tap 2)** lagi = tap 2: line dilepas, No Grading ditulis ke
+   kartu. **Simulasi timbangan 2 klien** membaca nomor itu dari kartu.
 5. **Reset demo** (minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
    dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
    tiap ganti hari kerja; reset otomatis itu juga mengembalikan Alur truk ke bawaannya (`autoerp`
@@ -203,8 +205,8 @@ Yang perlu diketahui:
 - **Batas** (demo menghadap internet): 100 kali **Kirim 10 janjang** di antara dua reset, sesudah
   itu ditolak `demo_batas_tercapai` (tekan **Reset demo**); paling banyak 200 kartu dummy, yang
   tertua dibuang; kiriman selama Reset demo berjalan ditolak `demo_reset_berjalan`.
-- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), kecuali
-  saklar Alur truk; FTP tetap tidak bisa dinyalakan di sana.
+- Bagian lain di hub (Mode dev, Kartu NFC, FTP) hanya bisa dilihat di demo (simpan ditolak 403
+  `mode_demo`), kecuali bagian Alur truk; FTP tetap tidak bisa dinyalakan di sana.
 
 ## Pasang pertama kali
 

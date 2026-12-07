@@ -1,9 +1,10 @@
 """The Developer hub on Setelan > Mode Developer (2026-12-03, rule 42).
 
-Two sections: Demo (only while /state says `demo_mode`) and Produksi (Mode dev, Timbangan dummy,
-Kartu NFC + FTP). Locked as text: the forms exist and show together, every label is in KAMUS
-twice, the password is never written into the page, the Save runs inside `denganSibuk`, and the
-Demo manual switch is a choice of this browser only.
+One row of sections since 2026-12-07 (user: no third level): Mode dev (with Timbangan dummy),
+Kartu NFC, FTP, Alur truk and Demo (only while /state says `demo_mode`), saved by the one Simpan
+of the main form. Locked as text: the sections exist in that order, every label is in KAMUS twice,
+the password is never written into the page, the Save runs inside `denganSibuk`, and the Demo
+manual switch is a choice of this browser only.
 """
 from __future__ import annotations
 
@@ -16,43 +17,33 @@ def _bagian() -> str:
     return HTML.split('<section id="sec-setelan"', 1)[1].split("</section>", 1)[0]
 
 
-def test_mode_developer_holds_the_demo_and_produksi_forms():
-    assert 'dev: ["setform-demo", "setform-utama", "setform-kartu", "setform-alur"]' in HTML
-    bagian = _bagian()
-    assert (bagian.index('id="setform-demo"') < bagian.index('id="setform-utama"')
-            < bagian.index('id="setform-kartu"') < bagian.index('id="setform-alur"'))
-    assert '<div class="setelan-form" id="setform-demo" hidden>' in bagian
+def _dev() -> str:
+    return _bagian().split('data-setelan-grup="dev">', 1)[1].split('id="set-simpan-bar"', 1)[0]
 
 
-def test_produksi_and_demo_are_tabs_of_the_one_sub_tab_component():
-    # User 2026-12-05: two tabs, not two stacked headings over one long Save.
-    bagian = _bagian()
-    assert "hub-judul" not in HTML
-    bar = bagian.split('<div class="line-sub-bar" id="dev-sub-bar" hidden>', 1)[1].split("</div>\n  </div>", 1)[0]
-    assert '<div class="sub-tab" id="dev-sub" role="group">' in bar
-    assert bar.index('data-hub="produksi" data-t="hubProduksi"') < bar.index('data-hub="demo" data-t="hubDemo"')
-    assert bagian.index('id="dev-sub-bar"') < bagian.index('id="setform-demo"')
-    assert "#dev-sub-bar[hidden] { display:none; }" in HTML
+def test_mode_developer_is_one_row_of_sections_in_the_main_form():
+    assert 'dev: ["setform-utama"]' in HTML
+    for lama in ("setform-demo", "setform-kartu", "setform-alur", "hubProduksi", "data-hub", "hubDev"):
+        assert lama not in HTML, lama
+    dev = _dev()
+    bar = dev.split('<div class="sub-tab bagian-sub" id="dev-sub" data-bagian-sub="dev" role="group">', 1)[1].split("</div>", 1)[0]
+    assert re.findall(r'data-bagian="(\w+)"', bar) == ["mode", "nfc", "ftp", "alur", "demo"]
+    assert '<button type="button" data-bagian="demo" data-t="hubDemo" hidden>' in bar
+    # Mode dev and the dummy scale share one section.
+    mode = dev.split('data-bagian="mode">', 1)[1].split('data-bagian="nfc">', 1)[0]
+    assert 'id="set-dev"' in mode and 'id="set-dummy"' in mode
 
 
-def test_the_demo_tab_follows_demo_mode_and_hides_the_produksi_save():
-    hub = fungsi("hubDev")
-    # A factory console has only Produksi; the demo console opens on Demo; the pick is remembered.
-    assert 'if (!modeDemo) return "produksi";' in hub
-    assert 'baca("hubDev", "demo")' in hub
+def test_the_demo_section_follows_demo_mode_and_hides_the_save():
     js = fungsi("terapkanSubSetelan")
-    assert 'bar.hidden = subSetelan !== "dev" || !modeDemo;' in js
-    # On the Demo tab only the Demo form: `set-simpan` lives in `setform-utama`, which is hidden.
-    assert '(subSetelan === "dev" && (id === "setform-demo") !== (hub === "demo"))' in js
-    klik = HTML.split('$("dev-sub").addEventListener("click"', 1)[1].split("});", 1)[0]
-    assert 'simpan("hubDev", b.dataset.hub);' in klik and "terapkanSubSetelan();" in klik
+    assert 'bilah.hidden = subSetelan === "dev" && bagianAktif("dev") === "demo";' in js
     refresh = fungsi("refresh")
     assert "modeDemo = s.demo_mode === true;" in refresh
     assert "terapkanSubSetelan();" in refresh
 
 
 def test_every_field_has_its_source_line():
-    form = _bagian().split('id="setform-kartu"', 1)[1]
+    form = _dev().split('data-bagian="nfc">', 1)[1]
     for nama in ("reader", "device_code", "grading_no_format", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
         assert f'data-sumber="{nama}"' in form, nama
     js = fungsi("tulisSetelanNfc")
@@ -67,11 +58,14 @@ def test_the_password_is_never_written_into_the_page():
     assert 'id="set-ftp-sandi" type="password" autocomplete="new-password"' in HTML
 
 
-def test_save_is_one_busy_post_and_refreshes_the_kartu_tab():
-    simpan = HTML.split('$("set-nfc-simpan").addEventListener', 1)[1].split("}));", 1)[0]
-    assert "denganSibuk(ev.currentTarget" in simpan
-    assert '"/api/console/dev/nfc-settings", { method: "POST"' in simpan
-    assert 'beritaSetelanNfc(r, "nfcTersimpan");' in simpan and "await muatKartu();" in simpan
+def test_the_one_save_posts_nfc_only_when_changed_and_refreshes_the_kartu_tab():
+    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    assert "await denganSibuk(tombol, async () => {" in simpan
+    nfc = simpan.split("if (ubah.nfc) {", 1)[1].split("\n      }", 1)[0]
+    assert '"/api/console/dev/nfc-settings", { method: "POST"' in nfc
+    assert 'if (r.applied === false) peringatan.push(t("nfcBelumBerlaku"));' in nfc and "await muatKartu();" in nfc
+    assert "JSON.stringify(isianSetelanNfc()) !== nfcTersimpanIsian," in fungsi("bagianBerubah")
+    assert "nfcTersimpanIsian = JSON.stringify(isianSetelanNfc());" in fungsi("tulisSetelanNfc")
     assert "await muatSetelanNfc();" in fungsi("muatSetelan")
 
 
@@ -86,7 +80,7 @@ def test_a_screen_value_offers_use_env_and_it_is_one_busy_post():
     # Only next to a value saved from the screen; a reset is a `bahaya` button (F11).
     assert "(dariKonsol\n      ? ` <button type=\"button\" class=\"bahaya\"" in js
     assert 'data-pakai-env="${esc(el.dataset.sumber)}"' in js
-    blok = HTML.split('$("setform-kartu").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    blok = HTML.split("$(\"setform-utama\").addEventListener(\"click\", (ev) => {\n  const tombol = ev.target.closest(\"button[data-pakai-env]\");", 1)[1].split("\n});", 1)[0]
     assert "denganSibuk(tombol" in blok
     assert '"/api/console/dev/nfc-settings/use-env"' in blok
     assert 'beritaSetelanNfc(r, "nfcPakaiEnv");' in blok
@@ -143,10 +137,10 @@ def test_demo_card_buttons_use_the_real_nfc_routes_and_reset_asks_first():
 
 
 def test_every_new_label_is_in_both_languages():
-    kunci = set(re.findall(r'data-t="(\w+)"', _bagian().split('id="setform-demo"', 1)[1].split('id="setform-utama"', 1)[0]))
-    kunci |= set(re.findall(r'data-t="(\w+)"', _bagian().split('id="setform-kartu"', 1)[1]))
-    kunci |= {"hubProduksi", "ftpSandiTerisi", "ftpSandiKosong", "nfcTersimpan", "nfcContoh",
+    kunci = set(re.findall(r'data-t="(\w+)"', _dev()))
+    kunci |= {"ftpSandiTerisi", "ftpSandiKosong", "setelanTersimpanLokal", "nfcContoh",
               "btnDemoJanjang", "sukDemoJanjang", "sukDemoReset", "gagalDemo", "demoTimbang1",
-              "demoTapMulai", "demoTapSelesai", "demoTimbang2", "demoTimbang2Kosong"}
+              "demoTapMulai", "demoTapSelesai", "demoTimbang2", "demoTimbang2Kosong",
+              "lineKosongAutoerp", "lineKosongNfc", "tiraiMuat"}
     for k in sorted(kunci):
         assert HTML.count(f" {k}:") + HTML.count(f"\n    {k}:") >= 2, k
