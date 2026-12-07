@@ -132,7 +132,7 @@ def test_alasan_tidak_pernah_memakai_teks_server():
 def test_setelan_memakai_alasan_bukan_field_yang_tak_pernah_diisi():
     """`api()` fills `message`/`kode`, never `pesan`/`detail`: those paths always wrote "gagal"."""
     muat = fungsi("muatSetelan")
-    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n}));", 1)[0]
+    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
     for blok in (muat, simpan):
         assert "e.pesan" not in blok and "e.detail" not in blok
         assert "alasan(e, " in blok
@@ -462,7 +462,7 @@ def test_penolakan_4xx_tanpa_kode_kalimatnya_sendiri(bahasa):
 
 
 def test_setelan_dan_rekam_setelan_menyebut_konteksnya():
-    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n}));", 1)[0]
+    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
     assert 'alasan(e, "gagalSetelan")' in simpan
     assert 'alasan(e, "gagalSetelanMuat")' in fungsi("muatSetelan")
     rekam = HTML.split('$("rekam-simpan").addEventListener("click"', 1)[1].split("\n}));", 1)[0]

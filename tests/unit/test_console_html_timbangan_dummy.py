@@ -30,7 +30,7 @@ def test_saklar_dummy_di_mode_developer_dan_kamus_dua_bahasa():
     assert 'id="set-dummy"' in HTML and 'id="set-dummy-simpan"' not in HTML
     assert '"/api/console/dev/timbangan-dummy"' in _fungsi("muatDummy")
     assert "await muatDummy();" in HTML
-    for kunci in ("lbTimbanganDummy", "pitaTimbanganDummy", "dummyTersimpan", "timbangDummy"):
+    for kunci in ("lbTimbanganDummy", "pitaTimbanganDummy", "setelanTersimpanLokal", "timbangDummy"):
         assert kunci in _bahasa("id") and kunci in _bahasa("en")
 
 
@@ -39,7 +39,7 @@ def test_kotak_timbangan_menyebut_dummy_bukan_belum_tersambung():
 
 
 def test_the_main_save_also_saves_the_dummy_switch_when_it_changed():
-    simpan = HTML.split('$("set-simpan").addEventListener', 1)[1].split("\n}));", 1)[0]
-    assert '"/api/console/dev/timbangan-dummy"' in simpan
-    assert '$("set-dummy").checked !== dummyTersimpanNilai' in simpan
+    simpan = HTML.split('$("set-simpan").addEventListener', 1)[1].split("\n});", 1)[0]
+    assert '"/api/console/dev/timbangan-dummy"' in simpan and "ubah.dummy" in simpan
+    assert '$("set-dummy").checked !== dummyTersimpanNilai' in HTML.split("function bagianBerubah()", 1)[1].split("\n}", 1)[0]
     assert "dummyTersimpanNilai = Boolean(r.aktif)" in _fungsi("muatDummy")

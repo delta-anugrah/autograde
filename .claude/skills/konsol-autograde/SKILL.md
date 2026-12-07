@@ -218,22 +218,35 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   manual (bullet hub di bawah): `console_deps.tolak_tulis_saat_demo` di router konsol dan keenam router yang dipasang di sampingnya di `console_main`, termasuk `console_kartu` dan `console_demo_manual` (403 `mode_demo`). Hari demo mulai tengah malam pabrik (`awalHariDemo`, `zonaPabrik`); truk diurut plat (`trukDemo`). Test:
   `test_console_html_demo_truk.py`, `test_demo_hanya_baca.py`; tes browser memasang jam lewat
   `halaman.clock.set_system_time` ke saat ada truk bongkar.
-- Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-demo", "setform-utama",
-  "setform-kartu", "setform-alur"]`. Sejak 2026-12-05 dua tab di dalamnya: bar `#dev-sub-bar` / `#dev-sub`
-  (komponen `.sub-tab`, tombol `data-hub="produksi"|"demo"`) tampil hanya kalau `modeDemo` (dari `s.demo_mode`,
-  `terapkanSubSetelan`); `hubDev()` = `produksi` di PC pabrik, di konsol demo pilihan `localStorage` `hubDev`
-  (bawaan `demo`). Tab Demo = `#setform-demo` saja, tab Produksi = tiga form lain (jadi `#set-simpan` tidak
-  pernah tampil di Demo). Tes browser klik tab lewat `#dev-sub button[data-hub=...]`.
-  `#setform-kartu` = Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`, `isianSetelanNfc`, Simpan
-  `#set-nfc-simpan` di `denganSibuk`, `GET/POST /api/console/dev/nfc-settings`); tiap field punya
+- Bagian Setelan (2026-12-07, ganti akordeon 2026-10-08): tiap tab = `.setelan-bagian[data-bagian]`, satu
+  tampil sekaligus. Tab berisi lebih dari satu bagian punya baris kedua `.sub-tab.bagian-sub[data-bagian-sub=<grup>]`
+  (tombol `data-bagian`); tab satu bagian tanpa baris. `terapkanSubSetelan` menyembunyikan bagian lain;
+  pilihan per tab di `localStorage` `bagianSetelan` (`bagianAktif(grup)`; konsol demo membuka `demo`);
+  `tampilkanBagian(el)` membuka tab + bagian kolom yang ditolak. Tes browser: `buka_setelan(page, sub, bagian)`.
+- Satu Simpan (`#set-simpan` di `#set-simpan-bar`, 2026-12-07) untuk Grading, Kamera & Conveyor dan Mode
+  Developer: `bagianBerubah()` membandingkan isian dengan cuplikan terakhir (`setelanTersimpan` dari
+  `isianSetelan()`, `dummyTersimpanNilai`, `nfcTersimpanIsian`, `alurTersimpan`) dan handler-nya mengirim
+  hanya bagian yang berubah ke rutenya masing-masing (urutan: setelan line, dummy, NFC, alur); tanpa perubahan
+  sama sekali setelan line dikirim ulang. Pindah alur ke `nfc` = `tanyaKonfirmasi` dulu. Satu toast
+  (`setelanTersimpan`, `setelanTersimpanLokal`, atau peringatan). Dummy/NFC/alur berubah = tirai muat.
+- Tirai muat `#tirai-muat` (2026-12-07): `tampilkanTiraiMuat`/`tutupTiraiMuat`/`denganTiraiMuat`, lepas
+  sendiri sesudah `TIRAI_MUAT_MAKS_MS` (15 s). Demo manual menaruh `sessionStorage` `tiraiMuat` sebelum
+  reload; baris pertama `<script>` (tetap satu blok, dicek CI) menampilkan tirai sebelum data digambar, boot menutupnya
+  sesudah `refresh()` pertama.
+- Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-utama"]`, satu grup
+  `data-setelan-grup="dev"` dengan baris bagian `#dev-sub` (`data-bagian-sub="dev"`): `mode` (Mode dev +
+  Timbangan dummy), `nfc`, `ftp`, `alur`, `demo` (tombolnya `hidden` kecuali `modeDemo`; di bagian Demo
+  `#set-simpan-bar` disembunyikan). Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`,
+  `isianSetelanNfc`, `GET/POST /api/console/dev/nfc-settings`, disimpan lewat Simpan tunggal); tiap field punya
   `data-sumber` (KAMUS `setelanDariEnv`/`setelanDariKonsol`; nilai dari konsol membawa tombol
   `button.bahaya[data-pakai-env]` **Pakai bawaan PC** = `POST /api/console/dev/nfc-settings/use-env`,
-  delegasi klik di `#setform-kartu`; jawaban `applied:false` = `toastPeringatan` lewat `beritaSetelanNfc`); sandi FTP tidak pernah ditulis ke halaman
+  delegasi klik di `#setform-utama`; jawaban `applied:false` = `toastPeringatan` lewat `beritaSetelanNfc`); sandi FTP tidak pernah ditulis ke halaman
   (`ftp_password_set`); format No Grading `#set-nfc-format` + pratinjau `#set-nfc-contoh` (`pratinjauFormat`,
   jeda 300 ms, jawaban telat dibuang, `GET /api/console/dev/nfc-settings/preview`). **Demo manual**:
-  `#set-demo-manual` disimpan `localStorage` `demoManual` (tanpa API) lalu `location.reload()`;
-  `refresh()` memanggil `aktifkanDemo(s.demo_mode === true && !demoManual())`. Tombol `#demo-timbang-1`,
-  `#demo-tap`, `#demo-timbang-2`, `#demo-reset` (`tanyaKonfirmasi` bahaya dulu), dan `data-aksi="demo-janjang"`
+  `#set-demo-manual` disimpan `localStorage` `demoManual` (tanpa API) lalu `location.reload()` di bawah tirai muat;
+  `refresh()` memanggil `await aktifkanDemo(s.demo_mode === true, demoManual())`. Tombol `#demo-timbang-1`
+  ("Simulasi timbangan 1 klien"), `#demo-tap` ("Tempel kartu di AutoGrade (tap 1 / tap 2)"),
+  `#demo-timbang-2` ("Simulasi timbangan 2 klien"), `#demo-reset` (`tanyaKonfirmasi` bahaya dulu), dan `data-aksi="demo-janjang"`
   di `kartuLine` (hanya `modeDemo && demoManual()`); rute `routes/console_demo_manual.py` (`require_demo`
   = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear`,
   `/api/console/dev/demo/*` dan saklar Alur truk (`/api/console/dev/truck-flow*`, aturan 43) hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
@@ -246,9 +259,12 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   (`tampilan_baris._with_foto`, `capture_type` `demo`, hanya `DEMO_MODE`).
 - Alur truk (2026-12-05, aturan 43): `s.alur_truk` -> `aturAlurTruk` menulis `body[data-alur]`;
   CSS `body[data-alur="nfc"] :is(...)` menyembunyikan tab Truk/Timbangan, `#timbang`,
-  `#antrean-bongkar`, `#scan-otomatis-grup`, `.assign > .pilih` dan Tugaskan (Lepas tetap); tab
-  Truk/Timbangan yang terbuka jatuh ke Grading; `tampilkanKolomScan(... && alurTruk !== "nfc")`.
-  Form `#setform-alur` di hub (`tulisAlurSetelan`, `muatAlurSetelan`, `#set-alur-simpan`,
+  `#antrean-bongkar`, `#scan-otomatis-grup`, `.assign > .pilih` dan Tugaskan (Lepas tetap), sejak
+  2026-12-07 juga `#sinkron-erp`, `#pita-dummy` dan tombol Setelan `penugasan`/`scanner` (`SUB_ALUR_AUTOERP`;
+  `subSetelan` yang tersembunyi jatuh ke `grading`); tab Truk/Timbangan yang terbuka jatuh ke Grading;
+  `tampilkanKolomScan(... && alurTruk !== "nfc")`. Kartu line kosong menulis alasannya (`pitaLineKosong`,
+  `.pita-kosong` dengan `.alur-autoerp`/`.alur-nfc`, disembunyikan CSS saat `data-truk="1"` atau merah).
+  Bagian `alur` di hub (`tulisAlurSetelan`, `muatAlurSetelan`, Simpan tunggal,
   `#set-alur-bawaan`), `GET/POST /api/console/dev/truck-flow` + `/use-default`
   (`routes/console_kartu.py`, `services/alur_truk.py`). Tes: `test_console_html_alur_truk.py`,
   `test_alur_truk.py`, `tests/browser/test_browser_alur_truk.py`.

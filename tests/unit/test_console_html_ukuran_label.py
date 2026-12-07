@@ -14,7 +14,8 @@ HTML = (Path(__file__).resolve().parents[2] / "src" / "palmgrade" / "static" / "
 
 
 def _blok_conveyor() -> str:
-    return HTML.split('<span data-t="subConveyor">', 1)[1].split("</details>", 1)[0]
+    awal = '<div class="setelan-bagian" data-bagian="conveyor">'
+    return HTML.split(awal, 1)[1].split('<div class="setelan-bagian" data-bagian="garis">', 1)[0]
 
 
 def test_kolom_ada_di_blok_conveyor_kamera_dan_conveyor():
@@ -41,6 +42,8 @@ def test_dimuat_dari_server_dengan_bawaan_seratus():
 
 
 def test_dikirim_saat_simpan_dan_kolomnya_ditandai_kalau_ditolak():
-    simpan = HTML.split('$("set-simpan").addEventListener', 1)[1].split("\n}));", 1)[0]
-    assert 'ukuran_label: $("set-ukuran-label").value.replace(",", "."),' in simpan
+    # The body is built by `isianSetelan`, which the one Simpan sends.
+    assert 'ukuran_label: $("set-ukuran-label").value.replace(",", "."),' in HTML.split("function isianSetelan()", 1)[1].split("\n}", 1)[0]
+    simpan = HTML.split('$("set-simpan").addEventListener', 1)[1].split("\n});", 1)[0]
+    assert "JSON.stringify(isianSetelan())" in simpan
     assert 'ukuran_label: "set-ukuran-label"' in simpan

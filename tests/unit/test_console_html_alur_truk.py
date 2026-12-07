@@ -59,22 +59,51 @@ def test_flow_writes_the_body_attribute_and_leaves_a_hidden_tab(alur, tab_awal, 
     let tab = "{tab_awal}"; let diterapkan = 0;
     const simpan = () => {{}}; const terapkanTab = () => {{ diterapkan++; }};
     const TAB_ALUR_AUTOERP = ["truk", "timbangan"]; let alurTruk = "autoerp";
+    let subSetelan = "grading"; const SUB_ALUR_AUTOERP = ["penugasan", "scanner"]; const terapkanSubSetelan = () => {{}};
     """
     out = jalankan(["aturAlurTruk"], f"(() => {{ aturAlurTruk({'null' if alur is None else repr(alur)});"
                    " return [document.body.dataset.alur, tab, diterapkan]; })()", tambahan=stub)
     assert out == hasil
 
 
-def test_setting_form_lives_in_the_developer_hub_with_its_own_save():
-    assert '"setform-kartu", "setform-alur"]' in HTML
+@pytest.mark.parametrize("pemilih", [
+    "#sinkron-erp", "#pita-dummy",
+    '#setelan-sub button[data-sub="penugasan"]', '#setelan-sub button[data-sub="scanner"]',
+])
+def test_nfc_hides_the_autoerp_status_and_its_setting_tabs(pemilih):
+    assert pemilih in _aturan_nfc()
+
+
+@butuh_node
+@pytest.mark.parametrize(("alur", "sub_awal", "hasil"), [
+    ("nfc", "penugasan", ["grading", 1]),
+    ("nfc", "scanner", ["grading", 1]),
+    ("nfc", "dev", ["dev", 0]),
+    ("autoerp", "penugasan", ["penugasan", 0]),
+])
+def test_a_hidden_setting_tab_falls_back_to_the_first_one(alur, sub_awal, hasil):
+    stub = f"""
+    const document = {{ body: {{ dataset: {{}} }} }};
+    let tab = "setelan"; const simpan = () => {{}}; const terapkanTab = () => {{}};
+    const TAB_ALUR_AUTOERP = ["truk", "timbangan"]; let alurTruk = "autoerp";
+    let subSetelan = "{sub_awal}"; let diterapkan = 0;
+    const SUB_ALUR_AUTOERP = ["penugasan", "scanner"]; const terapkanSubSetelan = () => {{ diterapkan++; }};
+    """
+    out = jalankan(["aturAlurTruk"], f"(() => {{ aturAlurTruk({alur!r}); return [subSetelan, diterapkan]; }})()",
+                   tambahan=stub)
+    assert out == hasil
+
+
+def test_setting_form_lives_in_the_developer_hub_under_the_one_save():
     assert 'id="set-alur"' in HTML and 'data-nilai="nfc"' in HTML
-    simpan = HTML.split('$("set-alur-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    assert 'id="set-alur-simpan"' not in HTML and 'id="setform-alur"' not in HTML
+    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
     assert "denganSibuk(" in simpan and '"/api/console/dev/truck-flow"' in simpan
     assert "await refresh();" in simpan
-    # Switching to the card flow hides weigh-out on every screen: asked first (F12), before the POST.
-    assert simpan.index("tanyaKonfirmasi(") < simpan.index('"/api/console/dev/truck-flow"')
-    assert 'dataset.nilai === "nfc" && alurTruk !== "nfc"' in simpan
-    bawaan = HTML.split('$("setform-alur").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    # Switching to the card flow hides weigh-out on every screen: asked first (F12), before any POST.
+    assert simpan.index("tanyaKonfirmasi(") < simpan.index("denganSibuk(")
+    assert 'ubah.alur && $("set-alur").dataset.nilai === "nfc" && alurTruk !== "nfc"' in simpan
+    bawaan = HTML.split("const tombol = ev.target.closest(\"#set-alur-bawaan\");", 1)[1].split("\n});", 1)[0]
     assert "denganSibuk(tombol" in bawaan and "/api/console/dev/truck-flow/use-default" in bawaan
     assert "await muatAlurSetelan();" in fungsi("muatSetelan")
 
@@ -83,7 +112,7 @@ def test_setting_form_lives_in_the_developer_hub_with_its_own_save():
 @pytest.mark.parametrize(("sumber", "tombol"), [("konsol", True), ("env", False)])
 def test_use_default_button_only_for_a_value_saved_here(sumber, tombol):
     stub = """
-    const el = { innerHTML: "" }; let dipilih = null;
+    const el = { innerHTML: "" }; let dipilih = null; let alurTersimpan = null;
     const $ = () => el; const aturPilih = (_, v) => { dipilih = v; };
     """
     out = jalankan(["tulisAlurSetelan"], f"(() => {{ tulisAlurSetelan({{flow: 'nfc', source: '{sumber}'}});"
@@ -94,8 +123,8 @@ def test_use_default_button_only_for_a_value_saved_here(sumber, tombol):
 
 def test_every_new_string_has_both_languages():
     kamus = kamus_asli()
-    for kunci in ("bagianAlur", "labelAlur", "alurAutoerp", "alurNfc", "bantuAlur", "btnSimpanAlur",
-                  "alurTersimpan", "alurPakaiBawaan", "konfirmasiAlurNfcJudul", "konfirmasiAlurNfc",
+    for kunci in ("bagianAlur", "labelAlur", "alurAutoerp", "alurNfc", "bantuAlur", "setelanTersimpanLokal",
+                  "alurPakaiBawaan", "konfirmasiAlurNfcJudul", "konfirmasiAlurNfc",
                   "btnPindahAlurNfc"):
         assert kamus.count(f"{kunci}:") == 2, kunci
 

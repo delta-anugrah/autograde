@@ -15,12 +15,14 @@ pytestmark = pytest.mark.usefixtures("scanner_nyala", "penugasan_bersih")
 
 
 def _simpan(halaman, nyala: bool) -> None:
-    buka_setelan(halaman, "dev")
+    buka_setelan(halaman, "dev", "mode")
     saklar = halaman.locator("#set-dummy")
     expect(saklar).to_be_checked(checked=not nyala)
     saklar.set_checked(nyala)
-    halaman.click("#set-simpan")  # one Save on Developer Mode since 2026-10-08
-    expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "dummyTersimpan"))
+    # One Save for the tab (2026-12-07): only the dummy switch changed, so only it is sent.
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
+    expect(halaman.locator("#tirai-muat")).to_be_hidden()
 
 
 def _scan(halaman, teks: str) -> None:

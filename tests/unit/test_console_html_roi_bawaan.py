@@ -10,8 +10,7 @@ HTML = (Path(__file__).resolve().parents[2] / "src" / "palmgrade" / "static" / "
 
 
 def _blok_kotak() -> str:
-    blok = HTML.split('<span data-t="subKotak">', 1)[1].split("</details>", 1)[0]
-    return blok
+    return HTML.split('<div class="setelan-bagian" data-bagian="kotak">', 1)[1].split('data-setelan-grup="dev"', 1)[0]
 
 
 def test_tombol_kembali_ke_bawaan_ada_di_blok_kotak_dan_merah():

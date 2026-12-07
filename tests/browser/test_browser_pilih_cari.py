@@ -158,7 +158,7 @@ def test_the_weighbridge_pickers_are_refilled_in_place_and_stay_open(halaman, ko
 
 def test_conveyor_direction_is_the_console_dropdown_and_moves_the_hint(halaman):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "kamera")
+    buka_setelan(halaman, "kamera", "conveyor")
     halaman.evaluate("() => MUAT_TAB.setelan()")
     sumbu = halaman.locator("#set-sumbu")
     awal = sumbu.get_attribute("data-nilai")
