@@ -18,6 +18,17 @@ Next:           ...
 
 ---
 
+## 2026-12-07 · tests · Demo hidup counter test read its baseline before the clock move took effect (PR #282)
+Changed:        `tests/browser/test_browser_demo_hidup.py::_saat_truk_bongkar` runs one `refresh()` after
+                `clock.set_system_time`, so every read comes from a draw at the moved time.
+Validated:      before: `TZ=UTC pytest tests/browser/test_browser_demo_hidup.py --browser chromium` 1 failed
+                (03:39 UTC, clock moved back to 03:06); after: 4 passed, and with the header clock file 6 passed.
+                Probe: main's first draw after sign-in was unsimulated (302), staging's simulated (11812, since
+                #280 awaits `aktifkanDemo`), later counts at the moved time about 11163.
+Not validated:  Firefox locally (CI runs it).
+Decisions:      test-only fix: the console is right to count fewer bunches at an earlier time of day.
+Next:           none.
+
 ## 2026-12-07 · console · Settings sub-tabs, one save, loading veil, empty line hint (PR #280)
 Changed:        Setelan has no accordion left: a tab with several sections shows a second row of sub-tabs
                 (`.bagian-sub`), one section at a time, the pick per tab kept in `localStorage` `bagianSetelan`.

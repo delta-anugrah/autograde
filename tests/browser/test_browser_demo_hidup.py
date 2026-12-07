@@ -100,6 +100,11 @@ def _saat_truk_bongkar(halaman) -> str:
       return [v.mulai + 3 * 60000, v.truk.plate_number];
     }""")
     halaman.clock.set_system_time(datetime.fromtimestamp(tujuan / 1000, tz=UTC))
+    # One full state pull under the new clock before anything is read. The screen drawn under the
+    # real clock may count more bunches than the moved one (the target is earlier in the day than
+    # now), so a baseline read before this redraw is one no later count can beat. `refresh` waits
+    # its turn on its lock, so this returns only after a draw at the new time.
+    halaman.evaluate("() => refresh()")
     return plat
 
 
