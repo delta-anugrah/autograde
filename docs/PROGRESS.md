@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-07 · tests · Demo hidup counter test read its baseline before the clock move took effect (PR #PRNUM)
+## 2026-12-07 · tests · Demo hidup counter test read its baseline before the clock move took effect (PR #282)
 Changed:        `tests/browser/test_browser_demo_hidup.py::_saat_truk_bongkar` runs one `refresh()` after
                 `clock.set_system_time`, so every read comes from a draw at the moved time.
 Validated:      before: `TZ=UTC pytest tests/browser/test_browser_demo_hidup.py --browser chromium` 1 failed
