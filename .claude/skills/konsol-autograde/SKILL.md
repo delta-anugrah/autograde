@@ -244,13 +244,19 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   (`ftp_password_set`); format No Grading `#set-nfc-format` + pratinjau `#set-nfc-contoh` (`pratinjauFormat`,
   jeda 300 ms, jawaban telat dibuang, `GET /api/console/dev/nfc-settings/preview`). **Demo manual**:
   `#set-demo-manual` disimpan `localStorage` `demoManual` (tanpa API) lalu `location.reload()` di bawah tirai muat;
-  `refresh()` memanggil `await aktifkanDemo(s.demo_mode === true, demoManual())`. Tombol `#demo-timbang-1`
-  ("Simulasi timbangan 1 klien"), `#demo-tap` ("Tempel kartu di AutoGrade (tap 1 / tap 2)"),
-  `#demo-timbang-2` ("Simulasi timbangan 2 klien"), `#demo-reset` (`tanyaKonfirmasi` bahaya dulu), dan `data-aksi="demo-janjang"`
+  `refresh()` memanggil `await aktifkanDemo(s.demo_mode === true, demoManual())`. Sejak 2026-12-07 tombol kartu
+  ada di **strip demo** `#demo-strip` di layar Grading (antara `#tally` dan `#lines`, `hidden` kecuali
+  `tampilkanStripDemo()`: `modeDemo && demoManual() && alurTruk === "nfc"`, dipanggil tiap `refresh`):
+  `#demo-spb`, `#demo-timbang-1` ("Simulasi timbangan 1 klien", `POST /api/console/dev/demo/weighbridge-1`,
+  409 `demo_trip_berjalan` param `spb` selama trip SPB itu belum tap 2), `#demo-tap` ("Tempel kartu di AutoGrade
+  (tap 1 / tap 2)"), `#demo-timbang-2` ("Simulasi timbangan 2 klien"), `#demo-panduan` (membuka
+  `#demo-panduan-modal`, `dialog.modal` berisi 5 langkah; nama tombol di panduan memakai kunci KAMUS tombolnya),
+  `#demo-kartu-hasil`. Di Setelan tinggal `#demo-reset` (`tanyaKonfirmasi` bahaya dulu) dan kalimat
+  `bantuDemoDiGrading`; `data-aksi="demo-janjang"`
   di `kartuLine` (hanya `modeDemo && demoManual()`); rute `routes/console_demo_manual.py` (`require_demo`
   = 404 di luar demo, Support). `tolak_tulis_saat_demo` meloloskan tap, `dummy-cards/clear`,
   `/api/console/dev/demo/*` dan saklar Alur truk (`/api/console/dev/truck-flow*`, aturan 43) hanya dengan cookie sesi. Test: `test_console_html_hub.py`,
-  `test_setelan_kartu.py`, `test_format_grading.py`, `test_demo_manual.py`,
+  `test_console_html_demo_strip.py`, `test_setelan_kartu.py`, `test_format_grading.py`, `test_demo_manual.py`,
   `tests/browser/test_browser_hub_developer.py`, `tests/browser/test_browser_demo_manual.py`.
   Sejak 2026-12-05 Demo manual tetap memuat foto demo: `aktifkanDemo(on, manual)` mengisi
   `demoHidup.frames` tapi `aktif = !manual`; yang menyangkut foto (`kartuLine` feed, `feedMemuat`,
@@ -321,10 +327,13 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
 - `#tally` = tiga `.ringkas`: hari (`#tot-all`, `#tot-rate`, `#bar-kelas` dari `htmlBarKelas`),
   `#tally` = grid yang sama dengan `#lines` (tiga kolom sejajar kartu line). `#timbang` (ikut tema lewat `--timbang-bg/fg/garis/jejak*`, isi bar dan titik kelas pakai `--ripe-isi` dkk, `#timbang-jejak` 24 bacaan `catatJejak`/`htmlJejak`,
   `#timbang-saran` dari `SARAN_TIMBANG[keadaan]`), dan truk (`#truk-di-line` dari
-  `htmlTrukDiLine`, Lepas = `lepasTruk` = `release-truck` per line berurutan; `#antrean-bongkar`
-  tampil selama penugasan otomatis nyala, kosong pun). `#tot-neto`/`#tot-tiket` di `#sec-timbangan`.
-  Tombol kartu truk dan antrean 44 px; `.truk-grup-atas` dan `.antrean-aksi` boleh membungkus
-  (di 1366 px separuh kartu ±200 px; `test_truck_card_buttons_fit_their_card_at_1366` memalsukan
+  `htmlTrukDiLine`; sejak 2026-12-07 satu kolom per line `htmlKolomLine`, `.truk-kolom[data-keadaan]`
+  `truk`/`kosong`/`galat` = warna `--tepi-truk`/`--tepi-kosong`/`--tepi-galat`, merah = kartu line-nya merah
+  (`linePutus()` membaca `.card.putus:not(.sedang-restart)`, atau `aiMati`; `plc.reachable` saja tidak, demo tak punya line), kuning menulis `trukDiLineSaranAutoerp`/`trukDiLineSaranNfc` per `body[data-alur]`; kolom truk tetap
+  `.truk-grup` dengan `data-lines` = semua line truk itu, Lepas = `lepasTruk` = `release-truck` per line berurutan; `#antrean-bongkar`
+  tampil selama penugasan otomatis nyala, kosong pun, di BAWAH kolom). `#tot-neto`/`#tot-tiket` di `#sec-timbangan`.
+  Tombol kartu truk dan antrean 44 px; `.antrean-aksi` boleh membungkus
+  (di 1366 px satu kolom line ±115 px; `test_truck_card_buttons_fit_their_card_at_1366` memalsukan
   `/api/console/state` jadi mode otomatis + satu antrean).
 - Kartu line: `.feed` di atas, `h2` (nama + `.sinyal`) melayang di pojok kiri atasnya (karena itu line menggambar pil FPS gelap di pojok KANAN atas sejak 2026-10-08, `pil_fps` di `domain/skala_tampilan.py`, digambar `RealtimeInspectionPipeline.draw_fps`); strip `.strip-foto`
   (empat terbaru per line, `ambilStrip` = `history?line_code=X&limit=4` per line, `button.foto`

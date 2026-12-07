@@ -70,7 +70,8 @@ class TestDemoHidup:
         masuk(halaman, OPERATOR)
         plat = _saat_truk_bongkar(halaman)
         # One truck on every line (automatic assignment), named on the truck card and in Grading.
-        expect(halaman.locator("#truk-di-line .plat")).to_have_text(plat, timeout=DEMO_MAKS_MS)
+        # One column per line since 2026-12-07: the same plate in each.
+        expect(halaman.locator("#truk-di-line .plat")).to_have_text([plat] * 3, timeout=DEMO_MAKS_MS)
         expect(halaman.locator("#recent tr").first).to_contain_text(plat, timeout=DEMO_MAKS_MS)
         expect(halaman.locator("#tot-tiket")).not_to_have_text(kamus(halaman, "timbangBelumAda"))
 
@@ -85,7 +86,7 @@ class TestDemoHidup:
         """The demo is read-only: the server refuses, and the toast says why in plain words."""
         masuk(halaman, OPERATOR)
         _saat_truk_bongkar(halaman)
-        halaman.locator('#truk-di-line button[data-aksi="lepas-truk"]').click()
+        halaman.locator('#truk-di-line button[data-aksi="lepas-truk"]').first.click()
         expect(halaman.locator(".toast").last).to_contain_text(kamus(halaman, "err_mode_demo"), timeout=DEMO_MAKS_MS)
 
 

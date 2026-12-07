@@ -1667,8 +1667,15 @@ end of this file.
     client is a stand-in (`integrations/notifications/line_client_demo.py`) that accepts an SPB truck without a
     line container and refuses any other truck `line_tidak_menjawab`; it raises if built off demo, and
     `rakit_line_client` builds it only when `DEMO_MODE` is on. Buttons, named for the 4 taps of one trip
-    (2026-12-07): "Simulasi timbangan 1 klien" (empties the dummy card), "Tempel kartu di AutoGrade (tap 1 /
-    tap 2)", "Simulasi timbangan 2 klien" (reads the number back), **Kirim 10 janjang** on each line card
+    (2026-12-07), sit on the **demo strip** of the Grading view, above the line cards, shown only on a demo
+    console with Demo manual on in this browser and the `nfc` truck flow (rule 43; `tampilkanStripDemo`): the
+    SPB field, "Simulasi timbangan 1 klien" (empties the dummy card, `POST /api/console/dev/demo/weighbridge-1`,
+    refused `demo_trip_berjalan` 409 with param `spb` while that SPB's trip still runs, tap 1 done and no tap 2;
+    the Kartu NFC tab's own Trip baru keeps `dummy-cards/clear` unguarded), "Tempel kartu di AutoGrade (tap 1 /
+    tap 2)", "Simulasi timbangan 2 klien" (reads the number back) and **Panduan demo** (one modal, the five
+    steps from weighbridge 1 to weighbridge 2, each naming the demo button that plays it). Setelan > Mode
+    Developer > Demo keeps only the Demo manual switch, Reset demo and one line pointing to the strip.
+    **Kirim 10 janjang** on each line card
     (`POST /api/console/dev/demo/lines/{line_code}/send-bunches`: 10 events 1.5 s apart through the real ingest,
     mixed Ripe, Unripe, JK and TP, `capture_type` `demo`; one send per line, a second answers
     `demo_janjang_berjalan` 409; `.../cancel` stops it, after the bunch already in its ingest thread lands (a
@@ -1713,7 +1720,12 @@ end of this file.
     an open Truk or Timbangan tab falls back to Grading, a remembered Penugasan or Scanner tab to Grading
     settings. A line card with no truck (yellow border) says why under its camera, worded for the flow:
     "Tugaskan truk ke line ini dulu" (`autoerp`) or "Tempelkan kartu NFC (tap 1) sebelum buah dituang"
-    (`nfc`); the strip goes once a truck is on the line, and a red card keeps its own message. The Kartu NFC
+    (`nfc`); the strip goes once a truck is on the line, and a red card keeps its own message. The "Di line
+    sekarang" card on Grading has one column per line since 2026-12-07 (`htmlKolomLine`): green with the
+    plate or SPB and Lepas (which still releases that truck from every line holding it), yellow with a warning
+    icon, "Belum ada truk" and the hint for the flow, red exactly when its line card is red (OFFLINE, AI dead,
+    frames stopped; `linePutus` reads the card's own OFFLINE state); the
+    unloading queue sits under the columns. The Kartu NFC
     tab still follows the reader (rule 41). Every route and the backend stay as they are: automatic assignment,
     the weighbridge lane and AutoERP keep working for whatever reaches them. The top row is an auto-fit grid, so
     the two cards left share its width with no gap. `autoerp` is the screen as it was before.

@@ -24,7 +24,8 @@ def test_the_strip_sits_in_the_card_under_the_camera():
 
 def test_the_strip_has_an_icon_and_one_sentence_per_flow():
     pita = fungsi("pitaLineKosong")
-    assert 'class="pita-kosong" role="status"' in pita and "ikon-pita" in pita
+    assert 'class="pita-kosong" role="status"' in pita and "${ikonPeringatan()}" in pita
+    assert "ikon-pita" in fungsi("ikonPeringatan")
     assert 'class="alur-autoerp">${esc(t("lineKosongAutoerp"))}' in pita
     assert 'class="alur-nfc">${esc(t("lineKosongNfc"))}' in pita
 
@@ -50,9 +51,10 @@ def test_the_new_words_in_both_languages(kunci, id_, en):
     assert f'{kunci}:"{id_}"' in kamus and f'{kunci}:"{en}"' in kamus
 
 
-def test_the_demo_help_explains_four_taps():
-    for teks in re.findall(r'bantuDemoKartu:"([^"]+)"', kamus_asli()):
-        assert "4" in teks or "four" in teks.lower(), teks
+def test_the_demo_guide_names_four_taps():
+    """The Setelan help moved into the Panduan demo modal (2026-12-07): tap 1 to tap 4."""
+    for n in range(1, 5):
+        assert len(re.findall(rf'panduanDemo\dJudul:"Tap {n},', kamus_asli())) == 2, n
 
 
 # ── loading veil ────────────────────────────────────────────────────────
