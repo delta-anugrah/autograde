@@ -95,6 +95,10 @@ def test_the_format_preview_asks_the_server_and_drops_late_answers():
     assert "clearTimeout(jedaPratinjau)" in js
     assert "if (urut === urutPratinjau) el.textContent = teks;" in js
     assert 'alasan(e, "gagalSetelanMuat")' in js
+    # The sentence follows the counter's period from the server: "today" is wrong for a yearly one.
+    assert 'jawab.periode === "tahun" ? "nfcContohTahun" : "nfcContoh"' in js
+    for k in ("nfcContoh", "nfcContohTahun"):
+        assert HTML.count(f"{k}:") == 2, k
     assert '$("set-nfc-format").addEventListener("input", pratinjauFormat);' in HTML
     assert '$("set-nfc-alat").addEventListener("input", pratinjauFormat);' in HTML
     assert 'grading_no_format: $("set-nfc-format").value.trim(),' in fungsi("isianSetelanNfc")

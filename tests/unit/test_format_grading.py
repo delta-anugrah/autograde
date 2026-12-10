@@ -112,6 +112,7 @@ def test_the_gradis_shape_is_mill_year_tablet_and_a_six_digit_serial():
 ])
 def test_the_counter_runs_per_day_with_the_full_date_and_per_year_otherwise(format_, periode):
     assert f.periode_urut(format_, "2026-12-10") == periode
+    assert f.jenis_periode(format_) == (f.PERIODE_HARI if len(periode) == 10 else f.PERIODE_TAHUN)
 
 
 def test_a_yearly_counter_is_checked_at_six_digits_because_it_grows_all_year():

@@ -4235,6 +4235,7 @@ const KAMUS = {
     labelNfcFormat:"Format nomor grading",
     bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
     nfcContoh:"Contoh nomor pertama hari ini:",
+    nfcContohTahun:"Contoh nomor pertama tahun ini (urut lanjut sepanjang tahun):",
     labelDemoSpb:"Nomor SPB di kartu",
     bantuDemoDiGrading:"Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.",
     btnDemoPanduan:"Panduan demo",
@@ -4927,6 +4928,7 @@ const KAMUS = {
     labelNfcFormat:"Grading number format",
     bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
     nfcContoh:"First number today:",
+    nfcContohTahun:"First number this year (the counter runs on all year):",
     labelDemoSpb:"SPB number on the card",
     bantuDemoDiGrading:"The NFC card simulation buttons (weighbridge 1, tap card, weighbridge 2) and the Demo guide are on the Grading view, above the line cards, while Demo manual is on and the truck flow is NFC card.",
     btnDemoPanduan:"Demo guide",
@@ -12622,7 +12624,8 @@ function pratinjauFormat() {
     const q = new URLSearchParams({ format: $("set-nfc-format").value.trim(), device: $("set-nfc-alat").value.trim() });
     let teks;
     try {
-      teks = t("nfcContoh") + " " + (await api("/api/console/dev/nfc-settings/preview?" + q)).contoh;
+      const jawab = await api("/api/console/dev/nfc-settings/preview?" + q);
+      teks = t(jawab.periode === "tahun" ? "nfcContohTahun" : "nfcContoh") + " " + jawab.contoh;
     } catch (e) {
       teks = alasan(e, "gagalSetelanMuat");
     }

@@ -1561,11 +1561,11 @@ end of this file.
     on the reader is read again at once; a clock stepped back never counts as too fast). Otherwise every line
     holding the SPB truck is released like a
     weigh-out (`kirim=False`; a line that does not answer stops it and nothing closes), the grading number is
-    drawn in one transaction (`AG01-YYMMDD-NNN`: `GRADING_NO_PREFIX`, the working day of tap 2, sequence; a
-    placeholder until the client's format, K4) and written to the card. **A grading belongs to the working
+    drawn in one transaction (default `AG01-YYMMDD-NNN`: `GRADING_NO_PREFIX`, the working day of tap 2, sequence;
+    the format is set from the screen, see **Grading number format** below) and written to the card. **A grading belongs to the working
     day of its tap 2** (K14, user 2026-12-02): the row's `work_date` moves to that day, the number carries it,
     and it goes into that day's file, so a trip that runs past the cutoff never lands in a file RSP already
-    pulled; while open, `work_date` is the start day. The sequence lives in `nfc_urut`,
+    pulled; while open, `work_date` is the start day. The sequence lives in `nfc_urut` (per working day, or per year for a year-only format),
     which no Danger Zone mode empties: a number already on a card in the field is never drawn again. A card that refuses the write leaves
     `card_written_at` empty and says so on screen; the next tap of that blank card within 2 h writes again
     only (`tulis_ulang`), never grades again; after that, a blank card is a new trip (K13). Once the lines
@@ -1665,8 +1665,9 @@ end of this file.
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
     password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
     (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
-    domain code. `GET /api/console/dev/nfc-settings/preview?format=&device=` renders a sample number for the live
-    preview. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
+    domain code. `GET /api/console/dev/nfc-settings/preview?format=&device=` answers `{contoh, periode}`: the first number of the
+    counter's period and that period (`hari` or `tahun`), so the preview says "first number today" or "first
+    number this year", never "today" for a yearly counter. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
     `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
     simulation stops and the screen shows the server. The switch reloads the page under the loading veil
     (`sessionStorage` `tiraiMuat`, lifted once the first `/state` is drawn or after 15 s), so simulated and real

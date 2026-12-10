@@ -29,6 +29,9 @@ Validated:      ruff clean; unit 6025 passed, 28 skipped; e2e 428 passed, 20 ski
 Not validated:  card writing and the export file untouched (wait for K22/K23).
 Decisions:      no schema 8: day keys and year keys never meet in `nfc_urut`; rolling back below this
                 build with a year-only format saved needs the format set back first (rule 41).
+                Browser test review: the hub preview said "first number today" for a yearly
+                counter; the preview now answers `{contoh, periode}` and words it "this year"
+                (`nfcContohTahun`); new browser test `TestNomorBentukGradis` (hub format, two trips).
 Next:           Gradis `grading.db` tables (`tbtrm` + `tbtrc`) as a pure mapping, sawit TODO N5.
 
 ## 2026-12-07 · console · Demo on one screen, trip order guard, Panduan demo, line columns (PR #283)

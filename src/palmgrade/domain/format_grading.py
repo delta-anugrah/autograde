@@ -43,6 +43,10 @@ _TOKEN = re.compile(r"\{([^{}]*)\}")
 _LITERAL = re.compile(r"[A-Z0-9_/\-]*")
 _TANGGAL = {"YYYY", "YY", "MM", "DD", "YYMMDD", "YYYYMMDD"}
 _TAHUN = {"YYYY", "YY", "YYMMDD", "YYYYMMDD"}
+
+#: The counter's period, as `jenis_periode` names it (the hub preview words its sentence from it).
+PERIODE_HARI = "hari"
+PERIODE_TAHUN = "tahun"
 _URUT = re.compile(r"N+")
 
 
@@ -74,10 +78,15 @@ def _ada_tanggal_lengkap(token: set[str]) -> bool:
     return bool(token & {"YYYY", "YY"}) and "MM" in token and "DD" in token
 
 
+def jenis_periode(format_: str) -> str:
+    """`PERIODE_HARI` when the format carries the full date, else `PERIODE_TAHUN`."""
+    return PERIODE_HARI if _ada_tanggal_lengkap(_token(format_)) else PERIODE_TAHUN
+
+
 def periode_urut(format_: str, work_date: str) -> str:
     """The period the counter runs in for `work_date` (`YYYY-MM-DD`): the working day itself
-    when the format carries the full date, else its year (`YYYY`). The key of `nfc_urut`."""
-    return work_date if _ada_tanggal_lengkap(_token(format_)) else work_date[0:4]
+    for a daily counter, else its year (`YYYY`). The key of `nfc_urut`."""
+    return work_date if jenis_periode(format_) == PERIODE_HARI else work_date[0:4]
 
 
 def baca_format(format_: str | None) -> str:
