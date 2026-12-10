@@ -19,7 +19,7 @@ from typing import Any
 
 from ..core.config_kartu import PEMBACA_DUMMY, SetelanKartu
 from ..domain.bahaya import HapusBerjalan
-from ..domain.format_grading import baca_format, contoh
+from ..domain.format_grading import baca_format, contoh, jenis_periode
 from ..domain.kartu_nfc import (
     MULAI,
     SELESAI,
@@ -102,11 +102,12 @@ class GradingKartu:
             raise RuntimeError("setelan kartu tetap: tidak dirakit dengan SetelanKartuKonsol")
         return self._konsol.tampil()
 
-    def contoh_nomor(self, format_: str, alat: str | None) -> str:
-        """The live preview: today's first number with this format, or `InvalidInput` with the
-        same code the save would give."""
+    def contoh_nomor(self, format_: str, alat: str | None) -> dict[str, str]:
+        """The live preview: the first number of the period (today, or this year for a yearly
+        counter) and which period it is, or `InvalidInput` with the code the save would give."""
         alat = baca_alat(alat) if alat else self.setelan.awalan_grading
-        return contoh(baca_format(format_), alat, self.console.today())
+        bersih = baca_format(format_)
+        return {"contoh": contoh(bersih, alat, self.console.today()), "periode": jenis_periode(bersih)}
 
     async def simpan_setelan(self, payload: dict[str, Any], *, oleh: str) -> dict[str, Any]:
         """Save from the Developer hub and apply at once: the reader and the number from the

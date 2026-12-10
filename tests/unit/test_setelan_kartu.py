@@ -440,8 +440,12 @@ def test_a_device_code_change_renames_the_export_off_the_event_loop(gk, monkeypa
 
 def test_the_preview_uses_the_typed_device_code_and_the_save_rules(gk):
     hari = gk.console.today()
-    assert gk.contoh_nomor("{ALAT}-{YYMMDD}-{NNN}", "ag02") == f"AG02-{hari[2:4]}{hari[5:7]}{hari[8:10]}-001"
-    assert gk.contoh_nomor("{ALAT}-{YYMMDD}-{NNN}", None).startswith("AG01-")
+    assert gk.contoh_nomor("{ALAT}-{YYMMDD}-{NNN}", "ag02") == {
+        "contoh": f"AG02-{hari[2:4]}{hari[5:7]}{hari[8:10]}-001", "periode": "hari",
+    }
+    assert gk.contoh_nomor("{ALAT}-{YYMMDD}-{NNN}", None)["contoh"].startswith("AG01-")
+    # The Gradis shape: the year's first number, and the screen says the counter runs all year.
+    assert gk.contoh_nomor("22{YY}02{NNNNNN}", None) == {"contoh": f"22{hari[2:4]}02000001", "periode": "tahun"}
     with pytest.raises(InvalidInput):
         gk.contoh_nomor("{ALAT}", None)
 
@@ -511,12 +515,12 @@ def test_the_preview_route_is_support_only_and_worded_by_code():
         def contoh_nomor(self, format_, alat):
             if format_ == "rusak":
                 raise InvalidInput(FORMAT_TANPA_URUT, "x")
-            return f"{alat}:{format_}"
+            return {"contoh": f"{alat}:{format_}", "periode": "hari"}
 
     url = "/api/console/dev/nfc-settings/preview"
     assert _klien(_K(), "operator").get(url, params={"format": "f"}).status_code == 403
     klien = _klien(_K(), "support")
-    assert klien.get(url, params={"format": "{NNN}", "device": "AG02"}).json() == {"contoh": "AG02:{NNN}"}
+    assert klien.get(url, params={"format": "{NNN}", "device": "AG02"}).json() == {"contoh": "AG02:{NNN}", "periode": "hari"}
     r = klien.get(url, params={"format": "rusak"})
     assert (r.status_code, r.json()["detail"]["code"]) == (400, FORMAT_TANPA_URUT)
 

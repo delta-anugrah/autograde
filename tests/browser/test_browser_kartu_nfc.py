@@ -8,12 +8,13 @@ console (NFC off, the shipped default) keeps the tab hidden.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from typing import Any
 
 import pytest
 from harness import KonsolUji
-from langkah import OPERATOR, buka_tab, kamus, masuk
+from langkah import OPERATOR, SUPPORT, buka_setelan, buka_tab, kamus, masuk
 from playwright.sync_api import expect
 
 # A card left on the reader is refused for 5 s (`JEDA_MINIMUM_DETIK`); waited on the page clock.
@@ -85,3 +86,54 @@ class TestKartuNfc:
         _tap(halaman, spb)
         expect(hasil).to_have_class("kartu-hasil ok")
         expect(hasil).not_to_contain_text("AG01-" + nomor)
+
+
+class TestNomorBentukGradis:
+    """The client's handheld shape (2026-12-10, rule 41): support types `22{YY}02{NNNNNN}` on the
+    Developer hub, the preview is the year's first number, and two card trips draw two numbers in
+    a row from the yearly counter. A console of its own, so the format never leaks elsewhere."""
+
+    @pytest.fixture(scope="class")
+    def konsol(self, tmp_path_factory: pytest.TempPathFactory, lines: dict[str, Any]) -> Iterator[KonsolUji]:
+        k = KonsolUji(
+            tmp_path_factory.mktemp("konsol-gradis"),
+            port_line=(lines["line-1"].port, lines["line-2"].port, lines["port-line-3"]),
+            env={"NFC_READER": "dummy"},
+        )
+        k.seed(hari=1)
+        k.mulai()
+        try:
+            yield k
+        finally:
+            k.berhenti()
+
+    def _trip(self, halaman, spb: str) -> str:
+        _tap(halaman, spb)
+        hasil = halaman.locator("#kartu-hasil")
+        expect(hasil).to_contain_text("line-1, line-2")
+        halaman.wait_for_timeout(JEDA_TAP_MS)
+        _tap(halaman, spb)
+        expect(hasil).to_have_class("kartu-hasil ok")
+        nomor = re.search(r"22\d{2}02\d{6}", hasil.text_content() or "")
+        assert nomor, hasil.text_content()
+        return nomor.group(0)
+
+    def test_format_gradis_dan_urut_tahunan(self, halaman, browser_name):
+        masuk(halaman, SUPPORT)
+        buka_setelan(halaman, "dev", "nfc")
+        expect(halaman.locator("#set-nfc-format")).not_to_have_value("")
+        halaman.wait_for_load_state("networkidle")
+        halaman.fill("#set-nfc-format", "22{YY}02{NNNNNN}")
+        contoh = halaman.locator("#set-nfc-contoh")
+        # The year's first number, worded for a yearly counter (never "today").
+        expect(contoh).to_contain_text(kamus(halaman, "nfcContohTahun"))
+        expect(contoh).to_have_text(re.compile(r"22\d{2}02000001\s*$"))
+        halaman.click("#set-simpan")
+        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
+
+        buka_tab(halaman, "kartu")
+        pertama = self._trip(halaman, f"SPB/GRADIS/{browser_name.upper()}/1")
+        kedua = self._trip(halaman, f"SPB/GRADIS/{browser_name.upper()}/2")
+        # One counter for the year: the next number, never a restart at 000001.
+        assert kedua[:6] == pertama[:6]
+        assert int(kedua[6:]) == int(pertama[6:]) + 1
