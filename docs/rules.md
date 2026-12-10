@@ -1625,13 +1625,22 @@ end of this file.
     stored: the answer says `applied: false`, the tab shows FTP `down`, the log says why (never a bare 500).
     **Grading number format** (`domain/format_grading.py`, client K4): a template of literal characters (upper-case
     letters only, so `ag-` and `AG-` never become two numbers, digits, `-`, `_`, `/`) and the tokens `{ALAT}` (device code), `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{YYMMDD}`,
-    `{YYYYMMDD}` and `{N...}` (the counter, as many digits as `N`s). It must carry the full date (year, month
-    and day) and a counter, and its number is at most 32 characters with an 8-character device code (the longest
+    `{YYYYMMDD}` and `{N...}` (the counter, as many digits as `N`s). It must carry the year and a counter.
+    **The date part sets the counter's period** (`periode_urut`, 2026-12-10, client K4): with the full date
+    (year, month and day) the counter restarts every working day; with the year but not the full date it runs on
+    through the year, so `22{YY}02{NNNNNN}` (mill code and tablet number as literal digits) draws the Gradis
+    handheld's 12-digit `222602000001`, `...002`, and restarts at the working day's new year. A daily counter
+    under a year-only format would draw yesterday's numbers again and run into `nomor_grading_habis` within a
+    month, which is why the period follows the format. Both periods share `nfc_urut` (key `2026-12-10` or
+    `2026`), so no schema change: an older image reads day keys only. **Before rolling back below this build
+    with a year-only format saved, set the format back to a full date**: the old image would count it per day.
+    The number is at most 32 characters with an 8-character device code (the longest
     the screen or `GRADING_NO_PREFIX` allow, whatever code is in force) and the counter at its declared width or 4
-    digits, whichever is wider (the counter is never cut, so `{N}` still grows); each refusal has its
+    digits for a daily counter, 6 for a yearly one, whichever is wider (the counter is never cut, so `{N}` still
+    grows); each refusal has its
     own code (`format_tanpa_tanggal`, `format_tanpa_urut`, `format_terlalu_panjang`, `format_karakter_tidak_sah`,
-    `format_token_asing`). Default `{ALAT}-{YYMMDD}-{NNN}` = the old `AG01-YYMMDD-NNN`. The format never touches
-    `nfc_urut`, and the daily file name keeps the device code whatever the format. **A number is never issued
+    `format_token_asing`). Default `{ALAT}-{YYMMDD}-{NNN}` = the old `AG01-YYMMDD-NNN`. A format change never resets
+    `nfc_urut` (a day or a year goes on where it was), and the daily file name keeps the device code whatever the format. **A number is never issued
     twice**: two formats can render the same string on different days (`{YYMMDD}` on 2026-12-27 and
     `{DD}{MM}{YY}` on 2027-12-26), so every number issued is kept in `nfc_nomor_terbit` (schema 7, filled from
     the closed trips on upgrade, emptied by no Danger Zone mode) and tap 2 moves the counter past any number found

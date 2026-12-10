@@ -3132,7 +3132,7 @@
             <label>
               <span data-t="labelNfcFormat">Format nomor grading</span>
               <input id="set-nfc-format" type="text" autocomplete="off" maxlength="64" spellcheck="false">
-              <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada hari, bulan, tahun dan {N}.</small>
+              <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
               <small id="set-nfc-contoh" aria-live="polite"></small>
               <small class="muted" data-sumber="grading_no_format"></small>
             </label>
@@ -4063,7 +4063,7 @@ const KAMUS = {
     err_ftp_sandi_tidak_sah:"Sandi FTP harus 8 sampai 128 karakter",
     err_ftp_port_tidak_sah:"Port FTP harus angka 1024 sampai 65535, di luar rentang port pasif FTP",
     err_nfc_trip_terbuka:"Masih ada truk yang baru tap 1. Selesaikan dengan tap 2 dulu, baru ubah kode alat, format nomor, atau matikan pembaca",
-    err_format_tanpa_tanggal:"Format harus memuat hari, bulan dan tahun, misalnya token YYMMDD",
+    err_format_tanpa_tanggal:"Format harus memuat tahun, misalnya token YY atau YYMMDD",
     err_format_tanpa_urut:"Format harus memuat nomor urut, misalnya token NNN",
     err_format_terlalu_panjang:"Nomor grading jadi lebih dari 32 karakter. Pendekkan format atau kode alat",
     err_format_karakter_tidak_sah:"Di luar token hanya boleh huruf besar, angka, tanda minus, garis bawah dan garis miring",
@@ -4233,7 +4233,7 @@ const KAMUS = {
     labelNfcAlat:"Kode alat",
     bantuNfcAlat:"Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.",
     labelNfcFormat:"Format nomor grading",
-    bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada hari, bulan, tahun dan {N}.",
+    bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
     nfcContoh:"Contoh nomor pertama hari ini:",
     labelDemoSpb:"Nomor SPB di kartu",
     bantuDemoDiGrading:"Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.",
@@ -4755,7 +4755,7 @@ const KAMUS = {
     err_ftp_sandi_tidak_sah:"The FTP password must be 8 to 128 characters",
     err_ftp_port_tidak_sah:"The FTP port must be a number from 1024 to 65535, outside the FTP passive port range",
     err_nfc_trip_terbuka:"A truck has only had tap 1. Finish it with tap 2 first, then change the device code or number format, or switch the reader off",
-    err_format_tanpa_tanggal:"The format must hold the day, month and year, for example the YYMMDD token",
+    err_format_tanpa_tanggal:"The format must hold the year, for example the YY or YYMMDD token",
     err_format_tanpa_urut:"The format must hold the counter, for example the NNN token",
     err_format_terlalu_panjang:"The grading number would pass 32 characters. Shorten the format or the device code",
     err_format_karakter_tidak_sah:"Outside the tokens only upper-case letters, digits, minus, underscore and slash are allowed",
@@ -4925,7 +4925,7 @@ const KAMUS = {
     labelNfcAlat:"Device code",
     bantuNfcAlat:"Start of the grading number and of the daily file name for RSP. 1 to 8 letters or digits.",
     labelNfcFormat:"Grading number format",
-    bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Day, month, year and {N} are required.",
+    bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
     nfcContoh:"First number today:",
     labelDemoSpb:"SPB number on the card",
     bantuDemoDiGrading:"The NFC card simulation buttons (weighbridge 1, tap card, weighbridge 2) and the Demo guide are on the Grading view, above the line cards, while Demo manual is on and the truck flow is NFC card.",

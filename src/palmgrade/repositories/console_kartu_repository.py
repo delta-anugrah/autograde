@@ -12,7 +12,7 @@ import uuid
 from typing import Any
 
 from ..core.config import demo_mode_dari_env
-from ..domain.format_grading import FORMAT_BAWAAN
+from ..domain.format_grading import FORMAT_BAWAAN, periode_urut
 from ..domain.kartu_nfc import AWALAN_TRUK, nomor_grading
 from ..domain.operator_error import NOMOR_GRADING_HABIS, InvalidInput
 
@@ -92,7 +92,8 @@ class KartuStore:
         format_grading: str = FORMAT_BAWAAN,
     ) -> str:
         """Tap 2: close the trip with the next grading number of `work_date`, the working day
-        of tap 2 (K14), which it now belongs to. One transaction, so two closes can never draw
+        of tap 2 (K14), which it now belongs to; the counter runs per day or per year, as the
+        format's date part says (`format_grading.periode_urut`). One transaction, so two closes can never draw
         the same number. A trip already closed keeps its number and its day.
 
         A number found in `nfc_nomor_terbit` (issued before, maybe under another format) is
@@ -123,15 +124,20 @@ class KartuStore:
 
     def _nomor_bebas(self, work_date: str, awalan: str, format_grading: str) -> str:
         """Inside the caller's transaction. From `nfc_urut`, never a COUNT of `nfc_gradings`:
-        after a Danger Zone wipe the count restarts at 0 while cards still carry old numbers."""
+        after a Danger Zone wipe the count restarts at 0 while cards still carry old numbers.
+
+        `nfc_urut.work_date` holds the counter's period: a working day (`2026-12-10`) or a
+        year (`2026`). Same table, no schema change: the two keys never meet, and an older
+        image only ever reads day keys."""
+        periode = periode_urut(format_grading, work_date)
         for _ in range(NOMOR_COBA_MAKS):
             self._db.execute(
                 """INSERT INTO nfc_urut (work_date, urut) VALUES (?, 1)
                    ON CONFLICT(work_date) DO UPDATE SET urut = urut + 1""",
-                (work_date,),
+                (periode,),
             )
             urut = self._db.execute(
-                "SELECT urut FROM nfc_urut WHERE work_date = ?", (work_date,)
+                "SELECT urut FROM nfc_urut WHERE work_date = ?", (periode,)
             ).fetchone()[0]
             nomor = nomor_grading(awalan, work_date, urut, format_grading)
             if self._db.execute(

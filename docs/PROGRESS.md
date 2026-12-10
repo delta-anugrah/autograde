@@ -18,6 +18,19 @@ Next:           ...
 
 ---
 
+## 2026-12-10 · nfc · Gradis-shaped grading number, yearly counter (PR #285)
+Changed:        `domain/format_grading.py`: a format needs the year (no longer day and month); new
+                `periode_urut` = the working day with the full date, else the year; the length check
+                assumes 6 counter digits for a yearly counter. `_nomor_bebas` keys `nfc_urut` by that
+                period (same table, no schema change). Hub help and `format_tanpa_tanggal` text (id/en),
+                rule 41, MANUAL 2.38, overview. `22{YY}02{NNNNNN}` now draws `222602000001`, `...002`.
+Validated:      ruff clean; unit 6025 passed, 28 skipped; e2e 428 passed, 20 skipped; integration 196
+                passed; browser: see the PR.
+Not validated:  card writing and the export file untouched (wait for K22/K23).
+Decisions:      no schema 8: day keys and year keys never meet in `nfc_urut`; rolling back below this
+                build with a year-only format saved needs the format set back first (rule 41).
+Next:           Gradis `grading.db` tables (`tbtrm` + `tbtrc`) as a pure mapping, sawit TODO N5.
+
 ## 2026-12-07 · console · Demo on one screen, trip order guard, Panduan demo, line columns (PR #283)
 Changed:        Grading view: a demo strip above the line cards (SPB field, Simulasi timbangan 1 klien, Tempel
                 kartu, Simulasi timbangan 2 klien, Panduan demo), shown on a demo console with Demo manual on

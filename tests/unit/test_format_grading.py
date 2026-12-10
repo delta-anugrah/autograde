@@ -1,8 +1,9 @@
 """The grading number format (Developer hub, 2026-12-03): parser and formatter, pure.
 
-The counter (`nfc_urut`) restarts every working day, so a format without the full date or
-without the counter would draw the same number twice: both are refused. The default format
-reproduces the number every card in the field already carries.
+The counter (`nfc_urut`) restarts every working day when the format carries the full date, and
+runs on through the year when it carries the year only (the Gradis shape, 2026-12-10). A format
+without the year or without the counter would draw the same number twice: both are refused. The
+default format reproduces the number every card in the field already carries.
 """
 from __future__ import annotations
 
@@ -48,7 +49,7 @@ def test_spaces_around_are_dropped():
 @pytest.mark.parametrize(("format_", "kode"), [
     ("{ALAT}-{NNN}", FORMAT_TANPA_TANGGAL),
     ("{ALAT}-{MM}{DD}-{NNN}", FORMAT_TANPA_TANGGAL),  # no year: repeats every year
-    ("{ALAT}-{YYYY}{MM}-{NNN}", FORMAT_TANPA_TANGGAL),  # no day: repeats every day of the month
+    ("{ALAT}-{DD}-{NNN}", FORMAT_TANPA_TANGGAL),  # a day without a year: the counter scope is unknown
     ("{ALAT}-{YYMMDD}", FORMAT_TANPA_URUT),
     ("{ALAT}-{YYMMDD}-{XYZ}", FORMAT_TOKEN_ASING),
     ("{ALAT}-{yymmdd}-{NNN}", FORMAT_TOKEN_ASING),
@@ -87,3 +88,36 @@ def test_a_narrow_counter_is_checked_at_four_digits_because_it_grows():
 
 def test_the_preview_is_the_first_number_of_a_day():
     assert f.contoh(f.FORMAT_BAWAAN, "AG01", "2026-12-03") == "AG01-261203-001"
+
+
+# ------------------------------------------------- the Gradis shape (sawit K4, K26, 2026-12-10)
+
+GRADIS = "22{YY}02{NNNNNN}"
+
+
+def test_the_gradis_shape_is_mill_year_tablet_and_a_six_digit_serial():
+    assert f.baca_format(GRADIS) == GRADIS
+    assert f.nomor(GRADIS, "AG01", "2026-12-10", 8028) == "222602008028"
+    assert f.contoh(GRADIS, "AG01", "2026-12-10") == "222602000001"
+
+
+@pytest.mark.parametrize(("format_", "periode"), [
+    (f.FORMAT_BAWAAN, "2026-12-10"),
+    ("{ALAT}/{YYYY}/{MM}/{DD}/{NN}", "2026-12-10"),
+    (GRADIS, "2026"),
+    ("{ALAT}-{YYYY}-{NNNNN}", "2026"),
+    # A month without a day is not a full date: the counter runs on through the year, so the
+    # number stays unique although it shows the month.
+    ("{ALAT}-{YYYY}{MM}-{NNN}", "2026"),
+])
+def test_the_counter_runs_per_day_with_the_full_date_and_per_year_otherwise(format_, periode):
+    assert f.periode_urut(format_, "2026-12-10") == periode
+
+
+def test_a_yearly_counter_is_checked_at_six_digits_because_it_grows_all_year():
+    # About 33 gradings a day is 12,000 a year: past 9,999. 8 + 1 + 4 + 1 + 12 + 6 = 32 fits;
+    # one more literal letter passes 32 once the counter reaches six digits.
+    assert f.baca_format("{ALAT}-{YYYY}-ABCDEFGHIJKL{N}")
+    with pytest.raises(InvalidInput) as e:
+        f.baca_format("{ALAT}-{YYYY}-ABCDEFGHIJKLM{N}")
+    assert e.value.code == FORMAT_TERLALU_PANJANG
