@@ -28,10 +28,10 @@ def nfc_settings(kartu: Kartu, operator: Support) -> dict:
 def nfc_settings_preview(
     kartu: Kartu, operator: Support, format: str = Query("", max_length=200), device: str = ""
 ) -> dict:
-    """The live preview of a grading number format: today's first number, or 400 with the code
-    the save would give. Nothing is stored."""
+    """The live preview of a grading number format: `{contoh, periode}`, the first number of the
+    counter's period (`hari` or `tahun`), or 400 with the code the save would give. Nothing is stored."""
     try:
-        return {"contoh": kartu.contoh_nomor(format, device or None)}
+        return kartu.contoh_nomor(format, device or None)
     except InvalidInput as exc:
         raise _operator_error(400, exc) from exc
 
