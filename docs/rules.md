@@ -1470,7 +1470,7 @@ end of this file.
     Putus dicatat sekali saat mulai dan sekali saat pulih (aturan 33). Aturan murni:
     `domain/timbangan_live.py`; layar polling `GET /api/console/scale/live` tiap detik di semua
     tab (tiap 30 detik selama `tidak_dipakai`).
-    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode Developer
+    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode dev
     (`GET/POST /api/console/dev/timbangan-dummy`, kunci `setelan_timbangan_dummy` di `sync_state`).
     Menyala = scan timbang isi menyimpan **30.000 kg** dan timbang kosong **10.000 kg**, tanpa
     peduli apa yang dibaca timbangan asli (dummy **menang** atas timbangan live, dan atas
@@ -1649,19 +1649,32 @@ end of this file.
     runs so a queued ticket truck goes on); support changes the format
     and the next tap of that card closes the trip with a number in the new format.
 
-42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
-    (`require_support` on every route, rule 21). Since 2026-12-07 it is one row of sections, one shown at a
-    time, like every Setelan tab with more than one section (no accordion left in Setelan; the section picked
-    per tab is kept in `localStorage` `bagianSetelan`): **Mode dev** (Mode dev and Timbangan dummy),
-    **Kartu NFC** and **FTP** (rule 41), **Alur truk** (rule 43) and **Demo** (only while `/state` says
-    `demo_mode`; the demo console opens on it). **One Simpan** for the whole Setelan tab (Grading, Kamera &
-    Conveyor and Mode Developer share it): it sends only the parts that changed, each to its own endpoint
-    (`/dev/setelan`, `/dev/timbangan-dummy`, `/dev/nfc-settings`, `/dev/truck-flow`; no contract changed), and
-    the line settings again when nothing changed, so a line that missed them catches up. One toast reports the
-    result; a refused value names its field and opens its section. A save that changes the dummy scale, the
-    reader or the flow keeps the screen under the loading veil until the new `/state` is drawn. Demo holds no
-    setting and hides the Simpan; immediate actions keep their own buttons ("Pakai bawaan PC", the Demo
-    buttons, Reset demo, the Danger Zone, which is always open). Each field says where its value comes from (`.env` or the screen). The FTP
+42. **Developer hub and Demo manual** (2026-12-03). Setelan is a side menu since 2026-12-11 (`#setelan-menu`):
+    **Operasional** (Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja & slip), **Developer** (Mode dev,
+    Kartu NFC & FTP, Alur truk) and the **Danger Zone** at the bottom in red, always open. An item with
+    more than one group shows one tab per group and one group in sight (the pick per item is kept in
+    `localStorage` `bagianSetelan`, the item in `subSetelan`; names kept by an older browser map forward in
+    `subDariSimpanan` and `bagianDariSimpanan`). Support only (`require_support` on every route, rule 21). Mode
+    dev (Mode dev and Timbangan dummy) and **Demo** (only while `/state` says `demo_mode`; the demo console
+    opens on it) are the two tabs of the Mode dev item. Every setting is one full-width row (`.setelan-baris`):
+    label and help on the left, the control on the right; "Line yang dipakai" is a row of check chips. **One
+    Simpan for the whole of Setelan** (Deteksi, Kamera, Mode dev, Kartu NFC & FTP, Alur truk, Penugasan line,
+    Scanner QR, Slip grading and Hari kerja; the per-form Simpan buttons are gone). Its bar (`#set-simpan-bar`)
+    shows only when something changed, names the count, and has **Batal** (puts the loaded values back, sends
+    nothing) and **Simpan**: each changed part goes to its own endpoint, unchanged ones are not sent
+    (`/dev/setelan`, `/dev/timbangan-dummy`, `/dev/nfc-settings`, `/dev/truck-flow`, `/dev/auto-assign`,
+    `/dev/scanner-qr`, `/dev/slip`, `/dev/shift`; no contract changed), after the confirmations that
+    stay (a cutoff after 12:00, the switch to the NFC flow). A yellow dot marks the menu item and the tab holding
+    a change, a red one the item and tab holding a refused value (the tab also carries its state in its
+    `aria-label`); a refused value names its field and opens its group. **Kirim ulang ke line** is its own
+    immediate button (it re-sends the line settings without an edit; Simpan no longer does that), and it and
+    "Pakai nilai .env" refuse while their own part has unsaved edits. While any field is unsaved, Segarkan or a
+    language switch does not reload Setelan. One toast reports the result. A save that changes the dummy scale,
+    the reader or the flow keeps the screen under the loading veil until the new `/state` is drawn. Demo holds no
+    setting and hides the Simpan; immediate actions keep their own buttons ("Pakai bawaan PC", "Kirim ulang ke
+    line", the Demo buttons, Reset demo, the Danger Zone). Where a value comes from shows only when it came
+    from the screen: a **Diubah** badge and "Pakai bawaan PC" (never a "Sumber" line); a value from `.env`
+    shows nothing. The grading number format has "Lihat token" chips that insert a token at the caret. The FTP
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
     password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
     (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
@@ -1684,7 +1697,7 @@ end of this file.
     the Kartu NFC tab's own Trip baru keeps `dummy-cards/clear` unguarded), "Tempel kartu di AutoGrade (tap 1 /
     tap 2)", "Simulasi timbangan 2 klien" (reads the number back) and **Panduan demo** (one modal, the five
     steps from weighbridge 1 to weighbridge 2, each naming the demo button that plays it). Setelan > Mode
-    Developer > Demo keeps only the Demo manual switch, Reset demo and one line pointing to the strip.
+    dev > Demo keeps only the Demo manual switch, Reset demo and one line pointing to the strip.
     **Kirim 10 janjang** on each line card
     (`POST /api/console/dev/demo/lines/{line_code}/send-bunches`: 10 events 1.5 s apart through the real ingest,
     mixed Ripe, Unripe, JK and TP, `capture_type` `demo`; one send per line, a second answers
@@ -1722,13 +1735,13 @@ end of this file.
     Switching to `nfc` from the screen asks first (`tanyaKonfirmasi`): it hides weigh-out on every screen.
     Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
     ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
-    value, on Setelan > Mode Developer > Alur truk, saved by the one Simpan (rule 42). `nfc` only **hides**
+    value, on Setelan > Alur truk (Developer), saved by the one Simpan (rule 42). `nfc` only **hides**
     (`body[data-alur="nfc"]` in CSS, never removed, F3): the Truk and Timbangan tabs, the Timbangan sekarang
     card, the unloading queue, the QR scan field (the screen also stops listening for scans), the truck picker
     and Tugaskan in the line card menu (Lepas, Lepas paksa and card order stay), and since 2026-12-07 the
-    AutoERP sync status at the top, the dummy-scale band and the Setelan tabs Penugasan line and Scanner QR;
-    an open Truk or Timbangan tab falls back to Grading, a remembered Penugasan or Scanner tab to Grading
-    settings. A line card with no truck (yellow border) says why under its camera, worded for the flow:
+    AutoERP sync status at the top, the dummy-scale band and, since 2026-12-11, the Setelan menu item
+    **Truk & antrean** (it holds Penugasan line and Scanner QR);
+    an open Truk or Timbangan tab falls back to Grading, a remembered Truk & antrean item to Deteksi. A line card with no truck (yellow border) says why under its camera, worded for the flow:
     "Tugaskan truk ke line ini dulu" (`autoerp`) or "Tempelkan kartu NFC (tap 1) sebelum buah dituang"
     (`nfc`); the strip goes once a truck is on the line, and a red card keeps its own message. The "Di line
     sekarang" card on Grading has one column per line since 2026-12-07 (`htmlKolomLine`): green with the
