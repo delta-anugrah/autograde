@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-11 · console · Refused grading number format shows in red (PR pending)
+## 2026-12-11 · console · Refused grading number format shows in red (PR #287)
 Changed:        console.html `pratinjauFormat`: a refused format or device code in the Kartu NFC preview reads
                 "Tidak bisa disimpan:" (`nfcFormatDitolak`) plus the worded code, red and bold (`#set-nfc-contoh.salah`,
                 `--danger-fg`, warning sign), and only the blamed field gets `aria-invalid` (red border); a failed request
