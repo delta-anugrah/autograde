@@ -210,3 +210,9 @@ def test_open_setelan_keeps_unsaved_edits():
     muat = fungsi("muatSetelan")
     assert "if (kotorSetelan().length) return;" in muat
     assert muat.index("if (kotorSetelan().length) return;") < muat.index('api("/api/console/dev/setelan")')
+
+
+def test_roi_reset_tells_the_save_bar():
+    """Task 5 review: Back to default empties the four inputs from code, which fires no event."""
+    blok = HTML.split('$("set-roi-reset").addEventListener("click"', 1)[1].split("\n});", 1)[0]
+    assert 'el.value = "";' in blok and "tandaiKotor();" in blok

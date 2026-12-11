@@ -130,6 +130,31 @@ def test_the_pc_default_box_is_shown_and_one_button_goes_back_to_it(halaman, lin
     expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
 
 
+def test_roi_reset_after_a_saved_box_shows_the_bar_and_saves_null(halaman, lines):
+    """Task 5 review: Back to default empties the inputs from code, with no event; the save
+    bar must still show the four changes, and Save sends the box as null."""
+    masuk(halaman, SUPPORT)
+    buka_setelan(halaman, "deteksi", "garis")
+    expect(halaman.locator("#set-roi-x1")).to_be_visible()
+    for sisi, nilai in (("x1", "100"), ("y1", "50"), ("x2", "1180"), ("y2", "620")):
+        halaman.fill(f"#set-roi-{sisi}", nilai)
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+
+    for kode in _HIDUP:
+        lines[kode].diterima.clear()
+    halaman.click("#set-roi-reset")
+    expect(halaman.locator("#set-simpan-bar")).to_be_visible()
+    jumlah = kamus(halaman, "setelanDiubahJumlah").replace("{n}", "4")
+    expect(halaman.locator("#set-ubah-jumlah")).to_have_text(jumlah)
+
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+    for kode in _HIDUP:
+        isi = [isi for jalur, isi in lines[kode].diterima if jalur == "/internal/setelan"][-1]
+        assert (isi["roi_x1"], isi["roi_y1"], isi["roi_x2"], isi["roi_y2"]) == (None,) * 4, isi
+
+
 def test_kirim_ulang_sends_without_edit(halaman, lines):
     """Review Focus 1: the bar shows only on a change, so "Kirim ulang" resends the saved line
     settings with no edit; with an unsaved edit there it sends nothing and asks for Simpan or Batal."""

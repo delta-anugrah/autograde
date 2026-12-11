@@ -12560,6 +12560,8 @@ $("set-roi-reset").addEventListener("click", () => {
     el.value = "";
     el.removeAttribute("aria-invalid");
   }
+  // Emptied from code, so no event fired: the save bar is told here.
+  tandaiKotor();
   toastPeringatan(t("roiResetSimpan"));
 });
 
