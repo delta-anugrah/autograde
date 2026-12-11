@@ -1884,9 +1884,6 @@
   .setelan-form[hidden], .setelan-grup[hidden], #setform-bahaya[hidden] { display:none; }
   /* The lines a truck is assigned to: side by side under their heading. */
   .setelan-lines { display:flex; flex-wrap:wrap; gap:12px 32px; }
-  /* One word per box: centred on it, not top-aligned like the two-line switches (owner 2026-10-08). */
-  .setelan-form .setelan-lines label.saklar { align-items:center; }
-  .setelan-form .setelan-lines label.saklar input { margin-top:0; }
   /* The card (user 2026-10-05: "too many borders"): the open part is ONE card, as wide as
      the sub-tab bar above it. Nothing inside draws another box: the group is a plain layout
      wrapper and a named block is a heading on a rule (`.setelan-sub` below). */
@@ -1911,6 +1908,47 @@
   .setelan-bagian[hidden], #set-simpan-bar[hidden] { display:none; }
   .setelan-bagian-isi { display:grid; gap:16px; padding:16px 18px 18px; }
   .setelan-bagian-isi :is(input[type="text"], select) { box-sizing:border-box; }
+  /* One row per setting (2026-12-11, approved mockup): label and help on the left, the control in
+     a column on the right (36% of the row, at least 340 px). A `label` or `.label` row is its own
+     grid: the first span and every `small` go left, the input / dropdown / `.setelan-kontrol` goes
+     right. A switch (`label.saklar`, inside a plain row) lays out through `display:contents`, so
+     its text goes left and its box right, and a click on the text still toggles it. Switches,
+     buttons and the segmented controls sit at the left edge of the control column. */
+  #sec-setelan .setelan-baris { display:grid; grid-template-columns:minmax(0, 1fr) minmax(340px, 36%);
+                   column-gap:24px; row-gap:0; align-items:start; padding:14px 0; }
+  #sec-setelan .setelan-baris + .setelan-baris { border-top:1px solid var(--line); }
+  #sec-setelan .setelan-baris:first-child { padding-top:0; }
+  #sec-setelan .setelan-baris:last-child { padding-bottom:0; }
+  #sec-setelan .setelan-baris > * { grid-column:1; min-width:0; }
+  #sec-setelan .setelan-baris > small { margin-top:4px; }
+  #sec-setelan .setelan-baris > :is(input, .pilih, .setelan-kontrol, button), #sec-setelan .setelan-baris > label.saklar > input {
+    grid-column:2; grid-row:1 / span 6; justify-self:start; }
+  #sec-setelan .setelan-baris > :is(input[type="text"], input[type="password"], input[type="time"], .pilih, .setelan-kontrol) {
+    justify-self:stretch; max-width:none; }
+  #sec-setelan .setelan-baris > label.saklar { display:contents; }
+  #sec-setelan .setelan-baris .setelan-kontrol { display:grid; gap:10px; }
+  #sec-setelan .setelan-baris .setelan-kontrol button { justify-self:start; }
+  #sec-setelan .setelan-baris .setelan-kontrol .setelan-kotak { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  #sec-setelan .setelan-baris .setelan-lines { display:flex; flex-wrap:wrap; gap:8px; }
+  .setelan-grup-judul { margin:4px 0 8px; font-size:1.05rem; font-weight:700; color:var(--fg); }
+  /* Check chip: a line the assignment may use; the tick and the brand colour say "chosen". */
+  button.chip { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 16px;
+                border-radius:var(--r-pill); font-weight:600; }
+  button.chip::before { content:""; width:1.1em; height:1.1em; border-radius:4px;
+                        border:2px solid var(--line-kuat); box-sizing:border-box; }
+  button.chip[aria-pressed="true"] { background:var(--merek-tint); border-color:var(--merek); color:var(--merek); }
+  button.chip[aria-pressed="true"]::before { background:var(--merek); border-color:var(--merek);
+                                             content:"\2713"; color:var(--card); font-size:.8em; line-height:1;
+                                             display:grid; place-items:center; }
+  @media (max-width:700px) {
+    #sec-setelan .setelan-baris { grid-template-columns:minmax(0, 1fr); row-gap:8px; }
+    #sec-setelan .setelan-baris > :is(input, .pilih, .setelan-kontrol, button),
+    #sec-setelan .setelan-baris > label.saklar > input {
+      grid-column:1; grid-row:auto; }
+  }
+  /* The open Danger Zone item stays red, not brand blue. */
+  .setelan-menu button.bahaya[aria-current="page"] { border-color:var(--danger-fg); color:var(--danger-fg);
+                                                     box-shadow:inset 3px 0 0 var(--danger-fg); }
   /* The section row: equal columns for the sections there are; a hidden one takes none. */
   .bagian-sub { flex:1 1 100%; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); }
   .sub-tab button[hidden] { display:none; }
@@ -2990,13 +3028,13 @@
           desimal papan ketik Indonesia, dan mengosongkan dirinya sendiri kalau
           isinya dianggap tidak sah — angkanya hilang tanpa operator sadar.
         -->
-        <label>
+        <label class="setelan-baris">
           <span data-t="labelConf">Ambang keyakinan (0-1)</span>
           <input id="set-conf" type="text" inputmode="decimal" autocomplete="off"
                  data-angka="desimal" maxlength="6">
           <small class="muted" data-t="bantuConf">Makin tinggi = makin sedikit yang dianggap buah.</small>
         </label>
-        <label>
+        <label class="setelan-baris">
           <span data-t="labelMinSize">Ukuran minimum (piksel)</span>
           <input id="set-minsize" type="text" inputmode="numeric" autocomplete="off"
                  data-angka="bulat" maxlength="9">
@@ -3007,23 +3045,29 @@
         <!-- Garis capture and the detection box in one section (2026-12-11). -->
         <div class="setelan-bagian" data-bagian="garis">
           <div class="setelan-bagian-isi">
-          <label>
+          <label class="setelan-baris">
             <span data-t="labelGaris">Posisi garis (piksel)</span>
             <input id="set-garis" type="text" inputmode="numeric" autocomplete="off"
                    data-angka="bulat" maxlength="5">
             <small class="muted" id="set-garis-bantu">Janjang difoto saat menyentuh garis biru. 0 = tanpa garis.</small>
           </label>
           <!-- Display only: hiding the line or the box never changes what is detected or captured. -->
-          <label class="saklar">
+          <div class="setelan-baris"><label class="saklar">
             <input id="set-tampil-garis" type="checkbox" checked>
             <span>
               <span data-t="labelTampilGaris">Tampilkan garis capture</span>
               <small class="muted" data-t="bantuTampilGaris">Garis biru di video. Disembunyikan pun janjang tetap difoto di garis itu.</small>
             </span>
-          </label>
+          </label></div>
           <!-- The ROI box, four stream-space pixels. All four empty = never set here, each
                line keeps the box of its own installation. -->
-          <div class="setelan-kotak">
+          <div class="setelan-baris">
+            <span data-t="labelKotak">Kotak area deteksi</span>
+            <small class="muted" data-t="bantuKotak">Angka pada skala 1280 x 720 yang direntangkan ke seluruh gambar, apa pun bentuk kameranya: 0 = tepi kiri atau atas, 1280 = tepi kanan, 720 = tepi bawah. Janjang di luar kotak tidak dihitung. Isi keempatnya, atau kosongkan keempatnya untuk memakai setelan bawaan PC. 0 semua = seluruh gambar.</small>
+            <!-- The PC's own box (each line's `.env`), shown here and as the inputs' placeholder. -->
+            <p class="muted" id="set-roi-bawaan" aria-live="polite"></p>
+            <div class="setelan-kontrol">
+              <div class="setelan-kotak">
             <label><span data-t="labelRoiX1">Kiri (X1)</span>
               <input id="set-roi-x1" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
             <label><span data-t="labelRoiY1">Atas (Y1)</span>
@@ -3033,18 +3077,16 @@
             <label><span data-t="labelRoiY2">Bawah (Y2)</span>
               <input id="set-roi-y2" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
           </div>
-          <!-- The PC's own box (each line's `.env`), read from the lines (2026-10-05): shown here
-               and as the inputs' placeholder, so "empty" no longer means an unknown box. -->
-          <p class="muted" id="set-roi-bawaan" aria-live="polite"></p>
-          <button type="button" id="set-roi-reset" class="bahaya" data-t="btnRoiReset" data-ikon="reset">Kembalikan ke bawaan</button>
-          <small class="muted" data-t="bantuKotak">Angka pada skala 1280 x 720 yang direntangkan ke seluruh gambar, apa pun bentuk kameranya: 0 = tepi kiri atau atas, 1280 = tepi kanan, 720 = tepi bawah. Janjang di luar kotak tidak dihitung. Isi keempatnya, atau kosongkan keempatnya untuk memakai setelan bawaan PC. 0 semua = seluruh gambar.</small>
-          <label class="saklar">
+              <button type="button" id="set-roi-reset" class="bahaya" data-t="btnRoiReset" data-ikon="reset">Kembalikan ke bawaan</button>
+            </div>
+          </div>
+          <div class="setelan-baris"><label class="saklar">
             <input id="set-tampil-roi" type="checkbox" checked>
             <span>
               <span data-t="labelTampilRoi">Tampilkan kotak area deteksi</span>
               <small class="muted" data-t="bantuTampilRoi">Kotak hijau di video. Disembunyikan pun janjang di luar kotak tetap tidak dihitung.</small>
             </span>
-          </label>
+          </label></div>
         </div>
         </div>
       </div>
@@ -3057,7 +3099,7 @@
           <div class="setelan-bagian-isi">
           <!-- A `div`, not a `label`: a click on a row inside a label is sent on to the
                trigger and reopens the list (batch 5.6). -->
-          <div class="label">
+          <div class="label setelan-baris">
             <span data-t="labelSumbu">Arah conveyor</span>
             <div class="pilih" id="set-sumbu" data-nilai="tegak">
               <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="sumbuTegak">Mendatar (buah lewat kiri-kanan)</span></button>
@@ -3071,7 +3113,7 @@
           <!-- Label size on the line video, percent (user 2026-10-05: "Ripe" read small from
                where the operator stands; moved here from its own sub-tab the same day).
                Display only: saved photos and detection ignore it. -->
-          <label>
+          <label class="setelan-baris">
             <span data-t="labelUkuranLabel">Ukuran tulisan label (%)</span>
             <input id="set-ukuran-label" type="text" inputmode="numeric" autocomplete="off"
                    data-angka="bulat" maxlength="3">
@@ -3100,35 +3142,38 @@
         <div class="setelan-bagian" data-bagian="mode">
           <div class="setelan-bagian-isi">
         <!-- Saklar, bukan kolom: ini ya/tidak, dan kotak centang tidak bisa diisi huruf. -->
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-dev" type="checkbox">
           <span>
             <span data-t="labelDev">Mode dev</span>
             <small class="muted" data-t="bantuDev">Tampilkan angka keyakinan di kotak janjang. Untuk menyetel ambang, bukan untuk operator.</small>
           </span>
-        </label>
+        </label></div>
         <!-- Timbangan dummy (2026-10-07): its own endpoint, saved by the one Simpan below. -->
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-dummy" type="checkbox">
           <span>
             <span data-t="lbTimbanganDummy">Timbangan dummy: scan menyimpan 30.000 kg isi dan 10.000 kg kosong</span>
             <small class="muted" data-t="hintTimbanganDummy">Untuk mencoba alur scan sebelum timbangan tersambung. Datanya tetap dikirim ke AutoERP.</small>
           </span>
-        </label>
+        </label></div>
           </div>
         </div>
         <div class="setelan-bagian" data-bagian="demo">
           <div class="setelan-bagian-isi">
-            <label class="saklar">
+            <div class="setelan-baris"><label class="saklar">
               <input id="set-demo-manual" type="checkbox">
               <span>
                 <span data-t="labelDemoManual">Demo manual di browser ini</span>
                 <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
               </span>
-            </label>
+            </label></div>
             <small class="muted" data-t="bantuDemoDiGrading">Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.</small>
-            <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
-            <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
+            <div class="setelan-baris">
+              <span data-t="btnDemoReset">Reset demo</span>
+              <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
+              <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
+            </div>
           </div>
         </div>
       </div>
@@ -3150,7 +3195,7 @@
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="nfc">
           <div class="setelan-bagian-isi">
-            <div class="label">
+            <div class="label setelan-baris">
               <span data-t="labelNfcPembaca">Pembaca kartu</span>
               <div class="pilih" id="set-nfc-pembaca" data-nilai="off">
                 <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="nfcPembacaMati">Mati</span></button>
@@ -3161,13 +3206,13 @@
               </div>
               <small class="muted" data-sumber="reader"></small>
             </div>
-            <label>
+            <label class="setelan-baris">
               <span data-t="labelNfcAlat">Kode alat</span>
               <input id="set-nfc-alat" type="text" autocomplete="off" maxlength="8">
               <small class="muted" data-t="bantuNfcAlat">Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.</small>
               <small class="muted" data-sumber="device_code"></small>
             </label>
-            <label>
+            <label class="setelan-baris">
               <span data-t="labelNfcFormat">Format nomor grading</span>
               <input id="set-nfc-format" type="text" autocomplete="off" maxlength="64" spellcheck="false">
               <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
@@ -3178,25 +3223,25 @@
         </div>
         <div class="setelan-bagian" data-bagian="ftp">
           <div class="setelan-bagian-isi">
-            <label class="saklar">
+            <div class="setelan-baris"><label class="saklar">
               <input id="set-ftp-aktif" type="checkbox">
               <span>
                 <span data-t="labelFtpAktif">FTP nyala</span>
                 <small class="muted" data-sumber="ftp_enabled"></small>
               </span>
-            </label>
-            <label>
+            </label></div>
+            <label class="setelan-baris">
               <span data-t="labelFtpUser">User FTP</span>
               <input id="set-ftp-user" type="text" autocomplete="off" maxlength="32">
               <small class="muted" data-sumber="ftp_user"></small>
             </label>
-            <label>
+            <label class="setelan-baris">
               <span data-t="labelFtpSandi">Sandi FTP baru</span>
               <input id="set-ftp-sandi" type="password" autocomplete="new-password" maxlength="128">
               <small class="muted" id="set-ftp-sandi-status"></small>
               <small class="muted" data-sumber="ftp_password"></small>
             </label>
-            <label>
+            <label class="setelan-baris">
               <span data-t="labelFtpPort">Port FTP</span>
               <input id="set-ftp-port" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5">
               <small class="muted" data-sumber="ftp_port"></small>
@@ -3216,7 +3261,7 @@
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="alur">
           <div class="setelan-bagian-isi">
-            <div class="label">
+            <div class="label setelan-baris">
               <span data-t="labelAlur">Alur truk di layar</span>
               <div class="pilih" id="set-alur" data-nilai="autoerp">
                 <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="alurAutoerp">AutoERP (timbangan dan scan QR)</span></button>
@@ -3248,19 +3293,22 @@
   -->
   <div class="setelan-form" id="setform-penugasan">
     <div class="setelan-grup" data-setelan-grup="truk">
+      <h4 class="setelan-grup-judul" data-t="grupPenugasan">Penugasan line</h4>
       <div class="setelan-grup-isi">
         <!-- One section since 2026-12-07: the switch and the lines it uses belong together. -->
         <div class="setelan-bagian" data-bagian="otomatis">
           <div class="setelan-bagian-isi">
-            <label class="saklar">
+            <div class="setelan-baris"><label class="saklar">
           <input id="set-otomatis" type="checkbox">
           <span>
             <span data-t="labelOtomatis">Tugaskan truk ke line otomatis saat timbang isi</span>
             <small class="muted" data-t="bantuOtomatis">Satu truk di line sampai timbang kosong. Truk berikutnya menunggu di antrean bongkar.</small>
           </span>
-        </label>
-          <b data-t="labelLineOtomatis">Line yang dipakai</b>
-          <div id="set-otomatis-lines" class="setelan-lines"></div>
+        </label></div>
+          <div class="setelan-baris">
+            <span class="setelan-label" data-t="labelLineOtomatis">Line yang dipakai</span>
+            <div class="setelan-kontrol"><div id="set-otomatis-lines" class="setelan-lines"></div></div>
+          </div>
           </div>
         </div>
       </div>
@@ -3278,16 +3326,17 @@
   -->
   <div class="setelan-form" id="setform-scanner">
     <div class="setelan-grup" data-setelan-grup="truk">
+      <h4 class="setelan-grup-judul" data-t="grupScanner">Scanner QR</h4>
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="scanner">
           <div class="setelan-bagian-isi">
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-scanner" type="checkbox">
           <span>
             <span data-t="labelScanner">Tampilkan kolom scan QR di tab Timbangan</span>
             <small class="muted" data-t="bantuScanner">Nyalakan setelah scanner dicolok ke PC ini. Pilih truk dari daftar tetap bisa.</small>
           </span>
-        </label>
+        </label></div>
           </div>
         </div>
       </div>
@@ -3300,16 +3349,17 @@
   <!-- Batch 5.9: the printable grading slip, its own save like Penugasan line. -->
   <div class="setelan-form" id="setform-slip">
     <div class="setelan-grup" data-setelan-grup="harian">
+      <h4 class="setelan-grup-judul" data-t="grupSlip">Slip grading</h4>
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="slip">
           <div class="setelan-bagian-isi">
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-slip" type="checkbox">
           <span>
             <span data-t="labelSlip">Tampilkan tombol Cetak slip di tab Rekap</span>
             <small class="muted" data-t="bantuSlip">Untuk semua akun.</small>
           </span>
-        </label>
+        </label></div>
           </div>
         </div>
       </div>
@@ -3322,10 +3372,11 @@
   <!-- Batch 5.11: when the working day starts. Its own save, like Penugasan line and Slip. -->
   <div class="setelan-form" id="setform-harikerja">
     <div class="setelan-grup" data-setelan-grup="harian">
+      <h4 class="setelan-grup-judul" data-t="grupHariKerja">Hari kerja</h4>
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="harikerja">
           <div class="setelan-bagian-isi">
-        <label>
+        <label class="setelan-baris">
           <span><span data-t="labelCutoff">Hari kerja mulai jam</span> <span id="set-cutoff-zona" class="muted"></span></span>
           <input id="set-cutoff" type="time" step="60">
           <small class="muted" data-t="bantuCutoff">00:00 = tengah malam seperti biasa.</small>
@@ -4169,7 +4220,7 @@ const KAMUS = {
     bantuConf:"Makin tinggi = makin sedikit yang dianggap buah.",
     bantuMinSize:"Janjang lebih kecil dari ini otomatis REJ.",
     labelGaris:"Posisi garis (piksel)", labelSumbu:"Arah conveyor",
-    labelRoiX1:"Kiri (X1)", labelRoiY1:"Atas (Y1)", labelRoiX2:"Kanan (X2)", labelRoiY2:"Bawah (Y2)",
+    labelKotak:"Kotak area deteksi", labelRoiX1:"Kiri (X1)", labelRoiY1:"Atas (Y1)", labelRoiX2:"Kanan (X2)", labelRoiY2:"Bawah (Y2)",
     btnRoiReset:"Kembalikan ke bawaan",
     roiBawaanPc:"Bawaan PC ini: Kiri {x1}, Atas {y1}, Kanan {x2}, Bawah {y2}. Dipakai selama keempat kolom kosong.",
     roiBawaanPenuh:"Bawaan PC ini: seluruh gambar. Dipakai selama keempat kolom kosong.",
@@ -4864,7 +4915,7 @@ const KAMUS = {
     bantuConf:"Higher = fewer things counted as fruit.",
     bantuMinSize:"Bunches smaller than this are auto-REJ.",
     labelGaris:"Line position (pixels)", labelSumbu:"Conveyor direction",
-    labelRoiX1:"Left (X1)", labelRoiY1:"Top (Y1)", labelRoiX2:"Right (X2)", labelRoiY2:"Bottom (Y2)",
+    labelKotak:"Detection box", labelRoiX1:"Left (X1)", labelRoiY1:"Top (Y1)", labelRoiX2:"Right (X2)", labelRoiY2:"Bottom (Y2)",
     btnRoiReset:"Back to default",
     roiBawaanPc:"This PC's default: Left {x1}, Top {y1}, Right {x2}, Bottom {y2}. Used while all four inputs are empty.",
     roiBawaanPenuh:"This PC's default: the whole picture. Used while all four inputs are empty.",
@@ -12448,19 +12499,25 @@ async function muatPenugasan() {
     $("set-otomatis").checked = Boolean(r.aktif);
     const dipakai = new Set(r.lines || []);
     $("set-otomatis-lines").innerHTML = (r.lines_tersedia || []).map((l) =>
-      `<label class="saklar"><input type="checkbox" data-line="${esc(l.line_code)}"${
-        dipakai.has(l.line_code) ? " checked" : ""}><span><span>${esc(l.name || l.line_code)}</span></span></label>`
+      `<button type="button" class="chip" data-line="${esc(l.line_code)}" aria-pressed="${
+        dipakai.has(l.line_code)}">${esc(l.name || l.line_code)}</button>`
     ).join("");
   } catch (e) {
     if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
   }
 }
 
+// A check chip is a toggle: one click flips `aria-pressed`, the one thing the save below reads.
+$("set-otomatis-lines").addEventListener("click", (ev) => {
+  const c = ev.target.closest("[data-line]");
+  if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+});
+
 // Hasilnya toast, seperti simpan lain di layar ini (user 2026-10-02): kotak kuning di bawah
 // tombol terbaca seperti peringatan, padahal simpannya berhasil.
 $("set-penugasan-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
   try {
-    const lines = [...document.querySelectorAll("#set-otomatis-lines input[data-line]:checked")]
+    const lines = [...document.querySelectorAll('#set-otomatis-lines [data-line][aria-pressed="true"]')]
       .map((el) => el.dataset.line);
     const r = await api("/api/console/dev/auto-assign", {
       method: "POST", body: JSON.stringify({ aktif: $("set-otomatis").checked, lines }),
