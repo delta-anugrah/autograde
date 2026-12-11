@@ -108,3 +108,23 @@ class TestHubDeveloper:
         expect(port.locator(".lencana-ubah")).to_be_visible()
         port.locator("button").click()
         expect(port.locator(".lencana-ubah")).to_have_count(0)
+
+    def test_token_chips_write_at_the_caret_and_keep_focus(self, halaman):
+        masuk(halaman, SUPPORT)
+        buka_setelan(halaman, "nfc", "nfc")
+        formatnya = halaman.locator("#set-nfc-format")
+        expect(formatnya).not_to_have_value("")
+        halaman.wait_for_load_state("networkidle")
+        expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+        # A click on the row text only focuses the input: it never opens the token list or presses a chip.
+        halaman.locator('label[for="set-nfc-format"] .setelan-etiket > span').first.click()
+        expect(formatnya).to_be_focused()
+        expect(halaman.locator("details.token")).not_to_have_attribute("open", "")
+        halaman.fill("#set-nfc-format", "{ALAT}-")
+        halaman.locator("details.token summary").click()
+        halaman.locator('button.chip[data-token="{YYYY}"]').click()
+        halaman.locator('button.chip[data-token="{NNN}"]').click()
+        expect(formatnya).to_have_value("{ALAT}-{YYYY}{NNN}")
+        expect(formatnya).to_be_focused()
+        expect(halaman.locator("#set-nfc-contoh")).to_contain_text("-20")
+        expect(halaman.locator("#set-simpan-bar")).to_be_visible()

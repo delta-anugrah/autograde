@@ -1947,7 +1947,13 @@
   button.chip[aria-pressed="true"]::before { background:var(--merek); border-color:var(--merek);
                                              content:"\2713"; color:var(--card); font-size:.8em; line-height:1;
                                              display:grid; place-items:center; }
+  /* Token chips sit under the input in the control column; they are plain chips, no tick box. */
+  #sec-setelan .setelan-baris > details.token { grid-column:2; grid-row:7; margin-top:6px; }
+  details.token > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--merek); }
+  details.token .token-isi { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0; }
+  details.token button.chip::before { content:none; }
   @media (max-width:700px) {
+    #sec-setelan .setelan-baris > details.token { grid-column:1; grid-row:auto; }
     #sec-setelan .setelan-baris { grid-template-columns:minmax(0, 1fr); row-gap:8px; }
     #sec-setelan .setelan-baris > :is(input, .pilih, .setelan-kontrol, button),
     #sec-setelan .setelan-baris > label.saklar > input {
@@ -3252,7 +3258,8 @@
             <label class="setelan-baris" for="set-nfc-format">
               <span class="setelan-etiket"><span data-t="labelNfcFormat">Format nomor grading</span> <span data-sumber="grading_no_format"></span></span>
               <input id="set-nfc-format" type="text" autocomplete="off" maxlength="64" spellcheck="false">
-              <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
+              <details class="token"><summary data-t="lihatToken">Lihat token</summary><div id="set-nfc-token" class="token-isi"></div></details>
+              <small class="muted" data-t="bantuNfcFormat">Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
               <small id="set-nfc-contoh" aria-live="polite"></small>
             </label>
           </div>
@@ -4342,7 +4349,8 @@ const KAMUS = {
     labelNfcAlat:"Kode alat",
     bantuNfcAlat:"Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.",
     labelNfcFormat:"Format nomor grading",
-    bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
+    lihatToken:"Lihat token",
+    bantuNfcFormat:"Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
     nfcContoh:"Contoh nomor pertama hari ini:",
     nfcContohTahun:"Contoh nomor pertama tahun ini (urut lanjut sepanjang tahun):",
     labelDemoSpb:"Nomor SPB di kartu",
@@ -5037,7 +5045,8 @@ const KAMUS = {
     labelNfcAlat:"Device code",
     bantuNfcAlat:"Start of the grading number and of the daily file name for RSP. 1 to 8 letters or digits.",
     labelNfcFormat:"Grading number format",
-    bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
+    lihatToken:"Show tokens",
+    bantuNfcFormat:"The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
     nfcContoh:"First number today:",
     nfcContohTahun:"First number this year (the counter runs on all year):",
     labelDemoSpb:"SPB number on the card",
@@ -12946,6 +12955,26 @@ function pratinjauFormat() {
   }, 300);
 }
 $("set-nfc-format").addEventListener("input", pratinjauFormat);
+
+// Token chips: a click writes the token at the caret; `input` bubbles so the preview and the save bar run.
+const TOKEN_FORMAT = ["{ALAT}", "{YYYY}", "{YY}", "{MM}", "{DD}", "{YYMMDD}", "{YYYYMMDD}", "{NNN}"];
+function sisipToken(input, token) {
+  const a = input.selectionStart ?? input.value.length;
+  const b = input.selectionEnd ?? a;
+  input.value = input.value.slice(0, a) + token + input.value.slice(b);
+  input.focus();
+  input.setSelectionRange(a + token.length, a + token.length);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function isiTokenFormat() {
+  const wadah = $("set-nfc-token");
+  wadah.innerHTML = TOKEN_FORMAT.map((k) => `<button type="button" class="chip" data-token="${esc(k)}">${esc(k)}</button>`).join("");
+  wadah.addEventListener("click", (e) => {
+    const tombol = e.target.closest("button[data-token]");
+    if (tombol) sisipToken($("set-nfc-format"), tombol.dataset.token);
+  });
+}
+isiTokenFormat();
 $("set-nfc-alat").addEventListener("input", pratinjauFormat);
 
 // Saved but not applied (the FTP server did not start): the Kartu NFC tab says why.

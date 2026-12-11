@@ -194,3 +194,29 @@ def test_a_label_holding_a_source_badge_points_at_its_input():
         alvo = re.search(r'\bfor="([^"]+)"', atribut)
         assert alvo, atribut
         assert f'id="{alvo.group(1)}"' in _bagian(), alvo.group(1)
+
+
+def _sisip(nilai: str, awal: int, akhir: int, token: str) -> str:
+    return jalankan(
+        ["sisipToken"],
+        f"""(() => {{
+          const el = {{ value: {nilai!r}, selectionStart: {awal}, selectionEnd: {akhir}, kejadian: [],
+            focus() {{}}, dispatchEvent(e) {{ this.kejadian.push(e.type + ":" + e.bubbles); }},
+            setSelectionRange(a, b) {{ this.selectionStart = a; this.selectionEnd = b; }} }};
+          sisipToken(el, {token!r});
+          return JSON.stringify([el.value, el.selectionStart, el.kejadian]);
+        }})()""",
+    )
+
+
+def test_sisip_token_at_caret():
+    assert _sisip("AG-", 3, 3, "{NNN}") == '["AG-{NNN}",8,["input:true"]]'
+    assert _sisip("XX-1", 0, 2, "{YY}") == '["{YY}-1",4,["input:true"]]'
+
+
+def test_token_chips_live_beside_the_input_outside_the_label_text():
+    assert 'const TOKEN_FORMAT = ["{ALAT}", "{YYYY}", "{YY}", "{MM}", "{DD}", "{YYMMDD}", "{YYYYMMDD}", "{NNN}"];' in HTML
+    assert '<details class="token"><summary data-t="lihatToken">' in _nfc()
+    assert 'class="chip" data-token=' in HTML and 'type="button"' in fungsi("isiTokenFormat")
+    assert HTML.count("lihatToken:") == 2
+    assert "Token:" not in HTML.split("bantuNfcFormat:", 1)[1].split("\n", 1)[0]

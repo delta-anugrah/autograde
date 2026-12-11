@@ -57,7 +57,9 @@ def test_truk_and_harian_are_two_forms_each_with_no_sub_tab_row():
 
 
 def test_no_accordion_left_in_settings():
-    assert "<details" not in SETELAN and "<summary" not in SETELAN
+    # The one allowed disclosure is the "Lihat token" list of the number format (not a section accordion).
+    sisa = SETELAN.replace('<details class="token"><summary data-t="lihatToken">', "")
+    assert "<details" not in sisa and "<summary" not in sisa
     assert "setelanTerbuka" not in HTML and "setelan-bagian-judul" not in HTML
 
 
