@@ -2038,6 +2038,9 @@
      membaca kalimat. */
   .setelan-form input[aria-invalid="true"] { border-color:var(--rej); }
   .setelan-form small { font-size:.85rem; }
+  /* A refused number format reads as refused at a glance, not as one more grey hint. */
+  #set-nfc-contoh.salah { color:var(--danger-fg); font-weight:700; }
+  #set-nfc-contoh.salah::before { content:"\26A0\FE0E  "; }
   /* Tombol dan sumbernya dipisahkan garis: Simpan mengirim ke tiga line
      sekaligus, jadi dia tidak boleh terbaca sebagai bagian dari kolom terakhir. */
   .setelan-form .tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap;
@@ -4236,6 +4239,7 @@ const KAMUS = {
     bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
     nfcContoh:"Contoh nomor pertama hari ini:",
     nfcContohTahun:"Contoh nomor pertama tahun ini (urut lanjut sepanjang tahun):",
+    nfcFormatDitolak:"Tidak bisa disimpan:",
     labelDemoSpb:"Nomor SPB di kartu",
     bantuDemoDiGrading:"Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.",
     btnDemoPanduan:"Panduan demo",
@@ -4929,6 +4933,7 @@ const KAMUS = {
     bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
     nfcContoh:"First number today:",
     nfcContohTahun:"First number this year (the counter runs on all year):",
+    nfcFormatDitolak:"Cannot be saved:",
     labelDemoSpb:"SPB number on the card",
     bantuDemoDiGrading:"The NFC card simulation buttons (weighbridge 1, tap card, weighbridge 2) and the Demo guide are on the Grading view, above the line cards, while Demo manual is on and the truck flow is NFC card.",
     btnDemoPanduan:"Demo guide",
@@ -12622,15 +12627,28 @@ function pratinjauFormat() {
     // Signed out within the delay: an operator account detaches the developer panels.
     if (!el) return;
     const q = new URLSearchParams({ format: $("set-nfc-format").value.trim(), device: $("set-nfc-alat").value.trim() });
-    let teks;
+    let teks, kolomSalah = null;
     try {
       const jawab = await api("/api/console/dev/nfc-settings/preview?" + q);
       teks = t(jawab.periode === "tahun" ? "nfcContohTahun" : "nfcContoh") + " " + jawab.contoh;
     } catch (e) {
-      teks = alasan(e, "gagalSetelanMuat");
+      // A known code is a refused value (the save would refuse it too); anything else is a
+      // failed request, worded as such and with no field to blame.
+      if (kodeDikenal(e)) {
+        teks = t("nfcFormatDitolak") + " " + alasan(e);
+        kolomSalah = e.kode === "alat_tidak_sah" ? "set-nfc-alat" : "set-nfc-format";
+      } else {
+        teks = alasan(e, "gagalSetelanMuat");
+      }
     }
     // An older answer that lands after a newer one is dropped.
-    if (urut === urutPratinjau) el.textContent = teks;
+    if (urut !== urutPratinjau) return;
+    el.textContent = teks;
+    el.classList.toggle("salah", kolomSalah !== null);
+    for (const id of ["set-nfc-alat", "set-nfc-format"]) {
+      if (id === kolomSalah) $(id).setAttribute("aria-invalid", "true");
+      else $(id).removeAttribute("aria-invalid");
+    }
   }, 300);
 }
 $("set-nfc-format").addEventListener("input", pratinjauFormat);

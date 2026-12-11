@@ -242,7 +242,7 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `button.bahaya[data-pakai-env]` **Pakai bawaan PC** = `POST /api/console/dev/nfc-settings/use-env`,
   delegasi klik di `#setform-utama`; jawaban `applied:false` = `toastPeringatan` lewat `beritaSetelanNfc`); sandi FTP tidak pernah ditulis ke halaman
   (`ftp_password_set`); format No Grading `#set-nfc-format` + pratinjau `#set-nfc-contoh` (`pratinjauFormat`,
-  jeda 300 ms, jawaban telat dibuang, `GET /api/console/dev/nfc-settings/preview` menjawab `{contoh, periode}`; `periode` = `hari`|`tahun` memilih kalimat `nfcContoh`/`nfcContohTahun`). Format cukup memuat tahun: tanggal lengkap = urut per hari kerja, tahun saja = urut lanjut setahun (aturan 41). **Demo manual**:
+  jeda 300 ms, jawaban telat dibuang, `GET /api/console/dev/nfc-settings/preview` menjawab `{contoh, periode}`; `periode` = `hari`|`tahun` memilih kalimat `nfcContoh`/`nfcContohTahun`; ditolak = kelas `salah` merah + awalan `nfcFormatDitolak` + `aria-invalid` di kolom yang disalahkan). Format cukup memuat tahun: tanggal lengkap = urut per hari kerja, tahun saja = urut lanjut setahun (aturan 41). **Demo manual**:
   `#set-demo-manual` disimpan `localStorage` `demoManual` (tanpa API) lalu `location.reload()` di bawah tirai muat;
   `refresh()` memanggil `await aktifkanDemo(s.demo_mode === true, demoManual())`. Sejak 2026-12-07 tombol kartu
   ada di **strip demo** `#demo-strip` di layar Grading (antara `#tally` dan `#lines`, `hidden` kecuali
