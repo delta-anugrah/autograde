@@ -36,21 +36,20 @@ class TestHubDeveloper:
         # One console for both browsers: each saves its own port, so the test runs twice.
         nomor_port = "2299" if browser_name == "chromium" else "2298"
         masuk(halaman, SUPPORT)
-        buka_setelan(halaman, "dev", "mode")
-        # One row of sections (2026-12-07); not a demo console, so no Demo section.
-        bar = halaman.locator("#dev-sub")
-        expect(bar.locator("button:visible")).to_have_count(4)
-        expect(bar.locator('button[data-bagian="demo"]')).to_be_hidden()
+        buka_setelan(halaman, "dev")
+        # Not a demo console, so no Demo section: Mode dev has one section and no tab row.
+        expect(halaman.locator("#dev-sub-bar")).to_be_hidden()
+        expect(halaman.locator('#dev-sub button[data-bagian="demo"]')).to_be_hidden()
         expect(halaman.locator("#set-dev")).to_be_visible()
         expect(halaman.locator("#set-nfc-alat")).to_be_hidden()
         expect(halaman.locator("#set-simpan")).to_be_visible()
 
-        pilih_bagian(halaman, "dev", "ftp")
+        buka_setelan(halaman, "nfc", "ftp")
         expect(halaman.locator("#set-dev")).to_be_hidden()
         expect(halaman.locator("#set-ftp-sandi-status")).to_have_text(kamus(halaman, "ftpSandiKosong"))
         port = halaman.locator('#setform-utama [data-sumber="ftp_port"]')
 
-        pilih_bagian(halaman, "dev", "nfc")
+        pilih_bagian(halaman, "nfc", "nfc")
         # Wait for the form to be filled from the server, or the load overwrites what is typed.
         expect(halaman.locator("#set-nfc-format")).to_have_value("{ALAT}-{YYMMDD}-{NNN}")
         # Opening the tab may load the form twice; the second load must not overwrite what is typed.
@@ -73,7 +72,7 @@ class TestHubDeveloper:
         halaman.click("#set-nfc-pembaca .pilih-tombol")
         halaman.click('#set-nfc-pembaca [role="option"][data-nilai="dummy"]')
         # Fields of two sections, one Save.
-        pilih_bagian(halaman, "dev", "ftp")
+        pilih_bagian(halaman, "nfc", "ftp")
         halaman.fill("#set-ftp-port", nomor_port)
         halaman.click("#set-simpan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
@@ -91,7 +90,7 @@ class TestHubDeveloper:
         # A reload reads the saved values back from the server, and the open section is remembered.
         halaman.reload()
         buka_tab(halaman, "setelan")
-        expect(halaman.locator('#dev-sub button[data-bagian="ftp"]')).to_have_attribute("aria-pressed", "true")
-        buka_setelan(halaman, "dev", "nfc")
+        expect(halaman.locator('[data-bagian-sub="nfc"] button[data-bagian="ftp"]')).to_have_attribute("aria-pressed", "true")
+        buka_setelan(halaman, "nfc", "nfc")
         expect(halaman.locator("#set-nfc-alat")).to_have_value("AG02")
         expect(halaman.locator("#set-nfc-pembaca")).to_have_attribute("data-nilai", "dummy")

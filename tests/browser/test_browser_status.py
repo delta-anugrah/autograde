@@ -109,8 +109,7 @@ def test_sub_tab_bars_span_their_panel(halaman):
     rail (2026-10-07) that width is the open panel's content box."""
     halaman.set_viewport_size({"width": 1600, "height": 1000})
     masuk(halaman, SUPPORT)
-    for tab, bar in (("status", "#status-sub"), ("setelan", "#setelan-sub"), ("line", "#line-sub"),
-                     ("rekap", ".riwayat-tampilan")):
+    for tab, bar in (("status", "#status-sub"), ("line", "#line-sub"), ("rekap", ".riwayat-tampilan")):
         halaman.click(f'#tabs [data-tab="{tab}"]')
         expect(halaman.locator(bar)).to_be_visible()
         isi = halaman.locator(f"#sec-{tab}").evaluate(
@@ -123,16 +122,19 @@ def test_sub_tab_bars_span_their_panel(halaman):
 
 
 @pytest.mark.parametrize("lebar", [1280, 1600, 1920])
-def test_settings_sub_tabs_stay_on_one_row(halaman, lebar):
-    """User 2026-10-06: with Scanner QR there are eight sub-tabs, all on one row, Danger Zone
-    included, from 1280 px up."""
+def test_settings_side_menu_sits_left_of_the_form_with_all_eight_items(halaman, lebar):
+    """2026-12-11: the eight Settings items are a left column (Danger Zone last), never a row."""
     halaman.set_viewport_size({"width": lebar, "height": 1000})
     masuk(halaman, SUPPORT)
     halaman.click('#tabs [data-tab="setelan"]')
-    tombol = halaman.locator("#setelan-sub button")
-    expect(tombol.first).to_be_visible()
-    atas = {round(tombol.nth(i).bounding_box()["y"]) for i in range(tombol.count())}
-    assert len(atas) == 1, (lebar, atas)
+    tombol = halaman.locator("#setelan-menu button[data-sub]")
+    expect(tombol).to_have_count(8)
+    expect(tombol.last).to_have_class("bahaya")
+    kiri = {round(tombol.nth(i).bounding_box()["x"]) for i in range(8)}
+    assert len(kiri) == 1, (lebar, kiri)
+    menu = halaman.locator("#setelan-menu").bounding_box()
+    isi = halaman.locator(".setelan-kanan").bounding_box()
+    assert menu["x"] + menu["width"] <= isi["x"], (lebar, menu, isi)
 
 
 def test_log_filters_are_outlined_in_their_colour_when_chosen(halaman):

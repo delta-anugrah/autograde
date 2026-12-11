@@ -1319,7 +1319,7 @@
      hidden. #tally is an auto-fit grid, so the two cards left share the row without a gap. */
   body[data-alur="nfc"] :is(#tabs button[data-tab="truk"], #tabs button[data-tab="timbangan"], #timbang,
     #antrean-bongkar, #scan-otomatis-grup, #lines .assign > .pilih, #lines .assign > button[data-aksi="tugaskan"],
-    #sinkron-erp, #pita-dummy, #setelan-sub button[data-sub="penugasan"], #setelan-sub button[data-sub="scanner"]) {
+    #sinkron-erp, #pita-dummy, #setelan-menu button[data-sub="truk"]) {
     display:none !important; }
   body[data-alur="nfc"] .lagi-isi .assign { grid-template-columns:minmax(0, 1fr); }
   body[data-alur="nfc"] .ringkas-truk:has(#antrean-bongkar) { grid-template-columns:minmax(0, 1fr); }
@@ -1753,6 +1753,7 @@
      labels on one rule, the chosen one carried by a thick accent underline. One component for
      Settings, Line, Status and the Recap views; each bar sets only its column count. */
   .line-sub-bar { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 16px; }
+  .line-sub-bar[hidden] { display:none; }
   .sub-tab { display:grid; gap:0; }
   .sub-tab button { width:100%; min-width:0; min-height:2.8rem; padding:8px 12px;
                     background:none; color:var(--muted); border:0; border-radius:0;
@@ -1862,12 +1863,23 @@
      Lebarnya mengikuti layar (dulu dipatok 30rem): di monitor pabrik 1900 px
      kartu selebar 480 px menyisakan dua pertiga layar kosong, dan kolomnya
      berdesak di kiri justru saat support membaca dari jarak beberapa meter. */
-  /* Settings sub-tabs (2026-10-05): the Line tab's component, six parts. */
-  #setelan-sub { flex:1 1 100%; display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:0; }
-  @media (max-width:1100px) { #setelan-sub { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
-  @media (max-width:600px) { #setelan-sub { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  /* Alur truk = nfc (rule 43) hides Penugasan line and Scanner QR: six left, still one row. */
-  @media (min-width:1101px) { body[data-alur="nfc"] #setelan-sub { grid-template-columns:repeat(6, minmax(0, 1fr)); } }
+  /* Settings side menu (2026-12-11, replaces the eight-button sub-tab bar): a left column of items
+     under two titles, Danger Zone last behind a rule; the open item carries `aria-current`. */
+  #sec-setelan .setelan-isi { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:20px; align-items:start; }
+  #sec-setelan .setelan-kanan { display:grid; gap:12px; min-width:0; }
+  .setelan-menu { display:grid; gap:6px; }
+  .setelan-menu h4 { margin:14px 0 2px; padding:0 4px; font-size:1rem; letter-spacing:.04em; color:var(--muted); }
+  .setelan-menu h4:first-child { margin-top:0; }
+  .setelan-menu button { display:block; width:100%; text-align:left; font-size:1rem; }
+  .setelan-menu button[aria-current="page"] { border-color:var(--merek); color:var(--merek); box-shadow:inset 3px 0 0 var(--merek); }
+  .setelan-menu .pisah { height:1px; margin:10px 0 4px; background:var(--line); }
+  /* Narrow screen: the menu is a wrapping row above the content. */
+  @media (max-width:900px) {
+    #sec-setelan .setelan-isi { grid-template-columns:minmax(0, 1fr); }
+    .setelan-menu { display:flex; flex-wrap:wrap; }
+    .setelan-menu h4, .setelan-menu .pisah { flex:1 1 100%; margin:6px 0 0; }
+    .setelan-menu button { width:auto; flex:1 1 11rem; }
+  }
   /* `display:grid` beats the browser's `[hidden]`, as for `#akun-tambah`. */
   .setelan-form[hidden], .setelan-grup[hidden], #setform-bahaya[hidden] { display:none; }
   /* The lines a truck is assigned to: side by side under their heading. */
@@ -2933,27 +2945,41 @@
     section at a time (no accordions, user: "Setelan pakai sub-tab"); a tab with one section
     shows it with no second row.
   -->
-  <div class="line-sub-bar">
-    <div class="sub-tab" id="setelan-sub" role="group">
-      <button type="button" data-sub="grading" data-t="grupGrading">Grading</button>
-      <button type="button" data-sub="kamera" data-t="grupKamera">Kamera &amp; Conveyor</button>
-      <button type="button" data-sub="dev" data-t="grupDev">Mode Developer</button>
-      <button type="button" data-sub="penugasan" data-t="grupPenugasan">Penugasan line</button>
-      <button type="button" data-sub="scanner" data-t="grupScanner">Scanner QR</button>
-      <button type="button" data-sub="slip" data-t="grupSlip">Slip grading</button>
-      <button type="button" data-sub="harikerja" data-t="grupHariKerja">Hari kerja</button>
-      <button type="button" data-sub="bahaya" data-t="bahayaJudul">Danger Zone</button>
-    </div>
-  </div>
+  <!--
+    Since 2026-12-11 the eight sub-tabs are a side menu (approved mockup): Operasional, then
+    Developer, then Danger Zone behind a rule. An item with several sections keeps the sub-tab
+    row (`.bagian-sub`) inside it; the rest show their one section with no row.
+  -->
+  <div class="setelan-isi">
+  <nav id="setelan-menu" class="setelan-menu" data-t-lb="menuSetelanAria" aria-label="Bagian setelan">
+    <h4 data-t="menuOperasional">Operasional</h4>
+    <button type="button" data-sub="deteksi" data-t="menuDeteksi">Deteksi</button>
+    <button type="button" data-sub="kamera" data-t="menuKamera">Kamera &amp; tampilan</button>
+    <button type="button" data-sub="truk" data-t="menuTruk">Truk &amp; antrean</button>
+    <button type="button" data-sub="harian" data-t="menuHarian">Hari kerja &amp; slip</button>
+    <h4 data-t="menuDeveloper">Developer</h4>
+    <button type="button" data-sub="dev" data-t="menuDev">Mode dev</button>
+    <button type="button" data-sub="nfc" data-t="menuNfc">Kartu NFC &amp; FTP</button>
+    <button type="button" data-sub="alur" data-t="bagianAlur">Alur truk</button>
+    <div class="pisah"></div>
+    <button type="button" class="bahaya" data-sub="bahaya" data-t="bahayaJudul">Danger Zone</button>
+  </nav>
+  <div class="setelan-kanan">
   <div class="setelan-form" id="setform-utama">
     <!--
-      Three tabs, one form: the daily numbers (Grading), the installation (Kamera & Conveyor)
-      and the developer hub (Mode Developer). The Simpan sits OUTSIDE the three groups: one
-      button saves what changed in any of them (`simpanSetelanUtama`).
+      Five items, one form: Deteksi, Kamera, Mode dev, Kartu NFC & FTP and Alur truk. The Simpan
+      sits OUTSIDE the groups: one button saves what changed in any of them (`simpanSetelanUtama`).
+      An item with two or more sections shows them as a row of sub-tabs inside it (`.bagian-sub`).
     -->
-    <div class="setelan-grup" data-setelan-grup="grading">
+    <div class="setelan-grup" data-setelan-grup="deteksi">
+      <div class="line-sub-bar">
+        <div class="sub-tab bagian-sub" data-bagian-sub="deteksi" role="group">
+          <button type="button" data-bagian="ambang" data-t="tabAmbang">Ambang &amp; ukuran</button>
+          <button type="button" data-bagian="garis" data-t="tabGaris">Garis &amp; area</button>
+        </div>
+      </div>
       <div class="setelan-grup-isi">
-        <div class="setelan-bagian" data-bagian="grading">
+        <div class="setelan-bagian" data-bagian="ambang">
           <div class="setelan-bagian-isi">
         <!--
           `inputmode` cuma memilih papan ketik di layar sentuh; papan ketik fisik
@@ -2978,45 +3004,7 @@
         </label>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="setelan-grup" data-setelan-grup="kamera">
-      <!-- Three named sections (user 2026-10-04), one at a time since 2026-12-07. -->
-      <div class="line-sub-bar">
-        <div class="sub-tab bagian-sub" data-bagian-sub="kamera" role="group">
-          <button type="button" data-bagian="conveyor" data-t="subConveyor">Conveyor &amp; tampilan</button>
-          <button type="button" data-bagian="garis" data-t="subGaris">Garis capture</button>
-          <button type="button" data-bagian="kotak" data-t="subKotak">Kotak area deteksi</button>
-        </div>
-      </div>
-      <div class="setelan-grup-isi">
-        <div class="setelan-bagian" data-bagian="conveyor">
-          <div class="setelan-bagian-isi">
-          <!-- A `div`, not a `label`: a click on a row inside a label is sent on to the
-               trigger and reopens the list (batch 5.6). -->
-          <div class="label">
-            <span data-t="labelSumbu">Arah conveyor</span>
-            <div class="pilih" id="set-sumbu" data-nilai="tegak">
-              <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="sumbuTegak">Mendatar (buah lewat kiri-kanan)</span></button>
-              <div class="pilih-panel" role="listbox" hidden>
-                <div role="option" tabindex="-1" data-nilai="tegak" aria-selected="true" data-t="sumbuTegak">Mendatar (buah lewat kiri-kanan)</div>
-                <div role="option" tabindex="-1" data-nilai="mendatar" aria-selected="false" data-t="sumbuMendatar">Menurun (buah lewat atas-bawah)</div>
-              </div>
-            </div>
-            <small class="muted" data-t="bantuSumbu">Menentukan garis capture tegak atau mendatar.</small>
-          </div>
-          <!-- Label size on the line video, percent (user 2026-10-05: "Ripe" read small from
-               where the operator stands; moved here from its own sub-tab the same day).
-               Display only: saved photos and detection ignore it. -->
-          <label>
-            <span data-t="labelUkuranLabel">Ukuran tulisan label (%)</span>
-            <input id="set-ukuran-label" type="text" inputmode="numeric" autocomplete="off"
-                   data-angka="bulat" maxlength="3">
-            <small class="muted" data-t="bantuUkuranLabel">Tulisan Ripe, Unripe, JK, TP di atas kotak pada video. 100 = bawaan, 200 = dua kali lebih besar (25 sampai 400).</small>
-          </label>
-        </div>
-        </div>
+        <!-- Garis capture and the detection box in one section (2026-12-11). -->
         <div class="setelan-bagian" data-bagian="garis">
           <div class="setelan-bagian-isi">
           <label>
@@ -3033,10 +3021,6 @@
               <small class="muted" data-t="bantuTampilGaris">Garis biru di video. Disembunyikan pun janjang tetap difoto di garis itu.</small>
             </span>
           </label>
-        </div>
-        </div>
-        <div class="setelan-bagian" data-bagian="kotak">
-          <div class="setelan-bagian-isi">
           <!-- The ROI box, four stream-space pixels. All four empty = never set here, each
                line keeps the box of its own installation. -->
           <div class="setelan-kotak">
@@ -3066,20 +3050,49 @@
       </div>
     </div>
 
+    <!-- Kamera: the conveyor direction and the label size, one section, so no sub-tab row. -->
+    <div class="setelan-grup" data-setelan-grup="kamera">
+      <div class="setelan-grup-isi">
+        <div class="setelan-bagian" data-bagian="tampilan">
+          <div class="setelan-bagian-isi">
+          <!-- A `div`, not a `label`: a click on a row inside a label is sent on to the
+               trigger and reopens the list (batch 5.6). -->
+          <div class="label">
+            <span data-t="labelSumbu">Arah conveyor</span>
+            <div class="pilih" id="set-sumbu" data-nilai="tegak">
+              <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="sumbuTegak">Mendatar (buah lewat kiri-kanan)</span></button>
+              <div class="pilih-panel" role="listbox" hidden>
+                <div role="option" tabindex="-1" data-nilai="tegak" aria-selected="true" data-t="sumbuTegak">Mendatar (buah lewat kiri-kanan)</div>
+                <div role="option" tabindex="-1" data-nilai="mendatar" aria-selected="false" data-t="sumbuMendatar">Menurun (buah lewat atas-bawah)</div>
+              </div>
+            </div>
+            <small class="muted" data-t="bantuSumbu">Menentukan garis capture tegak atau mendatar.</small>
+          </div>
+          <!-- Label size on the line video, percent (user 2026-10-05: "Ripe" read small from
+               where the operator stands; moved here from its own sub-tab the same day).
+               Display only: saved photos and detection ignore it. -->
+          <label>
+            <span data-t="labelUkuranLabel">Ukuran tulisan label (%)</span>
+            <input id="set-ukuran-label" type="text" inputmode="numeric" autocomplete="off"
+                   data-angka="bulat" maxlength="3">
+            <small class="muted" data-t="bantuUkuranLabel">Tulisan Ripe, Unripe, JK, TP di atas kotak pada video. 100 = bawaan, 200 = dua kali lebih besar (25 sampai 400).</small>
+          </label>
+        </div>
+        </div>
+      </div>
+    </div>
+
     <!--
-      Developer hub (2026-12-03, rule 42), one row of sections since 2026-12-07 (user: no third
-      level): Mode dev (with Timbangan dummy), Kartu NFC, FTP, Alur truk and, on the demo console
-      only (`demo_mode` from /state; its routes answer 404 anywhere else), Demo. The Simpan below
-      saves what changed in the first four; Demo holds no setting (Demo manual is this browser's
-      choice, the card buttons act at once), so the Simpan is hidden there.
+      Mode dev (2026-12-03, rule 42): Mode dev with Timbangan dummy and, on the demo console only
+      (`demo_mode` from /state; its routes answer 404 anywhere else), Demo. Kartu NFC & FTP and
+      Alur truk are their own items since 2026-12-11. The Simpan below saves what changed in any
+      item; Demo holds no setting (Demo manual is this browser's choice, the card buttons act at
+      once), so the Simpan is hidden there. The tab row shows only while Demo exists.
     -->
     <div class="setelan-grup" data-setelan-grup="dev">
       <div class="line-sub-bar" id="dev-sub-bar">
         <div class="sub-tab bagian-sub" id="dev-sub" data-bagian-sub="dev" role="group">
           <button type="button" data-bagian="mode" data-t="bagianDev">Mode dev</button>
-          <button type="button" data-bagian="nfc" data-t="bagianNfc">Kartu NFC</button>
-          <button type="button" data-bagian="ftp" data-t="bagianFtp">FTP untuk RSP</button>
-          <button type="button" data-bagian="alur" data-t="bagianAlur">Alur truk</button>
           <button type="button" data-bagian="demo" data-t="hubDemo" hidden>Demo</button>
         </div>
       </div>
@@ -3104,12 +3117,37 @@
         </label>
           </div>
         </div>
-        <!--
-          Kartu NFC + FTP (2026-12-03, rules 41 and 42): saved values apply at once (reader and
-          number from the next tap, FTP restarted) and beat the PC's installation; each field says
-          where its value comes from. The FTP password is never sent to this page: the box stays
-          empty, and only "set" or "empty" is shown.
-        -->
+        <div class="setelan-bagian" data-bagian="demo">
+          <div class="setelan-bagian-isi">
+            <label class="saklar">
+              <input id="set-demo-manual" type="checkbox">
+              <span>
+                <span data-t="labelDemoManual">Demo manual di browser ini</span>
+                <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
+              </span>
+            </label>
+            <small class="muted" data-t="bantuDemoDiGrading">Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.</small>
+            <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
+            <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      Kartu NFC + FTP (2026-12-03, rules 41 and 42; an item of its own since 2026-12-11): saved
+      values apply at once (reader and number from the next tap, FTP restarted) and beat the PC's
+      installation; each field says where its value comes from. The FTP password is never sent to
+      this page: the box stays empty, and only "set" or "empty" is shown.
+    -->
+    <div class="setelan-grup" data-setelan-grup="nfc">
+      <div class="line-sub-bar">
+        <div class="sub-tab bagian-sub" data-bagian-sub="nfc" role="group">
+          <button type="button" data-bagian="nfc" data-t="bagianNfc">Kartu NFC</button>
+          <button type="button" data-bagian="ftp" data-t="bagianFtp">FTP untuk RSP</button>
+        </div>
+      </div>
+      <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="nfc">
           <div class="setelan-bagian-isi">
             <div class="label">
@@ -3166,11 +3204,16 @@
             <small class="muted" data-t="bantuFtpPasang">Port pasif dan alamat jaringan tetap dari pemasangan PC.</small>
           </div>
         </div>
-        <!--
-          Alur truk (rule 43, 2026-12-05): which flow this screen shows, applied to every open
-          screen by the next 2 s poll. "nfc" only hides the weighbridge and manual truck controls;
-          the routes stay. Never set = from the card reader (on = nfc).
-        -->
+      </div>
+    </div>
+
+    <!--
+      Alur truk (rule 43, 2026-12-05): which flow this screen shows, applied to every open
+      screen by the next 2 s poll. "nfc" only hides the weighbridge and manual truck controls;
+      the routes stay. Never set = from the card reader (on = nfc).
+    -->
+    <div class="setelan-grup" data-setelan-grup="alur">
+      <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="alur">
           <div class="setelan-bagian-isi">
             <div class="label">
@@ -3187,24 +3230,10 @@
             </div>
           </div>
         </div>
-        <div class="setelan-bagian" data-bagian="demo">
-          <div class="setelan-bagian-isi">
-            <label class="saklar">
-              <input id="set-demo-manual" type="checkbox">
-              <span>
-                <span data-t="labelDemoManual">Demo manual di browser ini</span>
-                <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
-              </span>
-            </label>
-            <small class="muted" data-t="bantuDemoDiGrading">Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.</small>
-            <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
-            <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
-          </div>
-        </div>
       </div>
     </div>
 
-    <!-- `[hidden]` on the Demo section of Mode Developer: nothing there is saved by this button. -->
+    <!-- `[hidden]` on the Demo section of Mode dev: nothing there is saved by this button. -->
     <div class="tools lepas" id="set-simpan-bar">
       <button id="set-simpan" class="utama" data-t="btnSimpanSetelan" data-ikon="simpan">Simpan</button>
       <span id="set-sumber" class="muted"></span>
@@ -3218,7 +3247,7 @@
     seperti setelan grading: ini menentukan janjang dihitung ke truk mana.
   -->
   <div class="setelan-form" id="setform-penugasan">
-    <div class="setelan-grup" data-setelan-grup="penugasan">
+    <div class="setelan-grup" data-setelan-grup="truk">
       <div class="setelan-grup-isi">
         <!-- One section since 2026-12-07: the switch and the lines it uses belong together. -->
         <div class="setelan-bagian" data-bagian="otomatis">
@@ -3248,7 +3277,7 @@
     those stay too (rule 20: broken scanner, cracked phone screen, card not printed).
   -->
   <div class="setelan-form" id="setform-scanner">
-    <div class="setelan-grup" data-setelan-grup="scanner">
+    <div class="setelan-grup" data-setelan-grup="truk">
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="scanner">
           <div class="setelan-bagian-isi">
@@ -3270,7 +3299,7 @@
 
   <!-- Batch 5.9: the printable grading slip, its own save like Penugasan line. -->
   <div class="setelan-form" id="setform-slip">
-    <div class="setelan-grup" data-setelan-grup="slip">
+    <div class="setelan-grup" data-setelan-grup="harian">
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="slip">
           <div class="setelan-bagian-isi">
@@ -3292,7 +3321,7 @@
 
   <!-- Batch 5.11: when the working day starts. Its own save, like Penugasan line and Slip. -->
   <div class="setelan-form" id="setform-harikerja">
-    <div class="setelan-grup" data-setelan-grup="harikerja">
+    <div class="setelan-grup" data-setelan-grup="harian">
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="harikerja">
           <div class="setelan-bagian-isi">
@@ -3369,6 +3398,8 @@
       </div>
       <div class="bahaya-panel" data-bahaya-panel="semua" hidden></div>
     </div>
+  </div>
+  </div>
   </div>
   </div>
 </section>
@@ -4130,12 +4161,14 @@ const KAMUS = {
     riwayatCatatanFoto:"Foto disimpan di PC ini selama masa simpannya (180 hari di Lampung). Foto yang lebih tua sudah terhapus dari PC; barisnya tetap ada. CSV berisi semua baris filter ini, bukan cuma halaman yang tampil.",
     judulLog:"Log", judulDiagnostik:"Diagnostik", judulAntrean:"Antrean ERP", judulVersi:"Versi", subStatusVersi:"Versi & pembaruan", judulPlc:"Uji PLC",
     judulSetelan:"Setelan", labelConf:"Ambang keyakinan (0-1)", labelMinSize:"Ukuran minimum (piksel)",
-    grupGrading:"Grading", grupKamera:"Kamera & Conveyor", grupDev:"Mode Developer",
+    menuSetelanAria:"Bagian setelan", menuOperasional:"Operasional", menuDeveloper:"Developer",
+    menuDeteksi:"Deteksi", menuKamera:"Kamera & tampilan", menuTruk:"Truk & antrean",
+    menuHarian:"Hari kerja & slip", menuDev:"Mode dev", menuNfc:"Kartu NFC & FTP",
+    tabAmbang:"Ambang & ukuran", tabGaris:"Garis & area",
     labelUkuranLabel:"Ukuran tulisan label (%)", bantuUkuranLabel:"Tulisan Ripe, Unripe, JK, TP di atas kotak pada video. 100 = bawaan, 200 = dua kali lebih besar (25 sampai 400).",
     bantuConf:"Makin tinggi = makin sedikit yang dianggap buah.",
     bantuMinSize:"Janjang lebih kecil dari ini otomatis REJ.",
     labelGaris:"Posisi garis (piksel)", labelSumbu:"Arah conveyor",
-    subConveyor:"Conveyor & tampilan", subGaris:"Garis capture", subKotak:"Kotak area deteksi",
     labelRoiX1:"Kiri (X1)", labelRoiY1:"Atas (Y1)", labelRoiX2:"Kanan (X2)", labelRoiY2:"Bawah (Y2)",
     btnRoiReset:"Kembalikan ke bawaan",
     roiBawaanPc:"Bawaan PC ini: Kiri {x1}, Atas {y1}, Kanan {x2}, Bawah {y2}. Dipakai selama keempat kolom kosong.",
@@ -4823,12 +4856,14 @@ const KAMUS = {
     riwayatCatatanFoto:"Photos stay on this PC for its retention period (180 days in Lampung). Older photos are already deleted from the PC; their rows stay. The CSV holds every row of this filter, not only the page on screen.",
     judulLog:"Log", judulDiagnostik:"Diagnostics", judulAntrean:"ERP Queue", judulVersi:"Version", subStatusVersi:"Version & update", judulPlc:"PLC Test",
     judulSetelan:"Settings", labelConf:"Confidence threshold (0-1)", labelMinSize:"Minimum size (pixels)",
-    grupGrading:"Grading", grupKamera:"Camera & Conveyor", grupDev:"Developer Mode",
+    menuSetelanAria:"Settings sections", menuOperasional:"Operations", menuDeveloper:"Developer",
+    menuDeteksi:"Detection", menuKamera:"Camera & display", menuTruk:"Trucks & queue",
+    menuHarian:"Working day & slip", menuDev:"Dev mode", menuNfc:"NFC card & FTP",
+    tabAmbang:"Threshold & size", tabGaris:"Line & area",
     labelUkuranLabel:"Label text size (%)", bantuUkuranLabel:"The Ripe, Unripe, JK, TP text above each box on the video. 100 = default, 200 = twice as big (25 to 400).",
     bantuConf:"Higher = fewer things counted as fruit.",
     bantuMinSize:"Bunches smaller than this are auto-REJ.",
     labelGaris:"Line position (pixels)", labelSumbu:"Conveyor direction",
-    subConveyor:"Conveyor & display", subGaris:"Capture line", subKotak:"Detection area box",
     labelRoiX1:"Left (X1)", labelRoiY1:"Top (Y1)", labelRoiX2:"Right (X2)", labelRoiY2:"Bottom (Y2)",
     btnRoiReset:"Back to default",
     roiBawaanPc:"This PC's default: Left {x1}, Top {y1}, Right {x2}, Bottom {y2}. Used while all four inputs are empty.",
@@ -5856,23 +5891,43 @@ $("tabs").addEventListener("click", (ev) => {
   bukaTabDev(tab);
 });
 
-// Settings sub-tabs (user 2026-10-05): one part at a time. Grading, Kamera & Conveyor and Mode
-// Developer live in one form (`setform-utama`) under one Simpan; the others have their own.
-const SUB_SETELAN = ["grading", "kamera", "dev", "penugasan", "scanner", "slip", "harikerja", "bahaya"];
+// Settings side menu (2026-12-11; sub-tabs since 2026-10-05): one item at a time. Deteksi, Kamera,
+// Mode dev, Kartu NFC & FTP and Alur truk live in one form (`setform-utama`) under one Simpan;
+// Truk and Hari kerja & slip show two forms each, with their own save buttons.
+const SUB_SETELAN = ["deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya"];
 const FORM_SETELAN = {
-  grading: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-utama"],
-  penugasan: ["setform-penugasan"], scanner: ["setform-scanner"], slip: ["setform-slip"],
-  harikerja: ["setform-harikerja"], bahaya: ["setform-bahaya"],
+  deteksi: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-utama"],
+  nfc: ["setform-utama"], alur: ["setform-utama"],
+  truk: ["setform-penugasan", "setform-scanner"], harian: ["setform-harikerja", "setform-slip"],
+  bahaya: ["setform-bahaya"],
 };
-let subSetelan = SUB_SETELAN.includes(baca("subSetelan", "grading")) ? baca("subSetelan", "grading") : "grading";
-// `demo_mode` of the last /state: Mode Developer's Demo section exists only on the demo console.
+// Names a browser may still remember from the eight sub-tabs: item, then the tab inside it.
+const SUB_SETELAN_LAMA = {
+  grading: ["deteksi", "ambang"], penugasan: ["truk"], scanner: ["truk"],
+  slip: ["harian"], harikerja: ["harian"],
+};
+function subDariSimpanan(nama) {
+  if (SUB_SETELAN.includes(nama)) return nama;
+  return (SUB_SETELAN_LAMA[nama] || ["deteksi"])[0];
+}
+// The remembered section per item: Garis capture and Kotak area deteksi became one tab (`garis`)
+// of Deteksi, and NFC, FTP and Alur truk left Mode dev, so those old choices are dropped.
+function bagianDariSimpanan(simpanan) {
+  const baru = { ...simpanan };
+  if (baru.kamera === "garis" || baru.kamera === "kotak") baru.deteksi = "garis";
+  delete baru.kamera;
+  if (["nfc", "ftp", "alur"].includes(baru.dev)) delete baru.dev;
+  return baru;
+}
+let subSetelan = subDariSimpanan(baca("subSetelan", "deteksi"));
+// `demo_mode` of the last /state: Mode dev's Demo section exists only on the demo console.
 let modeDemo = false;
-// The section open in each tab with several (`.bagian-sub`, 2026-12-07), kept in this browser.
+// The section open in each item with several (`.bagian-sub`, 2026-12-07), kept in this browser.
 let bagianSetelan;
-try { bagianSetelan = JSON.parse(baca("bagianSetelan", "{}")) || {}; } catch (e) { bagianSetelan = {}; }
+try { bagianSetelan = bagianDariSimpanan(JSON.parse(baca("bagianSetelan", "{}")) || {}); } catch (e) { bagianSetelan = {}; }
 
-// The section shown in a tab: the remembered one if it still exists, else the first. The demo
-// console opens Mode Developer on Demo until the reader picks a section.
+// The section shown in an item: the remembered one if it still exists, else the first. The demo
+// console opens Mode dev on Demo until the reader picks a section.
 function bagianAktif(grup) {
   const ada = [...document.querySelectorAll(`[data-bagian-sub="${grup}"] button[data-bagian]`)]
     .map((b) => b.dataset.bagian).filter((b) => b !== "demo" || modeDemo);
@@ -5881,10 +5936,9 @@ function bagianAktif(grup) {
 }
 
 function terapkanSubSetelan() {
-  document.querySelectorAll("#setelan-sub button[data-sub]").forEach((b) => {
-    const aktif = b.dataset.sub === subSetelan;
-    b.classList.toggle("aktif", aktif);
-    b.setAttribute("aria-pressed", String(aktif));
+  document.querySelectorAll("#setelan-menu button[data-sub]").forEach((b) => {
+    if (b.dataset.sub === subSetelan) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
   });
   document.querySelectorAll("#setform-utama [data-setelan-grup]").forEach((g) => {
     g.hidden = g.dataset.setelanGrup !== subSetelan;
@@ -5897,6 +5951,8 @@ function terapkanSubSetelan() {
       b.classList.toggle("aktif", b.dataset.bagian === aktif);
       b.setAttribute("aria-pressed", String(b.dataset.bagian === aktif));
     });
+    // One tab left (Mode dev without Demo) is no choice: no row.
+    bar.parentElement.hidden = bar.querySelectorAll("button[data-bagian]:not([hidden])").length < 2;
     document.querySelectorAll(`#sec-setelan [data-setelan-grup="${grup}"] .setelan-bagian[data-bagian]`)
       .forEach((p) => { p.hidden = p.dataset.bagian !== aktif; });
   }
@@ -5925,14 +5981,14 @@ function tampilkanBagian(el) {
   terapkanSubSetelan();
 }
 
-$("setelan-sub").addEventListener("click", (ev) => {
+$("setelan-menu").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-sub]");
   if (!b || b.dataset.sub === subSetelan) return;
   subSetelan = b.dataset.sub;
   simpan("subSetelan", subSetelan);
   terapkanSubSetelan();
 });
-// One listener for every section row (Kamera & Conveyor, Mode Developer).
+// One listener for every section row (Deteksi, Mode dev, Kartu NFC & FTP).
 document.querySelectorAll("#sec-setelan [data-bagian-sub]").forEach((bar) => bar.addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-bagian]");
   if (!b) return;
@@ -7892,7 +7948,7 @@ function gambarPitaDummy(aktif) {
 // falls back to Grading, as a tab support lost does (`pastikanTabTersedia`).
 const TAB_ALUR_AUTOERP = ["truk", "timbangan"];
 // Setelan tabs that only serve the AutoERP truck flow (2026-12-07): hidden in `nfc` too.
-const SUB_ALUR_AUTOERP = ["penugasan", "scanner"];
+const SUB_ALUR_AUTOERP = ["truk"];
 let alurTruk = "autoerp";
 function aturAlurTruk(alur) {
   // An older server has no field: the flow as it always was.
@@ -7903,9 +7959,9 @@ function aturAlurTruk(alur) {
     simpan("tab", tab);
     terapkanTab();
   }
-  // A remembered Setelan tab that is now hidden falls back to the first one, Grading.
+  // A remembered Setelan item that is now hidden falls back to the first one, Deteksi.
   if (alurTruk === "nfc" && SUB_ALUR_AUTOERP.includes(subSetelan)) {
-    subSetelan = "grading";
+    subSetelan = "deteksi";
     simpan("subSetelan", subSetelan);
     terapkanSubSetelan();
   }

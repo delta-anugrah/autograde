@@ -14,8 +14,8 @@ HTML = (Path(__file__).resolve().parents[2] / "src" / "palmgrade" / "static" / "
 
 
 def _blok_conveyor() -> str:
-    awal = '<div class="setelan-bagian" data-bagian="conveyor">'
-    return HTML.split(awal, 1)[1].split('<div class="setelan-bagian" data-bagian="garis">', 1)[0]
+    awal = '<div class="setelan-bagian" data-bagian="tampilan">'
+    return HTML.split(awal, 1)[1].split('data-setelan-grup="dev"', 1)[0]
 
 
 def test_kolom_ada_di_blok_conveyor_kamera_dan_conveyor():

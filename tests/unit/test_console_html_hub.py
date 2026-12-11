@@ -18,7 +18,11 @@ def _bagian() -> str:
 
 
 def _dev() -> str:
-    return _bagian().split('data-setelan-grup="dev">', 1)[1].split('id="set-simpan-bar"', 1)[0]
+    return _bagian().split('data-setelan-grup="dev">', 1)[1].split('data-setelan-grup="nfc">', 1)[0]
+
+
+def _nfc() -> str:
+    return _bagian().split('data-setelan-grup="nfc">', 1)[1].split('id="set-simpan-bar"', 1)[0]
 
 
 def test_mode_developer_is_one_row_of_sections_in_the_main_form():
@@ -27,10 +31,10 @@ def test_mode_developer_is_one_row_of_sections_in_the_main_form():
         assert lama not in HTML, lama
     dev = _dev()
     bar = dev.split('<div class="sub-tab bagian-sub" id="dev-sub" data-bagian-sub="dev" role="group">', 1)[1].split("</div>", 1)[0]
-    assert re.findall(r'data-bagian="(\w+)"', bar) == ["mode", "nfc", "ftp", "alur", "demo"]
+    assert re.findall(r'data-bagian="(\w+)"', bar) == ["mode", "demo"]
     assert '<button type="button" data-bagian="demo" data-t="hubDemo" hidden>' in bar
     # Mode dev and the dummy scale share one section.
-    mode = dev.split('data-bagian="mode">', 1)[1].split('data-bagian="nfc">', 1)[0]
+    mode = dev.split('data-bagian="mode">', 1)[1].split('data-bagian="demo">', 1)[0]
     assert 'id="set-dev"' in mode and 'id="set-dummy"' in mode
 
 
@@ -43,7 +47,7 @@ def test_the_demo_section_follows_demo_mode_and_hides_the_save():
 
 
 def test_every_field_has_its_source_line():
-    form = _dev().split('data-bagian="nfc">', 1)[1]
+    form = _nfc().split('data-bagian="nfc">', 1)[1]
     for nama in ("reader", "device_code", "grading_no_format", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
         assert f'data-sumber="{nama}"' in form, nama
     js = fungsi("tulisSetelanNfc")

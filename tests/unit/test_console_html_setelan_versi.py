@@ -15,45 +15,46 @@ HTML = (REPO_ROOT / "src" / "palmgrade" / "static" / "console.html").read_text(e
 
 # ── Setelan: sub-tabs (user 2026-10-05, replacing the accordion) ───────────
 
-SUB = ("grading", "kamera", "dev", "penugasan", "scanner", "slip", "harikerja", "bahaya")
+SUB = ("deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya")
 
 
 def _bagian() -> str:
     return HTML.split('<section id="sec-setelan"', 1)[1].split("</section>", 1)[0]
 
 
-def test_delapan_sub_tab_berlabel_dua_bahasa():
-    """Same component as the Line tab, one button per part, each worded through KAMUS."""
-    bar = re.search(r'<div class="sub-tab" id="setelan-sub" role="group">(.*?)</div>', _bagian(), re.S)
-    assert bar, "the Settings sub-tab bar is missing"
-    tombol = re.findall(r'<button type="button" data-sub="(\w+)" data-t="(\w+)">', bar.group(1))
+def test_delapan_item_menu_samping_berlabel_dua_bahasa():
+    """The side menu (2026-12-11, was eight sub-tabs): one button per item, each worded through KAMUS."""
+    menu = re.search(r'<nav id="setelan-menu" class="setelan-menu"[^>]*>(.*?)</nav>', _bagian(), re.S)
+    assert menu, "the Settings side menu is missing"
+    tombol = re.findall(r'<button type="button"[^>]*data-sub="(\w+)" data-t="(\w+)">', menu.group(1))
     assert [sub for sub, _ in tombol] == list(SUB)
     for _, kunci in tombol:
         assert HTML.count(f"{kunci}:") == 2, f"{kunci} must exist in id and en"
+    assert 'data-t-lb="menuSetelanAria"' in menu.group(0)
 
 
-def test_semua_sub_tab_satu_baris_di_layar_lebar():
-    """User 2026-10-06: Danger Zone fell to a second row once Scanner QR made eight buttons in
-    a seven-column grid. The wide-screen column count follows the number of buttons."""
-    kolom = re.search(r"#setelan-sub \{[^}]*repeat\((\d+), minmax\(0, 1fr\)\)", HTML)
-    assert kolom, "the Settings sub-tab grid rule is missing"
-    assert int(kolom.group(1)) == len(SUB)
+def test_menu_samping_dua_kolom_di_layar_lebar_dan_satu_di_layar_sempit():
+    assert re.search(r"#sec-setelan \.setelan-isi \{[^}]*grid-template-columns:15rem minmax\(0, 1fr\)", HTML)
+    sempit = HTML.split("/* Narrow screen: the menu is a wrapping row above the content. */", 1)[1].split("\n  }", 1)[0]
+    assert "#sec-setelan .setelan-isi { grid-template-columns:minmax(0, 1fr); }" in sempit
+    assert ".setelan-menu { display:flex; flex-wrap:wrap; }" in sempit
 
 
 def test_tiap_bagian_punya_panelnya():
     bagian = _bagian()
     for kunci in SUB[:-1]:
         assert f'<div class="setelan-grup" data-setelan-grup="{kunci}">' in bagian, kunci
+    assert 'id="setform-penugasan"' in bagian and 'id="setform-scanner"' in bagian
     assert '<div id="setform-bahaya">' in bagian and '<div id="bahaya" class="bahaya">' in bagian
 
 
-def test_tiga_bagian_satu_tombol_simpan_dalam_satu_form():
-    """Grading, Camera & Conveyor and Developer Mode are saved by one Simpan, so they share
-    one form and the button sits after all three, outside each of them."""
+def test_lima_item_satu_tombol_simpan_dalam_satu_form():
+    """Deteksi, Kamera, Mode dev, Kartu NFC & FTP and Alur truk are saved by one Simpan, so they
+    share one form and the button sits after all five, outside each of them."""
     utama = _bagian().split('id="setform-utama"', 1)[1].split('id="setform-penugasan"', 1)[0]
-    for kunci in ("grading", "kamera", "dev"):
+    for kunci in ("deteksi", "kamera", "dev", "nfc", "alur"):
         assert f'data-setelan-grup="{kunci}"' in utama, kunci
-    assert utama.index('id="set-simpan"') > utama.index('data-setelan-grup="dev"')
+    assert utama.index('id="set-simpan"') > utama.index('data-setelan-grup="alur"')
     assert utama.index('id="set-simpan-bar"') < utama.index('id="set-simpan"')
 
 
@@ -65,7 +66,7 @@ def test_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
     assert "if (form) form.hidden = !tampil.has(id);" in js
     assert 'bilah.hidden = subSetelan === "dev" && bagianAktif("dev") === "demo";' in js
     assert 'simpan("subSetelan", subSetelan)' in HTML
-    assert 'baca("subSetelan", "grading")' in HTML
+    assert 'subDariSimpanan(baca("subSetelan", "deteksi"))' in HTML
 
 
 def test_hidden_tidak_dikalahkan_display_grid():
@@ -131,7 +132,7 @@ def test_status_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
 
 
 def test_semua_bar_sub_tab_satu_komponen_selebar_tab_utama():
-    for bar in ('id="setelan-sub"', 'id="line-sub"', 'id="status-sub"'):
+    for bar in ('id="line-sub"', 'id="status-sub"'):
         assert f'<div class="sub-tab" {bar} role="group">' in HTML, bar
     assert '<div class="sub-tab riwayat-tampilan" role="group">' in HTML
     # The panel's padding is the main tab bar's: a second `var(--pad)` made the bar narrower.

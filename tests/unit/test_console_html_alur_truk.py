@@ -59,7 +59,7 @@ def test_flow_writes_the_body_attribute_and_leaves_a_hidden_tab(alur, tab_awal, 
     let tab = "{tab_awal}"; let diterapkan = 0;
     const simpan = () => {{}}; const terapkanTab = () => {{ diterapkan++; }};
     const TAB_ALUR_AUTOERP = ["truk", "timbangan"]; let alurTruk = "autoerp";
-    let subSetelan = "grading"; const SUB_ALUR_AUTOERP = ["penugasan", "scanner"]; const terapkanSubSetelan = () => {{}};
+    let subSetelan = "deteksi"; const SUB_ALUR_AUTOERP = ["truk"]; const terapkanSubSetelan = () => {{}};
     """
     out = jalankan(["aturAlurTruk"], f"(() => {{ aturAlurTruk({'null' if alur is None else repr(alur)});"
                    " return [document.body.dataset.alur, tab, diterapkan]; })()", tambahan=stub)
@@ -68,7 +68,7 @@ def test_flow_writes_the_body_attribute_and_leaves_a_hidden_tab(alur, tab_awal, 
 
 @pytest.mark.parametrize("pemilih", [
     "#sinkron-erp", "#pita-dummy",
-    '#setelan-sub button[data-sub="penugasan"]', '#setelan-sub button[data-sub="scanner"]',
+    '#setelan-menu button[data-sub="truk"]',
 ])
 def test_nfc_hides_the_autoerp_status_and_its_setting_tabs(pemilih):
     assert pemilih in _aturan_nfc()
@@ -76,10 +76,10 @@ def test_nfc_hides_the_autoerp_status_and_its_setting_tabs(pemilih):
 
 @butuh_node
 @pytest.mark.parametrize(("alur", "sub_awal", "hasil"), [
-    ("nfc", "penugasan", ["grading", 1]),
-    ("nfc", "scanner", ["grading", 1]),
+    ("nfc", "truk", ["deteksi", 1]),
     ("nfc", "dev", ["dev", 0]),
-    ("autoerp", "penugasan", ["penugasan", 0]),
+    ("nfc", "harian", ["harian", 0]),
+    ("autoerp", "truk", ["truk", 0]),
 ])
 def test_a_hidden_setting_tab_falls_back_to_the_first_one(alur, sub_awal, hasil):
     stub = f"""
@@ -87,7 +87,7 @@ def test_a_hidden_setting_tab_falls_back_to_the_first_one(alur, sub_awal, hasil)
     let tab = "setelan"; const simpan = () => {{}}; const terapkanTab = () => {{}};
     const TAB_ALUR_AUTOERP = ["truk", "timbangan"]; let alurTruk = "autoerp";
     let subSetelan = "{sub_awal}"; let diterapkan = 0;
-    const SUB_ALUR_AUTOERP = ["penugasan", "scanner"]; const terapkanSubSetelan = () => {{ diterapkan++; }};
+    const SUB_ALUR_AUTOERP = ["truk"]; const terapkanSubSetelan = () => {{ diterapkan++; }};
     """
     out = jalankan(["aturAlurTruk"], f"(() => {{ aturAlurTruk({alur!r}); return [subSetelan, diterapkan]; }})()",
                    tambahan=stub)

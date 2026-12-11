@@ -86,7 +86,7 @@ def _terkirim(lines, kode: str) -> list[dict]:
 
 def test_the_switch_keeps_what_support_saved(halaman, konsol, penugasan_bersih):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "penugasan")
+    buka_setelan(halaman, "truk")
     expect(halaman.locator("#set-otomatis")).not_to_be_checked()
     pilihan = halaman.locator("#set-otomatis-lines input[data-line]")
     expect(pilihan).to_have_count(3)
@@ -100,7 +100,7 @@ def test_the_switch_keeps_what_support_saved(halaman, konsol, penugasan_bersih):
 
     halaman.reload()
     expect(halaman.locator("#keluar")).to_be_visible()
-    buka_setelan(halaman, "penugasan")
+    buka_setelan(halaman, "truk")
     expect(halaman.locator("#set-otomatis")).to_be_checked()
     expect(halaman.locator('#set-otomatis-lines input[data-line="line-3"]')).not_to_be_checked()
     expect(halaman.locator('#set-otomatis-lines input[data-line="line-1"]')).to_be_checked()
@@ -264,7 +264,7 @@ def test_switch_off_hides_the_strip_and_saving_it_on_puts_the_waiting_truck_on(
     for kode in _TIGA_LINE:
         expect(_kartu(halaman, kode).locator(".truk")).not_to_contain_text(b)
 
-    buka_setelan(halaman, "penugasan")
+    buka_setelan(halaman, "truk")
     halaman.check("#set-otomatis")
     halaman.uncheck('#set-otomatis-lines input[data-line="line-3"]')
     halaman.click("#set-penugasan-simpan")

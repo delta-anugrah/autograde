@@ -33,7 +33,7 @@ def tengah_malam(konsol) -> Iterator[None]:
 
 def test_support_sets_five_and_the_rekap_says_so(halaman, tengah_malam):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "harikerja")
+    buka_setelan(halaman, "harian")
     halaman.evaluate("() => MUAT_TAB.setelan()")
     expect(halaman.locator("#set-cutoff")).to_have_value("00:00")
     halaman.fill("#set-cutoff", "05:00")
@@ -59,7 +59,7 @@ def test_midnight_shows_no_label(halaman, tengah_malam):
 
 def test_a_time_after_noon_asks_first_and_cancel_saves_nothing(halaman, tengah_malam, konsol):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "harikerja")
+    buka_setelan(halaman, "harian")
     halaman.evaluate("() => MUAT_TAB.setelan()")
     expect(halaman.locator("#set-cutoff-zona")).to_have_text("(Asia/Jakarta)")
     halaman.fill("#set-cutoff", "13:00")

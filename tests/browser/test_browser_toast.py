@@ -69,7 +69,7 @@ def _setelan_lewat(halaman, semua_sampai: bool) -> None:
 @pytest.mark.parametrize("semua_sampai", [True, False])
 def test_setelan_saved_is_a_toast_not_a_yellow_box(halaman, lines, semua_sampai):
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_setelan(halaman, "grading")
+    buka_setelan(halaman, "deteksi")
     expect(halaman.locator("#set-conf")).not_to_have_value("")
     _setelan_lewat(halaman, semua_sampai)
     halaman.fill("#set-conf", "0.6")

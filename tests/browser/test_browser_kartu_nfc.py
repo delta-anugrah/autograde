@@ -120,7 +120,7 @@ class TestNomorBentukGradis:
 
     def test_format_gradis_dan_urut_tahunan(self, halaman, browser_name):
         masuk(halaman, SUPPORT)
-        buka_setelan(halaman, "dev", "nfc")
+        buka_setelan(halaman, "nfc", "nfc")
         expect(halaman.locator("#set-nfc-format")).not_to_have_value("")
         halaman.wait_for_load_state("networkidle")
         halaman.fill("#set-nfc-format", "22{YY}02{NNNNNN}")

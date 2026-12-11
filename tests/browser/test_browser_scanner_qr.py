@@ -17,7 +17,7 @@ _KOLOM = ("#scan-otomatis",)
 
 
 def _simpan(halaman, nyala: bool) -> None:
-    buka_setelan(halaman, "scanner")
+    buka_setelan(halaman, "truk")
     saklar = halaman.locator("#set-scanner")
     expect(saklar).to_be_checked(checked=not nyala)
     saklar.set_checked(nyala)

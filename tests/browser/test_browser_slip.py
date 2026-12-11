@@ -39,7 +39,7 @@ def _rekap_tujuh_hari(halaman) -> None:
 
 def test_support_switches_it_on_and_an_operator_prints_one_truck(halaman, slip_mati):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "slip")
+    buka_setelan(halaman, "harian")
     halaman.evaluate("() => MUAT_TAB.setelan()")
     expect(halaman.locator("#set-slip")).not_to_be_checked()
     halaman.check("#set-slip")
