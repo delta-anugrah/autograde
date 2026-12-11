@@ -1789,7 +1789,7 @@ memang khas satu mesin.
   garis (`domain/garis_capture.menyentuh_garis`): bukan lagi saat titik tengahnya masuk kotak ROI,
   yang memfoto janjang saat separuhnya sudah lewat. ROI tetap menyaring wilayah conveyor, dan `TP`
   tetap dikecualikan dari keduanya.
-  **Disetel dari layar support konsol** (Setelan → Garis capture), satu angka untuk semua line,
+  **Disetel dari layar support konsol** (Setelan → Deteksi → Garis & area), satu angka untuk semua line,
   berlaku tanpa restart lewat `/internal/setelan`, jalur yang sama dengan `CONF_THRESHOLD` dan
   `MINIMUM_SIZE`. `GARIS_CAPTURE` di `.env` cuma nilai awal, bawaannya **300** (`config.py`, compose, `.env.example`). **`0` = tidak ada
   garis**, dan itu perilaku sebelum fitur ini ada (semua janjang di dalam ROI difoto),
