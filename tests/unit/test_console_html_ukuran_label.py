@@ -45,5 +45,6 @@ def test_dikirim_saat_simpan_dan_kolomnya_ditandai_kalau_ditolak():
     # The body is built by `isianSetelan`, which the one Simpan sends.
     assert 'ukuran_label: $("set-ukuran-label").value.replace(",", "."),' in HTML.split("function isianSetelan()", 1)[1].split("\n}", 1)[0]
     simpan = HTML.split('$("set-simpan").addEventListener', 1)[1].split("\n});", 1)[0]
-    assert "JSON.stringify(isianSetelan())" in simpan
+    assert "setelanUtamaTerkirim(await api(\"/api/console/dev/setelan\"" in simpan
+    assert "body: JSON.stringify(isianSetelan())" in simpan
     assert 'ukuran_label: "set-ukuran-label"' in simpan

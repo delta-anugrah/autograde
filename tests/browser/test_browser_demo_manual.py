@@ -60,7 +60,8 @@ class TestDemoManual:
         expect(halaman.locator("#set-nfc-alat")).to_be_hidden()
         halaman.click('#setelan-menu button[data-sub="alur"]')
         expect(halaman.locator("#set-demo-manual")).to_be_hidden()
-        expect(halaman.locator("#set-simpan")).to_be_visible()
+        # Nothing changed: the bar stays hidden here too (it shows only on a change, 2026-12-11).
+        expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
         expect(halaman.locator("#set-alur")).to_be_visible()
         # The pick is remembered: a reload opens Alur truk again.
         halaman.reload()

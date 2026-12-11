@@ -96,10 +96,10 @@ def test_the_switch_keeps_what_support_saved(halaman, konsol, penugasan_bersih):
     halaman.check("#set-otomatis")
     halaman.click('#set-otomatis-lines [data-line="line-3"]')
     with halaman.expect_request(lambda r: r.url.endswith(_PENUGASAN) and r.method == "POST") as kirim:
-        halaman.click("#set-penugasan-simpan")
+        halaman.click("#set-simpan")
     # The body is the same bytes as when the lines were checkboxes.
     assert kirim.value.post_data == '{"aktif":true,"lines":["line-1","line-2"]}', kirim.value.post_data
-    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "penugasanTersimpan"))).to_have_count(1)
+    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "setelanTersimpanLokal"))).to_have_count(1)
 
     halaman.reload()
     expect(halaman.locator("#keluar")).to_be_visible()
@@ -270,8 +270,8 @@ def test_switch_off_hides_the_strip_and_saving_it_on_puts_the_waiting_truck_on(
     buka_setelan(halaman, "truk")
     halaman.check("#set-otomatis")
     halaman.click('#set-otomatis-lines [data-line="line-3"]')
-    halaman.click("#set-penugasan-simpan")
-    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "penugasanTersimpan"))).to_have_count(1)
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "setelanTersimpanLokal"))).to_have_count(1)
     expect(halaman.locator("#toasts")).to_contain_text(_ditugaskan(halaman, b, _DUA_LINE))
     for kode in _DUA_LINE:
         expect(_kartu(halaman, kode).locator(".truk")).to_contain_text(b)

@@ -19,7 +19,7 @@ KUNCI = (
     "btnCetakSlip", "gagalCetakSlip", "slipJudul", "slipTanggal", "slipTruk", "slipSupplier", "slipSumber",
     "slipJam", "slipKelas", "slipJumlah", "slipRasio", "slipNeto", "slipTiket", "slipBruto", "slipTara",
     "slipMasuk", "slipKeluar", "slipDicetak", "slipTtdOperator", "slipTtdSupir", "grupSlip", "labelSlip",
-    "bantuSlip", "btnSimpanSlip", "slipTersimpan", "err_slip_mati", "err_slip_tidak_ada",
+    "bantuSlip", "err_slip_mati", "err_slip_tidak_ada",
 )
 
 
@@ -135,8 +135,8 @@ def test_the_slip_is_alone_on_paper_and_hidden_on_screen():
 def test_settings_load_and_save_the_switch_through_the_support_lane():
     assert "await muatSlipSetelan();" in fungsi("muatSetelan")
     assert '"/api/console/dev/slip"' in fungsi("muatSlipSetelan")
-    awal = HTML.index('$("set-slip-simpan").addEventListener("click"')
-    kerja = HTML[awal : HTML.index("\n}));", awal)]
-    assert "denganSibuk(ev.currentTarget" in kerja and 'method: "POST"' in kerja
-    assert 'toastSukses(t("slipTersimpan"))' in kerja and "await refresh()" in kerja
+    awal = HTML.index('$("set-simpan").addEventListener("click"')
+    kerja = HTML[awal : HTML.index("\n});", awal)]
+    assert "denganSibuk(tombol" in kerja and "/api/console/dev/slip" in kerja.split("if (ubah.slip) {", 1)[1]
+    assert "await refresh()" in kerja
     assert '<input id="set-slip" type="checkbox">' in HTML

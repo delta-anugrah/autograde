@@ -82,7 +82,7 @@ def test_one_section_at_a_time_remembered_per_tab():
 
 def test_a_refused_value_shows_its_tab_and_section():
     simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
-    assert "tampilkanBagian(tujuan)" in simpan
+    assert "if (ditolak[0]) tampilkanBagian(ditolak[0]);" in simpan
     js = fungsi("tampilkanBagian")
     assert 'el.closest("[data-setelan-grup]")' in js and 'el.closest(".setelan-bagian[data-bagian]")' in js
     assert "terapkanSubSetelan();" in js

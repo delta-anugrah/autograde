@@ -43,8 +43,8 @@ def test_support_switches_it_on_and_an_operator_prints_one_truck(halaman, slip_m
     halaman.evaluate("() => MUAT_TAB.setelan()")
     expect(halaman.locator("#set-slip")).not_to_be_checked()
     halaman.check("#set-slip")
-    halaman.click("#set-slip-simpan")
-    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "slipTersimpan"))).to_be_visible()
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "setelanTersimpanLokal"))).to_be_visible()
     keluar(halaman)
 
     masuk(halaman, OPERATOR)

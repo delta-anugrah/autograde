@@ -89,6 +89,16 @@ def pilih_bagian(page: Page, sub: str, bagian: str) -> None:
     expect(tombol).to_have_attribute("aria-pressed", "true")
 
 
+def isi_beda(page: Page, selektor: str, *calon: str) -> str:
+    """Types the first candidate that differs from what the field holds, and returns it. The save
+    bar shows only on a change (2026-12-11), and the console lives for the whole session, so an
+    earlier test (or the other browser) may already have saved the value a test wants to type."""
+    sekarang = page.locator(selektor).input_value()
+    nilai = next(c for c in calon if c != sekarang)
+    page.fill(selektor, nilai)
+    return nilai
+
+
 def buka_status(page: Page, sub: str) -> None:
     """The Status tab, then one of its sub-tabs (2026-10-05), like `buka_setelan`: only the
     chosen section is visible, and the browser remembers the last one."""

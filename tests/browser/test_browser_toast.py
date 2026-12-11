@@ -15,7 +15,7 @@ import json
 import re
 
 import pytest
-from langkah import OPERATOR, SUPPORT, buka_setelan, buka_status, buka_tab, kamus, masuk
+from langkah import OPERATOR, SUPPORT, buka_setelan, buka_status, buka_tab, isi_beda, kamus, masuk
 from playwright.sync_api import expect
 
 _SEJAJAR_PX = 2
@@ -72,7 +72,7 @@ def test_setelan_saved_is_a_toast_not_a_yellow_box(halaman, lines, semua_sampai)
     buka_setelan(halaman, "deteksi")
     expect(halaman.locator("#set-conf")).not_to_have_value("")
     _setelan_lewat(halaman, semua_sampai)
-    halaman.fill("#set-conf", "0.6")
+    isi_beda(halaman, "#set-conf", "0.6", "0.65")
     halaman.click("#set-simpan")
     sukses = kamus(halaman, "setelanTersimpan")
     sebagian = kamus(halaman, "setelanTersimpanSebagian")

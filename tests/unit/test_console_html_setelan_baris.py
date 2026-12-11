@@ -65,16 +65,16 @@ def test_one_column_under_700px():
 def test_line_choice_uses_check_chips():
     penugasan = SETELAN.split('id="setform-penugasan"', 1)[1].split('id="setform-scanner"', 1)[0]
     assert 'id="set-otomatis-lines"' in penugasan
-    muat = HTML.split("async function muatPenugasan()", 1)[1].split("$(\"set-penugasan-simpan\")", 1)[0]
+    muat = HTML.split("async function muatPenugasan()", 1)[1].split("\n}", 1)[0]
     assert 'class="chip"' in muat and "aria-pressed" in muat and 'type="checkbox"' not in muat
-    simpan = HTML.split('$("set-penugasan-simpan")', 1)[1][:700]
+    simpan = HTML.split("if (ubah.penugasan) {", 1)[1][:400]
     assert '[aria-pressed="true"]' in simpan and ":checked" not in simpan
 
 
 def test_truk_and_harian_blocks_carry_a_group_heading():
     for form, kunci in (("setform-penugasan", "grupPenugasan"), ("setform-scanner", "grupScanner"),
                         ("setform-slip", "grupSlip"), ("setform-harikerja", "grupHariKerja")):
-        isi = SETELAN.split(f'id="{form}"', 1)[1].split('<div class="tools lepas">', 1)[0]
+        isi = SETELAN.split(f'id="{form}"', 1)[1].split('class="setelan-form"', 1)[0]
         assert f'data-t="{kunci}"' in isi, form
     for kunci in ("grupPenugasan", "grupScanner", "grupSlip", "grupHariKerja"):
         assert len(re.findall(rf"\b{kunci}:", HTML)) == 2, kunci  # id + en, reused not duplicated

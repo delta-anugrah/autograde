@@ -56,6 +56,7 @@ IKON = {
     "daftar": '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
     "ganti": '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     "lewati": '<path d="M5 5l9 7-9 7zM19 5v14"/>',
+    "batal": '<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4"/>',
 }
 
 

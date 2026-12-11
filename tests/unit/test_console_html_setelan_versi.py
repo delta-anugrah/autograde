@@ -48,9 +48,9 @@ def test_tiap_bagian_punya_panelnya():
     assert '<div id="setform-bahaya">' in bagian and '<div id="bahaya" class="bahaya">' in bagian
 
 
-def test_lima_item_satu_tombol_simpan_dalam_satu_form():
-    """Deteksi, Kamera, Mode dev, Kartu NFC & FTP and Alur truk are saved by one Simpan, so they
-    share one form and the button sits after all five, outside each of them."""
+def test_lima_item_satu_bilah_simpan_sesudah_formnya():
+    """Deteksi, Kamera, Mode dev, Kartu NFC & FTP and Alur truk share one form; the save bar sits
+    after it, outside every item (since 2026-12-11 it saves the other forms too)."""
     utama = _bagian().split('id="setform-utama"', 1)[1].split('id="setform-penugasan"', 1)[0]
     for kunci in ("deteksi", "kamera", "dev", "nfc", "alur"):
         assert f'data-setelan-grup="{kunci}"' in utama, kunci
@@ -64,7 +64,7 @@ def test_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
     assert "const tampil = new Set(FORM_SETELAN[subSetelan]);" in js
     # Mode Developer is one form since 2026-12-07; its sections are sub-tabs, not forms.
     assert "if (form) form.hidden = !tampil.has(id);" in js
-    assert 'bilah.hidden = subSetelan === "dev" && bagianAktif("dev") === "demo";' in js
+    assert "tandaiKotor();" in js
     assert 'simpan("subSetelan", subSetelan)' in HTML
     assert 'subDariSimpanan(baca("subSetelan", "deteksi"))' in HTML
 

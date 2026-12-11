@@ -31,25 +31,26 @@ def test_hidden_cuma_ditulis_kalau_berubah():
     assert "if (grup.hidden === !aktif) return;" in _fungsi("tampilkanKolomScan")
 
 
-def test_setelan_punya_saklar_dan_tombol_simpan_sendiri():
+def test_setelan_punya_saklar_disimpan_bilah_simpan():
     assert '<input id="set-scanner" type="checkbox">' in HTML
-    assert 'id="set-scanner-simpan"' in HTML
+    assert "set-scanner-simpan" not in HTML, "saved by the one save bar since 2026-12-11"
     assert '"/api/console/dev/scanner-qr"' in _fungsi("muatScanner")
     assert "await muatScanner();" in HTML
     # Its own form, shown with Penugasan line under the Truk & antrean item.
     assert 'truk: ["setform-penugasan", "setform-scanner"]' in HTML
 
 
-def test_simpan_scanner_lewat_denganSibuk_dan_toast():
-    mulai = HTML.index('$("set-scanner-simpan").addEventListener')
-    blok = HTML[mulai : HTML.index("}));", mulai)]
-    assert "denganSibuk(" in blok and 'toastSukses(t("scannerTersimpan"))' in blok
+def test_simpan_scanner_lewat_denganSibuk_dan_refresh():
+    mulai = HTML.index('$("set-simpan").addEventListener("click"')
+    blok = HTML[mulai : HTML.index("\n});", mulai)]
+    scanner = blok.split("if (ubah.scanner) {", 1)[1].split("\n      }", 1)[0]
+    assert '"/api/console/dev/scanner-qr"' in scanner and blok.index("denganSibuk(") < blok.index("if (ubah.scanner) {")
     # Through the refresh queue like the sibling switches: a poll that read /state before the
     # POST committed must not land after it and flip the fields back for 2 s.
-    assert "await refresh();" in blok
+    assert "ubah.scanner || ubah.slip || ubah.cutoff) await refresh();" in blok
     assert "tampilkanKolomScan(" not in blok
 
 
 def test_kata_layar_ada_di_dua_bahasa():
-    for kunci in ("grupScanner", "labelScanner", "bantuScanner", "btnSimpanScanner", "scannerTersimpan"):
+    for kunci in ("grupScanner", "labelScanner", "bantuScanner"):
         assert len(re.findall(rf"\b{kunci}:", HTML)) == 2, kunci

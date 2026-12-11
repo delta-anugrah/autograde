@@ -39,8 +39,8 @@ def test_mode_developer_is_one_row_of_sections_in_the_main_form():
 
 
 def test_the_demo_section_follows_demo_mode_and_hides_the_save():
-    js = fungsi("terapkanSubSetelan")
-    assert 'bilah.hidden = subSetelan === "dev" && bagianAktif("dev") === "demo";' in js
+    assert "tandaiKotor();" in fungsi("terapkanSubSetelan")
+    assert 'bilah.hidden = !kotor.length || (subSetelan === "dev" && bagianAktif("dev") === "demo");' in fungsi("tandaiKotor")
     refresh = fungsi("refresh")
     assert "modeDemo = s.demo_mode === true;" in refresh
     assert "terapkanSubSetelan();" in refresh
@@ -67,8 +67,8 @@ def test_the_one_save_posts_nfc_only_when_changed_and_refreshes_the_kartu_tab():
     nfc = simpan.split("if (ubah.nfc) {", 1)[1].split("\n      }", 1)[0]
     assert '"/api/console/dev/nfc-settings", { method: "POST"' in nfc
     assert 'if (r.applied === false) peringatan.push(t("nfcBelumBerlaku"));' in nfc and "await muatKartu();" in nfc
-    assert "JSON.stringify(isianSetelanNfc()) !== nfcTersimpanIsian," in fungsi("bagianBerubah")
-    assert "nfcTersimpanIsian = JSON.stringify(isianSetelanNfc());" in fungsi("tulisSetelanNfc")
+    assert 'nfc: ["set-nfc-pembaca", "set-nfc-alat", "set-nfc-format"' in HTML.split("const BAGIAN_SETELAN = {", 1)[1]
+    assert 'catatBagian("nfc");' in fungsi("tulisSetelanNfc")
     assert "await muatSetelanNfc();" in fungsi("muatSetelan")
 
 

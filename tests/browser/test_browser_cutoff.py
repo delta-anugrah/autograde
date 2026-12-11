@@ -37,8 +37,8 @@ def test_support_sets_five_and_the_rekap_says_so(halaman, tengah_malam):
     halaman.evaluate("() => MUAT_TAB.setelan()")
     expect(halaman.locator("#set-cutoff")).to_have_value("00:00")
     halaman.fill("#set-cutoff", "05:00")
-    halaman.click("#set-cutoff-simpan")
-    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "cutoffTersimpan"))).to_be_visible()
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "setelanTersimpanLokal"))).to_be_visible()
     keluar(halaman)
 
     masuk(halaman, OPERATOR)
@@ -64,14 +64,14 @@ def test_a_time_after_noon_asks_first_and_cancel_saves_nothing(halaman, tengah_m
     expect(halaman.locator("#set-cutoff-zona")).to_have_text("(Asia/Jakarta)")
     halaman.fill("#set-cutoff", "13:00")
 
-    halaman.click("#set-cutoff-simpan")
+    halaman.click("#set-simpan")
     expect(halaman.locator("#konfirmasi-modal")).to_be_visible()
     expect(halaman.locator("#konfirmasi-judul")).to_have_text(kamus(halaman, "konfirmasiCutoffJudul").replace("{jam}", "13:00"))
     halaman.click("#konfirmasi-tidak")
     expect(halaman.locator("#konfirmasi-modal")).to_be_hidden()
     assert _baca(konsol) == "00:00", "Batal saves nothing"
 
-    halaman.click("#set-cutoff-simpan")
+    halaman.click("#set-simpan")
     halaman.click("#konfirmasi-ya")
-    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "cutoffTersimpan"))).to_be_visible()
+    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "setelanTersimpanLokal"))).to_be_visible()
     assert _baca(konsol) == "13:00"

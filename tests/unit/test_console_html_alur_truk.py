@@ -112,7 +112,7 @@ def test_setting_form_lives_in_the_developer_hub_under_the_one_save():
 @pytest.mark.parametrize(("sumber", "tombol"), [("konsol", True), ("env", False)])
 def test_use_default_button_only_for_a_value_saved_here(sumber, tombol):
     stub = """
-    const el = { innerHTML: "" }; let dipilih = null; let alurTersimpan = null;
+    const el = { innerHTML: "" }; let dipilih = null; const catatBagian = () => {};
     const $ = () => el; const aturPilih = (_, v) => { dipilih = v; };
     """
     out = jalankan(["tandaSumber", "tulisAlurSetelan"], f"(() => {{ tulisAlurSetelan({{flow: 'nfc', source: '{sumber}'}});"

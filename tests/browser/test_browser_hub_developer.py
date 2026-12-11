@@ -42,7 +42,8 @@ class TestHubDeveloper:
         expect(halaman.locator('#dev-sub button[data-bagian="demo"]')).to_be_hidden()
         expect(halaman.locator("#set-dev")).to_be_visible()
         expect(halaman.locator("#set-nfc-alat")).to_be_hidden()
-        expect(halaman.locator("#set-simpan")).to_be_visible()
+        # Nothing changed yet: the save bar shows only on a change (2026-12-11).
+        expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
 
         buka_setelan(halaman, "nfc", "ftp")
         expect(halaman.locator("#set-dev")).to_be_hidden()
