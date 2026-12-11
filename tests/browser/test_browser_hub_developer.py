@@ -97,5 +97,13 @@ class TestHubDeveloper:
         # "Pakai bawaan PC" on a saved field: the badge goes away with its button.
         buka_setelan(halaman, "nfc", "ftp")
         expect(port.locator(".lencana-ubah")).to_be_visible()
+        # A click on the row text focuses the input and never presses the reset button.
+        pakai_env = []
+        halaman.on("request", lambda r: pakai_env.append(r.url) if "use-env" in r.url else None)
+        halaman.locator('label[for="set-ftp-port"] .setelan-etiket > span').first.click()
+        expect(halaman.locator("#set-ftp-port")).to_be_focused()
+        halaman.wait_for_timeout(300)
+        assert pakai_env == []
+        expect(port.locator(".lencana-ubah")).to_be_visible()
         port.locator("button").click()
         expect(port.locator(".lencana-ubah")).to_have_count(0)

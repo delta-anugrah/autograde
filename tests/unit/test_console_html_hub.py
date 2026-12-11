@@ -182,3 +182,15 @@ def test_the_source_sentences_are_gone_and_the_badge_word_is_in_both_languages()
     assert "setelanDariKonsol" not in HTML and "setelanDariEnv" not in HTML
     assert HTML.count('lencanaDiubah:"') == 2
     assert 'class="setelan-label"' not in HTML
+
+
+def test_a_label_holding_a_source_badge_points_at_its_input():
+    # The badge's reset button is labelable and comes first; without `for` a click on the row text
+    # would press "Pakai bawaan PC" and silently revert the saved value.
+    for m in re.finditer(r"<label\b([^>]*)>(.*?)</label>", _bagian(), re.S):
+        atribut, isi = m.groups()
+        if "data-sumber" not in isi or 'class="saklar"' in atribut:
+            continue  # a switch has its input first, so the input stays the label's control
+        alvo = re.search(r'\bfor="([^"]+)"', atribut)
+        assert alvo, atribut
+        assert f'id="{alvo.group(1)}"' in _bagian(), alvo.group(1)
