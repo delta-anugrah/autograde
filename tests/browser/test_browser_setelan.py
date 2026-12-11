@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from langkah import SUPPORT, buka_setelan, buka_tab, isi_beda, kamus, masuk, pilih_bagian
+from langkah import SUPPORT, buka_setelan, buka_tab, isi_beda, kamus, keluar, masuk, pilih_bagian
 from playwright.sync_api import expect
 
 _HIDUP = ("line-1", "line-2")
@@ -190,7 +190,7 @@ def test_bar_appears_on_change_and_hides_after_save(halaman, lines):
     expect(bilah).to_be_hidden()
     halaman.fill("#set-ukuran-label", "120")
     expect(bilah).to_be_visible()
-    expect(halaman.locator("#set-ubah-jumlah")).to_have_text(kamus(halaman, "setelanDiubahJumlah").replace("{n}", "1"))
+    expect(halaman.locator("#set-ubah-jumlah")).to_have_text(kamus(halaman, "setelanDiubahSatu").replace("{n}", "1"))
     # Typed back to the saved text: clean again.
     halaman.fill("#set-ukuran-label", "100")
     expect(bilah).to_be_hidden()
@@ -284,10 +284,26 @@ def test_edits_survive_switching_item_and_main_tab(halaman):
     buka_tab(halaman, "grading")
     buka_tab(halaman, "setelan")
     halaman.click("#bahasa")
-    expect(halaman.locator("#set-ubah-jumlah")).to_have_text(kamus(halaman, "setelanDiubahJumlah").replace("{n}", "1"))
+    expect(halaman.locator("#set-ubah-jumlah")).to_have_text(kamus(halaman, "setelanDiubahSatu").replace("{n}", "1"))
     halaman.click("#bahasa")
     expect(halaman.locator("#set-simpan-bar")).to_be_visible()
     buka_setelan(halaman, "deteksi", "ambang")
     expect(halaman.locator("#set-conf")).to_have_value(nilai)
     halaman.click("#set-batal")
     expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+
+
+def test_unsaved_edit_is_dropped_when_the_next_account_signs_in(halaman):
+    """A shared screen: a second support never sees (or saves) the first one's unsaved edit."""
+    masuk(halaman, SUPPORT)
+    buka_setelan(halaman, "deteksi", "ambang")
+    expect(halaman.locator("#set-conf")).not_to_have_value("")
+    salah = isi_beda(halaman, "#set-conf", "0.42", "0.43")
+    saved = halaman.locator("#set-conf").get_attribute("data-awal")
+    expect(halaman.locator("#set-simpan-bar")).to_be_visible()
+    keluar(halaman)
+    masuk(halaman, SUPPORT)
+    buka_setelan(halaman, "deteksi", "ambang")
+    expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+    expect(halaman.locator("#set-conf")).to_have_value(saved)
+    assert saved != salah

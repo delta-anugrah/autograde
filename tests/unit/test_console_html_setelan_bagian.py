@@ -135,3 +135,12 @@ def test_nfc_flow_hides_truk_item():
     aturan = aturan[: aturan.index("}")]
     assert '#setelan-menu button[data-sub="truk"]' in aturan and "display:none !important" in aturan
     assert 'SUB_ALUR_AUTOERP = ["truk"]' in HTML
+
+
+def test_remembered_kamera_garis_or_kotak_opens_deteksi():
+    if NODE is None:
+        pytest.skip("node tidak ada")
+    kode = ('[["kamera", {kamera:"garis"}], ["kamera", {kamera:"kotak"}], ["kamera", {kamera:"conveyor"}],'
+            ' ["kamera", {}], ["truk", {kamera:"garis"}]].map(([s, p]) => subDariSimpananLama(s, p))')
+    assert jalankan(["subDariSimpananLama"], kode) == ["deteksi", "deteksi", "kamera", "kamera", "truk"]
+    assert "subSetelan = subDariSimpananLama(subSetelan, simpanan);" in HTML

@@ -216,3 +216,9 @@ def test_roi_reset_tells_the_save_bar():
     """Task 5 review: Back to default empties the four inputs from code, which fires no event."""
     blok = HTML.split('$("set-roi-reset").addEventListener("click"', 1)[1].split("\n});", 1)[0]
     assert 'el.value = "";' in blok and "tandaiKotor();" in blok
+
+
+def test_save_bar_count_has_a_singular_form_in_english():
+    assert 'setelanDiubahSatu:"{n} setting changed"' in HTML
+    assert 'setelanDiubahSatu:"{n} setelan diubah"' in HTML
+    assert 'kotor.length === 1 ? "setelanDiubahSatu" : "setelanDiubahJumlah"' in HTML

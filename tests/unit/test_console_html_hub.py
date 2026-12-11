@@ -172,6 +172,13 @@ def test_sumber_konsol_writes_badge_and_reset():
     html = _tanda("true")
     assert 'class="lencana-ubah"' in html and "Diubah" in html
     assert 'data-pakai-env="ftp_port"' in html and 'class="bahaya"' in html and 'data-ikon="reset"' in html
+    # Both texts follow a language switch (terapkanBahasa rewrites `data-t`).
+    assert 'data-t="lencanaDiubah"' in html and 'data-t="btnPakaiEnv"' in html
+
+
+def test_no_grading_number_error_points_to_the_nfc_item():
+    for baris in re.findall(r"err_nomor_grading_habis:\"([^\"]*)\"", HTML):
+        assert "Developer" not in baris and ("Setelan > Kartu NFC & FTP" in baris or "Settings > NFC card & FTP" in baris)
 
 
 def test_sumber_konsol_can_carry_another_reset_button_attribute():

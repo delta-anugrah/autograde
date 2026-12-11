@@ -3041,8 +3041,8 @@
   <p id="set-pesan" role="alert"></p>
   <div class="setelan-form" id="setform-utama">
     <!--
-      Five items, one form: Deteksi, Kamera, Mode dev, Kartu NFC & FTP and Alur truk. The Simpan
-      sits OUTSIDE the groups: one button saves what changed in any of them (`simpanSetelanUtama`).
+      The menu items above, one form. The Simpan bar sits OUTSIDE the groups: one button saves
+      what changed in any of them (the `#set-simpan` listener, each part to its own endpoint).
       An item with two or more sections shows them as a row of sub-tabs inside it (`.bagian-sub`).
     -->
     <div class="setelan-grup" data-setelan-grup="deteksi">
@@ -3172,7 +3172,7 @@
     <!--
       Mode dev (2026-12-03, rule 42): Mode dev with Timbangan dummy and, on the demo console only
       (`demo_mode` from /state; its routes answer 404 anywhere else), Demo. Kartu NFC & FTP and
-      Alur truk are their own items since 2026-12-11. The Simpan below saves what changed in any
+      Alur truk are their own items since 2026-12-11. The one save bar saves what changed in any
       item; Demo holds no setting (Demo manual is this browser's choice, the card buttons act at
       once), so the Simpan is hidden there. The tab row shows only while Demo exists.
     -->
@@ -3227,7 +3227,7 @@
     <!--
       Kartu NFC + FTP (2026-12-03, rules 41 and 42; an item of its own since 2026-12-11): saved
       values apply at once (reader and number from the next tap, FTP restarted) and beat the PC's
-      installation; each field says where its value comes from. The FTP password is never sent to
+      installation; a value saved from the screen shows a Diubah badge. The FTP password is never sent to
       this page: the box stays empty, and only "set" or "empty" is shown.
     -->
     <div class="setelan-grup" data-setelan-grup="nfc">
@@ -4185,7 +4185,7 @@ const KAMUS = {
     err_demo_reset_berjalan:"Reset demo sedang berjalan. Tunggu sampai selesai",
     err_demo_batas_tercapai:"Batas kiriman janjang demo tercapai. Tekan Reset demo dulu",
     err_demo_trip_berjalan:"Trip {spb} masih berjalan. Tempel kartu (tap 2) dulu sebelum timbangan 1 trip berikutnya",
-    err_nomor_grading_habis:"Tidak ada No Grading bebas dengan format ini. Ganti format di Mode Developer, lalu tempel lagi",
+    err_nomor_grading_habis:"Tidak ada No Grading bebas dengan format ini. Ganti format di Setelan > Kartu NFC & FTP, lalu tempel lagi",
     menuSembunyikan:"Sembunyikan menu samping", menuTampilkan:"Tampilkan menu samping",
     tipMenuSamping:"Sembunyikan atau tampilkan menu, kamera dapat ruang lebih", relSupport:"Support",
     labelJanjangHariIni:"Janjang hari ini", labelTimbangSekarang:"Timbangan sekarang",
@@ -4272,7 +4272,7 @@ const KAMUS = {
     labelLineOtomatis:"Line yang dipakai", bagianDev:"Mode dev",
     grupScanner:"Scanner QR", labelScanner:"Tampilkan kolom scan QR di tab Timbangan",
     bantuScanner:"Nyalakan setelah scanner dicolok ke PC ini. Pilih truk dari daftar tetap bisa.",
-    setelanDiubahJumlah:"{n} setelan diubah", ariaSetelanDiubah:"ada perubahan belum disimpan",
+    setelanDiubahJumlah:"{n} setelan diubah", setelanDiubahSatu:"{n} setelan diubah", ariaSetelanDiubah:"ada perubahan belum disimpan",
     ariaSetelanDitolak:"ada nilai yang ditolak", simpanAtauBatalDulu:"Simpan atau Batal perubahan di sini dulu.",
     labelKirimUlang:"Kirim ulang ke line", btnKirimUlangLine:"Kirim ulang",
     bantuKirimUlang:"Mengirim setelan deteksi dan kamera yang tersimpan ke semua line lagi, tanpa mengubah apa pun. Untuk line yang tadi belum menerimanya.",
@@ -4881,7 +4881,7 @@ const KAMUS = {
     err_demo_reset_berjalan:"Reset demo is running. Wait until it is done",
     err_demo_batas_tercapai:"The demo bunch limit is reached. Press Reset demo first",
     err_demo_trip_berjalan:"Trip {spb} is still running. Tap the card (tap 2) first, before weighbridge 1 of the next trip",
-    err_nomor_grading_habis:"No free grading number with this format. Change the format in Developer mode, then tap again",
+    err_nomor_grading_habis:"No free grading number with this format. Change the format in Settings > NFC card & FTP, then tap again",
     menuSembunyikan:"Hide the side menu", menuTampilkan:"Show the side menu",
     tipMenuSamping:"Hide or show the menu to give the cameras more room", relSupport:"Support",
     labelJanjangHariIni:"Bunches today", labelTimbangSekarang:"Scale now",
@@ -4968,7 +4968,7 @@ const KAMUS = {
     labelLineOtomatis:"Lines to use", bagianDev:"Dev mode",
     grupScanner:"QR scanner", labelScanner:"Show the QR scan field on the Weighbridge tab",
     bantuScanner:"Turn on after the scanner is plugged into this PC. Picking the truck from the list still works.",
-    setelanDiubahJumlah:"{n} settings changed", ariaSetelanDiubah:"has unsaved changes",
+    setelanDiubahJumlah:"{n} settings changed", setelanDiubahSatu:"{n} setting changed", ariaSetelanDiubah:"has unsaved changes",
     ariaSetelanDitolak:"has a refused value", simpanAtauBatalDulu:"Save or Cancel the changes here first.",
     labelKirimUlang:"Send again to the lines", btnKirimUlangLine:"Send again",
     bantuKirimUlang:"Sends the saved detection and camera settings to every line again, changing nothing. For a line that missed them.",
@@ -6081,7 +6081,7 @@ function tandaiKotor() {
     if (ubah) b.setAttribute("aria-label", `${t(b.dataset.t)}, ${t(tolak ? "ariaSetelanDitolak" : "ariaSetelanDiubah")}`);
     else b.removeAttribute("aria-label");
   }
-  $("set-ubah-jumlah").textContent = t("setelanDiubahJumlah").replace("{n}", kotor.length);
+  $("set-ubah-jumlah").textContent = t(kotor.length === 1 ? "setelanDiubahSatu" : "setelanDiubahJumlah").replace("{n}", kotor.length);
   bilah.hidden = !kotor.length || (subSetelan === "dev" && bagianAktif("dev") === "demo");
   if (!bilah.hidden) document.documentElement.style.setProperty("--tinggi-bilah-simpan", `${bilah.offsetHeight}px`);
 }
@@ -6136,12 +6136,20 @@ function bagianDariSimpanan(simpanan) {
   if (["nfc", "ftp", "alur"].includes(baru.dev)) delete baru.dev;
   return baru;
 }
+// A browser that had Kamera open on Garis or Kotak now opens Deteksi (Garis & area), their new home.
+function subDariSimpananLama(sub, simpanan) {
+  return sub === "kamera" && ["garis", "kotak"].includes(simpanan.kamera) ? "deteksi" : sub;
+}
 let subSetelan = subDariSimpanan(baca("subSetelan", "deteksi"));
 // `demo_mode` of the last /state: Mode dev's Demo section exists only on the demo console.
 let modeDemo = false;
 // The section open in each item with several (`.bagian-sub`, 2026-12-07), kept in this browser.
 let bagianSetelan;
-try { bagianSetelan = bagianDariSimpanan(JSON.parse(baca("bagianSetelan", "{}")) || {}); } catch (e) { bagianSetelan = {}; }
+try {
+  const simpanan = JSON.parse(baca("bagianSetelan", "{}")) || {};
+  subSetelan = subDariSimpananLama(subSetelan, simpanan);
+  bagianSetelan = bagianDariSimpanan(simpanan);
+} catch (e) { bagianSetelan = {}; }
 
 // The section shown in an item: the remembered one if it still exists, else the first. The demo
 // console opens Mode dev on Demo until the reader picks a section.
@@ -9429,6 +9437,9 @@ async function bukaGerbang() {
   // Never inherited by the next operator: this is a screen several people share, and
   // the state is deliberately not remembered anywhere.
   tutupSandi();
+  // Same for unsaved Setelan edits: the next support starts from the saved values, never saves
+  // someone else's edit under their own account (the operator has no Setelan: guard).
+  if ($("set-batal")) batalSetelan();
   // The gate replaces whatever the banner was saying. A "console not responding" left
   // over from the poll that discovered the session was gone would otherwise sit above
   // the gate for the rest of the shift, since nothing clears the banner until a lane
@@ -10123,7 +10134,7 @@ async function refresh() {
     await aktifkanDemo(s.demo_mode === true, demoManual());
     if (modeDemo !== (s.demo_mode === true)) {
       modeDemo = s.demo_mode === true;
-      terapkanSubSetelan();  // the Developer hub's Demo section
+      terapkanSubSetelan();  // Mode dev's Demo section
       dipasang = false;  // the line cards carry Demo manual's button
     }
     if (demoHidup.frames) demoHidup.lines = s.lines.map((l) => l.line_code);
@@ -12881,7 +12892,7 @@ $("set-simpan").addEventListener("click", async (ev) => {
   });
 });
 
-// ── Developer hub: Kartu NFC + FTP (2026-12-03, rules 41 and 42) ──────────
+// ── Setelan > Kartu NFC & FTP (2026-12-03, rules 41 and 42) ──────────────
 // Everything comes from GET /api/console/dev/nfc-settings: the values in force, where each comes
 // from, and `ftp_password_set` (never the password). The password box is always empty; left
 // empty it keeps the stored password. What was written is the snapshot the one Simpan compares
@@ -12891,7 +12902,7 @@ $("set-simpan").addEventListener("click", async (ev) => {
 // `false`: no button, the grading-wide source has no single reset).
 function tandaSumber(el, dariKonsol, tombol) {
   el.innerHTML = dariKonsol
-    ? `<span class="lencana-ubah">${esc(t("lencanaDiubah"))}</span>${tombol === false ? "" : ` <button type="button" class="bahaya" data-ikon="reset" ${tombol ?? `data-pakai-env="${esc(el.dataset.sumber)}"`}>${esc(t("btnPakaiEnv"))}</button>`}`
+    ? `<span class="lencana-ubah" data-t="lencanaDiubah">${esc(t("lencanaDiubah"))}</span>${tombol === false ? "" : ` <button type="button" class="bahaya" data-ikon="reset" data-t="btnPakaiEnv" ${tombol ?? `data-pakai-env="${esc(el.dataset.sumber)}"`}>${esc(t("btnPakaiEnv"))}</button>`}`
     : "";
 }
 function tulisSetelanNfc(r) {
@@ -13004,7 +13015,7 @@ $("setform-utama").addEventListener("click", (ev) => {
   });
 });
 
-// ── Developer hub: Alur truk (rule 43) ───────────────────────────────────────
+// ── Setelan > Alur truk (rule 43) ────────────────────────────────────────────
 // GET /api/console/dev/truck-flow: the flow in force and where it comes from. A value saved here
 // carries "Pakai bawaan PC" (the default from the card reader again). Every screen follows the
 // change through the 2 s poll (`aturAlurTruk`); this screen refreshes at once. The value written is
