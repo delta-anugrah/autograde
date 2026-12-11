@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from konsol_js import HTML, fungsi
+from konsol_js import HTML, fungsi, jalankan
 
 
 def _bagian() -> str:
@@ -50,8 +50,7 @@ def test_every_field_has_its_source_line():
     form = _nfc().split('data-bagian="nfc">', 1)[1]
     for nama in ("reader", "device_code", "grading_no_format", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
         assert f'data-sumber="{nama}"' in form, nama
-    js = fungsi("tulisSetelanNfc")
-    assert '"setelanDariKonsol" : "setelanDariEnv"' in js
+    assert "tandaSumber(el, dariKonsol)" in fungsi("tulisSetelanNfc")
 
 
 def test_the_password_is_never_written_into_the_page():
@@ -80,9 +79,9 @@ def test_saved_but_not_applied_is_a_warning_not_a_success():
 
 
 def test_a_screen_value_offers_use_env_and_it_is_one_busy_post():
-    js = fungsi("tulisSetelanNfc")
+    js = fungsi("tandaSumber")
     # Only next to a value saved from the screen; a reset is a `bahaya` button (F11).
-    assert "(dariKonsol\n      ? ` <button type=\"button\" class=\"bahaya\"" in js
+    assert 'class="bahaya"' in js and "dariKonsol\n    ?" in js
     assert 'data-pakai-env="${esc(el.dataset.sumber)}"' in js
     blok = HTML.split("$(\"setform-utama\").addEventListener(\"click\", (ev) => {\n  const tombol = ev.target.closest(\"button[data-pakai-env]\");", 1)[1].split("\n});", 1)[0]
     assert "denganSibuk(tombol" in blok
@@ -154,3 +153,32 @@ def test_every_new_label_is_in_both_languages():
               "lineKosongAutoerp", "lineKosongNfc", "tiraiMuat"}
     for k in sorted(kunci):
         assert HTML.count(f" {k}:") + HTML.count(f"\n    {k}:") >= 2, k
+
+
+def _tanda(dari_konsol: str, tombol: str = "") -> str:
+    arg = f", {tombol}" if tombol else ""
+    return jalankan(
+        ["tandaSumber"],
+        f'(() => {{ const el = {{ innerHTML: "x", dataset: {{ sumber: "ftp_port" }} }}; '
+        f"tandaSumber(el, {dari_konsol}{arg}); return el.innerHTML; }})()",
+    )
+
+
+def test_sumber_env_writes_nothing():
+    assert _tanda("false") == ""
+
+
+def test_sumber_konsol_writes_badge_and_reset():
+    html = _tanda("true")
+    assert 'class="lencana-ubah"' in html and "Diubah" in html
+    assert 'data-pakai-env="ftp_port"' in html and 'class="bahaya"' in html and 'data-ikon="reset"' in html
+
+
+def test_sumber_konsol_can_carry_another_reset_button_attribute():
+    assert 'id="set-alur-bawaan"' in _tanda("true", "'id=\"set-alur-bawaan\"'")
+
+
+def test_the_source_sentences_are_gone_and_the_badge_word_is_in_both_languages():
+    assert "setelanDariKonsol" not in HTML and "setelanDariEnv" not in HTML
+    assert HTML.count('lencanaDiubah:"') == 2
+    assert 'class="setelan-label"' not in HTML

@@ -78,11 +78,11 @@ class TestHubDeveloper:
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
         expect(halaman.locator("#set-pesan")).to_have_text("")
         expect(halaman.locator("#tirai-muat")).to_be_hidden()
-        # The source line also carries the "back to the PC's value" button for a saved field.
-        expect(port).to_contain_text(kamus(halaman, "setelanDariKonsol"))
+        # A saved field wears the "Diubah" badge plus the "back to the PC's value" button.
+        expect(port.locator(".lencana-ubah")).to_have_text(kamus(halaman, "lencanaDiubah"))
         expect(port.locator("button")).to_be_visible()
         # Never changed: still the PC's installation.
-        expect(halaman.locator('#setform-utama [data-sumber="ftp_user"]')).to_have_text(kamus(halaman, "setelanDariEnv"))
+        expect(halaman.locator('#setform-utama [data-sumber="ftp_user"]')).to_have_text("")
         expect(halaman.locator("#set-ftp-port")).to_have_value(nomor_port)
         # Applied at once: the Kartu NFC tab shows without a restart or a new sign-in.
         expect(halaman.locator('#tabs [data-tab="kartu"]')).to_be_visible()
@@ -94,3 +94,8 @@ class TestHubDeveloper:
         buka_setelan(halaman, "nfc", "nfc")
         expect(halaman.locator("#set-nfc-alat")).to_have_value("AG02")
         expect(halaman.locator("#set-nfc-pembaca")).to_have_attribute("data-nilai", "dummy")
+        # "Pakai bawaan PC" on a saved field: the badge goes away with its button.
+        buka_setelan(halaman, "nfc", "ftp")
+        expect(port.locator(".lencana-ubah")).to_be_visible()
+        port.locator("button").click()
+        expect(port.locator(".lencana-ubah")).to_have_count(0)

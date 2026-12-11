@@ -1930,6 +1930,12 @@
   #sec-setelan .setelan-baris .setelan-kontrol button { justify-self:start; }
   #sec-setelan .setelan-baris .setelan-kontrol .setelan-kotak { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   #sec-setelan .setelan-baris .setelan-lines { display:flex; flex-wrap:wrap; gap:8px; }
+  /* Row label plus its "Diubah" badge on one line; the badge is a `:root` colour pair like `.tag.peringatan`,
+     and its word is written, so the colour is never the only sign. */
+  .setelan-etiket { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  .setelan-etiket > [data-sumber], .setelan-etiket > [id$="-sumber"] { display:inline-flex; align-items:center; gap:8px; }
+  .lencana-ubah { display:inline-block; padding:2px 10px; border:1px solid var(--warn); border-radius:var(--r-pill);
+                  background:var(--warn-bg); color:var(--warn); font:700 .85rem/1.3 var(--font); }
   .setelan-grup-judul { margin:4px 0 8px; font-size:1.05rem; font-weight:700; color:var(--fg); }
   /* Check chip: a line the assignment may use; the tick and the brand colour say "chosen". */
   button.chip { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 16px;
@@ -3019,6 +3025,8 @@
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="ambang">
           <div class="setelan-bagian-isi">
+        <!-- Grading-wide source: "Diubah" when any of these values was saved from this screen. -->
+        <div class="setelan-etiket"><strong data-t="menuDeteksi">Deteksi</strong> <span id="set-sumber"></span></div>
         <!--
           `inputmode` cuma memilih papan ketik di layar sentuh; papan ketik fisik
           tetap bisa mengetik huruf, dan itu yang terjadi di PC pabrik. Penjaganya
@@ -3087,7 +3095,7 @@
               <small class="muted" data-t="bantuTampilRoi">Kotak hijau di video. Disembunyikan pun janjang di luar kotak tetap tidak dihitung.</small>
             </span>
           </label></div>
-        </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3196,7 +3204,7 @@
         <div class="setelan-bagian" data-bagian="nfc">
           <div class="setelan-bagian-isi">
             <div class="label setelan-baris">
-              <span data-t="labelNfcPembaca">Pembaca kartu</span>
+              <span class="setelan-etiket"><span data-t="labelNfcPembaca">Pembaca kartu</span> <span data-sumber="reader"></span></span>
               <div class="pilih" id="set-nfc-pembaca" data-nilai="off">
                 <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="nfcPembacaMati">Mati</span></button>
                 <div class="pilih-panel" role="listbox" hidden>
@@ -3204,20 +3212,17 @@
                   <div role="option" tabindex="-1" data-nilai="dummy" aria-selected="false" data-t="nfcPembacaDummy">Dummy (tanpa alat)</div>
                 </div>
               </div>
-              <small class="muted" data-sumber="reader"></small>
             </div>
             <label class="setelan-baris">
-              <span data-t="labelNfcAlat">Kode alat</span>
+              <span class="setelan-etiket"><span data-t="labelNfcAlat">Kode alat</span> <span data-sumber="device_code"></span></span>
               <input id="set-nfc-alat" type="text" autocomplete="off" maxlength="8">
               <small class="muted" data-t="bantuNfcAlat">Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.</small>
-              <small class="muted" data-sumber="device_code"></small>
             </label>
             <label class="setelan-baris">
-              <span data-t="labelNfcFormat">Format nomor grading</span>
+              <span class="setelan-etiket"><span data-t="labelNfcFormat">Format nomor grading</span> <span data-sumber="grading_no_format"></span></span>
               <input id="set-nfc-format" type="text" autocomplete="off" maxlength="64" spellcheck="false">
               <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
               <small id="set-nfc-contoh" aria-live="polite"></small>
-              <small class="muted" data-sumber="grading_no_format"></small>
             </label>
           </div>
         </div>
@@ -3226,25 +3231,21 @@
             <div class="setelan-baris"><label class="saklar">
               <input id="set-ftp-aktif" type="checkbox">
               <span>
-                <span data-t="labelFtpAktif">FTP nyala</span>
-                <small class="muted" data-sumber="ftp_enabled"></small>
+                <span class="setelan-etiket"><span data-t="labelFtpAktif">FTP nyala</span> <span data-sumber="ftp_enabled"></span></span>
               </span>
             </label></div>
             <label class="setelan-baris">
-              <span data-t="labelFtpUser">User FTP</span>
+              <span class="setelan-etiket"><span data-t="labelFtpUser">User FTP</span> <span data-sumber="ftp_user"></span></span>
               <input id="set-ftp-user" type="text" autocomplete="off" maxlength="32">
-              <small class="muted" data-sumber="ftp_user"></small>
             </label>
             <label class="setelan-baris">
-              <span data-t="labelFtpSandi">Sandi FTP baru</span>
+              <span class="setelan-etiket"><span data-t="labelFtpSandi">Sandi FTP baru</span> <span data-sumber="ftp_password"></span></span>
               <input id="set-ftp-sandi" type="password" autocomplete="new-password" maxlength="128">
               <small class="muted" id="set-ftp-sandi-status"></small>
-              <small class="muted" data-sumber="ftp_password"></small>
             </label>
             <label class="setelan-baris">
-              <span data-t="labelFtpPort">Port FTP</span>
+              <span class="setelan-etiket"><span data-t="labelFtpPort">Port FTP</span> <span data-sumber="ftp_port"></span></span>
               <input id="set-ftp-port" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5">
-              <small class="muted" data-sumber="ftp_port"></small>
             </label>
             <small class="muted" data-t="bantuFtpPasang">Port pasif dan alamat jaringan tetap dari pemasangan PC.</small>
           </div>
@@ -3262,7 +3263,7 @@
         <div class="setelan-bagian" data-bagian="alur">
           <div class="setelan-bagian-isi">
             <div class="label setelan-baris">
-              <span data-t="labelAlur">Alur truk di layar</span>
+              <span class="setelan-etiket"><span data-t="labelAlur">Alur truk di layar</span> <span id="set-alur-sumber"></span></span>
               <div class="pilih" id="set-alur" data-nilai="autoerp">
                 <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="alurAutoerp">AutoERP (timbangan dan scan QR)</span></button>
                 <div class="pilih-panel" role="listbox" hidden>
@@ -3271,7 +3272,6 @@
                 </div>
               </div>
               <small class="muted" data-t="bantuAlur">Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, pilihan truk di kartu line, status AutoERP di atas, serta setelan Penugasan line dan Scanner QR. Tidak ada data yang dihapus.</small>
-              <small class="muted" id="set-alur-sumber"></small>
             </div>
           </div>
         </div>
@@ -3281,7 +3281,6 @@
     <!-- `[hidden]` on the Demo section of Mode dev: nothing there is saved by this button. -->
     <div class="tools lepas" id="set-simpan-bar">
       <button id="set-simpan" class="utama" data-t="btnSimpanSetelan" data-ikon="simpan">Simpan</button>
-      <span id="set-sumber" class="muted"></span>
     </div>
     <p id="set-pesan" role="alert"></p>
   </div>
@@ -3306,7 +3305,7 @@
           </span>
         </label></div>
           <div class="setelan-baris">
-            <span class="setelan-label" data-t="labelLineOtomatis">Line yang dipakai</span>
+            <span data-t="labelLineOtomatis">Line yang dipakai</span>
             <div class="setelan-kontrol"><div id="set-otomatis-lines" class="setelan-lines"></div></div>
           </div>
           </div>
@@ -4309,8 +4308,7 @@ const KAMUS = {
     lineHasil_line_mati:"tidak menjawab", lineHasil_ditolak:"ditolak", lineHasil_gagal:"gagal",
     lineHasil_versi_lama:"versi line lama, perbarui dulu", lineHasil_lisensi:"lisensi line habis",
     lineHasil_belum_mati:"diterima tapi belum restart, datanya terhapus saat line restart",
-    setelanDariEnv:"Sumber: bawaan pemasangan PC (belum pernah diubah dari sini)",
-    setelanDariKonsol:"Sumber: konsol",
+    lencanaDiubah:"Diubah",
     hubDemo:"Demo", labelDemoManual:"Demo manual di browser ini",
     bantuDemoManual:"Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.",
     bagianNfc:"Kartu NFC", labelNfcPembaca:"Pembaca kartu", nfcPembacaMati:"Mati", nfcPembacaDummy:"Dummy (tanpa alat)",
@@ -5004,8 +5002,7 @@ const KAMUS = {
     lineHasil_line_mati:"not answering", lineHasil_ditolak:"refused", lineHasil_gagal:"failed",
     lineHasil_versi_lama:"old line version, update it first", lineHasil_lisensi:"line licence expired",
     lineHasil_belum_mati:"accepted but not restarted yet, its data is deleted when it restarts",
-    setelanDariEnv:"Source: the PC's installation default (never changed from here)",
-    setelanDariKonsol:"Source: console",
+    lencanaDiubah:"Changed",
     hubDemo:"Demo", labelDemoManual:"Manual demo in this browser",
     bantuDemoManual:"The clock simulation stops and the screen shows the server's real data. This browser only; other visitors still see the simulation.",
     bagianNfc:"NFC card", labelNfcPembaca:"Card reader", nfcPembacaMati:"Off", nfcPembacaDummy:"Dummy (no device)",
@@ -12421,7 +12418,7 @@ async function muatSetelan() {
     for (const k of KOTAK_ROI) $(`set-${k.replace("_", "-")}`).value = r[k] ?? "";
     labelGaris();
     muatRoiBawaan();
-    $("set-sumber").textContent = t(r.sumber === "konsol" ? "setelanDariKonsol" : "setelanDariEnv");
+    tandaSumber($("set-sumber"), r.sumber === "konsol", false);
     $("set-pesan").textContent = "";
     setelanTersimpan = JSON.stringify(isianSetelan());
   } catch (e) { if (e.kode !== "belum_masuk") $("set-pesan").textContent = alasan(e, "gagalSetelanMuat"); }
@@ -12627,7 +12624,7 @@ $("set-simpan").addEventListener("click", async (ev) => {
       if (ubah.utama) {
         const r = await api("/api/console/dev/setelan", { method: "POST", body: JSON.stringify(isianSetelan()) });
         setelanTersimpan = JSON.stringify(isianSetelan());
-        $("set-sumber").textContent = t("setelanDariKonsol");
+        tandaSumber($("set-sumber"), true, false);
         const belum = (r.lines || []).filter((l) => !l.terkirim).map((l) => l.line_code);
         if (belum.length) peringatan.push(t("setelanTersimpanSebagian").replace("{lines}", belum.join(", ")));
       }
@@ -12684,6 +12681,14 @@ $("set-simpan").addEventListener("click", async (ev) => {
 // empty it keeps the stored password. What was written is the snapshot the one Simpan compares
 // with (`bagianBerubah`).
 let nfcTersimpanIsian = null;
+// Value from the .env = nothing (the default needs no sign). Saved from this screen = the "Diubah"
+// badge plus the way back; `tombol` is the reset button's attribute (default: per field, `data-pakai-env`;
+// `false`: no button, the grading-wide source has no single reset).
+function tandaSumber(el, dariKonsol, tombol) {
+  el.innerHTML = dariKonsol
+    ? `<span class="lencana-ubah">${esc(t("lencanaDiubah"))}</span>${tombol === false ? "" : ` <button type="button" class="bahaya" data-ikon="reset" ${tombol ?? `data-pakai-env="${esc(el.dataset.sumber)}"`}>${esc(t("btnPakaiEnv"))}</button>`}`
+    : "";
+}
 function tulisSetelanNfc(r) {
   aturPilih($("set-nfc-pembaca"), r.reader === "dummy" ? "dummy" : "off");
   $("set-nfc-alat").value = r.device_code ?? "";
@@ -12696,9 +12701,7 @@ function tulisSetelanNfc(r) {
   $("set-ftp-sandi-status").textContent = t(r.ftp_password_set ? "ftpSandiTerisi" : "ftpSandiKosong");
   for (const el of document.querySelectorAll("#setform-utama [data-sumber]")) {
     const dariKonsol = (r.source || {})[el.dataset.sumber] === "konsol";
-    el.innerHTML = esc(t(dariKonsol ? "setelanDariKonsol" : "setelanDariEnv")) + (dariKonsol
-      ? ` <button type="button" class="bahaya" data-ikon="reset" data-pakai-env="${esc(el.dataset.sumber)}">${esc(t("btnPakaiEnv"))}</button>`
-      : "");
+    tandaSumber(el, dariKonsol);
   }
   nfcTersimpanIsian = JSON.stringify(isianSetelanNfc());
 }
@@ -12784,9 +12787,7 @@ function tulisAlurSetelan(r) {
   alurTersimpan = r.flow === "nfc" ? "nfc" : "autoerp";
   aturPilih($("set-alur"), alurTersimpan);
   const dariKonsol = r.source === "konsol";
-  $("set-alur-sumber").innerHTML = esc(t(dariKonsol ? "setelanDariKonsol" : "setelanDariEnv")) + (dariKonsol
-    ? ` <button type="button" class="bahaya" data-ikon="reset" id="set-alur-bawaan">${esc(t("btnPakaiEnv"))}</button>`
-    : "");
+  tandaSumber($("set-alur-sumber"), dariKonsol, 'id="set-alur-bawaan"');
 }
 
 async function muatAlurSetelan() {

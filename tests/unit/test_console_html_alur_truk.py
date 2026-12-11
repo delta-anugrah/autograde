@@ -115,7 +115,7 @@ def test_use_default_button_only_for_a_value_saved_here(sumber, tombol):
     const el = { innerHTML: "" }; let dipilih = null; let alurTersimpan = null;
     const $ = () => el; const aturPilih = (_, v) => { dipilih = v; };
     """
-    out = jalankan(["tulisAlurSetelan"], f"(() => {{ tulisAlurSetelan({{flow: 'nfc', source: '{sumber}'}});"
+    out = jalankan(["tandaSumber", "tulisAlurSetelan"], f"(() => {{ tulisAlurSetelan({{flow: 'nfc', source: '{sumber}'}});"
                    " return [dipilih, el.innerHTML]; })()", tambahan=stub)
     assert out[0] == "nfc"
     assert ('id="set-alur-bawaan"' in out[1]) is tombol
