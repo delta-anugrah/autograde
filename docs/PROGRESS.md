@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-11 · console · Setelan side menu with one save bar (PR #TBD)
+## 2026-12-11 · console · Setelan side menu with one save bar (PR #288)
 Changed:        Setelan is a side menu (Operasional: Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja
                 & slip; Developer: Mode dev, Kartu NFC & FTP, Alur truk; Danger Zone last, red) with one tab
                 per group inside an item. One row per setting, "Diubah" badge instead of the "Sumber" line,
@@ -27,9 +27,12 @@ Changed:        Setelan is a side menu (Operasional: Deteksi, Kamera & tampilan,
                 Hari kerja, "Kirim ulang ke line" as its own button. Rule 43 now hides the Truk & antrean
                 item. No endpoint, body or backend rule changed. Docs: rules 42 and 43, CLAUDE.md lines 42
                 and 43, skill `konsol-autograde`, MANUAL 2.39 (+ PDF).
-Validated:      see the commands in the task report; `pytest tests/unit` and `ruff check src/ tests/` run for this commit.
-Not validated:  e2e, integration and browser suites not run in the docs task (run by the controller before the PR).
+                Sign-out drops unsaved Setelan edits.
+Validated:      `pytest tests/unit tests/e2e tests/integration -q` → exit 0, no failures;
+                `pytest tests/browser --browser chromium` → exit 0, 0 failed; `ruff check src/ tests/` → All checks passed.
+Not validated:  Firefox browser suite (Playwright Firefox cannot start on the dev Mac; CI covers it).
 Decisions:      old `subSetelan` / `bagianSetelan` values map forward, so no browser needs a reset.
+                Declining the cutoff or NFC confirmation cancels the whole save; a reload drops unsaved edits.
 Next:           PR 2: Akun and Line move into Setelan.
 
 ## 2026-12-10 · nfc · Gradis-shaped grading number, yearly counter (PR #285)
