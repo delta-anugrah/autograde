@@ -384,7 +384,7 @@ operator sejak batch 1; `/captures` line sendiri tetap terbuka, tanpa konsep ses
 
 `CAMERA_TYPE` (default `hikrobot`) selects the implementation in `lifespan()`, no code edit to switch.
 Per line it comes from `media.env` (`LINE_N_CAMERA_TYPE` + `LINE_N_MEDIA_FILE`), written by the console
-tab **Line → Sumber Kamera** and read by the line itself at boot (`Settings.__post_init__`):
+**Setelan → Kamera & tampilan → Sumber Kamera** and read by the line itself at boot (`Settings.__post_init__`):
 
 | `CAMERA_TYPE` | Class | When |
 |---|---|---|

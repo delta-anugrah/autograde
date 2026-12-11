@@ -109,7 +109,7 @@ def test_sub_tab_bars_span_their_panel(halaman):
     rail (2026-10-07) that width is the open panel's content box."""
     halaman.set_viewport_size({"width": 1600, "height": 1000})
     masuk(halaman, SUPPORT)
-    for tab, bar in (("status", "#status-sub"), ("line", "#line-sub"), ("rekap", ".riwayat-tampilan")):
+    for tab, bar in (("status", "#status-sub"), ("rekap", ".riwayat-tampilan")):
         halaman.click(f'#tabs [data-tab="{tab}"]')
         expect(halaman.locator(bar)).to_be_visible()
         isi = halaman.locator(f"#sec-{tab}").evaluate(

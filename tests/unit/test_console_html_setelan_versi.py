@@ -132,7 +132,7 @@ def test_status_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
 
 
 def test_semua_bar_sub_tab_satu_komponen_selebar_tab_utama():
-    for bar in ('id="line-sub"', 'id="status-sub"'):
+    for bar in ('id="status-sub"',):
         assert f'<div class="sub-tab" {bar} role="group">' in HTML, bar
     assert '<div class="sub-tab riwayat-tampilan" role="group">' in HTML
     # The panel's padding is the main tab bar's: a second `var(--pad)` made the bar narrower.

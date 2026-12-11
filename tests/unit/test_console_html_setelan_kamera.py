@@ -79,9 +79,9 @@ def test_bahasa_inggris():
     assert _baris(html, "Gain auto") == "not supported by this camera"
 
 
-def test_sub_pilihan_ada_di_tab_line():
-    assert 'data-sub="setelan-kamera"' in HTML
-    assert '"setelan-kamera": muatSetelanKamera' in HTML
+def test_sub_pilihan_ada_di_tab_setelan_kamera():
+    assert 'data-bagian="setelan-kamera"' in HTML
+    assert '"kamera/setelan-kamera": muatSetelanKamera' in HTML
 
 
 def test_tombol_segarkan_dan_kalimatnya_menyebut_label_yang_sama():

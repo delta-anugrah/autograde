@@ -91,7 +91,7 @@ hidup di satu tempat, `domain/grade_class.py`:
 - `JK`: janjang kosong → REJ
 - `TP`: tangkai panjang, bukan janjang → tanpa verdict (menempel di `tp_confidence`)
 
-Model dipilih per line dari konsol tab **Line → Model Deteksi** (`LINE_N_MODEL_FILE` di
+Model dipilih per line dari konsol **Setelan → Deteksi → Model Deteksi** (`LINE_N_MODEL_FILE` di
 `media.env`; kosong = `MODEL_FILE` di `.env`). Model yang kelasnya bukan tepat empat kelas
 itu tidak bisa dipilih. Kelas diperiksa lagi oleh line saat boot, untuk jalur `.pt` maupun
 engine TensorRT. Runbook: `docs/runbooks/2026-09-24-model-deteksi-per-line.md`.
@@ -240,7 +240,7 @@ secret yang dikonfigurasi kosong tidak pernah membuka lane (`routes/penjaga_raha
 | POST | `/internal/plc/coil` | Picu satu coil uji; ditolak 409 selama line punya truk terpasang |
 | POST | `/internal/restart` | ← dari konsol (Sumber Kamera, Model Deteksi, Danger Zone): jawab dulu, 1 detik kemudian urutan tutup yang SAMA dengan SIGTERM (coil PLC mati bersamaan dengan antrean simpan dihabiskan, lalu kamera + penjadwal R2), lalu antrean log line dikuras (batch 3.2, maks 1 detik), maks 10 detik total, baru `os._exit(0)`. `restart: unless-stopped` menyalakan lagi dan line membaca ulang `media.env`. Aturan 29 |
 | GET | `/internal/log` | ← dari konsol tiap 10 detik (`TarikLogLineWorker`, batch 3.2): `?setelah=<seq>&generasi=<g>&batas=<n>` → `{generasi, entri[{id, seq, first_at, last_at, level, source, message, detail, count}], seq_akhir, lagi, dibuang}`. WARNING/ERROR line dari `log_line.db` (folder DB line, maks 2.000 baris, selamat dari Danger Zone). Terbuka walau lisensi habis (gerbang lisensi mengizinkan path ini persis); router `routes/internal_log.py`, tanpa torch |
-| POST / GET | `/internal/rekam/mulai`, `/stop`, `/status` | Rekam video developer (tab Line → Rekam Video) ke `REKAMAN_DIR` |
+| POST / GET | `/internal/rekam/mulai`, `/stop`, `/status` | Rekam video developer (Setelan → Mode dev → Rekam Video) ke `REKAMAN_DIR` |
 | GET / POST | `/internal/rekam/berkas`, `/internal/rekam/hapus` | Hitung / hapus rekaman line ini (Danger Zone); hapus ditolak selama merekam |
 | POST | `/internal/hapus-data` | Danger Zone: tulis penanda lalu keluar lewat urutan tutup yang sama, data dihapus saat boot berikutnya. 409 `truk_terpasang` kalau line sedang memproses truk |
 
@@ -400,7 +400,7 @@ Semuanya dijawab **403** kalau operator yang masuk bukan `role='support'`. Rasio
 | GET / POST | `/api/console/dev/shift` | **support**, awal hari kerja `{cutoff: "HH:MM"}` (batch 5.11; 00:00 sampai 23:59, `5:00` dan `05.00` juga dibaca, layar minta konfirmasi lewat 12:00, kosong = 00:00; selain itu 400 `cutoff_tidak_sah`). Disimpan di `sync_state` `setelan_cutoff_shift`, bertahan melewati Danger Zone, bawaan 00:00. Berlaku untuk baris berikutnya; baris tersimpan tidak dihitung ulang (aturan 10). Tiap perubahan dicatat di log (WARNING: lama -> baru, email support). Impor CSV menerima jam janjang di tanggal kerjanya atau tanggal sesudahnya. `/api/console/state` membawa `cutoff_shift` untuk semua akun |
 | GET / POST | `/api/console/dev/auto-assign` | **support**, penugasan line otomatis: `{aktif, lines, lines_tersedia}` / badan `{aktif, lines}`. Bawaan **mati**. Tersimpan di `sync_state` kunci `setelan_penugasan_line` (selamat dari Danger Zone), perubahan dicatat WARNING beserta siapa. POST menjawab setelan plus `dipasang`: disimpan nyala, truk yang sudah menunggu langsung dipasang ke line yang bebas (`async def`, aturan 30). 400 `penugasan_tanpa_line` (nyala tanpa satu line) / `line_tidak_dikenal` (aturan 36) |
 | GET / POST | `/api/console/dev/sumber-kamera` | sumber tiap line + berkas di folder media / simpan ke `media.env`, restart line yang berubah saja. 400 untuk kombinasi yang tidak sah |
-| GET | `/api/console/dev/camera-settings` | **support**, tab Line > Setelan Kamera (phase 1, read only): `/internal/camera/settings` of the three lines at once → `{lines: {line_code: {terjangkau: true, berkas_tersimpan, berkas_fitur, setelan} \| {terjangkau: false, sebab_kode}}}`. `sebab_kode`: `bukan_kamera` (409), `kamera_tidak_menjawab` (503), else the `domain/line_tak_terbaca.py` codes (`bukan_line` for a line older than this route). One line that fails never empties the others. Router `routes/console_kamera.py`, service `services/setelan_kamera_konsol.py` |
+| GET | `/api/console/dev/camera-settings` | **support**, Setelan → Kamera & tampilan → Setelan Kamera (phase 1, read only): `/internal/camera/settings` of the three lines at once → `{lines: {line_code: {terjangkau: true, berkas_tersimpan, berkas_fitur, setelan} \| {terjangkau: false, sebab_kode}}}`. `sebab_kode`: `bukan_kamera` (409), `kamera_tidak_menjawab` (503), else the `domain/line_tak_terbaca.py` codes (`bukan_line` for a line older than this route). One line that fails never empties the others. Router `routes/console_kamera.py`, service `services/setelan_kamera_konsol.py` |
 | GET / POST | `/api/console/dev/model-deteksi` | pilihan model tiap line (`""` = bawaan PC) + semua `.pt` di `models/release` beserta kelas, ukuran, engine per GPU, dan `cocok`/`alasan`; `folder.terbaca: false` = mount `./models` belum ada. POST `{"line-1": "...", ...}` menulis `LINE_N_MODEL_FILE` dan merestart line yang berubah; **400** untuk model yang tidak ada atau kelasnya bukan empat kelas yang dikenal, tanpa menulis apa pun |
 | GET | `/api/console/dev/plc/{line_code}` | snapshot DI + coil yang boleh diuji, baca saja |
 | POST | `/api/console/dev/plc/{line_code}/coil` | picu satu coil: satu-satunya lane yang menggerakkan hardware. Ditolak 409 selama line punya truk terpasang; tiap percobaan dicatat WARNING. Ketikan konfirmasi dicabut 2026-09-24 |
@@ -499,7 +499,7 @@ seperti variabel mati padahal bukan: jangan dihapus karena `grep os.getenv` tida
 | `LINE_1/2/3_MACHINE_ID` | UUID bawaan di compose | Dipetakan compose jadi `MACHINE_ID` tiap line; konsol memakai yang sama untuk mengenali line pengirim. Harus sama di line dan konsol |
 | `APP_VERSION` | `unknown` | Versi image, diisi build (`deploy.yml`) dan launcher dari tag. `unknown` = dijalankan dari source. Tampil di header konsol |
 | `MODEL_FILE` | `best.pt` | Nama file model di `models/release/`, **bawaan PC** untuk ketiga line |
-| `LINE_N_MODEL_FILE` (di `media.env`) | kosong | Model line N, ditulis tab Line → Model Deteksi. Menang atas `MODEL_FILE` untuk line itu |
+| `LINE_N_MODEL_FILE` (di `media.env`) | kosong | Model line N, ditulis Setelan → Deteksi → Model Deteksi. Menang atas `MODEL_FILE` untuk line itu |
 | `CONF_THRESHOLD` | `0.75` | Minimum confidence YOLO. **Nilai awal**: yang dipakai diatur tab Setelan |
 | `MINIMUM_SIZE` | `460000` | Minimum area bounding box (px²): di bawah ini auto rej. Nilai awal |
 | `AI_MATI_DETIK` | `30` | Detik gambar masuk tanpa frame yang selesai digrading sebelum AI mati; dijepit 10..600. Nilai yang bukan bilangan bulat atau di luar batas jatuh ke bawaan/dijepit dengan WARNING, tidak pernah menahan boot |
@@ -511,7 +511,7 @@ seperti variabel mati padahal bukan: jangan dihapus karena `grep os.getenv` tida
 | `ROI_X1` / `ROI_Y1` / `ROI_X2` / `ROI_Y2` | `0` | Kotak wilayah deteksi (ruang setelan, grid 1280×720, bukan piksel video; dipetakan per sumbu ke gambar stream dan ke frame sensor). `0,0,0,0` = full frame; `X2`/`Y2` `0` = lebar/tinggi penuh. Nilai awal: kotak yang disetel dari tab Setelan menang |
 | `STREAM_WIDTH` / `STREAM_HEIGHT` / `STREAM_FPS` | `1280` / `720` / `12` | Kotak maksimum MJPEG stream: gambar dimuatkan di dalamnya dengan rasio asli kamera (1224×1024 → 861×720, `domain/skala_tampilan.ukuran_muat`). Juga grid ruang setelan untuk ROI dan garis capture. Tidak menyentuh kamera maupun hasil simpan |
 | `BORDER_THICKNESS` / `FONT_SCALE` / `FONT_THICKNESS` | `2` / `0.7` / `2` | Kotak dan label deteksi; frame kamera besar (1224×1024 di Lampung, binning 2×2) butuh angka jauh lebih besar |
-| `CAMERA_TYPE` | `hikrobot` | Jenis sumber. Di Docker diisi compose dari `LINE_N_CAMERA_TYPE` di `media.env` (tab Line → Sumber Kamera), dan line membaca ulang `media.env` sendiri saat boot |
+| `CAMERA_TYPE` | `hikrobot` | Jenis sumber. Di Docker diisi compose dari `LINE_N_CAMERA_TYPE` di `media.env` (Setelan → Kamera & tampilan → Sumber Kamera), dan line membaca ulang `media.env` sendiri saat boot |
 | `MEDIA_FILE` / `MEDIA_DIR` / `MEDIA_ENV_PATH` | - / `/media` / `/config/media.env` (compose) | Nama berkas video/foto (bukan path), foldernya, dan berkas setelan sumber kamera |
 | `UPDATE_DIR` | `<repo>/update`; compose `/app/update` | Konsol saja: folder Update now (`./update:/app/update`). Demo droplet mengisinya tanpa mount, jadi tombol tidak pernah muncul |
 | `CAMERA_VIDEO_LOOP` | `false` | `true` = video diulang terus (uji performa); tiap putaran me-reset ByteTrack. Dari `LINE_N_VIDEO_LOOP` |

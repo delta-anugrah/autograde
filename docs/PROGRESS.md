@@ -18,6 +18,20 @@ Next:           ...
 
 ---
 
+## 2026-12-12 · console · Line screens become Setelan tabs (konsol seragam, PR 2, task 7)
+Changed:        The Line tab is gone. Model Deteksi is Setelan > Deteksi > Model; Sumber Kamera and Setelan
+                Kamera are Setelan > Kamera & tampilan > Sumber and Setelan Kamera (before Tampilan); Uji PLC and
+                Rekam Video are Setelan > Mode dev > PLC and Rekam (before Demo). Panels keep their ids, their own
+                Simpan and confirmations (outside the save bar), `data-dev="1"`. Loaders `MUAT_BAGIAN` run from the
+                Setelan item/tab switch (`muatBagianSetelan`); the PLC 1 s and rekam 3 s timers run only while their
+                tab is in sight. A remembered `line` tab or `subLine` opens the matching Setelan tab once
+                (`LINE_KE_SETELAN`, `TAB_LAMA.line`). One new string (`tabTampilan`). No endpoint changed.
+Validated:      console unit tests (test_console_html*.py, copy, tombol, em dash, doc links): all pass; ruff clean;
+                Chromium browser tests of setelan, semua_halaman, toast, status, peran, rel, setelan_kamera,
+                pilih_cari: pass. The three new tests failed on the old console.html first.
+Not validated:  Firefox (Playwright cannot launch on this Mac), the full tests/unit suite (too slow here), by eye in a browser.
+Next:           Docs sweep of older runbooks that still say "tab Line" (history notes), then PR 3.
+
 ## 2026-12-11 · console · Setelan side menu with one save bar (PR #288)
 Changed:        Setelan is a side menu (Operasional: Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja
                 & slip; Developer: Mode dev, Kartu NFC & FTP, Alur truk; Danger Zone last, red) with one tab

@@ -12,7 +12,7 @@ from konsol_js import HTML, NODE, jalankan
 
 def test_tab_jadi_rel_kiri_dengan_ikon():
     rel = re.search(r'<nav id="tabs"[^>]*>(.*?)</nav>', HTML, re.S).group(1)
-    for tab in ("grading", "truk", "timbangan", "rekap", "log", "status", "akun", "line", "setelan"):
+    for tab in ("grading", "truk", "timbangan", "rekap", "log", "status", "akun", "setelan"):
         tombol = re.search(rf'<button data-tab="{tab}"[^>]*>(.*?)</button>', rel, re.S).group(1)
         assert "<svg" in tombol and 'data-t="judul' in tombol, tab
     # The Support divider leaves the DOM with the support tabs for an operator account.

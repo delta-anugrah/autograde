@@ -522,11 +522,13 @@ end of this file.
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
     `subStatus`, satu bagian tampil sekaligus; dulu bertumpuk),
-    **Line** = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video sebagai empat sub-tab
-    bergaris bawah (`SUB_LINE`, diingat di localStorage `subLine`, panel `sub-*`). Nama tab lama yang
-    masih tersimpan dipetakan `tabDariSimpanan`/`TAB_LAMA`, bukan jatuh ke Grading. Timer ikut
-    yang terlihat (`bukaTabDev`): diagnostik 5 s di Status, PLC 1 s dan rekam 3 s cuma di
-    pilihan Line-nya, Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
+    **Line** (sampai 2026-12-12) = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video; sejak
+    itu tab Line hilang dan kelimanya (dengan Setelan Kamera) jadi tab Setelan: `deteksi/model`,
+    `kamera/sumber`, `kamera/setelan-kamera`, `dev/plc`, `dev/rekam` (`MUAT_BAGIAN`, dimuat saat tabnya
+    dibuka; tombol simpan dan konfirmasinya sendiri, di luar bilah Simpan; `data-dev="1"`). Nama
+    tab dan `subLine` lama yang masih tersimpan dipetakan `LINE_KE_SETELAN`/`TAB_LAMA`, bukan jatuh
+    ke Grading. Timer ikut yang terlihat (`bukaTabDev`, `muatBagianSetelan`): diagnostik 5 s di Status,
+    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
     tanggal di kotak belum diubah (yang sedang diketik tidak boleh tertimpa).
     **`ERP_ALLOWED_ROLES`** (bawaan `support`) membatasi role mana yang boleh datang
     dari AutoERP (`domain/role.py`, `filter_erp_role`): **satu-satunya rem sisi
@@ -679,7 +681,7 @@ end of this file.
 
 24. **Alarm PLC: satu pita untuk seluruh layar, bukan per kartu** (2026-09-23).
     Bit yang dibaca dari PLC (M1100–M1111: motor 1–11 fault, E-stop) dulu berhenti
-    di **Uji PLC** (tab Line) yang support-only dan di `/health/detail`, **layar operator
+    di **Uji PLC** (Setelan, Mode dev) yang support-only dan di `/health/detail`, **layar operator
     nol**. Sekarang jalurnya `domain/plc_alarm.py` (bit → kode alarm, logika murni)
     → `/internal/status.alarms` → `LineStatusWorker` → `/api/console/state` →
     `gambarPitaAlarm()`.

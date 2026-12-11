@@ -16,7 +16,7 @@ TensorRT, dan model apa yang **benar-benar** sedang jalan di tiap line.
 
 ## Cara pakai
 
-1. Login konsol dengan akun **support**, buka tab **Line**, pilih **Model Deteksi**.
+1. Login konsol dengan akun **support**, buka **Setelan** → **Deteksi** → tab **Model Deteksi**.
 2. Tiap kartu line menunjukkan **Sedang jalan**: nama model, backend
    (`TensorRT` atau `.pt`), dan **kelas model yang benar-benar dimuat**. Semuanya
    dilaporkan line sendiri lewat `/health/detail`, bukan disalin dari pilihan

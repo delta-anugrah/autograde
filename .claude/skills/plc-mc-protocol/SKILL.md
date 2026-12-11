@@ -175,7 +175,7 @@ Ringkasan yang harus diingat, urut seperti kejadiannya:
 → `for n in 1 2 3; do docker logs --since 30s ripe_line_$n 2>&1 | grep -iE
 "connect|0x0055|coil write failed" | tail -1; done`: ketiganya **kosong** = tersambung.
 
-**Uji tanpa kamera:** tab **Line → Uji PLC** di konsol (akun support) memicu satu pulse per bit.
+**Uji tanpa kamera:** **Setelan → Mode dev → Uji PLC** di konsol (akun support) memicu satu pulse per bit.
 Tombolnya dua baris: peran + alamat ("Kamera 1 OK" / "M1000"), **hijau untuk OK, merah
 untuk NG, kuning untuk ERROR**. Bit yang dibaca (motor fault, E-stop) tidak ditampilkan di
 tab ini lagi: tampil di pita alarm operator dan `/health/detail`.

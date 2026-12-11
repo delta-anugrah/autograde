@@ -516,7 +516,7 @@ Muncul hanya untuk akun berperan `support`. Tujuannya: memeriksa PC pabrik dari 
 
 Sejak 2026-09-28 tab-tabnya digabung (dulu sepuluh). Nama lama yang mungkin masih tertulis di
 runbook: **Diagnostik, Antrean ERP, Versi** → tab **Status**; **Sumber Kamera, Model Deteksi,
-Uji PLC, Rekam Video** → tab **Line** (sub-tab di atasnya; sejak 2026-10-05 ditambah **Setelan Kamera**); **Riwayat** → tab
+Uji PLC, Rekam Video** → tab **Setelan** (Sumber Kamera dan Setelan Kamera di item Kamera & tampilan, Model Deteksi di item Deteksi, Uji PLC dan Rekam Video di item Mode dev; tab **Line** hilang sejak 2026-12-12); **Riwayat** → tab
 **Rekap** (operator). Tab lama yang masih diingat browser dibuka di tempat barunya.
 
 Tab **Status** dan **Line** punya baris sub-tab di atas isinya, selebar
@@ -859,7 +859,7 @@ Ethernet bawaan CPU (coupler ODOT dibatalkan 2026-09-21). Alamat M per line dipa
 camera 2 = M1003–M1005, camera 3 = M1006–M1008; yang dibaca M1100–M1115 (motor fault, E-stop
 M1111). Piston manual **belum dialokasikan**: fiturnya mati sampai panel memberi bitnya.
 Dokumen tim PLC: `docs/plc-mc-handoff.pdf`; referensi teknis: `docs/plc-integration.md`. Uji
-dari tab **Line → Uji PLC**: tombol per coil bernama ("Kamera 1 OK / M1000") dan peta alamat
+dari **Setelan → Mode dev → Uji PLC**: tombol per coil bernama ("Kamera 1 OK / M1000") dan peta alamat
 lengkap di bawahnya. Motor fault dan E-stop dari PLC tampil sebagai pita merah di atas
 kartu line (bukan di Uji PLC); E-stop tidak menghentikan grading.
 

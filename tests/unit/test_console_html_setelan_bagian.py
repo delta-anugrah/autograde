@@ -13,9 +13,9 @@ from konsol_js import HTML, NODE, fungsi, jalankan
 
 SETELAN = HTML.split('<section id="sec-setelan"', 1)[1].split('<section id="sec-status"', 1)[0]
 HARAPAN = {
-    "deteksi": ["ambang", "garis"],
-    "kamera": ["tampilan"],
-    "dev": ["mode", "demo"],
+    "deteksi": ["ambang", "garis", "model"],
+    "kamera": ["sumber", "setelan-kamera", "tampilan"],
+    "dev": ["mode", "plc", "rekam", "demo"],
     "nfc": ["nfc", "ftp"],
     "alur": ["alur"],
     "truk": ["otomatis"],
@@ -26,7 +26,8 @@ HARAPAN = {
 def _grup(nama: str) -> str:
     awal = SETELAN.index(f'data-setelan-grup="{nama}">')
     ujung = SETELAN.find('data-setelan-grup="', awal + 1)
-    for batas in ('<div class="tools lepas"', '<div id="setform-bahaya">'):
+    # (`tools lepas` also sits inside three moved Line screens, so the bar is the end mark.)
+    for batas in ('<div id="set-simpan-bar"', '<div id="setform-bahaya">'):
         pos = SETELAN.find(batas, awal)
         if pos != -1 and (ujung == -1 or pos < ujung):
             ujung = pos
@@ -59,6 +60,8 @@ def test_truk_and_harian_are_two_forms_each_with_no_sub_tab_row():
 def test_no_accordion_left_in_settings():
     # The one allowed disclosure is the "Lihat token" list of the number format (not a section accordion).
     sisa = SETELAN.replace('<details class="token"><summary data-t="lihatToken">', "")
+    # ... and the recording size box of Rekam Video, moved intact from the old Line tab (2026-12-12).
+    sisa = re.sub(r'<details class="setelan-grup" data-rekam-grup="setelan">\s*<summary data-t="rekamSetelanJudul">', "", sisa)
     assert "<details" not in sisa and "<summary" not in sisa
     assert "setelanTerbuka" not in HTML and "setelan-bagian-judul" not in HTML
 
@@ -124,10 +127,10 @@ def test_old_setelan_names_map_forward():
 def test_old_section_choices_map_forward():
     if NODE is None:
         pytest.skip("node tidak ada")
-    kode = ('[{kamera:"kotak"}, {kamera:"conveyor", dev:"ftp"}, {dev:"demo"}, {kamera:"garis", dev:"alur"}]'
+    kode = ('[{kamera:"kotak"}, {kamera:"sumber", dev:"ftp"}, {dev:"plc"}, {kamera:"garis", dev:"alur"}]'
             ".map(bagianDariSimpanan)")
     assert jalankan(["bagianDariSimpanan"], kode) == [
-        {"deteksi": "garis"}, {}, {"dev": "demo"}, {"deteksi": "garis"}]
+        {"deteksi": "garis"}, {"kamera": "sumber"}, {"dev": "plc"}, {"deteksi": "garis"}]
 
 
 def test_nfc_flow_hides_truk_item():

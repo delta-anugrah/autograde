@@ -31,7 +31,7 @@ def test_mode_developer_is_one_row_of_sections_in_the_main_form():
         assert lama not in HTML, lama
     dev = _dev()
     bar = dev.split('<div class="sub-tab bagian-sub" id="dev-sub" data-bagian-sub="dev" role="group">', 1)[1].split("</div>", 1)[0]
-    assert re.findall(r'data-bagian="(\w+)"', bar) == ["mode", "demo"]
+    assert re.findall(r'data-bagian="(\w+)"', bar) == ["mode", "plc", "rekam", "demo"]
     assert '<button type="button" data-bagian="demo" data-t="hubDemo" hidden>' in bar
     # Mode dev and the dummy scale share one section.
     mode = dev.split('data-bagian="mode">', 1)[1].split('data-bagian="demo">', 1)[0]

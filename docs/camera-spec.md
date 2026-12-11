@@ -287,8 +287,8 @@ CAMERA_FPS=20             # cadangan, lihat §5.2
 
 Jenis sumber per line (`hikrobot` untuk produksi, `opencv` untuk webcam atau
 berkas video, `photo` untuk gambar statis) tidak lagi di `.env`: ada di
-`media.env` sebagai `LINE_N_CAMERA_TYPE`, diatur dari konsol tab **Line → Sumber
-Kamera** ([runbook](runbooks/2026-09-21-sumber-kamera-per-line.md)).
+`media.env` sebagai `LINE_N_CAMERA_TYPE`, diatur dari konsol **Setelan → Kamera &
+tampilan → Sumber Kamera** ([runbook](runbooks/2026-09-21-sumber-kamera-per-line.md)).
 
 > `CAMERA_WIDTH` / `CAMERA_HEIGHT` hanya dipakai sumber OpenCV dan pemanasan model.
 > Kamera Hikrobot mengirim ukuran dari `.mfs`, yaitu **1224×1024** karena binning
