@@ -173,6 +173,6 @@ def test_conveyor_direction_is_the_console_dropdown_and_moves_the_hint(halaman):
             kamus(halaman, "bantuGarisMendatar" if lain == "mendatar" else "bantuGarisTegak")
         )
     finally:
-        # Nothing was saved; the form is put back as the server has it.
-        halaman.evaluate("() => MUAT_TAB.setelan()")
+        # Nothing was saved; Batal puts the form back (a reload skips an edited form since 2026-12-11).
+        halaman.evaluate("() => batalSetelan()")
         expect(sumbu).to_have_attribute("data-nilai", awal)
