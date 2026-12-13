@@ -37,8 +37,8 @@ class TestHubDeveloper:
         nomor_port = "2299" if browser_name == "chromium" else "2298"
         masuk(halaman, SUPPORT)
         buka_setelan(halaman, "dev")
-        # Not a demo console, so no Demo section: Mode dev has one section and no tab row.
-        expect(halaman.locator("#dev-sub-bar")).to_be_hidden()
+        # Not a demo console, so no Demo section: the tab row holds Mode dev, Uji PLC and Rekam Video.
+        expect(halaman.locator("#dev-sub-bar")).to_be_visible()
         expect(halaman.locator('#dev-sub button[data-bagian="demo"]')).to_be_hidden()
         expect(halaman.locator("#set-dev")).to_be_visible()
         expect(halaman.locator("#set-nfc-alat")).to_be_hidden()

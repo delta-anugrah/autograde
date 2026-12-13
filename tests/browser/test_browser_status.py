@@ -122,15 +122,15 @@ def test_sub_tab_bars_span_their_panel(halaman):
 
 
 @pytest.mark.parametrize("lebar", [1280, 1600, 1920])
-def test_settings_side_menu_sits_left_of_the_form_with_all_eight_items(halaman, lebar):
-    """2026-12-11: the eight Settings items are a left column (Danger Zone last), never a row."""
+def test_settings_side_menu_sits_left_of_the_form_with_all_nine_items(halaman, lebar):
+    """2026-12-11: the nine Settings items (Akun since 2026-12-13) are a left column (Danger Zone last), never a row."""
     halaman.set_viewport_size({"width": lebar, "height": 1000})
     masuk(halaman, SUPPORT)
     halaman.click('#tabs [data-tab="setelan"]')
     tombol = halaman.locator("#setelan-menu button[data-sub]")
-    expect(tombol).to_have_count(8)
+    expect(tombol).to_have_count(9)
     expect(tombol.last).to_have_class("bahaya")
-    kiri = {round(tombol.nth(i).bounding_box()["x"]) for i in range(8)}
+    kiri = {round(tombol.nth(i).bounding_box()["x"]) for i in range(9)}
     assert len(kiri) == 1, (lebar, kiri)
     menu = halaman.locator("#setelan-menu").bounding_box()
     isi = halaman.locator(".setelan-kanan").bounding_box()
