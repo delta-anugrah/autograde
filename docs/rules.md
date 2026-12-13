@@ -1781,7 +1781,7 @@ pabrik), `opencv` (file video lewat `CAMERA_VIDEO_PATH`, atau webcam), `photo`
 **`docker-compose.override.yml` tidak ada di repo dan tidak wajib**: dia
 `.gitignore`, berkas pribadi per mesin. Compose membacanya otomatis kalau ada dan
 menimpa `docker-compose.yml`. ⚠️ **Bukan lagi cara menyetel sumber per line**, itu
-sekarang layar Line → Sumber Kamera + `media.env`. Sisakan override untuk hal lain yang
+sekarang layar Setelan → Kamera & line → Sumber Kamera + `media.env`. Sisakan override untuk hal lain yang
 memang khas satu mesin.
 
 

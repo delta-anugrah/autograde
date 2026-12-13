@@ -322,14 +322,14 @@ def test_sandi_tertutup_lagi_saat_form_ditutup_dan_saat_ganti_bahasa():
     assert "tutupLihatSandi(" in _fungsi("terapkanBahasa")
 
 
-# ── permintaan operator 2026-09-29: semua tombol aksi tab Akun selebar sama ──
+# ── permintaan operator 2026-09-29: semua tombol aksi layar Akun selebar sama ──
 
 _KELOMPOK_TOMBOL_AKUN = (".akun-alat", ".akun-form-tombol", ".akun-tombol", ".akun-panel")
 
 
 def _aturan_lebar_tombol_akun() -> str:
     cocok = re.search(r"#setform-akun :is\(([^)]*)\) button:not\(\.sandi-lihat\)\s*\{([^}]*)\}", HTML)
-    assert cocok, "aturan lebar tombol tab Akun tidak ada"
+    assert cocok, "aturan lebar tombol layar Akun tidak ada"
     kelompok = tuple(k.strip() for k in cocok.group(1).split(","))
     assert kelompok == _KELOMPOK_TOMBOL_AKUN
     return cocok.group(2).replace(" ", "")

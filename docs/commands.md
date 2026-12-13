@@ -36,7 +36,7 @@ All via **`make`** (Docker only). From `autograde/`:
 - **TensorRT (GPU speedup, akurasi sama)**: engine FP16 (`engines/<model>.sm<cc>.engine`) **hardware-locked** (compute capability + versi TensorRT) → tidak di-commit, tidak di-bake ke image, dibangun **sekali per GPU** on-machine via `make build-engine` (~5–15 mnt, tidak butuh kamera). Engine tidak ada / tidak cocok → runtime **fallback ke `.pt`** otomatis (`pipelines/model_registry.py`), jadi kegagalan build bukan outage. Install TensorRT-nya ikut `Dockerfile` (`pypi.nvidia.com`: **wajib**, index PyPI publik cuma punya source stub yang bikin pip hang). Detail: `docs/overview.md` § Docker/SDK/GPU.
 - **`make up` cuma perlu** kalau dependency / `Dockerfile` / SDK berubah; untuk ubah kode pakai `make restart`.
 - **Dev without a camera, pilih dari layar, per line**: konsol → login **support** → tab
-  **Line → Sumber Kamera**. Taruh berkas di `media/` (host), pilih Video/Foto untuk line yang mau
+  **Setelan → Kamera & line → Sumber Kamera**. Taruh berkas di `media/` (host), pilih Video/Foto untuk line yang mau
   diganti, Simpan. Tiap line berdiri sendiri: line 1 boleh video sementara line 2–3 tetap
   kamera. Setelannya mendarat di **`media.env`** (di-`.gitignore`, keadaan per-mesin;
   `make` membuatnya dari `media.env.example` kalau belum ada). Cara pakainya:
@@ -49,7 +49,7 @@ All via **`make`** (Docker only). From `autograde/`:
   ⚠️ **Jalur lama sudah tidak ada**: mount `/videos` dicabut, dan `CAMERA_VIDEO_PATH` +
   `docker-compose.override.yml` bukan lagi cara menyetel video per line.
 - **Model per line: juga dari layar** (sejak 2026-09-24): konsol → **support** → tab
-  **Line → Model Deteksi**. Menulis `LINE_N_MODEL_FILE` ke `media.env` yang sama; kosong = `MODEL_FILE`
+  **Setelan → Deteksi → Model**. Menulis `LINE_N_MODEL_FILE` ke `media.env` yang sama; kosong = `MODEL_FILE`
   di `.env` (bawaan PC). Layar menampilkan kelas tiap model (dibaca **tanpa torch**,
   `services/model_library.py`), status engine per GPU, dan model yang **benar-benar** dimuat
   tiap line (`/health/detail` → `model_file`/`model_backend`/`model_kelas`/`model_kelas_cocok`,

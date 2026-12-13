@@ -8,7 +8,7 @@ description: Evaluasi, ganti, dan rollback model deteksi YOLO di autograde, pili
 ## Yang lagi jalan
 
 **Sejak 2026-09-24 model dipilih PER LINE dari konsol**: login support → tab
-**Line → Model Deteksi**. Pilihan disimpan sebagai `LINE_N_MODEL_FILE` di `media.env`;
+**Setelan → Deteksi → Model**. Pilihan disimpan sebagai `LINE_N_MODEL_FILE` di `media.env`;
 kosong = **bawaan PC** = `MODEL_FILE` di `.env` (default `best.pt`). Keduanya
 dibaca `Settings.model_file` → `ripeness_model_path` → **selalu dari
 `models/release/`**, bukan `models/`. Cara pakai, prasyarat PC pabrik (mount

@@ -1,4 +1,4 @@
-"""Setelan Kamera cards (tab Line), rendered through node with the real KAMUS."""
+"""Setelan Kamera cards (Setelan > Kamera & line), rendered through node with the real KAMUS."""
 from __future__ import annotations
 
 import json
