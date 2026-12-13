@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-14 · logging · Discord digest and line-log messages name Sistem → Log
+## 2026-12-14 · logging · Discord digest and line-log messages name Sistem → Log (PR #292)
 Changed:        Text a person reads outside the screen now points at Sistem → Log instead of the gone "tab Log":
                 the Discord digest footer (`domain/digest_galat.py`), the line-log pull warnings
                 (`workers/tarik_log_line_worker.py`), the Discord queue and line-log store complaints
