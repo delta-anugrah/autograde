@@ -125,11 +125,10 @@ class TestAlurTruk:
 
     def test_support_switches_to_the_card_flow_and_back(self, halaman, bersih):
         masuk(halaman, SUPPORT)
-        truk_tab = halaman.locator('#tabs button[data-tab="truk"]')
         timbang_tab = halaman.locator('#tabs button[data-tab="timbangan"]')
-        expect(truk_tab).to_be_visible()
+        expect(timbang_tab).to_be_visible()
         expect(halaman.locator("#timbang")).to_be_visible()
-        # An open Timbangan tab falls back to Grading once the flow is the card.
+        # An open Timbangan tab (Truk is inside it) falls back to Grading once the flow is the card.
         buka_tab(halaman, "timbangan")
 
         setelan_menu = halaman.locator("#setelan-menu")
@@ -146,7 +145,7 @@ class TestAlurTruk:
         # Asked first: Batal changes nothing, Pindah saves.
         expect(halaman.locator("#konfirmasi-judul")).to_have_text(kamus(halaman, "konfirmasiAlurNfcJudul"))
         halaman.click("#konfirmasi-tidak")
-        expect(truk_tab).to_be_visible()
+        expect(timbang_tab).to_be_visible()
         expect(sumber.locator(".lencana-ubah")).to_have_count(0)
         halaman.click("#set-simpan")
         halaman.click("#konfirmasi-ya")
@@ -154,7 +153,6 @@ class TestAlurTruk:
         expect(halaman.locator("#tirai-muat")).to_be_hidden()
         expect(sumber.locator(".lencana-ubah")).to_have_text(kamus(halaman, "lencanaDiubah"))
 
-        expect(truk_tab).to_be_hidden()
         expect(timbang_tab).to_be_hidden()
         # The AutoERP-only Setelan item and status go too (2026-12-07).
         # Still on Setelan, so a hidden button here is the flow's doing, not a hidden tab.
@@ -197,17 +195,16 @@ class TestAlurTruk:
         halaman.click("#set-alur-bawaan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "alurPakaiBawaan"))
         expect(sumber.locator(".lencana-ubah")).to_have_count(0)
-        expect(truk_tab).to_be_visible()
         expect(timbang_tab).to_be_visible()
         expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_visible()
 
     def test_a_pc_with_a_card_reader_defaults_to_the_card_flow(self, halaman, konsol, bersih):
         masuk(halaman, SUPPORT)
-        expect(halaman.locator('#tabs button[data-tab="truk"]')).to_be_visible()
+        expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_visible()
         with _klien(konsol) as c:
             c.post("/api/console/dev/nfc-settings", json={"reader": "dummy"}).raise_for_status()
         # Every open screen follows within one poll, the Kartu NFC tab included.
-        expect(halaman.locator('#tabs button[data-tab="truk"]')).to_be_hidden(timeout=POLL_MAKS_MS)
+        expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_hidden(timeout=POLL_MAKS_MS)
         halaman.reload()
         expect(halaman.locator('#tabs button[data-tab="kartu"]')).to_be_visible(timeout=POLL_MAKS_MS)
         expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_hidden()

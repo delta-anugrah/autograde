@@ -123,7 +123,7 @@ def test_the_slip_is_alone_on_paper_and_hidden_on_screen():
     assert 'body[data-cetak="slip"] > :not(#slip-cetak) { display:none !important; }' in cetak
     assert 'body[data-cetak="slip"] #slip-cetak { display:block;' in cetak
     # The QR card print keeps working: its rules stand down only while a slip prints.
-    assert 'body:not([data-cetak="slip"]) > *:not(#sec-truk) { display:none !important; }' in cetak
+    assert 'body:not([data-cetak="slip"]) > *:not(#sec-timbangan) { display:none !important; }' in cetak
     kerja = fungsi("cetakSlip")
     assert 'document.body.dataset.cetak = "slip"' in kerja
     assert 'window.addEventListener("afterprint", () => { delete document.body.dataset.cetak; });' in HTML

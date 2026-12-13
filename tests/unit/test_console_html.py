@@ -454,7 +454,7 @@ def test_favicon_tidak_memutus_atribut_href():
 
 
 def test_tab_truk_punya_tombol_cetak_qr():
-    blok = HTML.split('<section id="sec-truk"', 1)[1].split("</section>", 1)[0]
+    blok = HTML.split('<div class="timbang-bagian" data-timbang-sub="truk"', 1)[1].split("</section>", 1)[0]
     assert 'id="cetak-qr"' in blok
 
 
@@ -927,7 +927,7 @@ def test_setiap_tab_berpanel_punya_id_yang_cocok():
     # The tabs wired to a working panel today - kept here, not derived from
     # TAB_SAH in the script, so a JS-side typo cannot make this test agree
     # with the very bug it exists to catch.
-    tab_dengan_panel = {"grading", "truk", "timbangan", "rekap", "sistem", "setelan"}
+    tab_dengan_panel = {"grading", "timbangan", "rekap", "sistem", "setelan"}
 
     data_tab = set(re.findall(r'data-tab="(\w+)"', HTML))
     id_panel = set(re.findall(r'<section id="sec-(\w+)"', HTML))

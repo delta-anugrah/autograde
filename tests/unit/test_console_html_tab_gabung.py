@@ -25,7 +25,7 @@ NODE = shutil.which("node")
 butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada (image CI)")
 
 # `kartu` (Kartu NFC, rule 41) is an operator tab its console hides while NFC_READER is off.
-TAB_BARU = ["grading", "truk", "timbangan", "kartu", "rekap", "sistem", "setelan"]
+TAB_BARU = ["grading", "timbangan", "kartu", "rekap", "sistem", "setelan"]
 # Layar bekas tab Line: nama lama -> (item Setelan, tab di dalamnya, id panel).
 SUB_LINE = ["sumber-kamera", "setelan-kamera", "model-deteksi", "plc", "rekam"]
 KE_SETELAN = {"sumber-kamera": ("kamera", "sumber"), "setelan-kamera": ("kamera", "setelan-kamera"),
@@ -67,7 +67,7 @@ def test_eight_tabs_in_order_and_four_for_operator():
         m = re.search(r'data-tab="([^"]+)"', baris)
         if m:
             dev = 'data-dev="1"' in baris
-            assert dev == (m.group(1) not in ("grading", "truk", "timbangan", "kartu", "rekap")), m.group(1)
+            assert dev == (m.group(1) not in ("grading", "timbangan", "kartu", "rekap")), m.group(1)
 
 
 def test_panel_lama_tidak_ada_lagi():
@@ -147,6 +147,58 @@ def test_old_log_and_status_names_map_to_sistem():
                        ("antrean-erp", "antrean"), ("manifest", "antrean"), ("training", "antrean"),
                        ("ngawur", "versi")):
         assert hasil[f"status/{lama}"] == {"tab": "sistem", "sub": baru}, lama
+
+
+def test_truk_tab_gone():
+    """Truk is a sub-tab of Timbangan (`#timbangan-sub` = tiket, truk), not a main tab; the panel moved inside."""
+    assert 'data-tab="truk"' not in HTML and 'id="sec-truk"' not in HTML
+    assert re.search(r"const SUB_TIMBANGAN = \[\"tiket\", \"truk\"\];", HTML)
+    bar = re.search(r'<div class="sub-tab" id="timbangan-sub" role="group">(.*?)</div>', HTML, re.S).group(1)
+    assert re.findall(r'data-sub="([\w-]+)"', bar) == ["tiket", "truk"]
+    assert 'id="truk-jumlah"' in bar
+    panel = _panel("timbangan")
+    assert 'data-timbang-sub="tiket"' in panel and 'data-timbang-sub="truk"' in panel
+    truk = panel.split('data-timbang-sub="truk"', 1)[1]
+    for id_ in ("plat", "daftar", "cetak-qr", "trucks", "qr-cetak"):
+        assert f'id="{id_}"' in truk, id_
+    assert 'data-dev' not in re.search(r'<section id="sec-timbangan"[^>]*>', HTML).group(0)
+    assert "#tabs button[data-tab=\"truk\"]" not in HTML
+    for kunci in ("subTimbangTiket", "subTimbangTruk"):
+        assert HTML.count(f"{kunci}:") == 2, kunci
+
+
+@butuh_node
+def test_old_truk_tab_opens_timbangan_truk():
+    kode = (
+        f"const TAB_SAH = {json.dumps(TAB_BARU)};\n"
+        + re.search(r"const LINE_KE_SETELAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
+        + re.search(r"const TAB_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_SISTEM_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_STATUS_LAMA = \{.*?\};", HTML, re.S).group(0) + "\n"
+        "const baca = (k, d) => d;\n" + _fungsi("tabDariSimpanan") + "\n"
+        "console.log(JSON.stringify(['truk', 'timbangan'].map(tabDariSimpanan)));"
+    )
+    assert _node(kode) == [{"tab": "timbangan", "sub": "truk"}, {"tab": "timbangan", "sub": None}]
+
+
+@butuh_node
+def test_remembered_truk_under_nfc_lands_on_a_visible_tab():
+    """Timbangan (with Truk inside) is hidden under `nfc` (rule 43): a remembered `truk` must fall to Grading."""
+    kode = (
+        f"const TAB_SAH = {json.dumps(TAB_BARU)};\n"
+        + re.search(r"const LINE_KE_SETELAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
+        + re.search(r"const TAB_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_SISTEM_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_STATUS_LAMA = \{.*?\};", HTML, re.S).group(0) + "\n"
+        "const baca = (k, d) => d; const simpan = () => {}; const terapkanTab = () => {};\n"
+        "let subSetelan = 'deteksi'; const terapkanSubSetelan = () => {}; document = { body: { dataset: {} } };\n"
+        + re.search(r"const TAB_ALUR_AUTOERP = .*?;", HTML).group(0) + "\n"
+        + re.search(r"const SUB_ALUR_AUTOERP = .*?;", HTML).group(0) + "\nlet alurTruk = 'autoerp';\n"
+        + _fungsi("tabDariSimpanan") + _fungsi("aturAlurTruk") + "\n"
+        "let tab = tabDariSimpanan('truk').tab; aturAlurTruk('nfc');\n"
+        "console.log(JSON.stringify(tab));"
+    )
+    assert _node(kode) == "grading"
 
 
 def test_antrean_holds_four_cards():

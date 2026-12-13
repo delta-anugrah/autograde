@@ -87,7 +87,7 @@ def test_four_labelled_steps_and_two_new_columns(halaman, scanner_mati):
         expect(halaman.locator(f'#sec-timbangan [data-t="{kunci}"]')).to_have_text(kamus(halaman, kunci))
     expect(halaman.locator("#scan-otomatis")).to_be_hidden()
     # The Timbangan table itself, not the cancelled arrivals table under it (round 4).
-    kepala = halaman.locator("#sec-timbangan > .tabel thead th")
+    kepala = halaman.locator('#sec-timbangan [data-timbang-sub="tiket"] > .tabel thead th')
     expect(kepala).to_have_count(12)
     expect(kepala.first).to_have_text(kamus(halaman, "thStatus"))
     for kunci in ("thAntre", "thTotal"):
