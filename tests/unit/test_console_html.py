@@ -486,7 +486,7 @@ def test_nama_truk_di_kartu_lewat_esc():
 
 def test_halaman_cetak_disembunyikan_saat_tidak_mencetak():
     """Kartunya menumpuk di bawah tabel kalau tidak disembunyikan, dan layar operator
-    dibaca dari jauh — satu layar penuh kartu QR membuat bagian Truk tidak terpakai."""
+    dibaca dari jauh; satu layar penuh kartu QR membuat bagian Truk tidak terpakai."""
     assert 'id="qr-cetak"' in HTML
     aturan = [b for b in HTML.splitlines() if "#qr-cetak" in b and "display" in b]
     assert aturan, "#qr-cetak tidak punya aturan display"

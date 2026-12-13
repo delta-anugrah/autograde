@@ -18,6 +18,28 @@ Next:           ...
 
 ---
 
+## 2026-12-13 · console · Truk becomes a tab of Timbangan (konsol seragam, PR 4)
+Changed:        The Truk main tab is gone (six main tabs: Grading, Timbangan, Kartu NFC when its reader is on,
+                Rekap, Sistem, Setelan). Timbangan has sub-tabs Tiket | Truk (`#timbangan-sub`, remembered as
+                `subTimbangan`) with a count chip of registered trucks on Truk. Truk stays an operator screen; every
+                id inside is kept; the two step forms (Datang, Timbang isi), the tara bar and the scan field are
+                unchanged. A QR scan still works from any tab (document-level listener) and refreshes the truck list.
+                A remembered `truk` tab opens Timbangan > Truk; under the nfc truck flow it lands on Grading (rule 43:
+                hiding Timbangan hides Truk). Screen text that pointed at "tab Truk" now says Timbangan, Truk. Print
+                rules for the QR cards reworked for the nested panel. No endpoint or backend file changed. Docs:
+                rules 21 and 43, CLAUDE.md rule 43, README, MANUAL v2.42 (PDF rebuilt, 47 pages), konsol-autograde,
+                panduan-autograde and scanner-qr skills.
+Validated:      `pytest tests/unit -q -o addopts=""` → 6066 passed, 28 skipped; `ruff check src/ tests/` → All checks
+                passed; `pytest tests/e2e tests/integration -o addopts=""` → 624 passed, 20 skipped; `pytest
+                tests/browser --browser chromium -o addopts=""` → 251 passed (before and after the fix wave). Timbangan
+                looked at by eye in Chromium, light and dark, 1400 and 520 px. Reviews: opus, docs-sweep,
+                rule-reviewer, scoped re-review of the fix wave.
+Not validated:  Firefox (cannot launch on this Mac; CI after the PR targets staging); the factory PC with a real
+                scanner on the Truk part.
+Decisions:      Kept the two Timbangan step forms (plan default; merging them needs operator sign-off). Timbangan
+                remembers its open part like Sistem; the chip counts every registered truck. Both are open to the owner.
+Next:           Owner decisions above; then PR 5 (one page style), re-planned against the file after PR 4 merges.
+
 ## 2026-12-13 · console · Log and Status become one Sistem tab (PR #290)
 Changed:        The Log and Status main tabs are one support tab Sistem (seven main tabs left) with sub-tabs Log,
                 Antrean, Diagnostik, Versi (`SUB_SISTEM`, `#sec-sistem`, `#sistem-sub`). Antrean shows Antrean line,
