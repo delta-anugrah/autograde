@@ -1861,7 +1861,8 @@
   /* Settings side menu (2026-12-11, replaces the eight-button sub-tab bar): a left column of items
      under two titles, Danger Zone last behind a rule; the open item carries `aria-current`. */
   #sec-setelan .setelan-isi { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:20px; align-items:start; }
-  #sec-setelan .setelan-kanan { display:grid; gap:12px; min-width:0; }
+  /* One column capped at the panel: an implicit `auto` track grew to the Akun table's min-content (CI fonts, 1024 px). */
+  #sec-setelan .setelan-kanan { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; min-width:0; }
   .setelan-menu { display:grid; gap:6px; }
   .setelan-menu h4 { margin:14px 0 2px; padding:0 4px; font-size:1rem; letter-spacing:.04em; color:var(--muted); }
   .setelan-menu h4:first-child { margin-top:0; }
