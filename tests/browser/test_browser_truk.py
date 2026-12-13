@@ -17,7 +17,7 @@ def test_a_manual_truck_appears_in_the_list(halaman, browser_name):
     expect(halaman.locator("#trucks")).to_contain_text(nomor)
 
 
-def test_truk_is_a_timbangan_sub_tab_with_a_count_and_a_memory(halaman, browser_name):
+def test_truk_is_a_timbangan_sub_tab_and_timbangan_opens_on_tiket(halaman, browser_name):
     nomor = plat(browser_name, 1002)
     masuk(halaman, OPERATOR)
     expect(halaman.locator('#tabs [data-tab="truk"]')).to_have_count(0)
@@ -25,24 +25,23 @@ def test_truk_is_a_timbangan_sub_tab_with_a_count_and_a_memory(halaman, browser_
     halaman.fill("#plat", nomor)
     halaman.click("#daftar")
     expect(halaman.locator("#trucks")).to_contain_text(nomor)
-    # The total shows on the sub-tab, and the scan field of Tiket is not on this part.
-    expect(halaman.locator("#truk-jumlah")).to_be_visible()
-    assert int(halaman.locator("#truk-jumlah").text_content()) >= 1
+    # The scan field of Tiket is not on this part.
     expect(halaman.locator("#scan-otomatis-grup")).to_be_hidden()
-    # The browser remembers the part: away and back, still on Truk; a reload too.
+    # Owner 2026-12-14: the part is not remembered. Away and back, or a reload, opens Tiket.
     buka_tab(halaman, "grading")
     halaman.click('#tabs [data-tab="timbangan"]')
-    expect(halaman.locator('#sec-timbangan [data-timbang-sub="truk"]')).to_be_visible()
-    halaman.reload()
-    expect(halaman.locator('#sec-timbangan [data-timbang-sub="truk"]')).to_be_visible()
-    buka_timbangan(halaman, "tiket")
-    expect(halaman.locator('#sec-timbangan [data-timbang-sub="truk"]')).to_be_hidden()
     expect(halaman.locator("#papan-timbang")).to_be_visible()
+    expect(halaman.locator('#sec-timbangan [data-timbang-sub="truk"]')).to_be_hidden()
+    buka_timbangan(halaman, "truk")
+    halaman.reload()
+    expect(halaman.locator('#tabs [data-tab="timbangan"]')).to_have_class("aktif")
+    expect(halaman.locator("#papan-timbang")).to_be_visible()
+    expect(halaman.locator('#sec-timbangan [data-timbang-sub="truk"]')).to_be_hidden()
 
 
 def test_an_old_truk_tab_in_the_browser_opens_timbangan_truk(halaman):
     masuk(halaman, OPERATOR)
-    halaman.evaluate("() => { localStorage.setItem('tab', 'truk'); localStorage.removeItem('subTimbangan'); }")
+    halaman.evaluate("() => { localStorage.setItem('tab', 'truk'); }")
     halaman.reload()
     expect(halaman.locator('#tabs [data-tab="timbangan"]')).to_have_class("aktif")
     expect(halaman.locator('#sec-timbangan [data-timbang-sub="truk"]')).to_be_visible()

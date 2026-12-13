@@ -519,7 +519,7 @@ end of this file.
     cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Timbangan, dengan Truk di dalamnya, disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Sistem** (sejak 2026-12-13 gabungan tab Log dan Status; Status
-    sendiri bersub-tab sejak 2026-10-05) = empat sub-tab `SUB_SISTEM`: **Log**, **Antrean** (empat kartu 2 x 2, satu
+    sendiri bersub-tab sejak 2026-10-05) = empat sub-tab `SUB_SISTEM`: **Log**, **Antrean** (empat kartu dua kolom, Antrean line selebar baris, satu
     kolom di bawah 900 px: Antrean line ke konsol, Antrean ERP, Manifest R2, Foto training sejak 2026-10-13),
     **Diagnostik**, **Versi & pembaruan**; satu bagian tampil sekaligus, diingat `subSistem`, semuanya dimuat
     bersama (`muatSistem`); nama lama (`log`, `status`, `diagnostik`, `antrean`, `versi`, dan `subStatus`

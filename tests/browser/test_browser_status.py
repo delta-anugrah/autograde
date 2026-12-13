@@ -119,6 +119,8 @@ def test_line_queue_card_keeps_its_button_and_sentence_inside_at_1400(halaman):
     kartu = halaman.locator("#antrean-line-baris").locator("xpath=ancestor::div[contains(@class,'antrean-kartu')]").bounding_box()
     kotak = tombol.bounding_box()
     assert kotak["x"] + kotak["width"] <= kartu["x"] + kartu["width"] + 1, (kotak, kartu)
+    grid = halaman.locator("#sec-sistem .antrean-grid").bounding_box()
+    assert kartu["width"] >= grid["width"] - 1, (kartu, grid)  # spans the row (owner 2026-12-14)
     sel = halaman.locator("#antrean-line-baris tr").first.locator("td").nth(3)
     assert sel.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), "Keadaan sentence is cut"
 

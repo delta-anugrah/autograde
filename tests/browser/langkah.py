@@ -56,7 +56,7 @@ def keluar(page: Page) -> None:
 
 def buka_timbangan(page: Page, sub: str) -> None:
     """The Timbangan tab, then one of its sub-tabs (`tiket`, `truk`; Truk joined it 2026-12-13), like
-    `buka_sistem`: only the chosen part is visible, and the browser remembers the last one."""
+    `buka_sistem`: only the chosen part is visible; the tab itself always opens on Tiket."""
     page.click('#tabs [data-tab="timbangan"]')
     expect(page.locator("#sec-timbangan")).to_be_visible()
     page.click(f'#timbangan-sub button[data-sub="{sub}"]')

@@ -18,6 +18,23 @@ Next:           ...
 
 ---
 
+## 2026-12-14 · console · Owner answers on the stacked console PRs (PR #290, PR #291)
+Changed:        Sistem > Antrean: the line queue card spans the row (`.antrean-lebar`), the other three stay two
+                columns (PR 3). Timbangan always opens on Tiket, on a reload and on every click of the main tab;
+                the part is no longer remembered (`subTimbangan` gone; an old remembered `truk` tab still opens
+                Truk once). The truck count chip on the Truk sub-tab is removed: a total of registered trucks
+                (hundreds once AutoERP trucks sync) asks nothing of the operator (PR 4). MANUAL, rules (Antrean),
+                konsol-autograde skill updated; MANUAL.pdf rebuilt (47 pages).
+Validated:      PR 4 head: `pytest tests/unit` → 6066 passed, 28 skipped; `pytest tests/browser --browser chromium`
+                → 251 passed; `ruff check src/ tests/` → All checks passed. PR 3 head: `pytest tests/unit` →
+                6065 passed after the card regex fix; `tests/browser/test_browser_status.py` chromium → 13 passed.
+Not validated:  Firefox (does not launch on this Mac; CI runs it once each PR targets staging).
+Decisions:      Owner 2026-12-14: line queue card full width; Timbangan opens on Tiket; chip removed on my
+                recommendation (owner asked for it).
+Next:           Merge chain #287, #288, #289, #290, #291 in order.
+
+---
+
 ## 2026-12-13 · console · Truk becomes a tab of Timbangan (PR #291)
 Changed:        The Truk main tab is gone (six main tabs: Grading, Timbangan, Kartu NFC when its reader is on,
                 Rekap, Sistem, Setelan). Timbangan has sub-tabs Tiket | Truk (`#timbangan-sub`, remembered as

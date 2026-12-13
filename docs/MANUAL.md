@@ -290,7 +290,7 @@ endpoint support dijawab 403 untuk operator, dan 401 untuk yang belum masuk.
   atau membuang sesuatu.
 - Sumber TBS **Internal** ditandai "REJ tidak dibuang": buah kebun sendiri tetap dinilai, tapi
   piston tidak membuangnya.
-- Tab Timbangan punya dua bagian (sejak 13 Desember 2026, dulu Truk tab sendiri): **Tiket** (layar timbangan, dibuka lebih dulu) dan **Truk** (daftar truk, **Daftar truk manual**, **Cetak QR truk**; jumlah truk tampil di bagian Truk). Bagian yang terakhir dibuka diingat browser. Di atas bagian Tiket ada dua form yang sama lebar: **1. Datang** (pilih truk, **Catat datang**;
+- Tab Timbangan punya dua bagian (sejak 13 Desember 2026, dulu Truk tab sendiri): **Tiket** (layar timbangan) dan **Truk** (daftar truk, **Daftar truk manual**, **Cetak QR truk**). Tab Timbangan selalu dibuka di bagian Tiket. Di atas bagian Tiket ada dua form yang sama lebar: **1. Datang** (pilih truk, **Catat datang**;
   lencana **Menunggu n** di judulnya = truk yang sudah datang tapi belum timbang isi) dan
   **2. Timbang isi** (pilih truk, **Bruto**, **Timbang isi**), lalu satu baris kecil untuk
   pesan scan dan petunjuk desimal. Langkah 3 dan 4 tidak punya form: tombolnya ada di kartu
@@ -522,7 +522,8 @@ Uji PLC, Rekam Video** → tab **Setelan** (Sumber Kamera dan Setelan Kamera di 
 Tab **Sistem** (support; sejak 13 Desember 2026 gabungan tab Log dan tab Status) punya baris sub-tab di atas isinya, selebar
 kartunya, dengan garis bawah tebal di sub-tab yang terbuka (Setelan memakai menu samping, lihat barisnya di bawah). Satu bagian tampil sekaligus, dan
 sub-tab terakhir diingat browser. Sistem punya empat: **Log**, **Antrean**, **Diagnostik**, dan **Versi & pembaruan**.
-**Antrean** menampilkan empat kartu dalam kisi 2 x 2 (satu kolom di layar sempit): **Antrean line ke konsol**,
+**Antrean** menampilkan empat kartu dua kolom, **Antrean line ke konsol** selebar layar di baris atas (satu kolom di layar sempit):
+**Antrean line ke konsol**,
 **Antrean ERP**, **Manifest R2**, dan **Foto training**. Tab lama yang masih diingat browser (Log, Status) dibuka di sub-tab yang sama.
 
 | Tab | Isi |
@@ -1142,7 +1143,7 @@ Yang membingungkan atau tampak keliru: **catat sebagai temuan**, jangan dianggap
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
-| 2.42 | 13 Desember 2026 | §1, §3.2, §3.3, §3.5, §5, §6: tab **Truk** hilang, isinya jadi bagian **Truk** di dalam tab **Timbangan** (bagian lainnya **Tiket**, layar timbangan seperti biasa). Daftar truk, **Daftar truk manual** dan **Cetak QR truk** sama seperti dulu; jumlah truk tampil di bagian Truk. Tab Truk yang masih diingat browser dibuka di bagian itu. Scan QR tetap jalan dari bagian mana pun. Alur truk Kartu NFC menyembunyikan tab Timbangan beserta bagian Truk. |
+| 2.42 | 13 Desember 2026 | §1, §3.2, §3.3, §3.5, §5, §6: tab **Truk** hilang, isinya jadi bagian **Truk** di dalam tab **Timbangan** (bagian lainnya **Tiket**, layar timbangan seperti biasa). Daftar truk, **Daftar truk manual** dan **Cetak QR truk** sama seperti dulu. Tab Timbangan selalu dibuka di bagian Tiket. Tab Truk yang masih diingat browser dibuka di bagian itu. Scan QR tetap jalan dari bagian mana pun. Alur truk Kartu NFC menyembunyikan tab Timbangan beserta bagian Truk. |
 | 2.41 | 13 Desember 2026 | §3.5, §1: tab **Log** dan tab **Status** digabung jadi satu tab **Sistem** (support) dengan empat sub-tab: Log, Antrean (empat kartu 2 x 2: Antrean line ke konsol, Antrean ERP, Manifest R2, Foto training), Diagnostik, Versi & pembaruan. Tab Log atau Status yang masih diingat browser dibuka di sub-tab yang sama. Kalimat di layar yang menyebut "tab Log" kini menyebut Sistem, Log. |
 | 2.40 | 13 Desember 2026 | §3.5, §1, §6: tab **Line** dan tab **Akun** hilang. Model Deteksi ada di Setelan > Deteksi > Model; Sumber Kamera, Setelan Kamera dan Tampilan di Setelan > Kamera & line (item Kamera dibuka di Sumber); Uji PLC dan Rekam Video di Setelan > Mode dev & alat uji; **Akun** jadi item Setelan tepat sesudah Hari kerja & slip. Kelima layar bekas Line tetap punya tombol Simpan dan konfirmasi sendiri (di luar bilah Simpan); tombol tabel Akun langsung bekerja. Tab Line atau Akun yang diingat browser membuka Setelan di tempat barunya |
 | 2.39 | 11 Desember 2026 | §3.5: Setelan jadi menu samping (Operasional, Developer, Danger Zone) dengan satu tab per kelompok; tiap setelan satu baris; satu bilah Simpan untuk semua Setelan yang hanya muncul saat ada perubahan, dengan Batal dan titik kuning/merah; lencana **Diubah** menggantikan baris "Sumber"; tombol **Kirim ulang ke line**; chip **Lihat token** di format No Grading |

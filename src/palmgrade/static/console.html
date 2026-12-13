@@ -1774,7 +1774,7 @@
   .log-discord { margin:0 0 10px; font-size:.9rem; }
   .log-discord.peringatan { color:var(--warn); font-weight:600; }
   .log-discord.gagal { color:var(--rej); font-weight:700; }
-  /* Timbangan sub-tabs (Tiket, Truk): one part of the tab at a time. The truck total chip reuses `.langkah-hitung`. */
+  /* Timbangan sub-tabs (Tiket, Truk): one part of the tab at a time. */
   #timbangan-sub { flex:1 1 100%; grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .timbang-bagian[hidden] { display:none; }
   /* Sistem sub-tabs (Status since user 2026-10-05, Log joined 2026-12-13): one section of the tab at a time. */
@@ -1784,6 +1784,8 @@
   /* Antrean: the four queues as cards, 2 x 2, one column on a narrow screen. */
   .antrean-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
   @media (max-width:900px) { .antrean-grid { grid-template-columns:minmax(0, 1fr); } }
+  /* The line queue spans the row (owner 2026-12-14): its Keadaan and Pesan sentences are long. */
+  .antrean-lebar { grid-column:1 / -1; }
   .antrean-isi { padding:12px 14px; min-width:0; }
   /* A 2 x 2 card is about 650 px wide: the long text columns wrap and the cells are tighter, so the
      Keadaan sentence is not cut and the per-line Kirim Ulang stays inside the card. */
@@ -2645,7 +2647,7 @@
   <div class="line-sub-bar">
     <div class="sub-tab" id="timbangan-sub" role="group">
       <button type="button" data-sub="tiket" data-t="subTimbangTiket">Tiket</button>
-      <button type="button" data-sub="truk"><span data-t="subTimbangTruk">Truk</span> <b id="truk-jumlah" class="langkah-hitung" hidden></b></button>
+      <button type="button" data-sub="truk"><span data-t="subTimbangTruk">Truk</span></button>
     </div>
   </div>
   <div class="timbang-bagian" data-timbang-sub="tiket">
@@ -3901,7 +3903,7 @@
     set (R2, training bucket) says so in words, never as zeros.
   -->
   <div class="antrean-grid">
-    <div class="card antrean-kartu">
+    <div class="card antrean-kartu antrean-lebar">
       <h2 data-t="judulAntreanLine">Antrean line ke konsol</h2>
       <div class="antrean-isi">
       <!--
@@ -5965,7 +5967,7 @@ const tabAwal = tabDariSimpanan(baca("tab", "grading"));
 let tab = tabAwal.tab;
 // A browser that last had Log or Status open keeps its Sistem sub-tab, then forgets the old names.
 if (tab === "sistem" && tabAwal.sub) { simpan("tab", "sistem"); simpan("subSistem", tabAwal.sub); }
-if (tab === "timbangan" && tabAwal.sub) { simpan("tab", "timbangan"); simpan("subTimbangan", tabAwal.sub); }
+if (tab === "timbangan" && tabAwal.sub) simpan("tab", "timbangan");
 
 function terapkanTab() {
   document.querySelectorAll("#tabs button[data-tab]").forEach((b) => {
@@ -6037,6 +6039,8 @@ $("tabs").addEventListener("click", (ev) => {
   if (!b) return;
   tab = b.dataset.tab;
   simpan("tab", tab);
+  // Timbangan always opens on Tiket (owner 2026-12-14).
+  if (tab === "timbangan" && subTimbangan !== "tiket") { subTimbangan = "tiket"; terapkanSubTimbangan(); }
   terapkanTab();
   bukaTabDev(tab);
 });
@@ -6347,12 +6351,11 @@ $("sistem-sub").addEventListener("click", (ev) => {
   terapkanSubSistem();
 });
 
-// Timbangan sub-tabs (2026-12-13): Tiket (the weighbridge) and Truk (the register), remembered like
-// Sistem. No timer of its own: `muatTrucks` keeps its screen-wide 60 s poll (F9). A name an older
-// browser remembered (`truk`) is mapped in `tabDariSimpanan`.
+// Timbangan sub-tabs (2026-12-13): Tiket (the weighbridge) and Truk (the register). Every load opens
+// Tiket, the part used for every truck (owner 2026-12-14); only an older browser's remembered `truk`
+// tab opens Truk once (`tabDariSimpanan`). No timer of its own: `muatTrucks` keeps its screen-wide 60 s poll (F9).
 const SUB_TIMBANGAN = ["tiket", "truk"];
-let subTimbangan = SUB_TIMBANGAN.includes(tabAwal.sub) ? tabAwal.sub
-  : SUB_TIMBANGAN.includes(baca("subTimbangan", "tiket")) ? baca("subTimbangan", "tiket") : "tiket";
+let subTimbangan = SUB_TIMBANGAN.includes(tabAwal.sub) ? tabAwal.sub : "tiket";
 
 function terapkanSubTimbangan() {
   document.querySelectorAll("#timbangan-sub button[data-sub]").forEach((b) => {
@@ -6371,7 +6374,6 @@ $("timbangan-sub").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-sub]");
   if (!b || b.dataset.sub === subTimbangan) return;
   subTimbangan = b.dataset.sub;
-  simpan("subTimbangan", subTimbangan);
   terapkanSubTimbangan();
 });
 
@@ -11273,11 +11275,6 @@ window.addEventListener("afterprint", () => { $("qr-cetak").hidden = true; });
 function isiTrucks() {
   $("trucks").innerHTML = trucks.length
     ? trucks.map(barisTruk).join("") : barisKosong(4, "kosongTruk");
-  // The count on the Truk sub-tab: hidden at zero, written only when it changed (F9).
-  const jumlah = $("truk-jumlah");
-  const angka = trucks.length ? String(trucks.length) : "";
-  if (jumlah.textContent !== angka) jumlah.textContent = angka;
-  jumlah.hidden = !trucks.length;
   isiPlatTimbang();
   // Rebuilt on every poll, so whatever is picked has to be carried over -
   // otherwise a 60 s refresh clears it while the operator is typing bruto.

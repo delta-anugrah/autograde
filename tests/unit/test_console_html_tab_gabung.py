@@ -155,7 +155,9 @@ def test_truk_tab_gone():
     assert re.search(r"const SUB_TIMBANGAN = \[\"tiket\", \"truk\"\];", HTML)
     bar = re.search(r'<div class="sub-tab" id="timbangan-sub" role="group">(.*?)</div>', HTML, re.S).group(1)
     assert re.findall(r'data-sub="([\w-]+)"', bar) == ["tiket", "truk"]
-    assert 'id="truk-jumlah"' in bar
+    assert 'truk-jumlah' not in HTML  # no count chip (owner 2026-12-14): a register total asks nothing of anyone
+    # Timbangan always opens on Tiket: the part is never remembered (owner 2026-12-14).
+    assert 'subTimbangan"' not in HTML and "'subTimbangan'" not in HTML
     panel = _panel("timbangan")
     assert 'data-timbang-sub="tiket"' in panel and 'data-timbang-sub="truk"' in panel
     truk = panel.split('data-timbang-sub="truk"', 1)[1]
@@ -202,14 +204,15 @@ def test_remembered_truk_under_nfc_lands_on_a_visible_tab():
 
 
 def test_antrean_holds_four_cards():
-    """Antrean = the four queues as cards in a 2 x 2 grid (one column under 900 px), each card keeping its
-    inner ids; the R2 queues still say in words when they are not set."""
+    """Antrean = the four queues as cards in a 2-column grid (one column under 900 px), the line queue
+    spanning the row (owner 2026-12-14), each card keeping its inner ids; the R2 queues still say in
+    words when they are not set."""
     panel = _panel("sistem")
     antrean = panel.split('data-sistem-sub="antrean"', 1)[1].split('data-sistem-sub="diagnostik"', 1)[0]
     assert 'class="antrean-grid"' in antrean
-    kartu = re.findall(r'<div class="card antrean-kartu"[^>]*>', antrean)
+    kartu = re.findall(r'<div class="card antrean-kartu[^"]*"[^>]*>', antrean)
     assert len(kartu) == 4
-    potong = antrean.split('<div class="card antrean-kartu"')[1:]
+    potong = re.split(r'<div class="card antrean-kartu[^"]*"', antrean)[1:]
     for isi, (judul, ids) in zip(potong, (
             ("judulAntreanLine", ("antrean-line-baris",)), ("judulAntrean", ("antrean-ringkas", "antrean-kirim-ulang", "antrean-baris")),
             ("judulManifest", ("manifest-nonaktif", "manifest-ringkas", "manifest-baris")),
@@ -219,6 +222,8 @@ def test_antrean_holds_four_cards():
             assert f'id="{el}"' in isi, (judul, el)
     assert re.search(r"\.antrean-grid \{[^}]*grid-template-columns:repeat\(2, minmax\(0, 1fr\)\)", HTML)
     assert re.search(r"@media \(max-width:900px\) \{ \.antrean-grid \{ grid-template-columns:minmax\(0, 1fr\)", HTML)
+    assert "antrean-lebar" in kartu[0] and not any("antrean-lebar" in k for k in kartu[1:])
+    assert re.search(r"\.antrean-lebar \{ grid-column:1 / -1; \}", HTML)
 
 
 def test_line_tab_gone():
