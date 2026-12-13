@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-13 · console · Akun and Line live in the Setelan menu (konsol seragam, PR 2)
+## 2026-12-13 · console · Akun and Line live in the Setelan menu (PR #289)
 Changed:        The Line and Akun main tabs are gone (eight main tabs left). Line's screens are Setelan tabs:
                 Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan (opens on Sumber);
                 Mode dev & alat uji > Mode dev, Uji PLC, Rekam Video (Demo under `DEMO_MODE`). Akun is a Setelan
