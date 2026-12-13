@@ -1,6 +1,6 @@
 """Assigning a truck on a line card: the line accepts first (rule 13), then the card shows it.
 
-The truck is registered through the Truk tab, not the API: only the screen's own register
+The truck is registered through Timbangan, Truk, not the API: only the screen's own register
 re-renders the three card pickers at once (the 60 s truck poll would come later).
 """
 

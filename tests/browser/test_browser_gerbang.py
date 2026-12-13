@@ -37,7 +37,7 @@ _WARNA_PERINGATAN = """() => {
 
 
 def _daftar(halaman, nomor: str) -> None:
-    """On the Truk tab, which redraws both plate pickers at once."""
+    """In Timbangan, Truk, which redraws both plate pickers at once."""
     buka_tab(halaman, "truk")
     halaman.fill("#plat", nomor)
     halaman.click("#daftar")

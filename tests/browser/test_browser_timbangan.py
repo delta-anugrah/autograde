@@ -4,7 +4,7 @@ net the server computed (rule 15) shown in the row, and then Keluar on the same 
 the truck leaves the gate).
 
 The plate comes from the list, not a scan: the QR field ships hidden until the mill buys a
-scanner (`test_browser_scan.py` covers that path). The truck is registered on the Truk tab,
+scanner (`test_browser_scan.py` covers that path). The truck is registered in Timbangan, Truk,
 which redraws the list at once; one registered through the API would wait for the 60 s poll.
 """
 

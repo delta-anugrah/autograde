@@ -108,5 +108,6 @@ def test_the_qr_card_print_still_works_after_a_slip(halaman, konsol, slip_mati):
     try:
         expect(halaman.locator("#sec-timbangan")).to_be_visible()
         expect(halaman.locator("#slip-cetak")).to_be_hidden()
+        expect(halaman.locator('.timbang-bagian[data-timbang-sub="tiket"]')).to_be_hidden()
     finally:
         halaman.emulate_media(media="screen")

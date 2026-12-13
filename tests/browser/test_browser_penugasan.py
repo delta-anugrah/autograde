@@ -5,7 +5,7 @@ line cards with "Tugaskan sekarang" and "Lewati", and the toasts that say what h
 The console and the fake lines live for the whole session, so every test runs inside
 `penugasan_bersih` (switch OFF, lines 1-2 free, queue empty, before and after) and weighs
 out every truck it weighed in. line-3 is the offline line: chosen, it is the line that
-"did not answer". Trucks are registered on the Truk tab, which redraws the plate pickers at
+"did not answer". Trucks are registered in Timbangan, Truk, which redraws the plate pickers at
 once (one registered through the API would wait for the 60 s poll).
 """
 

@@ -102,7 +102,7 @@ def test_timbang_kosong_menyebut_truk_berikutnya_yang_naik():
 def test_peringatan_jadi_popup_merah_dengan_kalimat_yang_sama():
     h = _j('teksPopupScan({hasil:"belum_terdaftar", plate_number:"B 9 ZZ"})')
     assert h["jenis"] == "gagal" and h["judul"] == ""
-    assert h["baris"] == ["Truk belum terdaftar, daftarkan dulu di tab Truk: B 9 ZZ"]
+    assert h["baris"] == ["Truk belum terdaftar, daftarkan dulu di Timbangan, Truk: B 9 ZZ"]
 
 
 @butuh_node

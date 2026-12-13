@@ -1774,13 +1774,10 @@
   .log-discord { margin:0 0 10px; font-size:.9rem; }
   .log-discord.peringatan { color:var(--warn); font-weight:600; }
   .log-discord.gagal { color:var(--rej); font-weight:700; }
-  /* Sistem sub-tabs (Status since user 2026-10-05, Log joined 2026-12-13): one section of the tab at a time. */
+  /* Timbangan sub-tabs (Tiket, Truk): one part of the tab at a time. The truck total chip reuses `.langkah-hitung`. */
   #timbangan-sub { flex:1 1 100%; grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .timbang-bagian[hidden] { display:none; }
-  /* The truck total on the Truk sub-tab: a chip, the same size as the waiting count. */
-  .sub-hitung { display:inline-block; padding:2px 6px; border-radius:var(--r-pill); background:var(--card);
-                border:1px solid var(--line-kuat); font-size:.75rem; font-weight:700; line-height:1.3; color:var(--fg); }
-  .sub-hitung[hidden] { display:none; }
+  /* Sistem sub-tabs (Status since user 2026-10-05, Log joined 2026-12-13): one section of the tab at a time. */
   #sistem-sub { flex:1 1 100%; grid-template-columns:repeat(4, minmax(0, 1fr)); }
   @media (max-width:800px) { #sistem-sub { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   .sistem-bagian[hidden] { display:none; }
@@ -2643,11 +2640,12 @@
 
 <section id="sec-timbangan" class="panel" hidden>
   <!-- Tiket and Truk are one tab since 2026-12-13 (owner: "tab kebanyakan"): Tiket is the weighbridge,
-       Truk the register (manual trucks, QR cards). The scan field and every poll keep working on both. -->
+       Truk the register (manual trucks, QR cards). Every poll and the global scan listener keep working on both;
+       the focused scan field (#scan-otomatis) is part of Tiket, so it is hidden on Truk. -->
   <div class="line-sub-bar">
     <div class="sub-tab" id="timbangan-sub" role="group">
       <button type="button" data-sub="tiket" data-t="subTimbangTiket">Tiket</button>
-      <button type="button" data-sub="truk"><span data-t="subTimbangTruk">Truk</span> <b id="truk-jumlah" class="sub-hitung" hidden></b></button>
+      <button type="button" data-sub="truk"><span data-t="subTimbangTruk">Truk</span> <b id="truk-jumlah" class="langkah-hitung" hidden></b></button>
     </div>
   </div>
   <div class="timbang-bagian" data-timbang-sub="tiket">
@@ -2667,7 +2665,7 @@
     The truck is picked from the register, not retyped: the plate is already on
     file by the time a truck reaches the weighbridge, and typing it twice is how
     one truck ends up as two tickets. A truck that is not on the list yet gets
-    registered in the Trucks tab first.
+    registered in Timbangan, Truk first.
   -->
   <!--
     Satu kotak alat, empat langkah, masing-masing berlabel. Ketemu dari screenshot
@@ -3611,7 +3609,7 @@
                   <div role="option" tabindex="-1" data-nilai="nfc" aria-selected="false" data-t="alurNfc">Kartu NFC</div>
                 </div>
               </div>
-              <small class="muted" data-t="bantuAlur">Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, pilihan truk di kartu line, status AutoERP di atas, serta setelan Penugasan line dan Scanner QR. Tidak ada data yang dihapus.</small>
+              <small class="muted" data-t="bantuAlur">Kartu NFC menyembunyikan tab Timbangan (beserta bagian Truk), kartu Timbangan sekarang, antrean bongkar, kolom scan QR, pilihan truk di kartu line, status AutoERP di atas, serta setelan Penugasan line dan Scanner QR. Tidak ada data yang dihapus.</small>
             </div>
           </div>
         </div>
@@ -4444,8 +4442,8 @@ const KAMUS = {
     btnPakaiEnv:"Pakai bawaan PC", nfcPakaiEnv:"Kolom ini kembali memakai bawaan pemasangan PC",
     bagianAlur:"Alur truk", labelAlur:"Alur truk di layar", alurAutoerp:"AutoERP (timbangan dan scan QR)",
     alurNfc:"Kartu NFC",
-    bantuAlur:"Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, pilihan truk di kartu line, status AutoERP di atas, serta setelan Penugasan line dan Scanner QR. Tidak ada data yang dihapus.",
-    konfirmasiAlurNfcJudul:"Pindah ke alur kartu NFC?", konfirmasiAlurNfc:"Tab Truk, Timbangan, antrean bongkar, scan QR dan pilihan truk disembunyikan di semua layar. Truk yang belum timbang kosong tidak bisa diselesaikan dari layar ini sampai alur dikembalikan. Tidak ada data yang dihapus.", btnPindahAlurNfc:"Pindah ke kartu NFC",
+    bantuAlur:"Kartu NFC menyembunyikan tab Timbangan (beserta bagian Truk), kartu Timbangan sekarang, antrean bongkar, kolom scan QR, pilihan truk di kartu line, status AutoERP di atas, serta setelan Penugasan line dan Scanner QR. Tidak ada data yang dihapus.",
+    konfirmasiAlurNfcJudul:"Pindah ke alur kartu NFC?", konfirmasiAlurNfc:"Tab Timbangan (beserta bagian Truk), antrean bongkar, scan QR dan pilihan truk disembunyikan di semua layar. Truk yang belum timbang kosong tidak bisa diselesaikan dari layar ini sampai alur dikembalikan. Tidak ada data yang dihapus.", btnPindahAlurNfc:"Pindah ke kartu NFC",
     alurPakaiBawaan:"Alur truk kembali memakai bawaan PC",
     labelHariIni:"Hari ini", labelRasio:"Rasio Ripe",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
@@ -4612,7 +4610,7 @@ const KAMUS = {
     btnSimpanTara:"Simpan", btnBatal:"Batal",
     phTara:"Tara (kg)",
     taraMinimum:"Tara minimal 1.000 kg, cek lagi angkanya",
-    scanBelumAda:"Truk belum terdaftar, daftarkan dulu di tab Truk:",
+    scanBelumAda:"Truk belum terdaftar, daftarkan dulu di Timbangan, Truk:",
     scanTakTerbaca:"Scan tidak terbaca, ulangi scan",
     scanTrukNonaktif:"Truk ini sudah dinonaktifkan, tidak bisa ditimbang:",
     // Satu kolom scan (2026-10-06): server memilih langkahnya dari keadaan truk.
@@ -5140,8 +5138,8 @@ const KAMUS = {
     btnPakaiEnv:"Use PC default", nfcPakaiEnv:"This field uses the PC's installation default again",
     bagianAlur:"Truck flow", labelAlur:"Truck flow on screen", alurAutoerp:"AutoERP (weighbridge and QR scan)",
     alurNfc:"NFC card",
-    bantuAlur:"NFC card hides the Trucks tab, the Weighbridge tab, the Scale now card, the unloading queue, the QR scan field, the truck picker on the line cards, the AutoERP status at the top, and the Line assignment and QR scanner settings. No data is deleted.",
-    konfirmasiAlurNfcJudul:"Switch to the NFC card flow?", konfirmasiAlurNfc:"The Trucks and Weighbridge tabs, the unloading queue, QR scan and the truck picker are hidden on every screen. A truck not yet weighed out cannot be finished from this screen until the flow is switched back. No data is deleted.", btnPindahAlurNfc:"Switch to NFC card",
+    bantuAlur:"NFC card hides the Weighbridge tab (with its Trucks part), the Scale now card, the unloading queue, the QR scan field, the truck picker on the line cards, the AutoERP status at the top, and the Line assignment and QR scanner settings. No data is deleted.",
+    konfirmasiAlurNfcJudul:"Switch to the NFC card flow?", konfirmasiAlurNfc:"The Weighbridge tab (with its Trucks part), the unloading queue, QR scan and the truck picker are hidden on every screen. A truck not yet weighed out cannot be finished from this screen until the flow is switched back. No data is deleted.", btnPindahAlurNfc:"Switch to NFC card",
     alurPakaiBawaan:"Truck flow uses the PC default again",
     labelHariIni:"Today", labelRasio:"Ripe rate",
     lastSync:"Last Sync", sinkronErp:"AutoERP", sinkronCloud:"Cloud Photo",
@@ -5302,7 +5300,7 @@ const KAMUS = {
     btnSimpanTara:"Save", btnBatal:"Cancel",
     phTara:"Tare (kg)",
     taraMinimum:"Tare must be at least 1,000 kg, check the figure",
-    scanBelumAda:"Truck not registered, add it in the Trucks tab first:",
+    scanBelumAda:"Truck not registered, add it in Weighbridge, Trucks first:",
     scanTakTerbaca:"Scan not read, scan again",
     scanTrukNonaktif:"This truck is deactivated and cannot be weighed:",
     lbScanOtomatis:"Scan truck QR", phScanOtomatis:"Point the scanner at the truck QR",
@@ -8289,7 +8287,8 @@ function gambarPitaDummy(aktif) {
 }
 
 // Alur truk (rule 43): `nfc` hides the weighbridge and manual truck controls through CSS on
-// `body[data-alur]`; nothing is removed and no route changes (F3). An open Truk or Timbangan tab
+// `body[data-alur]`; nothing is removed and no route changes (F3). An open Timbangan tab (Truk is
+// a part of it)
 // falls back to Grading, as a tab support lost does (`pastikanTabTersedia`).
 const TAB_ALUR_AUTOERP = ["timbangan"];
 // Setelan tabs that only serve the AutoERP truck flow (2026-12-07): hidden in `nfc` too.
@@ -9091,7 +9090,7 @@ function awalHariDemo(sekarangMs) {
   return sekarangMs - ((b.hour * 60 + b.minute) * 60 + b.second) * 1000 - new Date(sekarangMs).getUTCMilliseconds();
 }
 
-// The seeded trucks the console already loaded for the Truk tab (`trucks`), in plate order: the
+// The seeded trucks the console already loaded for the Truk part of Timbangan (`trucks`), in plate order: the
 // server lists the newest first, and a truck pulled from AutoERP must not reshuffle the plates.
 function trukDemo() {
   return (trucks || []).filter((t) => t.plate_number && t.status !== "inactive")
@@ -11269,7 +11268,7 @@ $("cetak-qr").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, ()
 }));
 
 // Once the print dialog closes, the cards are hidden again: a whole screen
-// full of QR codes would make the Trucks tab unusable.
+// full of QR codes would make the Truk part of Timbangan unusable.
 window.addEventListener("afterprint", () => { $("qr-cetak").hidden = true; });
 
 function isiTrucks() {
@@ -11298,7 +11297,7 @@ function isiTrucks() {
 // the list looks as it always did. `menunggu` comes oldest first from the server; a plate
 // stored normalised at scan 1 (not registered then) still finds its truck by `kunciPlat`.
 // Only REGISTERED trucks are offered, as before: an unregistered arrival stays a "Datang"
-// row in the table until its truck is registered in the Truk tab.
+// row in the table until its truck is registered in Timbangan, Truk.
 function opsiPlatTimbang(daftar, menunggu) {
   const kosong = { v: "", teks: t("pilihTruk") };
   const semua = daftar.map((tr) => ({ v: tr.plate_number, teks: tr.plate_number || KOSONG }));
