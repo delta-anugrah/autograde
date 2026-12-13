@@ -5,20 +5,21 @@ one category shows it with no second row. No `<details>` is left in Setelan; the
 in each tab is remembered in this browser."""
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
-from konsol_js import HTML, fungsi
+from konsol_js import HTML, NODE, fungsi, jalankan
 
 SETELAN = HTML.split('<section id="sec-setelan"', 1)[1].split('<section id="sec-status"', 1)[0]
 HARAPAN = {
-    "grading": ["grading"],
-    "kamera": ["conveyor", "garis", "kotak"],
-    "dev": ["mode", "nfc", "ftp", "alur", "demo"],
-    "penugasan": ["otomatis"],
-    "scanner": ["scanner"],
-    "slip": ["slip"],
-    "harikerja": ["harikerja"],
+    "deteksi": ["ambang", "garis"],
+    "kamera": ["tampilan"],
+    "dev": ["mode", "demo"],
+    "nfc": ["nfc", "ftp"],
+    "alur": ["alur"],
+    "truk": ["otomatis"],
+    "harian": ["slip"],
 }
 
 
@@ -49,8 +50,16 @@ def test_several_sections_get_a_sub_tab_row_and_a_lone_one_none(grup, bagian):
         assert re.findall(r'<button type="button" data-bagian="([\w-]+)"', baris.group(1)) == bagian
 
 
+def test_truk_and_harian_are_two_forms_each_with_no_sub_tab_row():
+    for grup, form in (("truk", "setform-scanner"), ("harian", "setform-harikerja")):
+        isi = SETELAN.split(f'id="{form}"', 1)[1].split('<div class="tools lepas">', 1)[0]
+        assert f'data-setelan-grup="{grup}"' in isi and "bagian-sub" not in isi, form
+
+
 def test_no_accordion_left_in_settings():
-    assert "<details" not in SETELAN and "<summary" not in SETELAN
+    # The one allowed disclosure is the "Lihat token" list of the number format (not a section accordion).
+    sisa = SETELAN.replace('<details class="token"><summary data-t="lihatToken">', "")
+    assert "<details" not in sisa and "<summary" not in sisa
     assert "setelanTerbuka" not in HTML and "setelan-bagian-judul" not in HTML
 
 
@@ -75,7 +84,63 @@ def test_one_section_at_a_time_remembered_per_tab():
 
 def test_a_refused_value_shows_its_tab_and_section():
     simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
-    assert "tampilkanBagian(tujuan)" in simpan
+    assert "if (ditolak[0]) tampilkanBagian(ditolak[0]);" in simpan
     js = fungsi("tampilkanBagian")
     assert 'el.closest("[data-setelan-grup]")' in js and 'el.closest(".setelan-bagian[data-bagian]")' in js
     assert "terapkanSubSetelan();" in js
+
+
+# ── Side menu replaces the `#setelan-sub` bar (2026-12-11) ────────────────────
+
+SUB_MENU = ["deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya"]
+
+
+def _menu() -> str:
+    return re.search(r'<nav id="setelan-menu" class="setelan-menu"[^>]*>(.*?)</nav>', SETELAN, re.S).group(1)
+
+
+def test_side_menu_lists_items_in_order():
+    menu = _menu()
+    tombol = re.findall(r'<button type="button"([^>]*)>', menu)
+    assert [re.search(r'data-sub="(\w+)"', t).group(1) for t in tombol] == SUB_MENU
+    assert re.findall(r"<h4[^>]*>", menu).__len__() == 2
+    assert 'class="bahaya"' in tombol[-1] and all("bahaya" not in t for t in tombol[:-1])
+    assert menu.index('class="pisah"') < menu.index('data-sub="bahaya"')
+    assert re.findall(r'SUB_SETELAN = \[(.*?)\];', HTML)[0].replace('"', "").replace(" ", "").split(",") == SUB_MENU
+    assert 'id="setelan-sub"' not in HTML
+
+
+def test_old_setelan_names_map_forward():
+    if NODE is None:
+        pytest.skip("node tidak ada")
+    tambahan = "\n".join(re.search(rf"^const {n} = .*?;$", HTML, re.S | re.M).group(0)
+                         for n in ("SUB_SETELAN", "SUB_SETELAN_LAMA"))
+    nama = ["scanner", "grading", "slip", "penugasan", "harikerja", "kamera", "dev", "ngawur"]
+    kode = "(" + json.dumps(nama) + ").map(subDariSimpanan)"
+    assert jalankan(["subDariSimpanan"], kode, tambahan=tambahan) == [
+        "truk", "deteksi", "harian", "truk", "harian", "kamera", "dev", "deteksi"]
+
+
+def test_old_section_choices_map_forward():
+    if NODE is None:
+        pytest.skip("node tidak ada")
+    kode = ('[{kamera:"kotak"}, {kamera:"conveyor", dev:"ftp"}, {dev:"demo"}, {kamera:"garis", dev:"alur"}]'
+            ".map(bagianDariSimpanan)")
+    assert jalankan(["bagianDariSimpanan"], kode) == [
+        {"deteksi": "garis"}, {}, {"dev": "demo"}, {"deteksi": "garis"}]
+
+
+def test_nfc_flow_hides_truk_item():
+    aturan = HTML[HTML.index('body[data-alur="nfc"] :is('):]
+    aturan = aturan[: aturan.index("}")]
+    assert '#setelan-menu button[data-sub="truk"]' in aturan and "display:none !important" in aturan
+    assert 'SUB_ALUR_AUTOERP = ["truk"]' in HTML
+
+
+def test_remembered_kamera_garis_or_kotak_opens_deteksi():
+    if NODE is None:
+        pytest.skip("node tidak ada")
+    kode = ('[["kamera", {kamera:"garis"}], ["kamera", {kamera:"kotak"}], ["kamera", {kamera:"conveyor"}],'
+            ' ["kamera", {}], ["truk", {kamera:"garis"}]].map(([s, p]) => subDariSimpananLama(s, p))')
+    assert jalankan(["subDariSimpananLama"], kode) == ["deteksi", "deteksi", "kamera", "kamera", "truk"]
+    assert "subSetelan = subDariSimpananLama(subSetelan, simpanan);" in HTML

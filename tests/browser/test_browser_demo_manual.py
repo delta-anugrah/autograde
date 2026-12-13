@@ -52,20 +52,22 @@ class TestDemoManual:
         buka_tab(halaman, "grading")
         expect(halaman.locator("#demo-strip")).to_be_hidden()
         buka_setelan(halaman, "dev")
-        # One row of sections (2026-12-07): the demo console opens on Demo, without the Save.
+        # The demo console opens Mode dev on Demo, without the Save.
         demo_tab = halaman.locator('#dev-sub button[data-bagian="demo"]')
         expect(demo_tab).to_have_attribute("aria-pressed", "true")
         expect(halaman.locator("#set-demo-manual")).to_be_visible()
         expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
         expect(halaman.locator("#set-nfc-alat")).to_be_hidden()
-        halaman.click('#dev-sub button[data-bagian="alur"]')
+        halaman.click('#setelan-menu button[data-sub="alur"]')
         expect(halaman.locator("#set-demo-manual")).to_be_hidden()
-        expect(halaman.locator("#set-simpan")).to_be_visible()
+        # Nothing changed: the bar stays hidden here too (it shows only on a change, 2026-12-11).
+        expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
         expect(halaman.locator("#set-alur")).to_be_visible()
         # The pick is remembered: a reload opens Alur truk again.
         halaman.reload()
+        buka_tab(halaman, "setelan")
+        expect(halaman.locator('#setelan-menu button[data-sub="alur"]')).to_have_attribute("aria-current", "page")
         buka_setelan(halaman, "dev")
-        expect(halaman.locator('#dev-sub button[data-bagian="alur"]')).to_have_attribute("aria-pressed", "true")
         demo_tab.click()
         expect(halaman.locator("#set-demo-manual")).to_be_visible()
         with halaman.expect_navigation():

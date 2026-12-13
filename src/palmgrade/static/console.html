@@ -1319,7 +1319,7 @@
      hidden. #tally is an auto-fit grid, so the two cards left share the row without a gap. */
   body[data-alur="nfc"] :is(#tabs button[data-tab="truk"], #tabs button[data-tab="timbangan"], #timbang,
     #antrean-bongkar, #scan-otomatis-grup, #lines .assign > .pilih, #lines .assign > button[data-aksi="tugaskan"],
-    #sinkron-erp, #pita-dummy, #setelan-sub button[data-sub="penugasan"], #setelan-sub button[data-sub="scanner"]) {
+    #sinkron-erp, #pita-dummy, #setelan-menu button[data-sub="truk"]) {
     display:none !important; }
   body[data-alur="nfc"] .lagi-isi .assign { grid-template-columns:minmax(0, 1fr); }
   body[data-alur="nfc"] .ringkas-truk:has(#antrean-bongkar) { grid-template-columns:minmax(0, 1fr); }
@@ -1403,6 +1403,7 @@
   button[data-ikon="daftar"] { --ikon:url("data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01%22%2F%3E%3C%2Fsvg%3E"); }
   button[data-ikon="ganti"] { --ikon:url("data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M4 8h13l-3-3M20 16H7l3 3%22%2F%3E%3C%2Fsvg%3E"); }
   button[data-ikon="lewati"] { --ikon:url("data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M5 5l9 7-9 7zM19 5v14%22%2F%3E%3C%2Fsvg%3E"); }
+  button[data-ikon="batal"] { --ikon:url("data:image/svg+xml,%3Csvg xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4%22%2F%3E%3C%2Fsvg%3E"); }
   /* ikon-tombol:selesai */
   button { cursor:pointer; font-weight:700;
            transition:background-color .12s ease, border-color .12s ease,
@@ -1753,6 +1754,7 @@
      labels on one rule, the chosen one carried by a thick accent underline. One component for
      Settings, Line, Status and the Recap views; each bar sets only its column count. */
   .line-sub-bar { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 16px; }
+  .line-sub-bar[hidden] { display:none; }
   .sub-tab { display:grid; gap:0; }
   .sub-tab button { width:100%; min-width:0; min-height:2.8rem; padding:8px 12px;
                     background:none; color:var(--muted); border:0; border-radius:0;
@@ -1862,19 +1864,27 @@
      Lebarnya mengikuti layar (dulu dipatok 30rem): di monitor pabrik 1900 px
      kartu selebar 480 px menyisakan dua pertiga layar kosong, dan kolomnya
      berdesak di kiri justru saat support membaca dari jarak beberapa meter. */
-  /* Settings sub-tabs (2026-10-05): the Line tab's component, six parts. */
-  #setelan-sub { flex:1 1 100%; display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:0; }
-  @media (max-width:1100px) { #setelan-sub { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
-  @media (max-width:600px) { #setelan-sub { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  /* Alur truk = nfc (rule 43) hides Penugasan line and Scanner QR: six left, still one row. */
-  @media (min-width:1101px) { body[data-alur="nfc"] #setelan-sub { grid-template-columns:repeat(6, minmax(0, 1fr)); } }
+  /* Settings side menu (2026-12-11, replaces the eight-button sub-tab bar): a left column of items
+     under two titles, Danger Zone last behind a rule; the open item carries `aria-current`. */
+  #sec-setelan .setelan-isi { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:20px; align-items:start; }
+  #sec-setelan .setelan-kanan { display:grid; gap:12px; min-width:0; }
+  .setelan-menu { display:grid; gap:6px; }
+  .setelan-menu h4 { margin:14px 0 2px; padding:0 4px; font-size:1rem; letter-spacing:.04em; color:var(--muted); }
+  .setelan-menu h4:first-child { margin-top:0; }
+  .setelan-menu button { display:block; width:100%; text-align:left; font-size:1rem; }
+  .setelan-menu button[aria-current="page"] { border-color:var(--merek); color:var(--merek); box-shadow:inset 3px 0 0 var(--merek); }
+  .setelan-menu .pisah { height:1px; margin:10px 0 4px; background:var(--line); }
+  /* Narrow screen: the menu is a wrapping row above the content. */
+  @media (max-width:900px) {
+    #sec-setelan .setelan-isi { grid-template-columns:minmax(0, 1fr); }
+    .setelan-menu { display:flex; flex-wrap:wrap; }
+    .setelan-menu h4, .setelan-menu .pisah { flex:1 1 100%; margin:6px 0 0; }
+    .setelan-menu button { width:auto; flex:1 1 11rem; }
+  }
   /* `display:grid` beats the browser's `[hidden]`, as for `#akun-tambah`. */
   .setelan-form[hidden], .setelan-grup[hidden], #setform-bahaya[hidden] { display:none; }
   /* The lines a truck is assigned to: side by side under their heading. */
   .setelan-lines { display:flex; flex-wrap:wrap; gap:12px 32px; }
-  /* One word per box: centred on it, not top-aligned like the two-line switches (owner 2026-10-08). */
-  .setelan-form .setelan-lines label.saklar { align-items:center; }
-  .setelan-form .setelan-lines label.saklar input { margin-top:0; }
   /* The card (user 2026-10-05: "too many borders"): the open part is ONE card, as wide as
      the sub-tab bar above it. Nothing inside draws another box: the group is a plain layout
      wrapper and a named block is a heading on a rule (`.setelan-sub` below). */
@@ -1899,6 +1909,80 @@
   .setelan-bagian[hidden], #set-simpan-bar[hidden] { display:none; }
   .setelan-bagian-isi { display:grid; gap:16px; padding:16px 18px 18px; }
   .setelan-bagian-isi :is(input[type="text"], select) { box-sizing:border-box; }
+  /* One row per setting (2026-12-11, approved mockup): label and help on the left, the control in
+     a column on the right (36% of the row, at least 340 px). A `label` or `.label` row is its own
+     grid: the first span and every `small` go left, the input / dropdown / `.setelan-kontrol` goes
+     right. A switch (`label.saklar`, inside a plain row) lays out through `display:contents`, so
+     its text goes left and its box right, and a click on the text still toggles it. Switches,
+     buttons and the segmented controls sit at the left edge of the control column. */
+  #sec-setelan .setelan-baris { display:grid; grid-template-columns:minmax(0, 1fr) minmax(340px, 36%);
+                   column-gap:24px; row-gap:0; align-items:start; padding:14px 0; }
+  #sec-setelan .setelan-baris + .setelan-baris { border-top:1px solid var(--line); }
+  #sec-setelan .setelan-baris:first-child { padding-top:0; }
+  #sec-setelan .setelan-baris:last-child { padding-bottom:0; }
+  #sec-setelan .setelan-baris > * { grid-column:1; min-width:0; }
+  #sec-setelan .setelan-baris > small { margin-top:4px; }
+  #sec-setelan .setelan-baris > :is(input, .pilih, .setelan-kontrol, button), #sec-setelan .setelan-baris > label.saklar > input {
+    grid-column:2; grid-row:1 / span 6; justify-self:start; }
+  #sec-setelan .setelan-baris > :is(input[type="text"], input[type="password"], input[type="time"], .pilih, .setelan-kontrol) {
+    justify-self:stretch; max-width:none; }
+  #sec-setelan .setelan-baris > label.saklar { display:contents; }
+  #sec-setelan .setelan-baris .setelan-kontrol { display:grid; gap:10px; }
+  #sec-setelan .setelan-baris .setelan-kontrol button { justify-self:start; }
+  #sec-setelan .setelan-baris .setelan-kontrol .setelan-kotak { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  #sec-setelan .setelan-baris .setelan-lines { display:flex; flex-wrap:wrap; gap:8px; }
+  /* Row label plus its "Diubah" badge on one line; the badge is a `:root` colour pair like `.tag.peringatan`,
+     and its word is written, so the colour is never the only sign. */
+  .setelan-etiket { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  .setelan-etiket > [data-sumber], .setelan-etiket > [id$="-sumber"] { display:inline-flex; align-items:center; gap:8px; }
+  .lencana-ubah { display:inline-block; padding:2px 10px; border:1px solid var(--warn); border-radius:var(--r-pill);
+                  background:var(--warn-bg); color:var(--warn); font:700 .85rem/1.3 var(--font); }
+  .setelan-grup-judul { margin:4px 0 8px; font-size:1.05rem; font-weight:700; color:var(--fg); }
+  /* Check chip: a line the assignment may use; the tick and the brand colour say "chosen". */
+  button.chip { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 16px;
+                border-radius:var(--r-pill); font-weight:600; }
+  button.chip::before { content:""; width:1.1em; height:1.1em; border-radius:4px;
+                        border:2px solid var(--line-kuat); box-sizing:border-box; }
+  button.chip[aria-pressed="true"] { background:var(--merek-tint); border-color:var(--merek); color:var(--merek); }
+  button.chip[aria-pressed="true"]::before { background:var(--merek); border-color:var(--merek);
+                                             content:"\2713"; color:var(--card); font-size:.8em; line-height:1;
+                                             display:grid; place-items:center; }
+  /* Token chips sit under the input in the control column; they are plain chips, no tick box. */
+  #sec-setelan .setelan-baris > details.token { grid-column:2; grid-row:7; margin-top:6px; }
+  details.token > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--merek); }
+  details.token .token-isi { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0; }
+  details.token button.chip::before { content:none; }
+  @media (max-width:700px) {
+    #sec-setelan .setelan-baris > details.token { grid-column:1; grid-row:auto; }
+    #sec-setelan .setelan-baris { grid-template-columns:minmax(0, 1fr); row-gap:8px; }
+    #sec-setelan .setelan-baris > :is(input, .pilih, .setelan-kontrol, button),
+    #sec-setelan .setelan-baris > label.saklar > input {
+      grid-column:1; grid-row:auto; }
+  }
+  /* The open Danger Zone item stays red, not brand blue. */
+  .setelan-menu button.bahaya[aria-current="page"] { border-color:var(--danger-fg); color:var(--danger-fg);
+                                                     box-shadow:inset 3px 0 0 var(--danger-fg); }
+  /* Unsaved change (2026-12-11): a dot after the item and the tab that hold it, the colour of the
+     "Diubah" badge; red when the server refused a value there. The bar names the count and the
+     button carries the words in `aria-label`, so the dot is never the only sign. */
+  #sec-setelan :is(.setelan-menu, .bagian-sub) button:is([data-kotor], [data-ditolak])::after {
+    content:""; display:inline-block; width:.65em; height:.65em; margin-left:8px; border-radius:50%;
+    background:var(--warn); vertical-align:middle; }
+  #sec-setelan :is(.setelan-menu, .bagian-sub) button[data-ditolak]::after { background:var(--danger-fg); }
+  #sec-setelan :is(.setelan-menu, .bagian-sub) button[data-ditolak] { border-color:var(--danger-fg); }
+  /* The save bar: fixed to the bottom while something changed; the panel and the toasts move up
+     by its height (`--tinggi-bilah-simpan`, measured in `tandaiKotor`), so it never covers the
+     last row or a toast. */
+  #set-simpan-bar { position:fixed; z-index:30; left:calc(var(--rel) + var(--pad)); right:var(--pad); bottom:0;
+                    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px;
+                    padding:12px 20px; border:1px solid var(--line); border-top:2px solid var(--merek);
+                    border-bottom:0; border-radius:var(--r-md) var(--r-md) 0 0;
+                    background:var(--card); box-shadow:var(--bayang-kartu); transition:left .28s ease; }
+  #set-ubah-jumlah { margin-right:auto; font-weight:700; font-size:1.05rem; color:var(--fg); }
+  #sec-setelan:has(#set-simpan-bar:not([hidden])) { padding-bottom:calc(22px + var(--tinggi-bilah-simpan, 0px)); }
+  body:has(#sec-setelan:not([hidden]) #set-simpan-bar:not([hidden])) #toasts {
+    bottom:calc(var(--pad) + var(--tinggi-bilah-simpan, 0px)); }
+  #set-pesan:empty { display:none; }
   /* The section row: equal columns for the sections there are; a hidden one takes none. */
   .bagian-sub { flex:1 1 100%; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); }
   .sub-tab button[hidden] { display:none; }
@@ -2930,34 +3014,52 @@
     email yang mengubahnya - angka ini menggeser tonase yang dibayar.
 
     Sub-tabs since 2026-10-05 (user: "berantakan banget"): one part at a time, the same
-    component as the Line tab. Grading, Kamera & Conveyor and Mode Developer share one form and
-    one Simpan; Penugasan line, Scanner QR, Slip, Hari kerja and Danger Zone keep their own.
+    component as the Line tab. Since 2026-12-11 one save bar saves every form here (each part
+    to its own endpoint); only Danger Zone and the immediate buttons act on their own.
     Since 2026-12-07 a tab with several sections shows them as a second row of sub-tabs, one
     section at a time (no accordions, user: "Setelan pakai sub-tab"); a tab with one section
     shows it with no second row.
   -->
-  <div class="line-sub-bar">
-    <div class="sub-tab" id="setelan-sub" role="group">
-      <button type="button" data-sub="grading" data-t="grupGrading">Grading</button>
-      <button type="button" data-sub="kamera" data-t="grupKamera">Kamera &amp; Conveyor</button>
-      <button type="button" data-sub="dev" data-t="grupDev">Mode Developer</button>
-      <button type="button" data-sub="penugasan" data-t="grupPenugasan">Penugasan line</button>
-      <button type="button" data-sub="scanner" data-t="grupScanner">Scanner QR</button>
-      <button type="button" data-sub="slip" data-t="grupSlip">Slip grading</button>
-      <button type="button" data-sub="harikerja" data-t="grupHariKerja">Hari kerja</button>
-      <button type="button" data-sub="bahaya" data-t="bahayaJudul">Danger Zone</button>
-    </div>
-  </div>
+  <!--
+    Since 2026-12-11 the eight sub-tabs are a side menu (approved mockup): Operasional, then
+    Developer, then Danger Zone behind a rule. An item with several sections keeps the sub-tab
+    row (`.bagian-sub`) inside it; the rest show their one section with no row.
+  -->
+  <div class="setelan-isi">
+  <nav id="setelan-menu" class="setelan-menu" data-t-lb="menuSetelanAria" aria-label="Bagian setelan">
+    <h4 data-t="menuOperasional">Operasional</h4>
+    <button type="button" data-sub="deteksi" data-t="menuDeteksi">Deteksi</button>
+    <button type="button" data-sub="kamera" data-t="menuKamera">Kamera &amp; tampilan</button>
+    <button type="button" data-sub="truk" data-t="menuTruk">Truk &amp; antrean</button>
+    <button type="button" data-sub="harian" data-t="menuHarian">Hari kerja &amp; slip</button>
+    <h4 data-t="menuDeveloper">Developer</h4>
+    <button type="button" data-sub="dev" data-t="menuDev">Mode dev</button>
+    <button type="button" data-sub="nfc" data-t="menuNfc">Kartu NFC &amp; FTP</button>
+    <button type="button" data-sub="alur" data-t="bagianAlur">Alur truk</button>
+    <div class="pisah"></div>
+    <button type="button" class="bahaya" data-sub="bahaya" data-t="bahayaJudul">Danger Zone</button>
+  </nav>
+  <div class="setelan-kanan">
+  <!-- Above every item: a refusal may come from any of them, and the save bar hides once clean. -->
+  <p id="set-pesan" role="alert"></p>
   <div class="setelan-form" id="setform-utama">
     <!--
-      Three tabs, one form: the daily numbers (Grading), the installation (Kamera & Conveyor)
-      and the developer hub (Mode Developer). The Simpan sits OUTSIDE the three groups: one
-      button saves what changed in any of them (`simpanSetelanUtama`).
+      The menu items above, one form. The Simpan bar sits OUTSIDE the groups: one button saves
+      what changed in any of them (the `#set-simpan` listener, each part to its own endpoint).
+      An item with two or more sections shows them as a row of sub-tabs inside it (`.bagian-sub`).
     -->
-    <div class="setelan-grup" data-setelan-grup="grading">
+    <div class="setelan-grup" data-setelan-grup="deteksi">
+      <div class="line-sub-bar">
+        <div class="sub-tab bagian-sub" data-bagian-sub="deteksi" role="group">
+          <button type="button" data-bagian="ambang" data-t="tabAmbang">Ambang &amp; ukuran</button>
+          <button type="button" data-bagian="garis" data-t="tabGaris">Garis &amp; area</button>
+        </div>
+      </div>
       <div class="setelan-grup-isi">
-        <div class="setelan-bagian" data-bagian="grading">
+        <div class="setelan-bagian" data-bagian="ambang">
           <div class="setelan-bagian-isi">
+        <!-- Grading-wide source: "Diubah" when any of these values was saved from this screen. -->
+        <div class="setelan-etiket"><strong data-t="menuDeteksi">Deteksi</strong> <span id="set-sumber"></span></div>
         <!--
           `inputmode` cuma memilih papan ketik di layar sentuh; papan ketik fisik
           tetap bisa mengetik huruf, dan itu yang terjadi di PC pabrik. Penjaganya
@@ -2967,38 +3069,85 @@
           desimal papan ketik Indonesia, dan mengosongkan dirinya sendiri kalau
           isinya dianggap tidak sah — angkanya hilang tanpa operator sadar.
         -->
-        <label>
+        <label class="setelan-baris">
           <span data-t="labelConf">Ambang keyakinan (0-1)</span>
           <input id="set-conf" type="text" inputmode="decimal" autocomplete="off"
                  data-angka="desimal" maxlength="6">
           <small class="muted" data-t="bantuConf">Makin tinggi = makin sedikit yang dianggap buah.</small>
         </label>
-        <label>
+        <label class="setelan-baris">
           <span data-t="labelMinSize">Ukuran minimum (piksel)</span>
           <input id="set-minsize" type="text" inputmode="numeric" autocomplete="off"
                  data-angka="bulat" maxlength="9">
           <small class="muted" data-t="bantuMinSize">Janjang lebih kecil dari ini otomatis REJ.</small>
         </label>
+        <!-- Immediate (rule 42): the save bar shows only on a change, so resending the detection
+             settings to a line that missed them has its own button. -->
+        <div class="setelan-baris">
+          <span data-t="labelKirimUlang">Kirim ulang ke line</span>
+          <small class="muted" data-t="bantuKirimUlang">Mengirim setelan deteksi dan kamera yang tersimpan ke semua line lagi, tanpa mengubah apa pun. Untuk line yang tadi belum menerimanya.</small>
+          <button type="button" id="set-kirim-ulang" data-ikon="kirim" data-t="btnKirimUlangLine">Kirim ulang</button>
+        </div>
+          </div>
+        </div>
+        <!-- Garis capture and the detection box in one section (2026-12-11). -->
+        <div class="setelan-bagian" data-bagian="garis">
+          <div class="setelan-bagian-isi">
+          <label class="setelan-baris">
+            <span data-t="labelGaris">Posisi garis (piksel)</span>
+            <input id="set-garis" type="text" inputmode="numeric" autocomplete="off"
+                   data-angka="bulat" maxlength="5">
+            <small class="muted" id="set-garis-bantu">Janjang difoto saat menyentuh garis biru. 0 = tanpa garis.</small>
+          </label>
+          <!-- Display only: hiding the line or the box never changes what is detected or captured. -->
+          <div class="setelan-baris"><label class="saklar">
+            <input id="set-tampil-garis" type="checkbox" checked>
+            <span>
+              <span data-t="labelTampilGaris">Tampilkan garis capture</span>
+              <small class="muted" data-t="bantuTampilGaris">Garis biru di video. Disembunyikan pun janjang tetap difoto di garis itu.</small>
+            </span>
+          </label></div>
+          <!-- The ROI box, four stream-space pixels. All four empty = never set here, each
+               line keeps the box of its own installation. -->
+          <div class="setelan-baris">
+            <span data-t="labelKotak">Kotak area deteksi</span>
+            <small class="muted" data-t="bantuKotak">Angka pada skala 1280 x 720 yang direntangkan ke seluruh gambar, apa pun bentuk kameranya: 0 = tepi kiri atau atas, 1280 = tepi kanan, 720 = tepi bawah. Janjang di luar kotak tidak dihitung. Isi keempatnya, atau kosongkan keempatnya untuk memakai setelan bawaan PC. 0 semua = seluruh gambar.</small>
+            <!-- The PC's own box (each line's `.env`), shown here and as the inputs' placeholder. -->
+            <p class="muted" id="set-roi-bawaan" aria-live="polite"></p>
+            <div class="setelan-kontrol">
+              <div class="setelan-kotak">
+            <label><span data-t="labelRoiX1">Kiri (X1)</span>
+              <input id="set-roi-x1" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
+            <label><span data-t="labelRoiY1">Atas (Y1)</span>
+              <input id="set-roi-y1" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
+            <label><span data-t="labelRoiX2">Kanan (X2)</span>
+              <input id="set-roi-x2" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
+            <label><span data-t="labelRoiY2">Bawah (Y2)</span>
+              <input id="set-roi-y2" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
+          </div>
+              <button type="button" id="set-roi-reset" class="bahaya" data-t="btnRoiReset" data-ikon="reset">Kembalikan ke bawaan</button>
+            </div>
+          </div>
+          <div class="setelan-baris"><label class="saklar">
+            <input id="set-tampil-roi" type="checkbox" checked>
+            <span>
+              <span data-t="labelTampilRoi">Tampilkan kotak area deteksi</span>
+              <small class="muted" data-t="bantuTampilRoi">Kotak hijau di video. Disembunyikan pun janjang di luar kotak tetap tidak dihitung.</small>
+            </span>
+          </label></div>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Kamera: the conveyor direction and the label size, one section, so no sub-tab row. -->
     <div class="setelan-grup" data-setelan-grup="kamera">
-      <!-- Three named sections (user 2026-10-04), one at a time since 2026-12-07. -->
-      <div class="line-sub-bar">
-        <div class="sub-tab bagian-sub" data-bagian-sub="kamera" role="group">
-          <button type="button" data-bagian="conveyor" data-t="subConveyor">Conveyor &amp; tampilan</button>
-          <button type="button" data-bagian="garis" data-t="subGaris">Garis capture</button>
-          <button type="button" data-bagian="kotak" data-t="subKotak">Kotak area deteksi</button>
-        </div>
-      </div>
       <div class="setelan-grup-isi">
-        <div class="setelan-bagian" data-bagian="conveyor">
+        <div class="setelan-bagian" data-bagian="tampilan">
           <div class="setelan-bagian-isi">
           <!-- A `div`, not a `label`: a click on a row inside a label is sent on to the
                trigger and reopens the list (batch 5.6). -->
-          <div class="label">
+          <div class="label setelan-baris">
             <span data-t="labelSumbu">Arah conveyor</span>
             <div class="pilih" id="set-sumbu" data-nilai="tegak">
               <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="sumbuTegak">Mendatar (buah lewat kiri-kanan)</span></button>
@@ -3012,7 +3161,7 @@
           <!-- Label size on the line video, percent (user 2026-10-05: "Ripe" read small from
                where the operator stands; moved here from its own sub-tab the same day).
                Display only: saved photos and detection ignore it. -->
-          <label>
+          <label class="setelan-baris">
             <span data-t="labelUkuranLabel">Ukuran tulisan label (%)</span>
             <input id="set-ukuran-label" type="text" inputmode="numeric" autocomplete="off"
                    data-angka="bulat" maxlength="3">
@@ -3020,69 +3169,20 @@
           </label>
         </div>
         </div>
-        <div class="setelan-bagian" data-bagian="garis">
-          <div class="setelan-bagian-isi">
-          <label>
-            <span data-t="labelGaris">Posisi garis (piksel)</span>
-            <input id="set-garis" type="text" inputmode="numeric" autocomplete="off"
-                   data-angka="bulat" maxlength="5">
-            <small class="muted" id="set-garis-bantu">Janjang difoto saat menyentuh garis biru. 0 = tanpa garis.</small>
-          </label>
-          <!-- Display only: hiding the line or the box never changes what is detected or captured. -->
-          <label class="saklar">
-            <input id="set-tampil-garis" type="checkbox" checked>
-            <span>
-              <span data-t="labelTampilGaris">Tampilkan garis capture</span>
-              <small class="muted" data-t="bantuTampilGaris">Garis biru di video. Disembunyikan pun janjang tetap difoto di garis itu.</small>
-            </span>
-          </label>
-        </div>
-        </div>
-        <div class="setelan-bagian" data-bagian="kotak">
-          <div class="setelan-bagian-isi">
-          <!-- The ROI box, four stream-space pixels. All four empty = never set here, each
-               line keeps the box of its own installation. -->
-          <div class="setelan-kotak">
-            <label><span data-t="labelRoiX1">Kiri (X1)</span>
-              <input id="set-roi-x1" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
-            <label><span data-t="labelRoiY1">Atas (Y1)</span>
-              <input id="set-roi-y1" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
-            <label><span data-t="labelRoiX2">Kanan (X2)</span>
-              <input id="set-roi-x2" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
-            <label><span data-t="labelRoiY2">Bawah (Y2)</span>
-              <input id="set-roi-y2" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5"></label>
-          </div>
-          <!-- The PC's own box (each line's `.env`), read from the lines (2026-10-05): shown here
-               and as the inputs' placeholder, so "empty" no longer means an unknown box. -->
-          <p class="muted" id="set-roi-bawaan" aria-live="polite"></p>
-          <button type="button" id="set-roi-reset" class="bahaya" data-t="btnRoiReset" data-ikon="reset">Kembalikan ke bawaan</button>
-          <small class="muted" data-t="bantuKotak">Angka pada skala 1280 x 720 yang direntangkan ke seluruh gambar, apa pun bentuk kameranya: 0 = tepi kiri atau atas, 1280 = tepi kanan, 720 = tepi bawah. Janjang di luar kotak tidak dihitung. Isi keempatnya, atau kosongkan keempatnya untuk memakai setelan bawaan PC. 0 semua = seluruh gambar.</small>
-          <label class="saklar">
-            <input id="set-tampil-roi" type="checkbox" checked>
-            <span>
-              <span data-t="labelTampilRoi">Tampilkan kotak area deteksi</span>
-              <small class="muted" data-t="bantuTampilRoi">Kotak hijau di video. Disembunyikan pun janjang di luar kotak tetap tidak dihitung.</small>
-            </span>
-          </label>
-        </div>
-        </div>
       </div>
     </div>
 
     <!--
-      Developer hub (2026-12-03, rule 42), one row of sections since 2026-12-07 (user: no third
-      level): Mode dev (with Timbangan dummy), Kartu NFC, FTP, Alur truk and, on the demo console
-      only (`demo_mode` from /state; its routes answer 404 anywhere else), Demo. The Simpan below
-      saves what changed in the first four; Demo holds no setting (Demo manual is this browser's
-      choice, the card buttons act at once), so the Simpan is hidden there.
+      Mode dev (2026-12-03, rule 42): Mode dev with Timbangan dummy and, on the demo console only
+      (`demo_mode` from /state; its routes answer 404 anywhere else), Demo. Kartu NFC & FTP and
+      Alur truk are their own items since 2026-12-11. The one save bar saves what changed in any
+      item; Demo holds no setting (Demo manual is this browser's choice, the card buttons act at
+      once), so the Simpan is hidden there. The tab row shows only while Demo exists.
     -->
     <div class="setelan-grup" data-setelan-grup="dev">
       <div class="line-sub-bar" id="dev-sub-bar">
         <div class="sub-tab bagian-sub" id="dev-sub" data-bagian-sub="dev" role="group">
           <button type="button" data-bagian="mode" data-t="bagianDev">Mode dev</button>
-          <button type="button" data-bagian="nfc" data-t="bagianNfc">Kartu NFC</button>
-          <button type="button" data-bagian="ftp" data-t="bagianFtp">FTP untuk RSP</button>
-          <button type="button" data-bagian="alur" data-t="bagianAlur">Alur truk</button>
           <button type="button" data-bagian="demo" data-t="hubDemo" hidden>Demo</button>
         </div>
       </div>
@@ -3090,33 +3190,61 @@
         <div class="setelan-bagian" data-bagian="mode">
           <div class="setelan-bagian-isi">
         <!-- Saklar, bukan kolom: ini ya/tidak, dan kotak centang tidak bisa diisi huruf. -->
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-dev" type="checkbox">
           <span>
             <span data-t="labelDev">Mode dev</span>
             <small class="muted" data-t="bantuDev">Tampilkan angka keyakinan di kotak janjang. Untuk menyetel ambang, bukan untuk operator.</small>
           </span>
-        </label>
+        </label></div>
         <!-- Timbangan dummy (2026-10-07): its own endpoint, saved by the one Simpan below. -->
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-dummy" type="checkbox">
           <span>
             <span data-t="lbTimbanganDummy">Timbangan dummy: scan menyimpan 30.000 kg isi dan 10.000 kg kosong</span>
             <small class="muted" data-t="hintTimbanganDummy">Untuk mencoba alur scan sebelum timbangan tersambung. Datanya tetap dikirim ke AutoERP.</small>
           </span>
-        </label>
+        </label></div>
           </div>
         </div>
-        <!--
-          Kartu NFC + FTP (2026-12-03, rules 41 and 42): saved values apply at once (reader and
-          number from the next tap, FTP restarted) and beat the PC's installation; each field says
-          where its value comes from. The FTP password is never sent to this page: the box stays
-          empty, and only "set" or "empty" is shown.
-        -->
+        <div class="setelan-bagian" data-bagian="demo">
+          <div class="setelan-bagian-isi">
+            <div class="setelan-baris"><label class="saklar">
+              <input id="set-demo-manual" type="checkbox">
+              <span>
+                <span data-t="labelDemoManual">Demo manual di browser ini</span>
+                <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
+              </span>
+            </label></div>
+            <small class="muted" data-t="bantuDemoDiGrading">Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.</small>
+            <div class="setelan-baris">
+              <span data-t="btnDemoReset">Reset demo</span>
+              <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
+              <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      Kartu NFC + FTP (2026-12-03, rules 41 and 42; an item of its own since 2026-12-11): saved
+      values apply at once (reader and number from the next tap, FTP restarted) and beat the PC's
+      installation; a value saved from the screen shows a Diubah badge. The FTP password is never sent to
+      this page: the box stays empty, and only "set" or "empty" is shown.
+    -->
+    <div class="setelan-grup" data-setelan-grup="nfc">
+      <div class="line-sub-bar">
+        <div class="sub-tab bagian-sub" data-bagian-sub="nfc" role="group">
+          <button type="button" data-bagian="nfc" data-t="bagianNfc">Kartu NFC</button>
+          <button type="button" data-bagian="ftp" data-t="bagianFtp">FTP untuk RSP</button>
+        </div>
+      </div>
+      <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="nfc">
           <div class="setelan-bagian-isi">
-            <div class="label">
-              <span data-t="labelNfcPembaca">Pembaca kartu</span>
+            <div class="label setelan-baris">
+              <span class="setelan-etiket"><span data-t="labelNfcPembaca">Pembaca kartu</span> <span data-sumber="reader"></span></span>
               <div class="pilih" id="set-nfc-pembaca" data-nilai="off">
                 <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="nfcPembacaMati">Mati</span></button>
                 <div class="pilih-panel" role="listbox" hidden>
@@ -3124,60 +3252,59 @@
                   <div role="option" tabindex="-1" data-nilai="dummy" aria-selected="false" data-t="nfcPembacaDummy">Dummy (tanpa alat)</div>
                 </div>
               </div>
-              <small class="muted" data-sumber="reader"></small>
             </div>
-            <label>
-              <span data-t="labelNfcAlat">Kode alat</span>
+            <label class="setelan-baris" for="set-nfc-alat">
+              <span class="setelan-etiket"><span data-t="labelNfcAlat">Kode alat</span> <span data-sumber="device_code"></span></span>
               <input id="set-nfc-alat" type="text" autocomplete="off" maxlength="8">
               <small class="muted" data-t="bantuNfcAlat">Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.</small>
-              <small class="muted" data-sumber="device_code"></small>
             </label>
-            <label>
-              <span data-t="labelNfcFormat">Format nomor grading</span>
+            <label class="setelan-baris" for="set-nfc-format">
+              <span class="setelan-etiket"><span data-t="labelNfcFormat">Format nomor grading</span> <span data-sumber="grading_no_format"></span></span>
               <input id="set-nfc-format" type="text" autocomplete="off" maxlength="64" spellcheck="false">
-              <small class="muted" data-t="bantuNfcFormat">Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
+              <details class="token"><summary data-t="lihatToken">Lihat token</summary><div id="set-nfc-token" class="token-isi"></div></details>
+              <small class="muted" data-t="bantuNfcFormat">Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
               <small id="set-nfc-contoh" aria-live="polite"></small>
-              <small class="muted" data-sumber="grading_no_format"></small>
             </label>
           </div>
         </div>
         <div class="setelan-bagian" data-bagian="ftp">
           <div class="setelan-bagian-isi">
-            <label class="saklar">
+            <div class="setelan-baris"><label class="saklar">
               <input id="set-ftp-aktif" type="checkbox">
               <span>
-                <span data-t="labelFtpAktif">FTP nyala</span>
-                <small class="muted" data-sumber="ftp_enabled"></small>
+                <span class="setelan-etiket"><span data-t="labelFtpAktif">FTP nyala</span> <span data-sumber="ftp_enabled"></span></span>
               </span>
-            </label>
-            <label>
-              <span data-t="labelFtpUser">User FTP</span>
+            </label></div>
+            <label class="setelan-baris" for="set-ftp-user">
+              <span class="setelan-etiket"><span data-t="labelFtpUser">User FTP</span> <span data-sumber="ftp_user"></span></span>
               <input id="set-ftp-user" type="text" autocomplete="off" maxlength="32">
-              <small class="muted" data-sumber="ftp_user"></small>
             </label>
-            <label>
-              <span data-t="labelFtpSandi">Sandi FTP baru</span>
+            <label class="setelan-baris" for="set-ftp-sandi">
+              <span class="setelan-etiket"><span data-t="labelFtpSandi">Sandi FTP baru</span> <span data-sumber="ftp_password"></span></span>
               <input id="set-ftp-sandi" type="password" autocomplete="new-password" maxlength="128">
               <small class="muted" id="set-ftp-sandi-status"></small>
-              <small class="muted" data-sumber="ftp_password"></small>
             </label>
-            <label>
-              <span data-t="labelFtpPort">Port FTP</span>
+            <label class="setelan-baris" for="set-ftp-port">
+              <span class="setelan-etiket"><span data-t="labelFtpPort">Port FTP</span> <span data-sumber="ftp_port"></span></span>
               <input id="set-ftp-port" type="text" inputmode="numeric" autocomplete="off" data-angka="bulat" maxlength="5">
-              <small class="muted" data-sumber="ftp_port"></small>
             </label>
             <small class="muted" data-t="bantuFtpPasang">Port pasif dan alamat jaringan tetap dari pemasangan PC.</small>
           </div>
         </div>
-        <!--
-          Alur truk (rule 43, 2026-12-05): which flow this screen shows, applied to every open
-          screen by the next 2 s poll. "nfc" only hides the weighbridge and manual truck controls;
-          the routes stay. Never set = from the card reader (on = nfc).
-        -->
+      </div>
+    </div>
+
+    <!--
+      Alur truk (rule 43, 2026-12-05): which flow this screen shows, applied to every open
+      screen by the next 2 s poll. "nfc" only hides the weighbridge and manual truck controls;
+      the routes stay. Never set = from the card reader (on = nfc).
+    -->
+    <div class="setelan-grup" data-setelan-grup="alur">
+      <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="alur">
           <div class="setelan-bagian-isi">
-            <div class="label">
-              <span data-t="labelAlur">Alur truk di layar</span>
+            <div class="label setelan-baris">
+              <span class="setelan-etiket"><span data-t="labelAlur">Alur truk di layar</span> <span id="set-alur-sumber"></span></span>
               <div class="pilih" id="set-alur" data-nilai="autoerp">
                 <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks" data-t="alurAutoerp">AutoERP (timbangan dan scan QR)</span></button>
                 <div class="pilih-panel" role="listbox" hidden>
@@ -3186,120 +3313,107 @@
                 </div>
               </div>
               <small class="muted" data-t="bantuAlur">Kartu NFC menyembunyikan tab Truk, tab Timbangan, kartu Timbangan sekarang, antrean bongkar, kolom scan QR, pilihan truk di kartu line, status AutoERP di atas, serta setelan Penugasan line dan Scanner QR. Tidak ada data yang dihapus.</small>
-              <small class="muted" id="set-alur-sumber"></small>
             </div>
-          </div>
-        </div>
-        <div class="setelan-bagian" data-bagian="demo">
-          <div class="setelan-bagian-isi">
-            <label class="saklar">
-              <input id="set-demo-manual" type="checkbox">
-              <span>
-                <span data-t="labelDemoManual">Demo manual di browser ini</span>
-                <small class="muted" data-t="bantuDemoManual">Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.</small>
-              </span>
-            </label>
-            <small class="muted" data-t="bantuDemoDiGrading">Tombol simulasi kartu NFC (timbangan 1, tempel kartu, timbangan 2) dan Panduan demo ada di layar Grading, di atas kartu line, selama Demo manual menyala dan alur truk Kartu NFC.</small>
-            <button type="button" id="demo-reset" class="bahaya" data-ikon="hapus" data-t="btnDemoReset">Reset demo</button>
-            <small class="muted" data-t="bantuDemoReset">Menghapus trip kartu, janjang demo dan kartu dummy. Data contoh, setelan dan akun tetap. Semua pengunjung demo manual memakai data server yang sama.</small>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- `[hidden]` on the Demo section of Mode Developer: nothing there is saved by this button. -->
-    <div class="tools lepas" id="set-simpan-bar">
-      <button id="set-simpan" class="utama" data-t="btnSimpanSetelan" data-ikon="simpan">Simpan</button>
-      <span id="set-sumber" class="muted"></span>
-    </div>
-    <p id="set-pesan" role="alert"></p>
   </div>
 
   <!--
-    Penugasan line otomatis (2026-10-01). Tombol simpannya SENDIRI, bukan Simpan setelan
-    di atas: jalurnya lain, dan berlaku seketika untuk truk berikutnya. Support saja,
-    seperti setelan grading: ini menentukan janjang dihitung ke truk mana.
+    The one save bar for the whole of Setelan (rule 42, 2026-12-11): fixed at the bottom, shown
+    only while a field differs from what was loaded (`tandaiKotor`), and never on Mode dev's Demo
+    section (nothing there is saved). It names the count, so a dot is never the only sign.
+  -->
+  <div id="set-simpan-bar" hidden>
+    <span id="set-ubah-jumlah" aria-live="polite"></span>
+    <button type="button" id="set-batal" class="bahaya" data-ikon="batal" data-t="btnBatal">Batal</button>
+    <button id="set-simpan" class="utama" data-t="btnSimpanSetelan" data-ikon="simpan">Simpan</button>
+  </div>
+
+  <!--
+    Penugasan line otomatis (2026-10-01). Its own endpoint, saved by the one save bar since
+    2026-12-11, and applied at once to the next truck. Support saja, seperti setelan grading:
+    ini menentukan janjang dihitung ke truk mana.
   -->
   <div class="setelan-form" id="setform-penugasan">
-    <div class="setelan-grup" data-setelan-grup="penugasan">
+    <div class="setelan-grup" data-setelan-grup="truk">
+      <h4 class="setelan-grup-judul" data-t="grupPenugasan">Penugasan line</h4>
       <div class="setelan-grup-isi">
         <!-- One section since 2026-12-07: the switch and the lines it uses belong together. -->
         <div class="setelan-bagian" data-bagian="otomatis">
           <div class="setelan-bagian-isi">
-            <label class="saklar">
+            <div class="setelan-baris"><label class="saklar">
           <input id="set-otomatis" type="checkbox">
           <span>
             <span data-t="labelOtomatis">Tugaskan truk ke line otomatis saat timbang isi</span>
             <small class="muted" data-t="bantuOtomatis">Satu truk di line sampai timbang kosong. Truk berikutnya menunggu di antrean bongkar.</small>
           </span>
-        </label>
-          <b data-t="labelLineOtomatis">Line yang dipakai</b>
-          <div id="set-otomatis-lines" class="setelan-lines"></div>
+        </label></div>
+          <div class="setelan-baris">
+            <span data-t="labelLineOtomatis">Line yang dipakai</span>
+            <div class="setelan-kontrol"><div id="set-otomatis-lines" class="setelan-lines"></div></div>
+          </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="tools lepas">
-      <button id="set-penugasan-simpan" class="utama" data-t="btnSimpanPenugasan" data-ikon="simpan">Simpan penugasan</button>
     </div>
   </div>
 
   <!--
     Scanner QR (2026-10-05). The scan field on the Timbangan tab (one since 2026-10-06) ships
-    `hidden`; this switch shows it on every open screen at the next 2 s poll. Support only, with its own
-    Simpan like Penugasan line. Off = the plate picker and the row buttons, as before; on,
+    `hidden`; this switch shows it on every open screen at the next 2 s poll. Support only, saved
+    by the one save bar like Penugasan line. Off = the plate picker and the row buttons, as before; on,
     those stay too (rule 20: broken scanner, cracked phone screen, card not printed).
   -->
   <div class="setelan-form" id="setform-scanner">
-    <div class="setelan-grup" data-setelan-grup="scanner">
+    <div class="setelan-grup" data-setelan-grup="truk">
+      <h4 class="setelan-grup-judul" data-t="grupScanner">Scanner QR</h4>
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="scanner">
           <div class="setelan-bagian-isi">
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-scanner" type="checkbox">
           <span>
             <span data-t="labelScanner">Tampilkan kolom scan QR di tab Timbangan</span>
             <small class="muted" data-t="bantuScanner">Nyalakan setelah scanner dicolok ke PC ini. Pilih truk dari daftar tetap bisa.</small>
           </span>
-        </label>
+        </label></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="tools lepas">
-      <button id="set-scanner-simpan" class="utama" data-t="btnSimpanScanner" data-ikon="simpan">Simpan scanner</button>
-    </div>
   </div>
 
-  <!-- Batch 5.9: the printable grading slip, its own save like Penugasan line. -->
+  <!-- Batch 5.9: the printable grading slip, its own endpoint like Penugasan line. -->
   <div class="setelan-form" id="setform-slip">
-    <div class="setelan-grup" data-setelan-grup="slip">
+    <div class="setelan-grup" data-setelan-grup="harian">
+      <h4 class="setelan-grup-judul" data-t="grupSlip">Slip grading</h4>
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="slip">
           <div class="setelan-bagian-isi">
-        <label class="saklar">
+        <div class="setelan-baris"><label class="saklar">
           <input id="set-slip" type="checkbox">
           <span>
             <span data-t="labelSlip">Tampilkan tombol Cetak slip di tab Rekap</span>
             <small class="muted" data-t="bantuSlip">Untuk semua akun.</small>
           </span>
-        </label>
+        </label></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="tools lepas">
-      <button id="set-slip-simpan" class="utama" data-t="btnSimpanSlip" data-ikon="simpan">Simpan slip</button>
-    </div>
   </div>
 
-  <!-- Batch 5.11: when the working day starts. Its own save, like Penugasan line and Slip. -->
+  <!-- Batch 5.11: when the working day starts. Its own endpoint, like Penugasan line and Slip. -->
   <div class="setelan-form" id="setform-harikerja">
-    <div class="setelan-grup" data-setelan-grup="harikerja">
+    <div class="setelan-grup" data-setelan-grup="harian">
+      <h4 class="setelan-grup-judul" data-t="grupHariKerja">Hari kerja</h4>
       <div class="setelan-grup-isi">
         <div class="setelan-bagian" data-bagian="harikerja">
           <div class="setelan-bagian-isi">
-        <label>
+        <label class="setelan-baris">
           <span><span data-t="labelCutoff">Hari kerja mulai jam</span> <span id="set-cutoff-zona" class="muted"></span></span>
           <input id="set-cutoff" type="time" step="60">
           <small class="muted" data-t="bantuCutoff">00:00 = tengah malam seperti biasa.</small>
@@ -3307,9 +3421,6 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="tools lepas">
-      <button id="set-cutoff-simpan" class="utama" data-t="btnSimpanCutoff" disabled data-ikon="simpan">Simpan hari kerja</button>
     </div>
   </div>
 
@@ -3372,6 +3483,8 @@
       </div>
       <div class="bahaya-panel" data-bahaya-panel="semua" hidden></div>
     </div>
+  </div>
+  </div>
   </div>
   </div>
 </section>
@@ -4075,7 +4188,7 @@ const KAMUS = {
     err_demo_reset_berjalan:"Reset demo sedang berjalan. Tunggu sampai selesai",
     err_demo_batas_tercapai:"Batas kiriman janjang demo tercapai. Tekan Reset demo dulu",
     err_demo_trip_berjalan:"Trip {spb} masih berjalan. Tempel kartu (tap 2) dulu sebelum timbangan 1 trip berikutnya",
-    err_nomor_grading_habis:"Tidak ada No Grading bebas dengan format ini. Ganti format di Mode Developer, lalu tempel lagi",
+    err_nomor_grading_habis:"Tidak ada No Grading bebas dengan format ini. Ganti format di Setelan > Kartu NFC & FTP, lalu tempel lagi",
     menuSembunyikan:"Sembunyikan menu samping", menuTampilkan:"Tampilkan menu samping",
     tipMenuSamping:"Sembunyikan atau tampilkan menu, kamera dapat ruang lebih", relSupport:"Support",
     labelJanjangHariIni:"Janjang hari ini", labelTimbangSekarang:"Timbangan sekarang",
@@ -4133,13 +4246,15 @@ const KAMUS = {
     riwayatCatatanFoto:"Foto disimpan di PC ini selama masa simpannya (180 hari di Lampung). Foto yang lebih tua sudah terhapus dari PC; barisnya tetap ada. CSV berisi semua baris filter ini, bukan cuma halaman yang tampil.",
     judulLog:"Log", judulDiagnostik:"Diagnostik", judulAntrean:"Antrean ERP", judulVersi:"Versi", subStatusVersi:"Versi & pembaruan", judulPlc:"Uji PLC",
     judulSetelan:"Setelan", labelConf:"Ambang keyakinan (0-1)", labelMinSize:"Ukuran minimum (piksel)",
-    grupGrading:"Grading", grupKamera:"Kamera & Conveyor", grupDev:"Mode Developer",
+    menuSetelanAria:"Bagian setelan", menuOperasional:"Operasional", menuDeveloper:"Developer",
+    menuDeteksi:"Deteksi", menuKamera:"Kamera & tampilan", menuTruk:"Truk & antrean",
+    menuHarian:"Hari kerja & slip", menuDev:"Mode dev", menuNfc:"Kartu NFC & FTP",
+    tabAmbang:"Ambang & ukuran", tabGaris:"Garis & area",
     labelUkuranLabel:"Ukuran tulisan label (%)", bantuUkuranLabel:"Tulisan Ripe, Unripe, JK, TP di atas kotak pada video. 100 = bawaan, 200 = dua kali lebih besar (25 sampai 400).",
     bantuConf:"Makin tinggi = makin sedikit yang dianggap buah.",
     bantuMinSize:"Janjang lebih kecil dari ini otomatis REJ.",
     labelGaris:"Posisi garis (piksel)", labelSumbu:"Arah conveyor",
-    subConveyor:"Conveyor & tampilan", subGaris:"Garis capture", subKotak:"Kotak area deteksi",
-    labelRoiX1:"Kiri (X1)", labelRoiY1:"Atas (Y1)", labelRoiX2:"Kanan (X2)", labelRoiY2:"Bawah (Y2)",
+    labelKotak:"Kotak area deteksi", labelRoiX1:"Kiri (X1)", labelRoiY1:"Atas (Y1)", labelRoiX2:"Kanan (X2)", labelRoiY2:"Bawah (Y2)",
     btnRoiReset:"Kembalikan ke bawaan",
     roiBawaanPc:"Bawaan PC ini: Kiri {x1}, Atas {y1}, Kanan {x2}, Bawah {y2}. Dipakai selama keempat kolom kosong.",
     roiBawaanPenuh:"Bawaan PC ini: seluruh gambar. Dipakai selama keempat kolom kosong.",
@@ -4157,11 +4272,13 @@ const KAMUS = {
     setelanTersimpanLokal:"Setelan tersimpan.",
     grupPenugasan:"Penugasan line", labelOtomatis:"Tugaskan truk ke line otomatis saat timbang isi",
     bantuOtomatis:"Satu truk di line sampai timbang kosong. Truk berikutnya menunggu di antrean bongkar.",
-    labelLineOtomatis:"Line yang dipakai", bagianDev:"Mode dev", btnSimpanPenugasan:"Simpan penugasan",
-    penugasanTersimpan:"Penugasan line tersimpan.",
+    labelLineOtomatis:"Line yang dipakai", bagianDev:"Mode dev",
     grupScanner:"Scanner QR", labelScanner:"Tampilkan kolom scan QR di tab Timbangan",
     bantuScanner:"Nyalakan setelah scanner dicolok ke PC ini. Pilih truk dari daftar tetap bisa.",
-    btnSimpanScanner:"Simpan scanner", scannerTersimpan:"Setelan scanner tersimpan.",
+    setelanDiubahJumlah:"{n} setelan diubah", setelanDiubahSatu:"{n} setelan diubah", ariaSetelanDiubah:"ada perubahan belum disimpan",
+    ariaSetelanDitolak:"ada nilai yang ditolak", simpanAtauBatalDulu:"Simpan atau Batal perubahan di sini dulu.",
+    labelKirimUlang:"Kirim ulang ke line", btnKirimUlangLine:"Kirim ulang",
+    bantuKirimUlang:"Mengirim setelan deteksi dan kamera yang tersimpan ke semua line lagi, tanpa mengubah apa pun. Untuk line yang tadi belum menerimanya.",
     lbTimbanganDummy:"Timbangan dummy: scan menyimpan 30.000 kg isi dan 10.000 kg kosong",
     hintTimbanganDummy:"Untuk mencoba alur scan sebelum timbangan tersambung. Datanya tetap dikirim ke AutoERP.",
     pitaTimbanganDummy:"TIMBANGAN DUMMY: scan menyimpan 30.000 kg (isi) dan 10.000 kg (kosong), dan tetap dikirim ke AutoERP",
@@ -4228,15 +4345,15 @@ const KAMUS = {
     lineHasil_line_mati:"tidak menjawab", lineHasil_ditolak:"ditolak", lineHasil_gagal:"gagal",
     lineHasil_versi_lama:"versi line lama, perbarui dulu", lineHasil_lisensi:"lisensi line habis",
     lineHasil_belum_mati:"diterima tapi belum restart, datanya terhapus saat line restart",
-    setelanDariEnv:"Sumber: bawaan pemasangan PC (belum pernah diubah dari sini)",
-    setelanDariKonsol:"Sumber: konsol",
+    lencanaDiubah:"Diubah",
     hubDemo:"Demo", labelDemoManual:"Demo manual di browser ini",
     bantuDemoManual:"Simulasi jam berhenti dan layar menampilkan data server yang sebenarnya. Hanya browser ini; pengunjung lain tetap melihat simulasi.",
     bagianNfc:"Kartu NFC", labelNfcPembaca:"Pembaca kartu", nfcPembacaMati:"Mati", nfcPembacaDummy:"Dummy (tanpa alat)",
     labelNfcAlat:"Kode alat",
     bantuNfcAlat:"Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.",
     labelNfcFormat:"Format nomor grading",
-    bantuNfcFormat:"Token: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
+    lihatToken:"Lihat token",
+    bantuNfcFormat:"Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
     nfcContoh:"Contoh nomor pertama hari ini:",
     nfcContohTahun:"Contoh nomor pertama tahun ini (urut lanjut sepanjang tahun):",
     nfcFormatDitolak:"Tidak bisa disimpan:",
@@ -4350,7 +4467,6 @@ const KAMUS = {
     slipTtdOperator:"Operator", slipTtdSupir:"Supir", grupSlip:"Slip grading",
     labelSlip:"Tampilkan tombol Cetak slip di tab Rekap",
     bantuSlip:"Untuk semua akun. Slip satu truk per hari kerja: hitungan kelas, rasio, neto, jam.",
-    btnSimpanSlip:"Simpan slip", slipTersimpan:"Setelan slip tersimpan.",
     err_slip_mati:"Slip grading sedang dimatikan. Minta support menyalakannya di tab Setelan",
     err_slip_tidak_ada:"Truk ini tidak punya janjang pada tanggal itu",
     err_cutoff_tidak_sah:"Jam tidak sah. Isi antara 00:00 dan 23:59",
@@ -4359,7 +4475,7 @@ const KAMUS = {
     konfirmasiCutoffPesan:"Lewat jam 12:00, hari kerja tetap memakai tanggal jam mulainya.\n\nContoh: janjang Selasa jam 09:00 masuk hari kerja Senin.\n\nDi AutoERP, tiket truk yang timbang antara 00:00 dan {jam} tetap bertanggal hari timbangnya.",
     grupHariKerja:"Hari kerja", labelCutoff:"Hari kerja mulai jam",
     bantuCutoff:"00:00 = tengah malam seperti biasa. Misal 05:00: semua yang terjadi sampai jam 5 pagi masih hari kemarin. Berlaku untuk data berikutnya; data yang sudah tersimpan tidak pindah tanggal.",
-    btnSimpanCutoff:"Simpan hari kerja", cutoffTersimpan:"Jam mulai hari kerja tersimpan.",
+    btnSimpanCutoff:"Simpan hari kerja",
     rekapCutoff:"(dipotong jam {jam} {zona})", riwayatSatuHari:"Hari kerja {tanggal}",
     riwayatJudulRentang:"Hari kerja {dari} sampai {sampai}",
     saringLine:"Line", saringTruk:"Truk", saringSemuaLine:"Semua line", saringSemuaTruk:"Semua truk",
@@ -4769,7 +4885,7 @@ const KAMUS = {
     err_demo_reset_berjalan:"Reset demo is running. Wait until it is done",
     err_demo_batas_tercapai:"The demo bunch limit is reached. Press Reset demo first",
     err_demo_trip_berjalan:"Trip {spb} is still running. Tap the card (tap 2) first, before weighbridge 1 of the next trip",
-    err_nomor_grading_habis:"No free grading number with this format. Change the format in Developer mode, then tap again",
+    err_nomor_grading_habis:"No free grading number with this format. Change the format in Settings > NFC card & FTP, then tap again",
     menuSembunyikan:"Hide the side menu", menuTampilkan:"Show the side menu",
     tipMenuSamping:"Hide or show the menu to give the cameras more room", relSupport:"Support",
     labelJanjangHariIni:"Bunches today", labelTimbangSekarang:"Scale now",
@@ -4827,13 +4943,15 @@ const KAMUS = {
     riwayatCatatanFoto:"Photos stay on this PC for its retention period (180 days in Lampung). Older photos are already deleted from the PC; their rows stay. The CSV holds every row of this filter, not only the page on screen.",
     judulLog:"Log", judulDiagnostik:"Diagnostics", judulAntrean:"ERP Queue", judulVersi:"Version", subStatusVersi:"Version & update", judulPlc:"PLC Test",
     judulSetelan:"Settings", labelConf:"Confidence threshold (0-1)", labelMinSize:"Minimum size (pixels)",
-    grupGrading:"Grading", grupKamera:"Camera & Conveyor", grupDev:"Developer Mode",
+    menuSetelanAria:"Settings sections", menuOperasional:"Operations", menuDeveloper:"Developer",
+    menuDeteksi:"Detection", menuKamera:"Camera & display", menuTruk:"Trucks & queue",
+    menuHarian:"Working day & slip", menuDev:"Dev mode", menuNfc:"NFC card & FTP",
+    tabAmbang:"Threshold & size", tabGaris:"Line & area",
     labelUkuranLabel:"Label text size (%)", bantuUkuranLabel:"The Ripe, Unripe, JK, TP text above each box on the video. 100 = default, 200 = twice as big (25 to 400).",
     bantuConf:"Higher = fewer things counted as fruit.",
     bantuMinSize:"Bunches smaller than this are auto-REJ.",
     labelGaris:"Line position (pixels)", labelSumbu:"Conveyor direction",
-    subConveyor:"Conveyor & display", subGaris:"Capture line", subKotak:"Detection area box",
-    labelRoiX1:"Left (X1)", labelRoiY1:"Top (Y1)", labelRoiX2:"Right (X2)", labelRoiY2:"Bottom (Y2)",
+    labelKotak:"Detection box", labelRoiX1:"Left (X1)", labelRoiY1:"Top (Y1)", labelRoiX2:"Right (X2)", labelRoiY2:"Bottom (Y2)",
     btnRoiReset:"Back to default",
     roiBawaanPc:"This PC's default: Left {x1}, Top {y1}, Right {x2}, Bottom {y2}. Used while all four inputs are empty.",
     roiBawaanPenuh:"This PC's default: the whole picture. Used while all four inputs are empty.",
@@ -4851,11 +4969,13 @@ const KAMUS = {
     setelanTersimpanLokal:"Settings saved.",
     grupPenugasan:"Line assignment", labelOtomatis:"Assign the truck to the lines automatically at weigh-in",
     bantuOtomatis:"One truck on the lines until it is weighed out. The next truck waits in the unloading queue.",
-    labelLineOtomatis:"Lines to use", bagianDev:"Dev mode", btnSimpanPenugasan:"Save assignment",
-    penugasanTersimpan:"Line assignment saved.",
+    labelLineOtomatis:"Lines to use", bagianDev:"Dev mode",
     grupScanner:"QR scanner", labelScanner:"Show the QR scan field on the Weighbridge tab",
     bantuScanner:"Turn on after the scanner is plugged into this PC. Picking the truck from the list still works.",
-    btnSimpanScanner:"Save scanner", scannerTersimpan:"Scanner setting saved.",
+    setelanDiubahJumlah:"{n} settings changed", setelanDiubahSatu:"{n} setting changed", ariaSetelanDiubah:"has unsaved changes",
+    ariaSetelanDitolak:"has a refused value", simpanAtauBatalDulu:"Save or Cancel the changes here first.",
+    labelKirimUlang:"Send again to the lines", btnKirimUlangLine:"Send again",
+    bantuKirimUlang:"Sends the saved detection and camera settings to every line again, changing nothing. For a line that missed them.",
     lbTimbanganDummy:"Dummy scale: scans save 30,000 kg gross and 10,000 kg tare",
     hintTimbanganDummy:"To try the scan flow before the scale is connected. The data still goes to AutoERP.",
     pitaTimbanganDummy:"DUMMY SCALE: scans save 30,000 kg (gross) and 10,000 kg (tare), and still go to AutoERP",
@@ -4922,15 +5042,15 @@ const KAMUS = {
     lineHasil_line_mati:"not answering", lineHasil_ditolak:"refused", lineHasil_gagal:"failed",
     lineHasil_versi_lama:"old line version, update it first", lineHasil_lisensi:"line licence expired",
     lineHasil_belum_mati:"accepted but not restarted yet, its data is deleted when it restarts",
-    setelanDariEnv:"Source: the PC's installation default (never changed from here)",
-    setelanDariKonsol:"Source: console",
+    lencanaDiubah:"Changed",
     hubDemo:"Demo", labelDemoManual:"Manual demo in this browser",
     bantuDemoManual:"The clock simulation stops and the screen shows the server's real data. This browser only; other visitors still see the simulation.",
     bagianNfc:"NFC card", labelNfcPembaca:"Card reader", nfcPembacaMati:"Off", nfcPembacaDummy:"Dummy (no device)",
     labelNfcAlat:"Device code",
     bantuNfcAlat:"Start of the grading number and of the daily file name for RSP. 1 to 8 letters or digits.",
     labelNfcFormat:"Grading number format",
-    bantuNfcFormat:"Tokens: {ALAT} {YYYY} {YY} {MM} {DD} {YYMMDD} {YYYYMMDD} {NNN}. The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
+    lihatToken:"Show tokens",
+    bantuNfcFormat:"The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
     nfcContoh:"First number today:",
     nfcContohTahun:"First number this year (the counter runs on all year):",
     nfcFormatDitolak:"Cannot be saved:",
@@ -5042,7 +5162,6 @@ const KAMUS = {
     slipTtdOperator:"Operator", slipTtdSupir:"Driver", grupSlip:"Grading slip",
     labelSlip:"Show the Print slip button on the Rekap tab",
     bantuSlip:"For every account. One truck per working day: class counts, rate, net, times.",
-    btnSimpanSlip:"Save slip", slipTersimpan:"Slip setting saved.",
     err_slip_mati:"The grading slip is switched off. Ask support to switch it on in the Settings tab",
     err_slip_tidak_ada:"This truck has no bunches on that day",
     err_cutoff_tidak_sah:"Not a valid time. Enter one between 00:00 and 23:59",
@@ -5051,7 +5170,7 @@ const KAMUS = {
     konfirmasiCutoffPesan:"After 12:00, the working day keeps the date it starts on.\n\nExample: a bunch graded Tuesday 09:00 belongs to Monday's working day.\n\nIn AutoERP, tickets of trucks weighed between 00:00 and {jam} keep the date they were weighed.",
     grupHariKerja:"Working day", labelCutoff:"Working day starts at",
     bantuCutoff:"00:00 = midnight as before. For example 05:00: everything until 5 in the morning still belongs to the day before. Applies to new data; stored data keeps its date.",
-    btnSimpanCutoff:"Save working day", cutoffTersimpan:"Working day start saved.",
+    btnSimpanCutoff:"Save working day",
     rekapCutoff:"(cut at {jam} {zona})", riwayatSatuHari:"Working day {tanggal}",
     riwayatJudulRentang:"Working days {dari} to {sampai}",
     saringLine:"Line", saringTruk:"Truck", saringSemuaLine:"All lines", saringSemuaTruk:"All trucks",
@@ -5467,6 +5586,8 @@ $("bahasa").addEventListener("click", async () => {
   bahasa = bahasa === "id" ? "en" : "id";
   simpan("bahasa", bahasa);
   terapkanBahasa();
+  // The save bar's count and the item labels for a screen reader, in the new language.
+  tandaiKotor();
   // Line cards are built in JS, so they have to be redrawn. Each redraw opens
   // new MJPEG streams (unique `?t=`, see kartuLine): the price of one deliberate
   // click, not of every 2 s poll.
@@ -5861,23 +5982,182 @@ $("tabs").addEventListener("click", (ev) => {
   bukaTabDev(tab);
 });
 
-// Settings sub-tabs (user 2026-10-05): one part at a time. Grading, Kamera & Conveyor and Mode
-// Developer live in one form (`setform-utama`) under one Simpan; the others have their own.
-const SUB_SETELAN = ["grading", "kamera", "dev", "penugasan", "scanner", "slip", "harikerja", "bahaya"];
+// Settings side menu (2026-12-11; sub-tabs since 2026-10-05): one item at a time. Deteksi, Kamera,
+// Mode dev, Kartu NFC & FTP and Alur truk live in one form (`setform-utama`); Truk and Hari kerja &
+// slip show two forms each. One save bar saves them all (`BAGIAN_SETELAN` below).
+const SUB_SETELAN = ["deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya"];
 const FORM_SETELAN = {
-  grading: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-utama"],
-  penugasan: ["setform-penugasan"], scanner: ["setform-scanner"], slip: ["setform-slip"],
-  harikerja: ["setform-harikerja"], bahaya: ["setform-bahaya"],
+  deteksi: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-utama"],
+  nfc: ["setform-utama"], alur: ["setform-utama"],
+  truk: ["setform-penugasan", "setform-scanner"], harian: ["setform-harikerja", "setform-slip"],
+  bahaya: ["setform-bahaya"],
 };
-let subSetelan = SUB_SETELAN.includes(baca("subSetelan", "grading")) ? baca("subSetelan", "grading") : "grading";
-// `demo_mode` of the last /state: Mode Developer's Demo section exists only on the demo console.
-let modeDemo = false;
-// The section open in each tab with several (`.bagian-sub`, 2026-12-07), kept in this browser.
-let bagianSetelan;
-try { bagianSetelan = JSON.parse(baca("bagianSetelan", "{}")) || {}; } catch (e) { bagianSetelan = {}; }
 
-// The section shown in a tab: the remembered one if it still exists, else the first. The demo
-// console opens Mode Developer on Demo until the reader picks a section.
+// ── One save bar (rule 42, 2026-12-11) ───────────────────────────────────────
+// The fields of each part the one Simpan sends, part by part to its own endpoint, and only when one
+// of its fields changed. Nothing else in Setelan is tracked: Danger Zone, Demo manual and the
+// immediate buttons act on their own.
+const BAGIAN_SETELAN = {
+  utama: ["set-conf", "set-minsize", "set-garis", "set-sumbu", "set-dev", "set-tampil-garis", "set-tampil-roi",
+          "set-ukuran-label", "set-roi-x1", "set-roi-y1", "set-roi-x2", "set-roi-y2"],
+  dummy: ["set-dummy"],
+  nfc: ["set-nfc-pembaca", "set-nfc-alat", "set-nfc-format", "set-ftp-aktif", "set-ftp-user", "set-ftp-sandi", "set-ftp-port"],
+  alur: ["set-alur"],
+  penugasan: ["set-otomatis", "set-otomatis-lines"],
+  scanner: ["set-scanner"],
+  slip: ["set-slip"],
+  cutoff: ["set-cutoff"],
+};
+
+// Support's Setelan is removed for an operator account: then there is no field at all.
+function kolomSetelan() {
+  return Object.values(BAGIAN_SETELAN).flat().map((id) => $(id)).filter(Boolean);
+}
+
+// The value a field shows, as a string: a dropdown's choice, a switch's state, the chosen lines, or
+// the text as typed (an edit back to the exact saved text is clean). The FTP password loads empty,
+// so it counts only once something is typed.
+function nilaiKolom(el) {
+  if (el.classList.contains("pilih")) return el.dataset.nilai ?? "";
+  if (el.classList.contains("setelan-lines")) {
+    return [...el.querySelectorAll('[data-line][aria-pressed="true"]')].map((c) => c.dataset.line).join(",");
+  }
+  if (el.type === "checkbox") return String(el.checked);
+  return el.value;
+}
+
+// Every loader calls this once its values are in the fields (`root` = a field or a block holding
+// some). A typing field stays disabled until then: an empty form whose load failed is never edited,
+// so it is never sent over the server's value.
+function catatAwal(root) {
+  for (const el of kolomSetelan()) {
+    if (el !== root && !root.contains(el)) continue;
+    el.dataset.awal = nilaiKolom(el);
+    if (el.tagName === "INPUT") el.disabled = false;
+  }
+  tandaiKotor();
+}
+
+// `potret` (from `potretBagian`, taken when a save builds its body): the values that were SENT become
+// the snapshot, so a field edited while the POST was on its way stays dirty instead of turning clean.
+function catatBagian(nama, potret = null) {
+  for (const id of BAGIAN_SETELAN[nama]) {
+    const el = $(id);
+    if (!el) continue;
+    catatAwal(el);
+    if (potret) el.dataset.awal = potret[id];
+  }
+  tandaiKotor();
+}
+
+function potretBagian(nama) {
+  return Object.fromEntries(BAGIAN_SETELAN[nama].filter((id) => $(id)).map((id) => [id, nilaiKolom($(id))]));
+}
+
+// A field with no snapshot (its load failed) is never dirty, so its part is never sent.
+function kotorSetelan() {
+  return kolomSetelan().filter((el) => el.dataset.awal !== undefined && nilaiKolom(el) !== el.dataset.awal);
+}
+
+// The menu item and the tab that hold a field.
+function tombolBagian(el) {
+  const grup = el.closest("[data-setelan-grup]");
+  if (!grup) return [];
+  const bagian = el.closest(".setelan-bagian[data-bagian]");
+  return [
+    document.querySelector(`#setelan-menu button[data-sub="${grup.dataset.setelanGrup}"]`),
+    bagian && document.querySelector(`[data-bagian-sub="${grup.dataset.setelanGrup}"] button[data-bagian="${bagian.dataset.bagian}"]`),
+  ].filter(Boolean);
+}
+
+// Dots on the item and the tab of every changed field (red where the server refused one), the count
+// in the bar, and the bar itself: shown iff something changed, never on Demo.
+function tandaiKotor() {
+  const bilah = $("set-simpan-bar");
+  if (!bilah) return;
+  const kotor = kotorSetelan();
+  const tombolKotor = new Set(kotor.flatMap(tombolBagian));
+  const tombolTolak = new Set(kolomSetelan().filter((el) => el.getAttribute("aria-invalid") === "true").flatMap(tombolBagian));
+  for (const b of document.querySelectorAll("#setelan-menu button[data-sub], #sec-setelan [data-bagian-sub] button[data-bagian]")) {
+    const tolak = tombolTolak.has(b);
+    const ubah = tolak || tombolKotor.has(b);
+    b.toggleAttribute("data-kotor", ubah);
+    b.toggleAttribute("data-ditolak", tolak);
+    if (ubah) b.setAttribute("aria-label", `${t(b.dataset.t)}, ${t(tolak ? "ariaSetelanDitolak" : "ariaSetelanDiubah")}`);
+    else b.removeAttribute("aria-label");
+  }
+  $("set-ubah-jumlah").textContent = t(kotor.length === 1 ? "setelanDiubahSatu" : "setelanDiubahJumlah").replace("{n}", kotor.length);
+  bilah.hidden = !kotor.length || (subSetelan === "dev" && bagianAktif("dev") === "demo");
+  if (!bilah.hidden) document.documentElement.style.setProperty("--tinggi-bilah-simpan", `${bilah.offsetHeight}px`);
+}
+
+// Which parts the one Simpan sends: those with a changed field, nothing else.
+function bagianBerubah() {
+  const kotor = new Set(kotorSetelan());
+  return Object.fromEntries(Object.entries(BAGIAN_SETELAN).map(([nama, ids]) => [nama, ids.some((id) => kotor.has($(id)))]));
+}
+
+// Batal: every changed field back to what was loaded, nothing sent, nothing reloaded. Each restore
+// fires the event an edit fires, so what follows a field (the line axis label, the number preview)
+// follows it back.
+function batalSetelan() {
+  for (const el of kotorSetelan()) {
+    const awal = el.dataset.awal;
+    if (el.classList.contains("pilih")) {
+      aturPilih(el, awal);
+      el.dispatchEvent(new CustomEvent("pilih", { bubbles: true }));
+    } else if (el.classList.contains("setelan-lines")) {
+      const pilihan = awal.split(",");
+      for (const c of el.querySelectorAll("[data-line]")) c.setAttribute("aria-pressed", String(pilihan.includes(c.dataset.line)));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    } else if (el.type === "checkbox") {
+      el.checked = awal === "true";
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    } else {
+      el.value = awal;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    el.removeAttribute("aria-invalid");
+  }
+  $("set-pesan").textContent = "";
+  tandaiKotor();
+}
+
+// Names a browser may still remember from the eight sub-tabs: item, then the tab inside it.
+const SUB_SETELAN_LAMA = {
+  grading: ["deteksi", "ambang"], penugasan: ["truk"], scanner: ["truk"],
+  slip: ["harian"], harikerja: ["harian"],
+};
+function subDariSimpanan(nama) {
+  if (SUB_SETELAN.includes(nama)) return nama;
+  return (SUB_SETELAN_LAMA[nama] || ["deteksi"])[0];
+}
+// The remembered section per item: Garis capture and Kotak area deteksi became one tab (`garis`)
+// of Deteksi, and NFC, FTP and Alur truk left Mode dev, so those old choices are dropped.
+function bagianDariSimpanan(simpanan) {
+  const baru = { ...simpanan };
+  if (baru.kamera === "garis" || baru.kamera === "kotak") baru.deteksi = "garis";
+  delete baru.kamera;
+  if (["nfc", "ftp", "alur"].includes(baru.dev)) delete baru.dev;
+  return baru;
+}
+// A browser that had Kamera open on Garis or Kotak now opens Deteksi (Garis & area), their new home.
+function subDariSimpananLama(sub, simpanan) {
+  return sub === "kamera" && ["garis", "kotak"].includes(simpanan.kamera) ? "deteksi" : sub;
+}
+let subSetelan = subDariSimpanan(baca("subSetelan", "deteksi"));
+// `demo_mode` of the last /state: Mode dev's Demo section exists only on the demo console.
+let modeDemo = false;
+// The section open in each item with several (`.bagian-sub`, 2026-12-07), kept in this browser.
+let bagianSetelan;
+try {
+  const simpanan = JSON.parse(baca("bagianSetelan", "{}")) || {};
+  subSetelan = subDariSimpananLama(subSetelan, simpanan);
+  bagianSetelan = bagianDariSimpanan(simpanan);
+} catch (e) { bagianSetelan = {}; }
+
+// The section shown in an item: the remembered one if it still exists, else the first. The demo
+// console opens Mode dev on Demo until the reader picks a section.
 function bagianAktif(grup) {
   const ada = [...document.querySelectorAll(`[data-bagian-sub="${grup}"] button[data-bagian]`)]
     .map((b) => b.dataset.bagian).filter((b) => b !== "demo" || modeDemo);
@@ -5886,10 +6166,9 @@ function bagianAktif(grup) {
 }
 
 function terapkanSubSetelan() {
-  document.querySelectorAll("#setelan-sub button[data-sub]").forEach((b) => {
-    const aktif = b.dataset.sub === subSetelan;
-    b.classList.toggle("aktif", aktif);
-    b.setAttribute("aria-pressed", String(aktif));
+  document.querySelectorAll("#setelan-menu button[data-sub]").forEach((b) => {
+    if (b.dataset.sub === subSetelan) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
   });
   document.querySelectorAll("#setform-utama [data-setelan-grup]").forEach((g) => {
     g.hidden = g.dataset.setelanGrup !== subSetelan;
@@ -5902,6 +6181,8 @@ function terapkanSubSetelan() {
       b.classList.toggle("aktif", b.dataset.bagian === aktif);
       b.setAttribute("aria-pressed", String(b.dataset.bagian === aktif));
     });
+    // One tab left (Mode dev without Demo) is no choice: no row.
+    bar.parentElement.hidden = bar.querySelectorAll("button[data-bagian]:not([hidden])").length < 2;
     document.querySelectorAll(`#sec-setelan [data-setelan-grup="${grup}"] .setelan-bagian[data-bagian]`)
       .forEach((p) => { p.hidden = p.dataset.bagian !== aktif; });
   }
@@ -5911,9 +6192,8 @@ function terapkanSubSetelan() {
     // Support's form is removed for an operator (`data-dev`); nothing to show or hide then.
     if (form) form.hidden = !tampil.has(id);
   }
-  // Demo holds no setting: the one Simpan never shows there.
-  const bilah = $("set-simpan-bar");
-  if (bilah) bilah.hidden = subSetelan === "dev" && bagianAktif("dev") === "demo";
+  // Demo holds no setting: the save bar never shows there.
+  tandaiKotor();
 }
 
 terapkanSubSetelan();
@@ -5930,14 +6210,14 @@ function tampilkanBagian(el) {
   terapkanSubSetelan();
 }
 
-$("setelan-sub").addEventListener("click", (ev) => {
+$("setelan-menu").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-sub]");
   if (!b || b.dataset.sub === subSetelan) return;
   subSetelan = b.dataset.sub;
   simpan("subSetelan", subSetelan);
   terapkanSubSetelan();
 });
-// One listener for every section row (Kamera & Conveyor, Mode Developer).
+// One listener for every section row (Deteksi, Mode dev, Kartu NFC & FTP).
 document.querySelectorAll("#sec-setelan [data-bagian-sub]").forEach((bar) => bar.addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-bagian]");
   if (!b) return;
@@ -7897,7 +8177,7 @@ function gambarPitaDummy(aktif) {
 // falls back to Grading, as a tab support lost does (`pastikanTabTersedia`).
 const TAB_ALUR_AUTOERP = ["truk", "timbangan"];
 // Setelan tabs that only serve the AutoERP truck flow (2026-12-07): hidden in `nfc` too.
-const SUB_ALUR_AUTOERP = ["penugasan", "scanner"];
+const SUB_ALUR_AUTOERP = ["truk"];
 let alurTruk = "autoerp";
 function aturAlurTruk(alur) {
   // An older server has no field: the flow as it always was.
@@ -7908,9 +8188,9 @@ function aturAlurTruk(alur) {
     simpan("tab", tab);
     terapkanTab();
   }
-  // A remembered Setelan tab that is now hidden falls back to the first one, Grading.
+  // A remembered Setelan item that is now hidden falls back to the first one, Deteksi.
   if (alurTruk === "nfc" && SUB_ALUR_AUTOERP.includes(subSetelan)) {
-    subSetelan = "grading";
+    subSetelan = "deteksi";
     simpan("subSetelan", subSetelan);
     terapkanSubSetelan();
   }
@@ -9162,6 +9442,9 @@ async function bukaGerbang() {
   // Never inherited by the next operator: this is a screen several people share, and
   // the state is deliberately not remembered anywhere.
   tutupSandi();
+  // Same for unsaved Setelan edits: the next support starts from the saved values, never saves
+  // someone else's edit under their own account (the operator has no Setelan: guard).
+  if ($("set-batal")) batalSetelan();
   // The gate replaces whatever the banner was saying. A "console not responding" left
   // over from the poll that discovered the session was gone would otherwise sit above
   // the gate for the rest of the shift, since nothing clears the banner until a lane
@@ -9610,8 +9893,18 @@ function namaKartuLine(kode) {
 // masih memegang truk yang sudah keluar (pelepasannya gagal) juga, dengan plat truk
 // lama itu: kalau tidak dilepas, line itu menstempel truk lama ke janjang berikutnya.
 function umumkanPasang(daftarPasang, tanpaSukses = false) {
+  for (const [jenis, teks] of kalimatPasang(daftarPasang)) {
+    // `tanpaSukses`: the scan popup already says where the truck went; only the warnings stay toasts.
+    if (jenis === "peringatan") toastPeringatan(teks);
+    else if (!tanpaSukses) toastSukses(teks);
+  }
+}
+
+// The sentences of an assignment answer, `[jenis, teks]` pairs; the one Setelan save puts them in
+// its own toast.
+function kalimatPasang(daftarPasang) {
   const daftar = daftarPasang || [];
-  if (!daftar.length) return;
+  if (!daftar.length) return [];
   const truk = daftar[0].plate_number || "";
   const namaUrut = (baris) => urutkanLineKartu(baris, (d) => d.line_code).map((d) => namaKartuLine(d.line_code));
   const ok = namaUrut(daftar.filter((d) => d.terpasang));
@@ -9620,11 +9913,12 @@ function umumkanPasang(daftarPasang, tanpaSukses = false) {
   urutkanLineKartu(daftar.filter((d) => d.tertahan), (d) => d.line_code).forEach((d) => {
     tertahan.set(d.plate_lama, [...(tertahan.get(d.plate_lama) || []), namaKartuLine(d.line_code)]);
   });
-  // `tanpaSukses`: the scan popup already says where the truck went; only the warnings stay toasts.
-  if (ok.length && !tanpaSukses) toastSukses(t("sukDitugaskanOtomatis").replace("{truk}", truk).replace("{line}", ok.join(", ")));
-  if (gagal.length) toastPeringatan(t("tugaskanGagalLine").replace("{truk}", truk).replace("{line}", gagal.join(", ")));
-  tertahan.forEach((lines, lama) => toastPeringatan(t("tugaskanTertahan")
-    .replace("{line}", lines.join(", ")).replace("{lama}", lama || "").replace("{truk}", truk)));
+  const kalimat = [];
+  if (ok.length) kalimat.push(["sukses", t("sukDitugaskanOtomatis").replace("{truk}", truk).replace("{line}", ok.join(", "))]);
+  if (gagal.length) kalimat.push(["peringatan", t("tugaskanGagalLine").replace("{truk}", truk).replace("{line}", gagal.join(", "))]);
+  tertahan.forEach((lines, lama) => kalimat.push(["peringatan", t("tugaskanTertahan")
+    .replace("{line}", lines.join(", ")).replace("{lama}", lama || "").replace("{truk}", truk)]));
+  return kalimat;
 }
 
 $("antrean-bongkar").addEventListener("click", async (ev) => {
@@ -9845,7 +10139,7 @@ async function refresh() {
     await aktifkanDemo(s.demo_mode === true, demoManual());
     if (modeDemo !== (s.demo_mode === true)) {
       modeDemo = s.demo_mode === true;
-      terapkanSubSetelan();  // the Developer hub's Demo section
+      terapkanSubSetelan();  // Mode dev's Demo section
       dipasang = false;  // the line cards carry Demo manual's button
     }
     if (demoHidup.frames) demoHidup.lines = s.lines.map((l) => l.line_code);
@@ -12291,6 +12585,8 @@ $("set-roi-reset").addEventListener("click", () => {
     el.value = "";
     el.removeAttribute("aria-invalid");
   }
+  // Emptied from code, so no event fired: the save bar is told here.
+  tandaiKotor();
   toastPeringatan(t("roiResetSimpan"));
 });
 
@@ -12299,7 +12595,13 @@ async function muatSetelan() {
   // tertinggal terbuka membawa angka lama dan mengundang tombol ditekan tanpa
   // dibaca ulang. The box itself is open since 2026-12-07 (its own tab).
   tutupPanelBahaya();
-  setelanTersimpan = null;
+  // Unsaved edits stay (Review Focus 2): opening the tab again or Segarkan never loads over them.
+  if (kotorSetelan().length) return;
+  // Forget every snapshot first: a part whose load fails below is then never sent.
+  for (const el of kolomSetelan()) {
+    delete el.dataset.awal;
+    if (el.tagName === "INPUT") el.disabled = true;
+  }
   try {
     const r = await api("/api/console/dev/setelan");
     $("set-conf").value = r.conf_threshold;
@@ -12319,9 +12621,9 @@ async function muatSetelan() {
     for (const k of KOTAK_ROI) $(`set-${k.replace("_", "-")}`).value = r[k] ?? "";
     labelGaris();
     muatRoiBawaan();
-    $("set-sumber").textContent = t(r.sumber === "konsol" ? "setelanDariKonsol" : "setelanDariEnv");
+    tandaSumber($("set-sumber"), r.sumber === "konsol", false);
     $("set-pesan").textContent = "";
-    setelanTersimpan = JSON.stringify(isianSetelan());
+    catatBagian("utama");
   } catch (e) { if (e.kode !== "belum_masuk") $("set-pesan").textContent = alasan(e, "gagalSetelanMuat"); }
   await muatPenugasan();
   await muatScanner();
@@ -12333,33 +12635,23 @@ async function muatSetelan() {
   await muatCutoffSetelan();
 }
 
-// Saklar penugasan line otomatis: jalurnya sendiri, dimuat sesudah setelan grading.
+// Slip grading switch: its own endpoint, saved by the one save bar.
 async function muatSlipSetelan() {
   try {
     $("set-slip").checked = Boolean((await api("/api/console/dev/slip")).aktif);
+    catatBagian("slip");
   } catch (e) {
     if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
   }
 }
 
-$("set-slip-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
-  try {
-    await api("/api/console/dev/slip", { method: "POST", body: JSON.stringify({ aktif: $("set-slip").checked }) });
-    toastSukses(t("slipTersimpan"));
-    await refresh();
-  } catch (e) {
-    toastGagal(alasan(e, "gagalSetelan"));
-  }
-}));
-
 async function muatCutoffSetelan() {
-  // Save stays off until the stored value is in the field: an empty field would save 00:00
-  // over a cutoff the load never showed.
-  $("set-cutoff-simpan").disabled = true;
+  // The field stays disabled and unsnapshotted until the stored value is in it (`catatAwal`): an
+  // empty field would save 00:00 over a cutoff the load never showed.
   $("set-cutoff-zona").textContent = zonaPabrik ? `(${zonaPabrik})` : "";
   try {
     $("set-cutoff").value = (await api("/api/console/dev/shift")).cutoff;
-    $("set-cutoff-simpan").disabled = false;
+    catatBagian("cutoff");
   } catch (e) {
     if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
   }
@@ -12371,98 +12663,55 @@ function cutoffPerluTanya(teks) {
   return Boolean(teks) && teks > "12:00";
 }
 
-// Ask first (F12), before the lock, so the focus can come back to the button.
-$("set-cutoff-simpan").addEventListener("click", async (ev) => {
-  const tombol = ev.currentTarget;
-  const jam = $("set-cutoff").value;
-  if (cutoffPerluTanya(jam) && !(await tanyaKonfirmasi({
-    judul: t("konfirmasiCutoffJudul").replace("{jam}", jam),
-    pesan: t("konfirmasiCutoffPesan").replace(/\{jam\}/g, jam),
-    ya: t("btnSimpanCutoff"), asal: tombol,
-  }))) return;
-  await denganSibuk(tombol, async () => {
-    try {
-      await api("/api/console/dev/shift", { method: "POST", body: JSON.stringify({ cutoff: jam }) });
-      toastSukses(t("cutoffTersimpan"));
-      await refresh();
-    } catch (e) {
-      toastGagal(gagalKarena("gagalSetelan", e));
-    }
-  });
-});
-
 async function muatPenugasan() {
   try {
     const r = await api("/api/console/dev/auto-assign");
     $("set-otomatis").checked = Boolean(r.aktif);
     const dipakai = new Set(r.lines || []);
     $("set-otomatis-lines").innerHTML = (r.lines_tersedia || []).map((l) =>
-      `<label class="saklar"><input type="checkbox" data-line="${esc(l.line_code)}"${
-        dipakai.has(l.line_code) ? " checked" : ""}><span><span>${esc(l.name || l.line_code)}</span></span></label>`
+      `<button type="button" class="chip" data-line="${esc(l.line_code)}" aria-pressed="${
+        dipakai.has(l.line_code)}">${esc(l.name || l.line_code)}</button>`
     ).join("");
+    catatBagian("penugasan");
   } catch (e) {
     if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
   }
 }
 
-// Hasilnya toast, seperti simpan lain di layar ini (user 2026-10-02): kotak kuning di bawah
-// tombol terbaca seperti peringatan, padahal simpannya berhasil.
-$("set-penugasan-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
-  try {
-    const lines = [...document.querySelectorAll("#set-otomatis-lines input[data-line]:checked")]
-      .map((el) => el.dataset.line);
-    const r = await api("/api/console/dev/auto-assign", {
-      method: "POST", body: JSON.stringify({ aktif: $("set-otomatis").checked, lines }),
-    });
-    toastSukses(t("penugasanTersimpan"));
-    // Disimpan nyala: truk yang sudah menunggu langsung naik ke line yang bebas.
-    umumkanPasang(r.dipasang);
-    await refresh();
-  } catch (e) {
-    toastGagal(alasan(e, "gagalSetelan"));
-  }
-}));
+// A check chip is a toggle: one click flips `aria-pressed`, the one thing the save reads. The
+// `change` it fires reaches the save bar like any other edit.
+$("set-otomatis-lines").addEventListener("click", (ev) => {
+  const c = ev.target.closest("[data-line]");
+  if (!c) return;
+  c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+  c.dispatchEvent(new Event("change", { bubbles: true }));
+});
 
 // Saklar scanner QR: jalurnya sendiri, seperti penugasan line.
 async function muatScanner() {
   try {
     const r = await api("/api/console/dev/scanner-qr");
     $("set-scanner").checked = Boolean(r.aktif);
+    catatBagian("scanner");
   } catch (e) {
     if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
   }
 }
 
-$("set-scanner-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
-  try {
-    await api("/api/console/dev/scanner-qr", {
-      method: "POST", body: JSON.stringify({ aktif: $("set-scanner").checked }),
-    });
-    toastSukses(t("scannerTersimpan"));
-    // Through the refresh queue, like the sibling switches: shown or hidden on this screen at
-    // once, and a poll that read /state before the save cannot flip it back for 2 s.
-    await refresh();
-  } catch (e) {
-    toastGagal(alasan(e, "gagalSetelan"));
-  }
-}));
-
 // Saklar timbangan dummy: endpoint sendiri, disimpan oleh Simpan utama kalau berubah.
-let dummyTersimpanNilai = false;
 async function muatDummy() {
   try {
     const r = await api("/api/console/dev/timbangan-dummy");
-    dummyTersimpanNilai = Boolean(r.aktif);
-    $("set-dummy").checked = dummyTersimpanNilai;
+    $("set-dummy").checked = Boolean(r.aktif);
+    catatBagian("dummy");
   } catch (e) {
     if (e.kode !== "belum_masuk") toastGagal(alasan(e, "gagalSetelanMuat"));
   }
 }
 
-// The body of POST /api/console/dev/setelan, also the snapshot that tells whether it changed.
+// The body of POST /api/console/dev/setelan.
 // Koma -> titik di sini juga, bukan cuma di server: papan ketik Indonesia menulis `0,8`, dan
 // menunggu bolak-balik jaringan untuk hal yang terlihat di tempat itu satu detik yang hilang.
-let setelanTersimpan = null;
 function isianSetelan() {
   return {
     conf_threshold: $("set-conf").value.replace(",", "."),
@@ -12477,35 +12726,74 @@ function isianSetelan() {
   };
 }
 
-// What changed since each part was loaded. The line settings also go when nothing at all
-// changed: a Simpan with no edit is how support sends them again to a line that missed them.
-// A part whose load failed (no snapshot) is never sent: its empty form would overwrite the server.
-function bagianBerubah() {
-  const ubah = {
-    dummy: $("set-dummy").checked !== dummyTersimpanNilai,
-    nfc: nfcTersimpanIsian !== null && JSON.stringify(isianSetelanNfc()) !== nfcTersimpanIsian,
-    alur: alurTersimpan !== null && $("set-alur").dataset.nilai !== alurTersimpan,
-  };
-  ubah.utama = JSON.stringify(isianSetelan()) !== setelanTersimpan || !(ubah.dummy || ubah.nfc || ubah.alur);
-  return ubah;
+// The answer to POST /api/console/dev/setelan (sent by Simpan and Kirim ulang, each in its lock):
+// "Diubah" on Deteksi, a fresh snapshot, and the lines that did not receive the settings (the value
+// IS saved; only those lines missed it), as warning sentences.
+function setelanUtamaTerkirim(r, potret) {
+  catatBagian("utama", potret);
+  tandaSumber($("set-sumber"), true, false);
+  const belum = (r.lines || []).filter((l) => !l.terkirim).map((l) => l.line_code);
+  return belum.length ? [t("setelanTersimpanSebagian").replace("{lines}", belum.join(", "))] : [];
 }
 
-// One Simpan for Grading, Kamera & Conveyor and Mode Developer (user 2026-12-07): every part keeps
-// its own endpoint (no contract changed) and goes only when it changed, so on the demo an Alur
-// truk change never touches the refused line settings. Switching the truck flow to NFC hides
-// weigh-out on every screen: asked first (F12), before the lock, so the focus comes back here.
+// "Kirim ulang ke line" (rule 42): the saved line settings again, with no edit, for a line that
+// missed them. With an unsaved edit in those fields it would send the edit too, so it asks for
+// Simpan or Batal first; with no snapshot (the load failed) the form is empty and never sent.
+$("set-kirim-ulang").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
+  if ($("set-conf").dataset.awal === undefined) { toastGagal(t("gagalSetelanMuat")); return; }
+  if (bagianBerubah().utama) { toastPeringatan(t("simpanAtauBatalDulu")); return; }
+  try {
+    const potret = potretBagian("utama");
+    const peringatan = setelanUtamaTerkirim(await api("/api/console/dev/setelan", {
+      method: "POST", body: JSON.stringify(isianSetelan()),
+    }), potret);
+    if (peringatan.length) toastPeringatan(peringatan.join(" "));
+    else toastSukses(t("setelanTersimpan"));
+  } catch (e) {
+    toastGagal(alasan(e, "gagalSetelan"));
+  }
+}));
+
+// Every edit inside Setelan reaches the bar: a refused field loses its red once edited. Capture
+// phase, so an event a script fires without `bubbles` counts too; the check waits one turn, so a
+// field's own handler (`bersihkanAngka`) has cleaned the value first.
+for (const jenis of ["input", "change", "pilih"]) {
+  $("sec-setelan").addEventListener(jenis, (ev) => {
+    const kolom = kolomSetelan().find((el) => el === ev.target || el.contains(ev.target));
+    if (kolom) kolom.removeAttribute("aria-invalid");
+    setTimeout(tandaiKotor, 0);
+  }, true);
+}
+
+$("set-batal").addEventListener("click", batalSetelan);
+
+// One Simpan for the whole of Setelan (user 2026-12-07, every form since 2026-12-11): every part
+// keeps its own endpoint (no contract changed) and goes only when one of its fields changed, so on
+// the demo an Alur truk change never touches the refused line settings. Two questions come first
+// (F12), before the lock, so the focus comes back here: switching the truck flow to NFC hides
+// weigh-out on every screen, and a working day starting after 12:00 mostly falls on the next date.
 $("set-simpan").addEventListener("click", async (ev) => {
   const tombol = ev.currentTarget;
   const ubah = bagianBerubah();
+  if (!Object.values(ubah).some(Boolean)) return;
   if (ubah.alur && $("set-alur").dataset.nilai === "nfc" && alurTruk !== "nfc" && !(await tanyaKonfirmasi({
     judul: t("konfirmasiAlurNfcJudul"), pesan: t("konfirmasiAlurNfc"), ya: t("btnPindahAlurNfc"),
     asal: () => $("set-simpan"),
+  }))) return;
+  const jam = $("set-cutoff").value;
+  if (ubah.cutoff && cutoffPerluTanya(jam) && !(await tanyaKonfirmasi({
+    judul: t("konfirmasiCutoffJudul").replace("{jam}", jam),
+    pesan: t("konfirmasiCutoffPesan").replace(/\{jam\}/g, jam),
+    ya: t("btnSimpanCutoff"), asal: () => $("set-simpan"),
   }))) return;
   const pesan = $("set-pesan");
   // Hasilnya SATU toast (user 2026-10-02 and 2026-12-07): kotak kuning di bawah tombol terbaca
   // seperti peringatan padahal simpannya berhasil. Line yang tidak menjawab tetap disebut apa
   // adanya, sebagai peringatan: nilainya SUDAH tersimpan, line itu saja yang belum menerimanya.
   const peringatan = [];
+  // The automatic assignment's answer when saved on: trucks already waiting go up at once, said in
+  // the same toast (`kalimatPasang`).
+  const pasang = [];
   // A field of the part being sent (the line settings name theirs in the error): a refusal opens
   // its section.
   let bagian = null;
@@ -12516,19 +12804,21 @@ $("set-simpan").addEventListener("click", async (ev) => {
     pesan.textContent = "";
     if (tirai) tampilkanTiraiMuat();
     try {
+      // Each part's snapshot is taken with its body (`potretBagian`): an edit typed while its POST
+      // is on the way stays dirty, never silently "saved".
       if (ubah.utama) {
-        const r = await api("/api/console/dev/setelan", { method: "POST", body: JSON.stringify(isianSetelan()) });
-        setelanTersimpan = JSON.stringify(isianSetelan());
-        $("set-sumber").textContent = t("setelanDariKonsol");
-        const belum = (r.lines || []).filter((l) => !l.terkirim).map((l) => l.line_code);
-        if (belum.length) peringatan.push(t("setelanTersimpanSebagian").replace("{lines}", belum.join(", ")));
+        const potret = potretBagian("utama");
+        peringatan.push(...setelanUtamaTerkirim(await api("/api/console/dev/setelan", {
+          method: "POST", body: JSON.stringify(isianSetelan()),
+        }), potret));
       }
       if (ubah.dummy) {
         bagian = $("set-dummy");
+        const potret = potretBagian("dummy");
         await api("/api/console/dev/timbangan-dummy", {
           method: "POST", body: JSON.stringify({ aktif: $("set-dummy").checked }),
         });
-        dummyTersimpanNilai = $("set-dummy").checked;
+        catatBagian("dummy", potret);
       }
       if (ubah.nfc) {
         bagian = $("set-nfc-pembaca");
@@ -12545,9 +12835,44 @@ $("set-simpan").addEventListener("click", async (ev) => {
           method: "POST", body: JSON.stringify({ flow: $("set-alur").dataset.nilai }),
         }));
       }
-      if (tirai) await refresh();
-      if (peringatan.length) toastPeringatan(peringatan.join(" "));
-      else toastSukses(t(ubah.utama ? "setelanTersimpan" : "setelanTersimpanLokal"));
+      if (ubah.penugasan) {
+        bagian = $("set-otomatis");
+        const potret = potretBagian("penugasan");
+        const lines = [...document.querySelectorAll('#set-otomatis-lines [data-line][aria-pressed="true"]')]
+          .map((el) => el.dataset.line);
+        const r = await api("/api/console/dev/auto-assign", {
+          method: "POST", body: JSON.stringify({ aktif: $("set-otomatis").checked, lines }),
+        });
+        catatBagian("penugasan", potret);
+        pasang.push(...kalimatPasang(r.dipasang));
+      }
+      if (ubah.scanner) {
+        bagian = $("set-scanner");
+        const potret = potretBagian("scanner");
+        await api("/api/console/dev/scanner-qr", {
+          method: "POST", body: JSON.stringify({ aktif: $("set-scanner").checked }),
+        });
+        catatBagian("scanner", potret);
+      }
+      if (ubah.slip) {
+        bagian = $("set-slip");
+        const potret = potretBagian("slip");
+        await api("/api/console/dev/slip", { method: "POST", body: JSON.stringify({ aktif: $("set-slip").checked }) });
+        catatBagian("slip", potret);
+      }
+      if (ubah.cutoff) {
+        bagian = $("set-cutoff");
+        await api("/api/console/dev/shift", { method: "POST", body: JSON.stringify({ cutoff: jam }) });
+        // `jam` was read before the question: that is what went, whatever the field holds now.
+        catatBagian("cutoff", { "set-cutoff": jam });
+      }
+      // Through the refresh queue: the scan field, the slip button and the working day follow on
+      // this screen at once, and a poll that read /state before the save cannot flip them back.
+      if (tirai || ubah.penugasan || ubah.scanner || ubah.slip || ubah.cutoff) await refresh();
+      peringatan.push(...pasang.filter(([jenis]) => jenis === "peringatan").map(([, teks]) => teks));
+      const sukses = pasang.filter(([jenis]) => jenis === "sukses").map(([, teks]) => teks);
+      if (peringatan.length) toastPeringatan([...peringatan, ...sukses].join(" "));
+      else toastSukses([t(ubah.utama ? "setelanTersimpan" : "setelanTersimpanLokal"), ...sukses].join(" "));
     } catch (e) {
       pesan.textContent = alasan(e, "gagalSetelan");
       if (String(e.kode || "").startsWith("ftp_")) bagian = $("set-ftp-user");
@@ -12560,22 +12885,31 @@ $("set-simpan").addEventListener("click", async (ev) => {
         roi_x1: "set-roi-x1", roi_y1: "set-roi-y1", roi_x2: "set-roi-x2", roi_y2: "set-roi-y2",
         ukuran_label: "set-ukuran-label",
       }).filter(([field]) => teks.includes(field)).map(([, id]) => $(id));
+      // No field named: the part's first field carries the refusal, so its item and tab turn red.
+      if (!ditolak.length && bagian) ditolak.push(bagian);
       for (const el of ditolak) el.setAttribute("aria-invalid", "true");
       // A refused value in a section out of sight would be invisible: show its tab and section.
-      const tujuan = ditolak[0] || bagian;
-      if (tujuan) tampilkanBagian(tujuan);
+      if (ditolak[0]) tampilkanBagian(ditolak[0]);
     } finally {
       if (tirai) tutupTiraiMuat();
+      tandaiKotor();
     }
   });
 });
 
-// ── Developer hub: Kartu NFC + FTP (2026-12-03, rules 41 and 42) ──────────
+// ── Setelan > Kartu NFC & FTP (2026-12-03, rules 41 and 42) ──────────────
 // Everything comes from GET /api/console/dev/nfc-settings: the values in force, where each comes
 // from, and `ftp_password_set` (never the password). The password box is always empty; left
 // empty it keeps the stored password. What was written is the snapshot the one Simpan compares
-// with (`bagianBerubah`).
-let nfcTersimpanIsian = null;
+// with (`catatAwal`), also after "Pakai nilai .env".
+// Value from the .env = nothing (the default needs no sign). Saved from this screen = the "Diubah"
+// badge plus the way back; `tombol` is the reset button's attribute (default: per field, `data-pakai-env`;
+// `false`: no button, the grading-wide source has no single reset).
+function tandaSumber(el, dariKonsol, tombol) {
+  el.innerHTML = dariKonsol
+    ? `<span class="lencana-ubah" data-t="lencanaDiubah">${esc(t("lencanaDiubah"))}</span>${tombol === false ? "" : ` <button type="button" class="bahaya" data-ikon="reset" data-t="btnPakaiEnv" ${tombol ?? `data-pakai-env="${esc(el.dataset.sumber)}"`}>${esc(t("btnPakaiEnv"))}</button>`}`
+    : "";
+}
 function tulisSetelanNfc(r) {
   aturPilih($("set-nfc-pembaca"), r.reader === "dummy" ? "dummy" : "off");
   $("set-nfc-alat").value = r.device_code ?? "";
@@ -12588,11 +12922,9 @@ function tulisSetelanNfc(r) {
   $("set-ftp-sandi-status").textContent = t(r.ftp_password_set ? "ftpSandiTerisi" : "ftpSandiKosong");
   for (const el of document.querySelectorAll("#setform-utama [data-sumber]")) {
     const dariKonsol = (r.source || {})[el.dataset.sumber] === "konsol";
-    el.innerHTML = esc(t(dariKonsol ? "setelanDariKonsol" : "setelanDariEnv")) + (dariKonsol
-      ? ` <button type="button" class="bahaya" data-ikon="reset" data-pakai-env="${esc(el.dataset.sumber)}">${esc(t("btnPakaiEnv"))}</button>`
-      : "");
+    tandaSumber(el, dariKonsol);
   }
-  nfcTersimpanIsian = JSON.stringify(isianSetelanNfc());
+  catatBagian("nfc");
 }
 
 async function muatSetelanNfc() {
@@ -12652,6 +12984,26 @@ function pratinjauFormat() {
   }, 300);
 }
 $("set-nfc-format").addEventListener("input", pratinjauFormat);
+
+// Token chips: a click writes the token at the caret; `input` bubbles so the preview and the save bar run.
+const TOKEN_FORMAT = ["{ALAT}", "{YYYY}", "{YY}", "{MM}", "{DD}", "{YYMMDD}", "{YYYYMMDD}", "{NNN}"];
+function sisipToken(input, token) {
+  const a = input.selectionStart ?? input.value.length;
+  const b = input.selectionEnd ?? a;
+  input.value = input.value.slice(0, a) + token + input.value.slice(b);
+  input.focus();
+  input.setSelectionRange(a + token.length, a + token.length);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function isiTokenFormat() {
+  const wadah = $("set-nfc-token");
+  wadah.innerHTML = TOKEN_FORMAT.map((k) => `<button type="button" class="chip" data-token="${esc(k)}">${esc(k)}</button>`).join("");
+  wadah.addEventListener("click", (e) => {
+    const tombol = e.target.closest("button[data-token]");
+    if (tombol) sisipToken($("set-nfc-format"), tombol.dataset.token);
+  });
+}
+isiTokenFormat();
 $("set-nfc-alat").addEventListener("input", pratinjauFormat);
 
 // Saved but not applied (the FTP server did not start): the Kartu NFC tab says why.
@@ -12661,11 +13013,13 @@ function beritaSetelanNfc(r, kunci) {
 }
 
 // "Pakai nilai .env" next to a field saved from the screen (support, logged on the server). An
-// immediate action, not a setting: its own button, not the Simpan.
+// immediate action, not a setting: its own button, not the Simpan. Its answer rewrites every Kartu
+// NFC & FTP field, so an unsaved edit there is saved or cancelled first, never wiped unseen.
 $("setform-utama").addEventListener("click", (ev) => {
   const tombol = ev.target.closest("button[data-pakai-env]");
   if (!tombol) return;
   denganSibuk(tombol, async () => {
+    if (bagianBerubah().nfc) { toastPeringatan(t("simpanAtauBatalDulu")); return; }
     try {
       const r = await api("/api/console/dev/nfc-settings/use-env", {
         method: "POST", body: JSON.stringify({ field: tombol.dataset.pakaiEnv }),
@@ -12679,19 +13033,16 @@ $("setform-utama").addEventListener("click", (ev) => {
   });
 });
 
-// ── Developer hub: Alur truk (rule 43) ───────────────────────────────────────
+// ── Setelan > Alur truk (rule 43) ────────────────────────────────────────────
 // GET /api/console/dev/truck-flow: the flow in force and where it comes from. A value saved here
 // carries "Pakai bawaan PC" (the default from the card reader again). Every screen follows the
 // change through the 2 s poll (`aturAlurTruk`); this screen refreshes at once. The value written is
-// the snapshot the one Simpan compares with (`bagianBerubah`).
-let alurTersimpan = null;
+// the snapshot the one Simpan compares with (`catatAwal`), also after "Pakai bawaan PC".
 function tulisAlurSetelan(r) {
-  alurTersimpan = r.flow === "nfc" ? "nfc" : "autoerp";
-  aturPilih($("set-alur"), alurTersimpan);
+  aturPilih($("set-alur"), r.flow === "nfc" ? "nfc" : "autoerp");
   const dariKonsol = r.source === "konsol";
-  $("set-alur-sumber").innerHTML = esc(t(dariKonsol ? "setelanDariKonsol" : "setelanDariEnv")) + (dariKonsol
-    ? ` <button type="button" class="bahaya" data-ikon="reset" id="set-alur-bawaan">${esc(t("btnPakaiEnv"))}</button>`
-    : "");
+  tandaSumber($("set-alur-sumber"), dariKonsol, 'id="set-alur-bawaan"');
+  catatBagian("alur");
 }
 
 async function muatAlurSetelan() {

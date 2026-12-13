@@ -1308,10 +1308,11 @@ def test_kotak_area_deteksi_bisa_diatur_dan_kosong_berarti_null():
     assert 'const KOTAK_ROI = ["roi_x1", "roi_y1", "roi_x2", "roi_y2"];' in HTML
     assert '.value.trim() || null])' in HTML
     assert '.value = r[k] ?? "";' in HTML
-    for kunci in ("subConveyor", "subGaris", "subKotak", "bantuKotak", "labelRoiX1", "labelRoiY2"):
+    for kunci in ("bantuKotak", "labelRoiX1", "labelRoiY2"):
         assert HTML.count(f"{kunci}:") == 2, f"{kunci} must exist in both languages"
-    blok = HTML.split('data-setelan-grup="kamera"', 1)[1].split('data-setelan-grup="dev"', 1)[0]
-    assert blok.count('<div class="setelan-bagian" data-bagian="') == 3
+    # Garis capture and the box share the `garis` section of Deteksi since 2026-12-11.
+    blok = HTML.split('data-setelan-grup="deteksi"', 1)[1].split('data-setelan-grup="kamera"', 1)[0]
+    assert blok.count('<div class="setelan-bagian" data-bagian="') == 2
 
 
 def test_kelompok_diagnostik_tertutup_dan_yang_dibuka_diingat():

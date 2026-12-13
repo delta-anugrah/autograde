@@ -26,7 +26,7 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
 | Status | support | `muatStatus` (diagnostik 5 dtk, antrean line 5 dtk); sub-tab `#status-sub` sejak 2026-10-05 (`SUB_STATUS`, `terapkanSubStatus`, diingat `subStatus`; panel `.status-bagian[data-status-sub]`, keenamnya tetap dimuat bersama saat tab dibuka); tes browser buka lewat `buka_status(page, sub)` di `tests/browser/langkah.py` | Versi & pembaruan (**Pasang sekarang** sejak 2026-10-07: `tanyaKonfirmasi` menyebut truk + line, server melepas truknya sendiri, tirai layar penuh `#tirai-pembaruan` (`div`, bukan dialog) sampai halaman dimuat ulang, toast sukses cuma kalau penunggu menjawab `ok` untuk versi tujuan, penanda `sessionStorage` `autograde.pasang` kedaluwarsa 25 mnt, tirai mengalah pada gerbang login), Diagnostik (fps terukur, umur gambar, PLC ✓ hanya kalau `plc.connected`, disk, lisensi, versi / model, `capture_save_dropped` + `tp_telat` harus nol; pembantu `diag*`, test `test_console_html_diagnostik_jujur.py`), Antrean line, Antrean ERP, Manifest R2 (sub-tab sendiri; `.status-judul` dibuang 2026-10-05; bar ringkasnya hilang lewat `:has()` selama R2 belum disetel), Foto training (sejak 2026-10-13: `muatTraining`, dipanggil dari `muatAntrean`, endpoint `/api/console/dev/antrean/training`; antrean foto `clean/` ke inbox nexio, baris lewat `barisAntrean(x, "R2")`, nonaktif = kalimat sendiri `#training-nonaktif`, bukan nol; Last Sync tetap dua baris). Kartu Diagnostik berkelompok dan bisa dibuka-tutup: `<details class="diag-kelompok" data-grup=...>` + `<summary class="diag-grup">`, TERTUTUP dari awal, kelompok yang dibuka diingat di `diagTerbuka` (localStorage) dan dibuka lagi sesudah tiap gambar ulang 5 dtk di `muatDiagnostik`, judul kelompok merah lewat `:has(dd .tanda-gagal)` supaya galat tidak tersembunyi; dulu `<h3 class="diag-grup">` (Kamera dan gambar, Mesin, Data, Workers + hitungan `n/m`) masing-masing diikuti `<dl>`-nya; nilai panjang turun baris, tidak dipotong `…` |
 | Akun | support | `muatAkun` | akun lokal/AutoERP, tombol aksi berwarna, semua tombol aksi satu lebar (`--lebar-tombol-akun`, satu aturan `#sec-akun :is(...) button`) |
 | Line | support | `muatLine` → `MUAT_SUB_LINE[subLine]` | Sumber Kamera, Model Deteksi, Uji PLC (1 dtk), Rekam Video (3 dtk); empat sub-tab `#line-sub` = grid 4 kolom selebar panel, 2 x 2 di bawah 600 px |
-| Setelan | support | `muatSetelan` (+ `muatPenugasan`); satu kartu per sub-tab (sejak 2026-10-08 tiap kategori = `details.setelan-bagian[data-bagian]` selebar penuh, bertumpuk, judul `summary.setelan-bagian-judul`; `#sec-setelan .setelan-form` tanpa bingkai; sub-tab satu kategori `open` dari markup; yang dibuka diingat `setelanTerbuka`; field yang ditolak membuka panelnya; tes browser membuka semua panel lewat `buka_setelan`; sub-tab `#setelan-sub` sejak 2026-10-05 (`SUB_SETELAN`, `terapkanSubSetelan`, diingat `subSetelan`): grading/kamera/dev di satu form `#setform-utama` dengan satu Simpan, penugasan/scanner/slip/harikerja/bahaya form sendiri (sub-tab `scanner` = saklar Scanner QR, `#set-scanner` + `#set-scanner-simpan`, `muatScanner`, `GET/POST /api/console/dev/scanner-qr`) (sub-tab `dev` (Mode Developer) punya saklar **Timbangan dummy** sejak 2026-10-07: `#set-dummy` (disimpan `#set-simpan` kalau berubah dari `dummyTersimpanNilai`, sejak 2026-10-08 tanpa tombol sendiri), `GET/POST /api/console/dev/timbangan-dummy`, pita oranye `#pita-dummy` di semua tab dari `s.timbangan_dummy`, scan menyimpan 30.000 / 10.000 kg; sejak 2026-12-03 sub-tab `dev` = hub Mode Developer, lihat bullet "Hub Mode Developer" di bawah) (sub-tab `harikerja` = cutoff hari kerja, batch 5.11); tes browser buka lewat `buka_setelan(page, sub)` di `tests/browser/langkah.py`; penugasan otomatis bawaannya NYALA (konsol sesi browser menyimpan mati sekali di `conftest._penugasan_manual`) | setelan grading, garis capture, dua saklar tampilan `#set-tampil-garis` / `#set-tampil-roi` (2026-10-04: sembunyikan GAMBAR garis capture dan kotak ROI di video untuk semua line; deteksi dan pemotretan tidak berubah; bawaan nyala, `r.tampil_* !== false` supaya server lama tetap tercentang); grup Kamera & Conveyor = tiga panel `conveyor`, `garis`, `kotak` (empat sisi kotak satu baris, 2 x 2 di bawah 700 px); kotak area deteksi (ROI) diatur lewat `#set-roi-x1/y1/x2/y2` (`KOTAK_ROI`): keempatnya kosong dikirim `null` = line memakai `ROI_*` dari `.env`, `0` semua = seluruh gambar, `domain/setelan_grading._kotak` menolak kotak tanpa luas; bawaan PC (`.env` line) dari `GET /api/console/dev/roi-bawaan` (`muatRoiBawaan`, tidak ditunggu `muatSetelan`) jadi placeholder dan kalimat `#set-roi-bawaan`, tombol `#set-roi-reset` (`button.bahaya`) mengosongkan keempat kolom lalu toast peringatan "klik Simpan"; kotak **Conveyor & tampilan** di Kamera & Conveyor (2026-10-05; sempat sub-tab sendiri, pindah atas permintaan user): `#set-ukuran-label` = ukuran tulisan label di video dalam persen, 25 sampai 400, `r.ukuran_label ?? 100` untuk server lama, dikirim sebagai `ukuran_label`; tes `tests/browser/test_browser_setelan.py`, **Penugasan line** (saklar + line pilihan, tombol simpan sendiri, `GET/POST /api/console/dev/auto-assign`, hasil simpan lewat toast), **Hari kerja** (`#set-cutoff` + `#set-cutoff-simpan`, `muatCutoffSetelan`, batch 5.11), Danger Zone. Selalu paling kanan |
+| Setelan | support | `muatSetelan` (+ `muatPenugasan`); menu samping `#setelan-menu` (2026-12-11, ganti sub-tab `#setelan-sub`): Operasional = `deteksi`, `kamera`, `truk`, `harian`; Developer = `dev`, `nfc`, `alur`; `bahaya` (Danger Zone) paling bawah, merah (`SUB_SETELAN`, `terapkanSubSetelan`, diingat `subSetelan`; nama lama dipetakan `subDariSimpanan`/`bagianDariSimpanan`). Isi item = `.setelan-grup[data-setelan-grup]` berisi `.setelan-bagian[data-bagian]`; item dengan lebih dari satu bagian punya baris tab `.bagian-sub` (Deteksi = ambang, garis; Kamera = tampilan; Mode dev = mode, demo; Kartu NFC & FTP = nfc, ftp; Truk & antrean = otomatis, scanner; Hari kerja & slip = slip, harikerja), satu tampil sekaligus, diingat `bagianSetelan`. Satu baris per setelan `.setelan-baris` (label + bantuan kiri, kontrol kanan; "Line yang dipakai" = chip centang). Form `#setform-utama` (deteksi, kamera, dev, nfc, alur) + `#setform-penugasan`, `#setform-scanner`, `#setform-slip`, `#setform-harikerja` semuanya disimpan oleh SATU bilah `#set-simpan-bar` (lihat bullet "Satu Simpan"); tidak ada tombol Simpan per form lagi. Rute lama tidak berubah: `GET/POST /api/console/dev/scanner-qr` (`#set-scanner`, `muatScanner`), `/dev/auto-assign`, `/dev/slip` (`#set-slip`), `/dev/shift` (`#set-cutoff`, `muatCutoffSetelan`). (item `dev` (Mode dev) punya saklar **Timbangan dummy** sejak 2026-10-07: `#set-dummy`, `GET/POST /api/console/dev/timbangan-dummy`, pita oranye `#pita-dummy` di semua tab dari `s.timbangan_dummy`, scan menyimpan 30.000 / 10.000 kg; lihat bullet "Hub Mode Developer") (`harian` memuat cutoff hari kerja, batch 5.11); tes browser buka lewat `buka_setelan(page, sub, bagian)` dan `pilih_bagian(page, sub, bagian)` di `tests/browser/langkah.py`; penugasan otomatis bawaannya NYALA (konsol sesi browser menyimpan mati sekali di `conftest._penugasan_manual`) | setelan grading, garis capture, dua saklar tampilan `#set-tampil-garis` / `#set-tampil-roi` (2026-10-04: sembunyikan GAMBAR garis capture dan kotak ROI di video untuk semua line; deteksi dan pemotretan tidak berubah; bawaan nyala, `r.tampil_* !== false` supaya server lama tetap tercentang); item Deteksi, tab Garis & area = garis capture + kotak area deteksi; item Kamera & tampilan = satu bagian `tampilan` (arah conveyor, ukuran label, saklar tampil garis/ROI); empat sisi kotak satu baris, 2 x 2 di bawah 700 px; kotak area deteksi (ROI) diatur lewat `#set-roi-x1/y1/x2/y2` (`KOTAK_ROI`): keempatnya kosong dikirim `null` = line memakai `ROI_*` dari `.env`, `0` semua = seluruh gambar, `domain/setelan_grading._kotak` menolak kotak tanpa luas; bawaan PC (`.env` line) dari `GET /api/console/dev/roi-bawaan` (`muatRoiBawaan`, tidak ditunggu `muatSetelan`) jadi placeholder dan kalimat `#set-roi-bawaan`, tombol `#set-roi-reset` (`button.bahaya`) mengosongkan keempat kolom lalu toast peringatan "klik Simpan"; kotak **Conveyor & tampilan** di item Kamera & tampilan (2026-10-05; sempat sub-tab sendiri, pindah atas permintaan user): `#set-ukuran-label` = ukuran tulisan label di video dalam persen, 25 sampai 400, `r.ukuran_label ?? 100` untuk server lama, dikirim sebagai `ukuran_label`; tes `tests/browser/test_browser_setelan.py`, Truk & antrean (tab `otomatis` = Penugasan line: saklar + line pilihan, `GET/POST /api/console/dev/auto-assign`, hasil simpan lewat toast; tab `scanner`) dan Hari kerja & slip (tab `slip`, `harikerja` = `#set-cutoff`, `muatCutoffSetelan`, batch 5.11); disimpan bilah Simpan tunggal. Danger Zone. Selalu paling bawah di menu, merah |
 
 - Data segar tanpa refresh (batch 5.3, 5.4, 5.8, 6.4; 2026-10-04):
   - `refresh` mengambil giliran lewat `kunciRefresh` (`kunciAntre`): satu tarikan pada satu
@@ -114,7 +114,7 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   Kolom terakhirnya dilepas dari paku `#sec-timbangan td:last-child`. KAMUS `riwayatBatalJudul`,
   `thJamDatang`, `thJamBatal`, `thOleh`. Tes: `test_console_html_riwayat_batal.py`,
   `tests/browser/test_browser_riwayat_batal.py`.
-- Slip grading (batch 5.9): saklar support `#set-slip` + `#set-slip-simpan` di Setelan
+- Slip grading (batch 5.9): saklar support `#set-slip` di Setelan (disimpan bilah Simpan tunggal)
   (`/api/console/dev/slip`, `services/slip_grading.py`, kunci `sync_state` `setelan_slip_cetak`, ikut selamat dari Danger Zone, bawaan
   mati). `/state` membawa `slip_cetak` -> `aturSlipCetak` -> `slipCetak`; berubah = tabel Rekap
   digambar ulang. Baris truk Rekap (`barisRiwayatTruk`) dapat tombol `data-cetak` selama nyala.
@@ -125,14 +125,13 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   Tes: `test_console_html_slip.py`, `test_slip_grading.py`,
   `tests/integration/test_slip_grading_integrasi.py`, `tests/e2e/test_slip_grading_lane.py`,
   `tests/browser/test_browser_slip.py`.
-- Cutoff hari kerja (batch 5.11): `#set-cutoff` (`<input type="time">`, 00:00 sampai 23:59; lewat 12:00 `cutoffPerluTanya` -> `tanyaKonfirmasi` dengan contoh efeknya; zona dari `/state` `timezone` di `#set-cutoff-zona`) +
-  `#set-cutoff-simpan` di Setelan (`GET/POST /api/console/dev/shift`, `services/hari_kerja.py`,
+- Cutoff hari kerja (batch 5.11): `#set-cutoff` (`<input type="time">`, 00:00 sampai 23:59; lewat 12:00 `cutoffPerluTanya` -> `tanyaKonfirmasi` dengan contoh efeknya; zona dari `/state` `timezone` di `#set-cutoff-zona`) di Setelan, disimpan bilah Simpan tunggal (`GET/POST /api/console/dev/shift`, `services/hari_kerja.py`,
   kunci `sync_state` `setelan_cutoff_shift`, ikut selamat dari Danger Zone, bawaan 00:00). `/state`
   membawa `cutoff_shift` -> `aturCutoffShift` -> `cutoffShift` + label `#riwayat-cutoff` di kepala
   tabel Rekap (`teksCutoffRekap`, kosong dan tersembunyi kalau 00:00; ganti bahasa membacanya
   ulang). Judul Rekap `#riwayat-judul-rentang` dari `judulRentangRiwayat` (satu hari ditulis
   sekali, "Hari kerja ..."). `refresh` cuma menyimpan `zonaPabrik`; `#set-cutoff-zona` diisi
-  `muatCutoffSetelan`, karena tab Setelan dicabut dari halaman untuk operator (`data-dev`). `#set-cutoff-simpan` mati sampai `muatCutoffSetelan` berhasil (kolom kosong akan
+  `muatCutoffSetelan`, karena tab Setelan dicabut dari halaman untuk operator (`data-dev`). Bilah Simpan tidak menghitung `#set-cutoff` berubah sampai `muatCutoffSetelan` berhasil (kolom kosong akan
   menyimpan 00:00). Tanggal kerja tetap dari server (`work_date` di `/state`, aturan 10); layar tidak
   menghitung apa pun. Tes: `test_console_html_cutoff.py`, `test_working_day_cutoff.py`,
   `test_hari_kerja.py`, `tests/integration/test_cutoff_shift_integrasi.py`,
@@ -167,8 +166,9 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
 - Isi panel selebar panelnya (2026-10-05): tidak ada `margin:0 var(--pad)` di dalam `.panel`
   (dulu indentasi ganda; Rekam Video, Akun, Log, Manifest, konfirmasi PLC sudah diluruskan).
 - Satu komponen sub-tab (user 2026-10-05): `<div class="line-sub-bar"><div class="sub-tab" id=...
-  role="group">` dengan `button[data-sub]` + `aria-pressed`, dipakai Setelan, Line, Status, dan
-  tampilan Rekap (`.sub-tab.riwayat-tampilan`). Garis bawah, bukan tombol: yang terbuka
+  role="group">` dengan `button[data-sub]` + `aria-pressed`, dipakai Line, Status, tampilan Rekap
+  (`.sub-tab.riwayat-tampilan`), dan baris tab `.bagian-sub` di dalam item Setelan (menu Setelan
+  sendiri = `#setelan-menu`, `SUB_SETELAN`). Garis bawah, bukan tombol: yang terbuka
   teks `--merek` dan garis bawah 3 px `inset 0 -3px 0 var(--merek)` (biru merek, sejak PR 5). `.line-sub-bar` tanpa padding samping, jadi barnya
   selebar isi panelnya (dijaga `test_sub_tab_bars_span_their_panel`); tiap bar cuma
   menyetel jumlah kolomnya. Sub-tab baru: pola `SUB_*` + `terapkanSub*` + `simpan/baca` seperti
@@ -218,28 +218,38 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   manual (bullet hub di bawah): `console_deps.tolak_tulis_saat_demo` di router konsol dan keenam router yang dipasang di sampingnya di `console_main`, termasuk `console_kartu` dan `console_demo_manual` (403 `mode_demo`). Hari demo mulai tengah malam pabrik (`awalHariDemo`, `zonaPabrik`); truk diurut plat (`trukDemo`). Test:
   `test_console_html_demo_truk.py`, `test_demo_hanya_baca.py`; tes browser memasang jam lewat
   `halaman.clock.set_system_time` ke saat ada truk bongkar.
-- Bagian Setelan (2026-12-07, ganti akordeon 2026-10-08): tiap tab = `.setelan-bagian[data-bagian]`, satu
-  tampil sekaligus. Tab berisi lebih dari satu bagian punya baris kedua `.sub-tab.bagian-sub[data-bagian-sub=<grup>]`
-  (tombol `data-bagian`); tab satu bagian tanpa baris. `terapkanSubSetelan` menyembunyikan bagian lain;
-  pilihan per tab di `localStorage` `bagianSetelan` (`bagianAktif(grup)`; konsol demo membuka `demo`);
-  `tampilkanBagian(el)` membuka tab + bagian kolom yang ditolak. Tes browser: `buka_setelan(page, sub, bagian)`.
-- Satu Simpan (`#set-simpan` di `#set-simpan-bar`, 2026-12-07) untuk Grading, Kamera & Conveyor dan Mode
-  Developer: `bagianBerubah()` membandingkan isian dengan cuplikan terakhir (`setelanTersimpan` dari
-  `isianSetelan()`, `dummyTersimpanNilai`, `nfcTersimpanIsian`, `alurTersimpan`) dan handler-nya mengirim
-  hanya bagian yang berubah ke rutenya masing-masing (urutan: setelan line, dummy, NFC, alur); tanpa perubahan
-  sama sekali setelan line dikirim ulang. Pindah alur ke `nfc` = `tanyaKonfirmasi` dulu. Satu toast
-  (`setelanTersimpan`, `setelanTersimpanLokal`, atau peringatan). Dummy/NFC/alur berubah = tirai muat.
+- Bagian Setelan (2026-12-07, menu samping 2026-12-11): tiap item menu = beberapa `.setelan-grup[data-setelan-grup]`, tiap
+  grup berisi `.setelan-bagian[data-bagian]`, satu bagian tampil sekaligus. Item berisi lebih dari satu bagian
+  punya baris tab `.sub-tab.bagian-sub[data-bagian-sub=<item>]` (tombol `data-bagian`); item satu bagian tanpa baris.
+  `terapkanSubSetelan` menyembunyikan bagian lain; pilihan per item di `localStorage` `bagianSetelan` (`bagianAktif(item)`;
+  konsol demo membuka `demo`); `tampilkanBagian(el)` membuka item + tab kolom yang ditolak. Alur `nfc` menyembunyikan item
+  `truk` (`SUB_ALUR_AUTOERP`); item yang diingat dan kini tersembunyi jatuh ke `deteksi`. Tes browser:
+  `buka_setelan(page, sub, bagian)` (membuka item menu, lalu tab) dan `pilih_bagian(page, sub, bagian)` (ganti tab tanpa memuat ulang form) di `tests/browser/langkah.py`; `isi_beda(page, selektor, *calon)` mengetik nilai yang
+  beda dari isi kolom, karena bilah Simpan hanya muncul kalau ada yang berubah.
+- Satu Simpan untuk SEMUA Setelan (`#set-simpan` di `#set-simpan-bar`, 2026-12-11; Deteksi, Kamera, Mode dev, Kartu NFC & FTP,
+  Alur truk, Penugasan, Scanner QR, Slip, Hari kerja): bilah `hidden` kecuali ada yang berubah (`tandaiKotor`), menulis
+  jumlahnya di `#set-ubah-jumlah`, punya **Batal** `#set-batal` (`button.bahaya`, `batalSetelan` mengembalikan nilai
+  yang dimuat, tidak mengirim apa pun) dan **Simpan**. `kotorSetelan()` membandingkan kolom dengan `data-awal`;
+  `bagianBerubah()` memetakan kolom ke bagian (`BAGIAN_SETELAN`); handler Simpan mengirim hanya bagian yang berubah ke
+  rutenya sendiri (urutan: setelan line, dummy, NFC, alur, penugasan, scanner, slip, hari kerja), konfirmasi lewat
+  `tanyaKonfirmasi` dulu (cutoff lewat 12:00, pindah alur ke `nfc`). Titik kuning (`data-kotor`) di item menu dan tab
+  yang memuat perubahan, merah (`data-ditolak`) yang memuat nilai ditolak, dengan `aria-label`. **Kirim ulang ke line**
+  `#set-kirim-ulang` (langsung, tanpa edit; gantinya "Simpan tanpa edit mengirim ulang") dan "Pakai nilai .env" menolak
+  (`simpanAtauBatalDulu`) selama bagiannya punya edit belum disimpan. Selama ada kolom belum disimpan, Segarkan dan
+  ganti bahasa tidak memuat ulang Setelan. Satu toast (`setelanTersimpan`, `setelanTersimpanLokal`, atau peringatan).
+  Dummy/NFC/alur berubah = tirai muat. Sumber nilai: lencana **Diubah** + tombol **Pakai bawaan PC** hanya kalau nilai
+  berasal dari layar, nilai `.env` tidak menulis apa-apa (gantinya baris "Sumber: ..."). Format No Grading: chip
+  "Lihat token" menyisipkan token di posisi kursor.
 - Tirai muat `#tirai-muat` (2026-12-07): `tampilkanTiraiMuat`/`tutupTiraiMuat`/`denganTiraiMuat`, lepas
   sendiri sesudah `TIRAI_MUAT_MAKS_MS` (15 s). Demo manual menaruh `sessionStorage` `tiraiMuat` sebelum
   reload; baris pertama `<script>` (tetap satu blok, dicek CI) menampilkan tirai sebelum data digambar, boot menutupnya
   sesudah `refresh()` pertama.
-- Hub Mode Developer (2026-12-03, aturan 42): sub-tab `dev` = `["setform-utama"]`, satu grup
+- Setelan Developer (2026-12-03, aturan 42; sejak 2026-12-11 tiga item menu): item `dev` (Mode dev) =
   `data-setelan-grup="dev"` dengan baris bagian `#dev-sub` (`data-bagian-sub="dev"`): `mode` (Mode dev +
-  Timbangan dummy), `nfc`, `ftp`, `alur`, `demo` (tombolnya `hidden` kecuali `modeDemo`; di bagian Demo
-  `#set-simpan-bar` disembunyikan). Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`,
-  `isianSetelanNfc`, `GET/POST /api/console/dev/nfc-settings`, disimpan lewat Simpan tunggal); tiap field punya
-  `data-sumber` (KAMUS `setelanDariEnv`/`setelanDariKonsol`; nilai dari konsol membawa tombol
-  `button.bahaya[data-pakai-env]` **Pakai bawaan PC** = `POST /api/console/dev/nfc-settings/use-env`,
+  Timbangan dummy) dan `demo` (tombolnya `hidden` kecuali `modeDemo`; di bagian Demo bilah Simpan
+  disembunyikan); item `nfc` (Kartu NFC & FTP, bagian `nfc`, `ftp`) dan item `alur` (Alur truk) berdiri sendiri. Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`,
+  `isianSetelanNfc`, `GET/POST /api/console/dev/nfc-settings`, disimpan lewat Simpan tunggal); nilai dari layar membawa
+  lencana **Diubah** dan tombol `button.bahaya[data-pakai-env]` **Pakai bawaan PC** = `POST /api/console/dev/nfc-settings/use-env`,
   delegasi klik di `#setform-utama`; jawaban `applied:false` = `toastPeringatan` lewat `beritaSetelanNfc`); sandi FTP tidak pernah ditulis ke halaman
   (`ftp_password_set`); format No Grading `#set-nfc-format` + pratinjau `#set-nfc-contoh` (`pratinjauFormat`,
   jeda 300 ms, jawaban telat dibuang, `GET /api/console/dev/nfc-settings/preview` menjawab `{contoh, periode}`; `periode` = `hari`|`tahun` memilih kalimat `nfcContoh`/`nfcContohTahun`; ditolak = kelas `salah` merah + awalan `nfcFormatDitolak` + `aria-invalid` di kolom yang disalahkan). Format cukup memuat tahun: tanggal lengkap = urut per hari kerja, tahun saja = urut lanjut setahun (aturan 41). **Demo manual**:

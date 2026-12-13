@@ -132,12 +132,12 @@ class TestAlurTruk:
         # An open Timbangan tab falls back to Grading once the flow is the card.
         buka_tab(halaman, "timbangan")
 
-        setelan_sub = halaman.locator("#setelan-sub")
+        setelan_menu = halaman.locator("#setelan-menu")
 
-        buka_setelan(halaman, "dev", "alur")
-        expect(setelan_sub.locator('button[data-sub="penugasan"]')).to_be_visible()
+        buka_setelan(halaman, "alur")
+        expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_visible()
         sumber = halaman.locator("#set-alur-sumber")
-        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
+        expect(sumber.locator(".lencana-ubah")).to_have_count(0)
         expect(halaman.locator("#set-alur")).to_have_attribute("data-nilai", "autoerp")
         halaman.click("#set-alur .pilih-tombol")
         halaman.click('#set-alur [role="option"][data-nilai="nfc"]')
@@ -147,20 +147,19 @@ class TestAlurTruk:
         expect(halaman.locator("#konfirmasi-judul")).to_have_text(kamus(halaman, "konfirmasiAlurNfcJudul"))
         halaman.click("#konfirmasi-tidak")
         expect(truk_tab).to_be_visible()
-        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
+        expect(sumber.locator(".lencana-ubah")).to_have_count(0)
         halaman.click("#set-simpan")
         halaman.click("#konfirmasi-ya")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
         expect(halaman.locator("#tirai-muat")).to_be_hidden()
-        expect(sumber).to_contain_text(kamus(halaman, "setelanDariKonsol"))
+        expect(sumber.locator(".lencana-ubah")).to_have_text(kamus(halaman, "lencanaDiubah"))
 
         expect(truk_tab).to_be_hidden()
         expect(timbang_tab).to_be_hidden()
-        # The AutoERP-only Setelan tabs and status go too (2026-12-07).
+        # The AutoERP-only Setelan item and status go too (2026-12-07).
         # Still on Setelan, so a hidden button here is the flow's doing, not a hidden tab.
-        expect(setelan_sub.locator('button[data-sub="grading"]')).to_be_visible()
-        expect(setelan_sub.locator('button[data-sub="penugasan"]')).to_be_hidden()
-        expect(setelan_sub.locator('button[data-sub="scanner"]')).to_be_hidden()
+        expect(setelan_menu.locator('button[data-sub="deteksi"]')).to_be_visible()
+        expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_hidden()
         expect(halaman.locator("#sinkron-erp")).to_have_css("display", "none")
         buka_tab(halaman, "grading")
         pita = halaman.locator('#lines .card[data-line="line-1"] .pita-kosong')
@@ -194,13 +193,13 @@ class TestAlurTruk:
         assert lebar[0] == 2 and lebar[1] <= 2, lebar
 
         # "Pakai bawaan PC": the reader is off on this PC, so the AutoERP flow comes back.
-        buka_setelan(halaman, "dev", "alur")
+        buka_setelan(halaman, "alur")
         halaman.click("#set-alur-bawaan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "alurPakaiBawaan"))
-        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
+        expect(sumber.locator(".lencana-ubah")).to_have_count(0)
         expect(truk_tab).to_be_visible()
         expect(timbang_tab).to_be_visible()
-        expect(setelan_sub.locator('button[data-sub="penugasan"]')).to_be_visible()
+        expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_visible()
 
     def test_a_pc_with_a_card_reader_defaults_to_the_card_flow(self, halaman, konsol, bersih):
         masuk(halaman, SUPPORT)

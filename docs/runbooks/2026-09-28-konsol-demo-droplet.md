@@ -171,7 +171,7 @@ Yang perlu diketahui:
 
 Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
 tanpa line kamera. Masuk sebagai akun **support**. Saklar Demo manual dan Reset demo ada di Setelan >
-Mode Developer, bagian **Demo**; tombol trip kartu ada di strip demo layar Grading:
+Mode dev, bagian **Demo**; tombol trip kartu ada di strip demo layar Grading:
 
 1. Nyalakan **Demo manual**. Halaman memuat ulang di balik layar "Memuat data terbaru…" (sejak
    2026-12-07, supaya data simulasi tidak sempat berkedip), simulasi angka dan tabel di browser berhenti,
@@ -188,7 +188,7 @@ Mode Developer, bagian **Demo**; tombol trip kartu ada di strip demo layar Gradi
    (Ripe, Unripe, JK, TP) berjarak 1,5 detik. Satu kiriman per line; kiriman kedua ditolak.
 5. **Tempel kartu di AutoGrade (tap 1 / tap 2)** lagi = tap 2: line dilepas, No Grading ditulis ke
    kartu. **Simulasi timbangan 2 klien** membaca nomor itu dari kartu.
-6. **Reset demo** (Setelan > Mode Developer > Demo, minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
+6. **Reset demo** (Setelan > Mode dev > tab Demo, minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
    dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
    tiap ganti hari kerja; reset otomatis itu juga mengembalikan Alur truk ke bawaannya (`autoerp`
    di demo), tombol Reset demo tidak.

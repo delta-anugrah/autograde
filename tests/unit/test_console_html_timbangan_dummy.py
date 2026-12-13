@@ -41,5 +41,5 @@ def test_kotak_timbangan_menyebut_dummy_bukan_belum_tersambung():
 def test_the_main_save_also_saves_the_dummy_switch_when_it_changed():
     simpan = HTML.split('$("set-simpan").addEventListener', 1)[1].split("\n});", 1)[0]
     assert '"/api/console/dev/timbangan-dummy"' in simpan and "ubah.dummy" in simpan
-    assert '$("set-dummy").checked !== dummyTersimpanNilai' in HTML.split("function bagianBerubah()", 1)[1].split("\n}", 1)[0]
-    assert "dummyTersimpanNilai = Boolean(r.aktif)" in _fungsi("muatDummy")
+    assert 'dummy: ["set-dummy"],' in HTML.split("const BAGIAN_SETELAN = {", 1)[1]
+    assert 'catatBagian("dummy");' in _fungsi("muatDummy")

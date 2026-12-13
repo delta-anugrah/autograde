@@ -102,7 +102,8 @@ def test_kotak_tools_selalu_menempel_ke_tabel():
     assert not lepas, f"kotak .tools tidak menempel ke tabel: {lepas}"
 
 
-@pytest.mark.parametrize("tombol", ["sumber-simpan", "model-simpan", "rekam-simpan", "set-simpan"])
+# `set-simpan` left: since 2026-12-11 it sits in the fixed save bar (`test_console_html_setelan_simpan.py`).
+@pytest.mark.parametrize("tombol", ["sumber-simpan", "model-simpan", "rekam-simpan"])
 def test_bar_simpan_mandiri_memakai_tools_lepas(tombol):
     simpul = next(s for s in _semua(_pohon()) if s.attrs.get("id") == tombol)
     assert "utama" in simpul.kelas, f"{tombol} bukan tombol utama"

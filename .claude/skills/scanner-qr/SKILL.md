@@ -71,7 +71,7 @@ The paper manual lists no suffix (Enter) and no keyboard-language setting.
   datang, timbang isi, timbang kosong, keluar. Weight comes from the live scale when fit
   (rule 39), otherwise a popup with a weight field opens, on any tab (Enter saves, the same QR
   scanned again saves, another QR or Esc closes it, 60 s idle closes it; letters never become a
-  weight). With **Timbangan dummy** on (support, Settings > Mode Developer) the weight is 30,000
+  weight). With **Timbangan dummy** on (support, Settings > Dev mode) the weight is 30,000
   kg (isi) or 10,000 kg (kosong) and the popup never opens.
 - The answer is a popup (`#scan-popup`, a `div`, not a dialog): success closes in 4 s, a failure
   in 8 s, and lists the lines in card order. Solid background (a see-through one vanished over

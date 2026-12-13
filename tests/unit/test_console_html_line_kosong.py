@@ -8,10 +8,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from konsol_js import HTML, NODE, fungsi, jalankan, kamus_asli
-
-butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada")
-
+from konsol_js import HTML, fungsi, kamus_asli
 
 # ── yellow card ──────────────────────────────────────────────────────────
 
@@ -85,30 +82,7 @@ def test_refresh_draws_the_simulation_before_the_data():
     assert "await aktifkanDemo(s.demo_mode === true, demoManual());" in fungsi("refresh")
 
 
-@butuh_node
-@pytest.mark.parametrize(("ubahan", "hasil"), [
-    ({}, {"dummy": False, "nfc": False, "alur": False, "utama": True}),  # nothing: resend the lines
-    ({"conf": "0.7"}, {"dummy": False, "nfc": False, "alur": False, "utama": True}),
-    ({"dummy": True}, {"dummy": True, "nfc": False, "alur": False, "utama": False}),
-    ({"alat": "AG09"}, {"dummy": False, "nfc": True, "alur": False, "utama": False}),
-    ({"alur": "nfc"}, {"dummy": False, "nfc": False, "alur": True, "utama": False}),
-    ({"alur": "nfc", "conf": "0.7"}, {"dummy": False, "nfc": False, "alur": True, "utama": True}),
-    # A part whose load failed has no snapshot and is never sent.
-    ({"alur": "nfc", "tanpa_cuplikan": True}, {"dummy": False, "nfc": False, "alur": False, "utama": True}),
-])
-def test_the_one_save_sends_only_what_changed(ubahan, hasil):
-    stub = f"""
-    const el = {{ "set-dummy": {{ checked: {str(ubahan.get("dummy", False)).lower()} }},
-                 "set-alur": {{ dataset: {{ nilai: "{ubahan.get("alur", "autoerp")}" }} }} }};
-    const $ = (id) => el[id];
-    const isianSetelan = () => ({{ conf_threshold: "{ubahan.get("conf", "0.5")}" }});
-    const isianSetelanNfc = () => ({{ device_code: "{ubahan.get("alat", "AG01")}" }});
-    let dummyTersimpanNilai = false;
-    let setelanTersimpan = JSON.stringify({{ conf_threshold: "0.5" }});
-    let nfcTersimpanIsian = {"null" if ubahan.get("tanpa_cuplikan") else "JSON.stringify({ device_code: 'AG01' })"};
-    let alurTersimpan = {"null" if ubahan.get("tanpa_cuplikan") else '"autoerp"'};
-    """
-    assert jalankan(["bagianBerubah"], "bagianBerubah()", tambahan=stub) == hasil
+# Which parts the one save sends: `test_console_html_setelan_simpan.py` (2026-12-11).
 
 
 def test_a_save_that_swaps_the_data_waits_behind_the_veil():

@@ -120,7 +120,7 @@ class TestNomorBentukGradis:
 
     def test_format_gradis_dan_urut_tahunan(self, halaman, browser_name):
         masuk(halaman, SUPPORT)
-        buka_setelan(halaman, "dev", "nfc")
+        buka_setelan(halaman, "nfc", "nfc")
         expect(halaman.locator("#set-nfc-format")).not_to_have_value("")
         halaman.wait_for_load_state("networkidle")
         halaman.fill("#set-nfc-format", "22{YY}02{NNNNNN}")
@@ -128,8 +128,11 @@ class TestNomorBentukGradis:
         # The year's first number, worded for a yearly counter (never "today").
         expect(contoh).to_contain_text(kamus(halaman, "nfcContohTahun"))
         expect(contoh).to_have_text(re.compile(r"22\d{2}02000001\s*$"))
-        halaman.click("#set-simpan")
-        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
+        # The other browser may have saved this format already: then there is nothing to save
+        # (the bar shows only on a change, 2026-12-11).
+        if halaman.evaluate("() => bagianBerubah().nfc"):
+            halaman.click("#set-simpan")
+            expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
 
         buka_tab(halaman, "kartu")
         pertama = self._trip(halaman, f"SPB/GRADIS/{browser_name.upper()}/1")

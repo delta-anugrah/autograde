@@ -23,8 +23,6 @@ KUNCI_BARU = (
     "labelOtomatis",
     "bantuOtomatis",
     "labelLineOtomatis",
-    "btnSimpanPenugasan",
-    "penugasanTersimpan",
     "antreanBongkarOtomatis",
     "btnTugaskanSekarang",
     "btnLewati",
@@ -133,27 +131,40 @@ def test_tidak_ada_dipasang_baru_di_tingkat_atas():
     assert not re.search(r"^\s*dipasang\s*=\s*r\.", HTML, re.M)
 
 
-def test_saklar_penugasan_di_setelan_dengan_tombol_sendiri():
+def test_saklar_penugasan_di_setelan_lewat_bilah_simpan():
+    """Since 2026-12-11 the one save bar saves it (rule 42); no button of its own."""
     setelan = HTML.split('<section id="sec-setelan"', 1)[1].split("</section>", 1)[0]
-    for id_ in ("set-otomatis", "set-otomatis-lines", "set-penugasan-simpan"):
+    for id_ in ("set-otomatis", "set-otomatis-lines"):
         assert f'id="{id_}"' in setelan
+    assert "set-penugasan-simpan" not in HTML
     assert "/api/console/dev/auto-assign" in _fungsi("muatPenugasan")
     assert "await muatPenugasan()" in _fungsi("muatSetelan")
 
 
 def test_pesan_penugasan_jadi_toast_bukan_kotak_kuning():
-    """User 2026-10-02: "Penugasan line tersimpan." as a toast, like every other save."""
+    """User 2026-10-02: the result as a toast, like every other save."""
     assert "set-penugasan-pesan" not in HTML
 
 
-def test_simpan_penugasan_memakai_kalimatnya_sendiri():
-    awal = HTML.index('$("set-penugasan-simpan").addEventListener("click"')
-    blok = HTML[awal : HTML.index("\n}));", awal)]
-    assert 'toastSukses(t("penugasanTersimpan"))' in blok and "setelanTersimpan" not in blok
-    assert 'toastGagal(alasan(e, "gagalSetelan"))' in blok
+def test_simpan_penugasan_mengumumkan_pemasangan_di_toast_yang_sama():
+    awal = HTML.index('$("set-simpan").addEventListener("click"')
+    blok = HTML[awal : HTML.index("\n});", awal)]
+    assert '"/api/console/dev/auto-assign"' in blok and "denganSibuk(" in blok
     assert 'toastGagal(alasan(e, "gagalSetelanMuat"))' in _fungsi("muatPenugasan")
-    assert "umumkanPasang(r.dipasang)" in blok, "simpan nyala bisa langsung memasang truk"
-    assert "denganSibuk(" in blok
+    # Saved on: trucks already waiting go up at once, said in the one result toast.
+    assert "pasang.push(...kalimatPasang(r.dipasang));" in blok, "simpan nyala bisa langsung memasang truk"
+
+
+@butuh_node
+def test_kalimat_pasang_untuk_toast_setelan():
+    daftar = json.dumps([
+        {"line_code": "line-1", "plate_number": "BE 2 BB", "terpasang": True},
+        {"line_code": "line-2", "plate_number": "BE 2 BB", "terpasang": False},
+    ])
+    toasts = _toast(f"toasts.push(...kalimatPasang({daftar}))", "urutkanLineKartu", "kalimatPasang",
+                    kunci=("sukDitugaskanOtomatis", "tugaskanGagalLine"))
+    assert [j for j, _ in toasts] == ["sukses", "peringatan"]
+    assert "BE 2 BB" in toasts[0][1] and "Line 2" in toasts[1][1]
 
 
 @pytest.mark.parametrize("bahasa", ["id", "en"])
@@ -217,7 +228,7 @@ def test_line_tertahan_diumumkan_dengan_plat_lama():
          "plate_lama": "BE 1 AA"},
         {"line_code": "line-3", "plate_number": "BE 2 BB", "terpasang": True},
     ])
-    toasts = _toast(f"umumkanPasang({daftar})", "urutkanLineKartu", "umumkanPasang",
+    toasts = _toast(f"umumkanPasang({daftar})", "urutkanLineKartu", "kalimatPasang", "umumkanPasang",
                     kunci=("sukDitugaskanOtomatis", "tugaskanGagalLine", "tugaskanTertahan"))
     assert toasts == [
         ["sukses", "BE 2 BB ditugaskan ke Line 1, Line 3"],

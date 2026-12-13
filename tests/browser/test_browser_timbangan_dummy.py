@@ -15,7 +15,7 @@ pytestmark = pytest.mark.usefixtures("scanner_nyala", "penugasan_bersih")
 
 
 def _simpan(halaman, nyala: bool) -> None:
-    buka_setelan(halaman, "dev", "mode")
+    buka_setelan(halaman, "dev")
     saklar = halaman.locator("#set-dummy")
     expect(saklar).to_be_checked(checked=not nyala)
     saklar.set_checked(nyala)

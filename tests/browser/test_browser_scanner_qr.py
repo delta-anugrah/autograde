@@ -17,12 +17,12 @@ _KOLOM = ("#scan-otomatis",)
 
 
 def _simpan(halaman, nyala: bool) -> None:
-    buka_setelan(halaman, "scanner")
+    buka_setelan(halaman, "truk")
     saklar = halaman.locator("#set-scanner")
     expect(saklar).to_be_checked(checked=not nyala)
     saklar.set_checked(nyala)
-    halaman.click("#set-scanner-simpan")
-    expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "scannerTersimpan"))
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
 
 
 def test_support_turns_the_switch_on_and_off(halaman, scanner_mati):
