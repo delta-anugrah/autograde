@@ -515,7 +515,7 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang tujuh, lihat di bawah; tab operator **Kartu NFC**
+    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang enam, lihat di bawah; tab operator **Kartu NFC**
     cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Timbangan, dengan Truk di dalamnya, disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Sistem** (sejak 2026-12-13 gabungan tab Log dan Status; Status

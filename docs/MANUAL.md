@@ -129,7 +129,7 @@ Dua akun bawaan ada di tiap PC: `operator@autograde.local` (pabrik) dan `support
 (kita, lewat AnyDesk). Sandinya beda tiap PKS, dibuat saat pasang PC (§5.5). Login tetap jalan
 tanpa internet karena hash sandi tersimpan lokal.
 
-Dua peran: **operator** (4 tab) dan **support** (6 tab: empat tab operator + dua tab support: Sistem dan Setelan, lihat §3.5). Di PC yang memakai kartu NFC (pembaca hidup, dari `.env` atau dari Setelan > Kartu NFC & FTP, uji coba klien) ada satu tab operator lagi, **Kartu NFC** (§3.4). Yang menjaga adalah backend:
+Dua peran: **operator** (3 tab: Grading, Timbangan, Rekap) dan **support** (5 tab: tiga tab operator + dua tab support: Sistem dan Setelan, lihat §3.5). Di PC yang memakai kartu NFC (pembaca hidup, dari `.env` atau dari Setelan > Kartu NFC & FTP, uji coba klien) ada satu tab operator lagi, **Kartu NFC** (§3.4). Yang menjaga adalah backend:
 endpoint support dijawab 403 untuk operator, dan 401 untuk yang belum masuk.
 
 ### 3.2 Layar utama
