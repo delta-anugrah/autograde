@@ -795,7 +795,7 @@ jadi tidak akan ada yang bisa ditarik. Dua skema berdampingan: `pbkdf2_sha256` m
 (dibaca `hashlib` saja) dan `scrypt` untuk akun lokal. Sesi geser 12 jam sejak aktivitas terakhir (`sesi`, aturan 19), lockout berlipat dua
 sesudah lima kali salah, dan `requested_by` Reject Manual sekarang nama operator yang masuk,
 bukan lagi string `"operator"`. Akun lokal dibuat dari PC dengan `make operator`, dan sejak
-2026-09-26 juga dari tab Akun (support) dengan aturan yang sama. Rincian aturannya di `docs/rules.md`
+2026-09-26 juga dari Setelan > Akun (support) dengan aturan yang sama. Rincian aturannya di `docs/rules.md`
 aturan 19.
 
 **Impor grading dari CSV (2026-09-27, support).** Kebalikan Unduh CSV di tab Rekap: CSV Per janjang

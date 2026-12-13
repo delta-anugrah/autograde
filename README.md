@@ -289,7 +289,7 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   this PC. Every image carries two built-in accounts, `operator@autograde.local` and
   `support@autograde.local`, whose password hashes are set per mill at install
   (`make hash-sandi` -> `CONSOLE_DEFAULT_HASH`, `CONSOLE_SUPPORT_HASH`). They are created only when
-  missing, so a changed password survives a restart. Local accounts are managed in the Akun tab
+  missing, so a changed password survives a restart. Local accounts are managed in Setelan > Akun
   (support) or with `make operator` / `make operator-docker`; AutoERP accounts are reset in AutoERP.
 - **Camera streams** go straight to the lines. Cards are drawn once and patched every 2 s (moving
   DOM nodes would reopen the streams). Camera status shows as **ONLINE / OFFLINE** in words, never
