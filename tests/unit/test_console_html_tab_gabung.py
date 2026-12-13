@@ -181,7 +181,8 @@ def test_plc_timer_runs_only_on_its_tab():
         "  muatRekam = () => {}, segarkanPlc = () => {}, muatPlc = () => {}, muatSumberKamera = () => {}, muatAkun = () => {};\n"
         "const muatModelDeteksi = () => {}, muatSetelanKamera = () => {};\n"
         + re.search(r"const MUAT_BAGIAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
-        + _fungsi("kunciBagian") + _fungsi("muatBagianSetelan") + _fungsi("bukaTabDev")
+        + _fungsi("kunciBagian") + _fungsi("hentikanPollSetelan") + _fungsi("muatBagianSetelan")
+        + _fungsi("bukaTabDev")
         + "\nconst hasil = [];\n"
         "function langkah(t, item, bagian, lewat) { tab = t; subSetelan = item; dipilih[item] = bagian;\n"
         "  (lewat === 'bagian' ? muatBagianSetelan : () => bukaTabDev(t))(); hasil.push([...aktif.values()]); }\n"
@@ -201,6 +202,22 @@ def test_plc_timer_runs_only_on_its_tab():
 
 
 @butuh_node
+def test_gate_stops_plc_and_rekam_polls():
+    """A session that expires on Uji PLC or Rekam must not leave the 1 s / 3 s polls running behind
+    the sign-in gate: `bukaGerbang` calls the helper that clears both."""
+    assert "hentikanPollSetelan();" in _fungsi("bukaGerbang").replace("async function", "function")
+    kode = (
+        "const aktif = new Set(); let n = 0;\n"
+        "globalThis.clearInterval = (id) => { aktif.delete(id); };\n"
+        "let rekamTimer = ++n, plcTimer = ++n; aktif.add(rekamTimer); aktif.add(plcTimer);\n"
+        + _fungsi("hentikanPollSetelan")
+        + "\nhentikanPollSetelan();\n"
+        "console.log(JSON.stringify([aktif.size, rekamTimer, plcTimer]));"
+    )
+    assert _node(kode) == [0, None, None]
+
+
+@butuh_node
 def test_timer_ikut_tab_utama():
     """Diagnostik in Status, Rekap every 15 s, Kartu NFC every 3 s; no other tab runs a timer."""
     kode = (
@@ -210,7 +227,7 @@ def test_timer_ikut_tab_utama():
         "let diagnostikTimer, antreanLineTimer, rekamTimer, plcTimer, rekapTimer, kartuTimer;\n"
         "const MUAT_TAB = {}; const muatDiagnostik = () => {}, muatAntreanLine = () => {},"
         " segarkanRekap = () => {}, muatKartu = () => {}, muatBagianSetelan = () => {};\n"
-        + _fungsi("bukaTabDev")
+        + _fungsi("hentikanPollSetelan") + _fungsi("bukaTabDev")
         + "\nconst hasil = {};\n"
         "for (const t of ['status', 'rekap', 'kartu', 'grading']) {\n"
         "  jalan.length = 0; bukaTabDev(t); hasil[t] = [...jalan]; }\n"
@@ -291,3 +308,10 @@ def test_kamus_tab_baru_dua_bahasa():
         isi = _kamus(bahasa)
         for kunci in ("judulStatus", "riwayatHariIni", "tabTampilan"):
             assert f"{kunci}:" in isi, f"KAMUS.{bahasa} belum punya {kunci}"
+
+
+def test_setelan_form_does_not_stretch_source_radios_or_section_grid():
+    """Seen by eye 2026-12-13: `.setelan-form input { width:100% }` stretched the Sumber Kamera radios,
+    and an implicit `auto` column let the Rekam table push the section past the card when narrow."""
+    assert '.sumber-baris :is(input[type="radio"], input[type="checkbox"])' in HTML
+    assert re.search(r"\.setelan-bagian-isi \{ display:grid; grid-template-columns:minmax\(0, 1fr\);", HTML)

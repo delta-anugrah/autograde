@@ -1901,7 +1901,9 @@
   #sec-setelan .setelan-grup-isi { grid-template-columns:minmax(0, 1fr); gap:12px; }
   .setelan-bagian { min-width:0; border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); }
   .setelan-bagian[hidden], #set-simpan-bar[hidden] { display:none; }
-  .setelan-bagian-isi { display:grid; gap:16px; padding:16px 18px 18px; }
+  /* `minmax(0, 1fr)`: an implicit `auto` column grows to its widest child (the Rekam table), so on a
+     narrow screen the section and the Simpan bar ran past the card. */
+  .setelan-bagian-isi { display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; padding:16px 18px 18px; }
   .setelan-bagian-isi :is(input[type="text"], select) { box-sizing:border-box; }
   /* One row per setting (2026-12-11, approved mockup): label and help on the left, the control in
      a column on the right (36% of the row, at least 340 px). A `label` or `.label` row is its own
@@ -2093,7 +2095,7 @@
      table sat 20 px inside the settings card, which touched the table). */
   #sub-rekam .rekam-catatan { margin:0 0 12px; }
   #sub-rekam .rekam-kaki { display:flex; flex-wrap:wrap; gap:12px 24px;
-                           align-items:center; margin:12px 0 0; }
+                           align-items:center; margin:12px 0 0; overflow-wrap:anywhere; }
   #sub-rekam .setelan-form { margin-top:16px; }
   /* Its one collapsible group: the heading is the card's own title row. */
   details.setelan-grup > summary { cursor:pointer; padding:2px 0; font-weight:700; user-select:none;
@@ -2136,6 +2138,9 @@
   .sumber-baris { flex:1 1 18rem; min-width:18rem; display:grid; gap:10px; padding:16px 20px;
                   border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); }
   .sumber-baris label, .sumber-baris .label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+  /* The panel now sits in `.setelan-form`, whose `input { width:100% }` stretched every radio. */
+  .sumber-baris :is(input[type="radio"], input[type="checkbox"]) {
+    width:auto; padding:0; flex:none; accent-color:var(--merek); }
   .sumber-berkas { display:grid; gap:10px; padding-top:10px; margin-top:4px;
                    border-top:1px solid var(--line); }
   /* Tanpa baris ini `[hidden]` kalah lawan `display:grid` di atas (spesifisitas
@@ -5946,10 +5951,7 @@ function bukaTabDev(namaTab) {
   antreanLineTimer = null;
   // Polling rekam dihentikan begitu tabnya ditutup: menanyai tiga line tiap 3
   // detik dari tab lain membebani line tanpa ada yang melihat hasilnya.
-  clearInterval(rekamTimer);
-  rekamTimer = null;
-  clearInterval(plcTimer);
-  plcTimer = null;
+  hentikanPollSetelan();
   clearInterval(rekapTimer);
   rekapTimer = null;
   clearInterval(kartuTimer);
@@ -5983,11 +5985,14 @@ function kunciBagian() {
   const bagian = bagianAktif(subSetelan);
   return bagian ? `${subSetelan}/${bagian}` : subSetelan;
 }
-function muatBagianSetelan() {
+function hentikanPollSetelan() {
   clearInterval(rekamTimer);
   rekamTimer = null;
   clearInterval(plcTimer);
   plcTimer = null;
+}
+function muatBagianSetelan() {
+  hentikanPollSetelan();
   const kunci = kunciBagian();
   if (!MUAT_BAGIAN[kunci]) return undefined;
   // Rekam asks three lines every 3 s, so it stops once its tab is left. PLC 1 s: the reader waits for
@@ -9450,6 +9455,8 @@ async function bukaGerbang() {
   $("gerbang").hidden = false;
   // The marker survives: the first poll after login brings the curtain back.
   tutupTirai();
+  // Session gone while on Uji PLC or Rekam: their polls would 403 all shift behind the gate.
+  hentikanPollSetelan();
   aturSisaSesi(null);
   $("operator-aktif").hidden = true;
   $("operator-inisial").textContent = "";
