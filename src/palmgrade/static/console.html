@@ -6227,6 +6227,7 @@ function tampilkanBagian(el) {
   bagianSetelan[subSetelan] = panel.dataset.bagian;
   simpan("bagianSetelan", JSON.stringify(bagianSetelan));
   terapkanSubSetelan();
+  muatBagianSetelan();
 }
 
 $("setelan-menu").addEventListener("click", (ev) => {

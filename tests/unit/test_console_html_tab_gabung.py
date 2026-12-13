@@ -228,6 +228,8 @@ def test_setelan_tab_switch_loads_its_screen():
     bagian = HTML.split('document.querySelectorAll("#sec-setelan [data-bagian-sub]").forEach((bar) => bar.addEventListener("click"', 1)[1]
     assert "muatBagianSetelan()" in bagian.split("\n}));", 1)[0]
     assert 'if (namaTab === "setelan") muatBagianSetelan();' in _fungsi("bukaTabDev")
+    # A refused Simpan jumps the view through `tampilkanBagian`: the 1 s and 3 s polls must follow it.
+    assert "muatBagianSetelan();" in _fungsi("tampilkanBagian")
     # The old Line timers are gone from `bukaTabDev` itself.
     assert "subLine" not in _fungsi("bukaTabDev")
 
