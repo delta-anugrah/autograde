@@ -35,6 +35,20 @@ Decisions:      old `subSetelan` / `bagianSetelan` values map forward, so no bro
                 Declining the cutoff or NFC confirmation cancels the whole save; a reload drops unsaved edits.
 Next:           PR 2: Akun and Line move into Setelan.
 
+---
+
+## 2026-12-11 · console · Refused grading number format shows in red (PR #287)
+Changed:        console.html `pratinjauFormat`: a refused format or device code in the Kartu NFC preview reads
+                "Tidak bisa disimpan:" (`nfcFormatDitolak`) plus the worded code, red and bold (`#set-nfc-contoh.salah`,
+                `--danger-fg`, warning sign), and only the blamed field gets `aria-invalid` (red border); a failed request
+                stays plain and blames no field. Owner's request after trying v1.33.0 on the demo. rules.md 41, MANUAL 2.39
+                (PDF rebuilt), konsol-autograde skill.
+Validated:      pytest tests/unit → 6025 passed, 28 skipped; ruff check src/ tests/ → All checks passed;
+                browser hub developer + kartu NFC (chromium) → 4 passed.
+Not validated:  Firefox locally (launch crashes on this Mac; CI runs it).
+Risks:          screen only; no data or API change.
+Next:           release as v1.33.1 once merged.
+
 ## 2026-12-10 · nfc · Gradis-shaped grading number, yearly counter (PR #285)
 Changed:        `domain/format_grading.py`: a format needs the year (no longer day and month); new
                 `periode_urut` = the working day with the full date, else the year; the length check
