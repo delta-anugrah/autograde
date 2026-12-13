@@ -220,7 +220,7 @@
   .panduan-demo-tombol { display:block; margin-top:2px; color:var(--acc); font-size:.9rem; }
   #info-sistem-daftar { grid-template-columns:1fr; }
   #info-sistem-daftar > div { grid-template-columns:7rem 1fr; }
-  /* Di dalam modal, judul Pembaruan dibaca seperti judul bagian tab Status, bukan judul kedua. */
+  /* Di dalam modal, judul Pembaruan dibaca seperti judul bagian Sistem, Antrean, bukan judul kedua. */
   #pembaruan-isi:empty { display:none; }
   #pembaruan-isi .pembaruan-judul { margin:0 0 8px; font-size:.8rem; font-weight:700;
                                     letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
@@ -1034,7 +1034,7 @@
      menyebar jadi beberapa kolom lewat `auto-fit`, jadi versi + machine id +
      lisensi terbaca sekali pandang, bukan sebagai daftar sempit di pojok. Tanpa
      margin samping (user 2026-10-01): tepinya sejajar kartu Diagnostik dan tabel
-     antrean di tab Status, yang juga berdiri di padding panel. */
+     antrean di Sistem, Antrean, yang juga berdiri di padding panel. */
   .daftar-definisi { background:var(--panel2); border:1px solid var(--line);
                       border-radius:var(--r-md); padding:14px var(--pad); margin:0;
                       display:grid; gap:8px 16px;
@@ -1781,6 +1781,11 @@
   .antrean-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
   @media (max-width:900px) { .antrean-grid { grid-template-columns:minmax(0, 1fr); } }
   .antrean-isi { padding:12px 14px; min-width:0; }
+  /* A 2 x 2 card is about 650 px wide: the long text columns wrap and the cells are tighter, so the
+     Keadaan sentence is not cut and the per-line Kirim Ulang stays inside the card. */
+  #antrean-line-baris td:nth-child(4), #antrean-line-baris td:nth-child(5),
+  #antrean-baris td:nth-child(3) { white-space:normal; }
+  .antrean-isi th, .antrean-isi td { padding:12px 4px; font-size:.9rem; }
   /* Wrapper, not the bare table: eight nowrap columns do not fit a narrow
      screen, and without this the page itself scrolls sideways. */
   /* position:relative: an absolute child (`.sr-only` in a header cell) otherwise escapes
@@ -2975,7 +2980,7 @@
   <!--
     Support-only: dua angka yang menentukan janjang dibuang atau lolos.
     Berlaku untuk SEMUA line sekaligus (keputusan operator 2026-09-16) dan
-    langsung dipakai tanpa restart. Tiap perubahan tercatat di tab Log dengan
+    langsung dipakai tanpa restart. Tiap perubahan tercatat di Sistem, Log dengan
     email yang mengubahnya - angka ini menggeser tonase yang dibayar.
 
     Sub-tabs since 2026-10-05 (user: "berantakan banget"): one part at a time, the same
@@ -4354,7 +4359,7 @@ const KAMUS = {
     hambatan_truk_terpasang:"{line} masih punya truk yang ditugaskan. Lepas dulu truknya.",
     hambatan_outbox_lama:"{line}: antrean janjang lama gagal dipindah ke tempat barunya saat line menyala. Isinya belum sampai ke konsol dan tidak ikut terhitung. Restart line itu supaya dicoba lagi; kalau masih muncul, buka Sistem, Log dan panggil teknisi.",
     hambatan_antrean_line:"{line} masih punya {jumlah} janjang yang belum sampai ke konsol. Tunggu sebentar.",
-    hambatan_antrean_erp:"{jumlah} kiriman belum sampai ke AutoERP. Tunggu sampai antreannya kosong (tab Antrean ERP).",
+    hambatan_antrean_erp:"{jumlah} kiriman belum sampai ke AutoERP. Tunggu sampai antreannya kosong (Sistem, Antrean).",
     hambatan_tiket_terbuka:"{jumlah} truk sudah timbang isi tapi belum timbang kosong. Tunggu sampai tiketnya lengkap.",
     hambatan_tanpa_sumber_akun:"Akun support dari pemasangan PC ini tidak terbaca dan AutoERP tidak disetel, jadi sesudah ini tidak ada yang bisa membuka menu support. Panggil teknisi dulu.",
     peringatan_foto_belum_r2:"Foto yang belum naik ke R2 ikut hilang.",
@@ -4927,7 +4932,7 @@ const KAMUS = {
     trukDiLineGalat:"Line fault, see its card",
     trukDiLineSaranAutoerp:"Assign a truck to this line", trukDiLineSaranNfc:"Tap the NFC card (tap 1)",
     trukDiLineDi:"on {line}", sukLepasTruk:"{truk} released from {line}", antreanBongkarKosong:"No truck waiting",
-    riwayatHariIni:"Today", judulSistem:"Sistem",
+    riwayatHariIni:"Today", judulSistem:"System",
     riwayatDari:"From", riwayatSampai:"To",
     riwayatKemarin:"Yesterday", riwayat7Hari:"7 days", riwayatBulanIni:"This month", riwayatBulanLalu:"Last month",
     riwayatSemuaLine:"All lines", riwayatPlat:"Plate", riwayatPlatPh:"All trucks",
@@ -5050,7 +5055,7 @@ const KAMUS = {
     hambatan_truk_terpasang:"{line} still has a truck assigned. Release the truck first.",
     hambatan_outbox_lama:"{line}: the old bunch queue failed to move to its new place when the line started. It has not reached the console and is not counted. Restart that line to retry; if it still shows, open System, Log and call a technician.",
     hambatan_antrean_line:"{line} still has {jumlah} bunches that have not reached the console. Wait a moment.",
-    hambatan_antrean_erp:"{jumlah} messages have not reached AutoERP yet. Wait until the queue is empty (ERP Queue tab).",
+    hambatan_antrean_erp:"{jumlah} messages have not reached AutoERP yet. Wait until the queue is empty (System, Queues).",
     hambatan_tiket_terbuka:"{jumlah} trucks weighed in but have not weighed out yet. Wait until their tickets are complete.",
     hambatan_tanpa_sumber_akun:"The support account set up with this PC cannot be read and AutoERP is not configured, so afterwards nobody could open the support menu. Call a technician first.",
     peringatan_foto_belum_r2:"Photos not yet uploaded to R2 are lost too.",
@@ -5978,7 +5983,8 @@ function muatSistem() {
   return Promise.all([muatLog(), muatStatus()]);
 }
 
-function bukaTabDev(namaTab) {
+// Every timer that belongs to one tab, stopped together: a tab switch and the sign-in gate both call it.
+function hentikanPollTab() {
   clearInterval(diagnostikTimer);
   diagnostikTimer = null;
   clearInterval(antreanLineTimer);
@@ -5990,6 +5996,10 @@ function bukaTabDev(namaTab) {
   rekapTimer = null;
   clearInterval(kartuTimer);
   kartuTimer = null;
+}
+
+function bukaTabDev(namaTab) {
+  hentikanPollTab();
   const muat = MUAT_TAB[namaTab] ? MUAT_TAB[namaTab]() : Promise.resolve();
   // Setelan: the open tab may be one of the five Line screens; it loads and starts its timer.
   if (namaTab === "setelan") muatBagianSetelan();
@@ -6659,7 +6669,7 @@ async function api(path, opts) {
 
 // The sentence is built here from the code, so an error reads in one language.
 // Never the server's or the browser's own text (user decision 2026-10-01: outside the
-// Log tab no system error text): an unknown code, or none, gets the generic advice,
+// Sistem Log no system error text): an unknown code, or none, gets the generic advice,
 // headed by what failed when the caller names it (`gagal`, a KAMUS key).
 function kodeDikenal(e) {
   return Boolean(e && e.kode && KAMUS[bahasa]["err_" + e.kode]);
@@ -7086,7 +7096,7 @@ function pitaPiston(l) {
 function pitaKunciDitolak(l) {
   const p = l.plc || {};
   if (p.kode !== "line_menolak") return "";
-  // Tanpa kode HTTP dan tanpa nama env (keputusan user 2026-10-01): WARNING-nya di tab Log.
+  // Tanpa kode HTTP dan tanpa nama env (keputusan user 2026-10-01): WARNING-nya di Sistem, Log.
   return `<div class="pita-kunci">${esc(t("kartuKunciDitolak"))}</div>`;
 }
 
@@ -7115,8 +7125,8 @@ function pitaAi(l, sekarang = Date.now() / 1000) {
   const ai = l.plc.ai;
   const frame = ai.keadaan === "frame_berhenti";
   const judul = t(frame ? "frameBerhentiJudul" : "aiMatiJudul").replace("{line}", l.name || l.line_code);
-  // Line, jam mulai, dan tindakan; kodenya (AI_MATI, FRAME_BERHENTI) cuma di tab Log
-  // (keputusan user 2026-10-01: di luar tab Log tidak ada kode galat).
+  // Line, jam mulai, dan tindakan; kodenya (AI_MATI, FRAME_BERHENTI) cuma di Sistem, Log
+  // (keputusan user 2026-10-01: di luar Sistem, Log tidak ada kode galat).
   const rinci = t(frame ? "frameBerhentiRinci" : "aiMatiRinci")
     .replace("{jam}", jamSinkron(ai.sejak, sekarang) || KOSONG);
   return `<div class="pita-ai" role="alert"><b>${esc(judul)}</b><span>${esc(rinci)}</span></div>`;
@@ -7552,7 +7562,7 @@ function gambarLencanaAntre(daftar) {
 // Jawaban AutoERP yang butuh orang (batch 2.3). Server yang menggolongkan
 // (`erp_perlu_dicek`, domain/jawaban_kunjungan.py); layar cuma memberi kata. Tiket
 // final tidak pernah ditulis ulang AutoERP, jadi janjang yang datang sesudahnya
-// hanya bisa ditandai di sini. Rinciannya untuk support ada di tab Log.
+// hanya bisa ditandai di sini. Rinciannya untuk support ada di Sistem, Log.
 function tandaErp(w) {
   const kunci = {
     tiket_final_berbeda: ["erpFinalBeda", "erpFinalBedaJudul"],
@@ -9491,8 +9501,8 @@ async function bukaGerbang() {
   $("gerbang").hidden = false;
   // The marker survives: the first poll after login brings the curtain back.
   tutupTirai();
-  // Session gone while on Uji PLC or Rekam: their polls would 403 all shift behind the gate.
-  hentikanPollSetelan();
+  // Session gone while on a polling tab (Sistem, Uji PLC, Rekam, Rekap, Kartu NFC): the polls would 403 all shift behind the gate.
+  hentikanPollTab();
   aturSisaSesi(null);
   $("operator-aktif").hidden = true;
   $("operator-inisial").textContent = "";
@@ -9806,7 +9816,7 @@ function umumkanPelepasanOtomatis(daftar, otomatis) {
 
 // ── antrean bongkar + penugasan otomatis (2026-10-01) ──────────────────
 // Antrean bongkar = truk yang sudah timbang isi tapi belum di line. Bukan "antrean line"
-// di tab Status (kiriman line ke konsol). Cuma tampil saat saklar nyala: saklar mati
+// di Sistem, Antrean (kiriman line ke konsol). Cuma tampil saat saklar nyala: saklar mati
 // berarti layar sama seperti sebelum fitur ini (D13), dan dropdown per line tetap cara
 // manualnya. Jalur Tugaskan sekarang / Lewati tetap ada di server.
 // Since 2026-10-07 the right half of the truck card (spec §5.2): a head with the count, then
@@ -11511,7 +11521,7 @@ function diagNol(n) {
 
 // Kenapa konsol tidak bisa membaca line itu: kodenya dipilih BACKEND (`sebab_kode`,
 // domain/line_tak_terbaca.py), layar cuma menerjemahkan. Alasan mentahnya (httpx, HTTP
-// 404, alamat) tidak pernah ke layar, cuma ke tab Log (LineStatusWorker, satu WARNING
+// 404, alamat) tidak pernah ke layar, cuma ke Sistem, Log (LineStatusWorker, satu WARNING
 // per kejadian; keputusan user 2026-10-01). Kode asing atau tidak ada: kalimat umum.
 function kunciSebabTakTerbaca(d) {
   const kunci = "lineSebab_" + (d.sebab_kode || "lain");
@@ -11603,7 +11613,8 @@ async function muatDiagnostik() {
       if (diagTerbuka.has(el.dataset.grup)) el.open = true;
     });
   } catch (e) {
-    if (e.kode !== "belum_masuk") $("diagnostik-kartu").innerHTML = `<p class="muted">${esc(t("gagalDiagnostik"))}</p>`;
+    const kartu = $("diagnostik-kartu");
+    if (kartu && e.kode !== "belum_masuk") kartu.innerHTML = `<p class="muted">${esc(t("gagalDiagnostik"))}</p>`;
   }
 }
 
@@ -11618,7 +11629,7 @@ function jadwalAntrean(nextAttemptAt) {
 
 // Kenapa kiriman ini belum sampai: jenisnya dicatat worker saat gagal (`error_kind`) dan
 // cuma diterjemahkan di sini, `tujuan` = AutoERP atau R2. Teks galat mentahnya (jawaban
-// AutoERP/R2, exception) tidak pernah ke layar, tab Log sudah mencatatnya (keputusan user
+// AutoERP/R2, exception) tidak pernah ke layar, Sistem, Log sudah mencatatnya (keputusan user
 // 2026-10-01). Baris dari versi lama tanpa jenis: kalimat umum.
 function sebabAntrean(r, tujuan) {
   const kunci = "antreanSebab_" + (r.error_kind || "lain");
@@ -11682,7 +11693,7 @@ async function muatManifest() {
 
 // Third queue, its own sub-tab: clean grading photos on their way to the nexio training inbox
 // (an R2 bucket of its own). Rows have the same shape as the two queues above, so
-// barisAntrean() words them from `error_kind`, naming R2; the raw error stays in the Log tab.
+// barisAntrean() words them from `error_kind`, naming R2; the raw error stays in the Sistem Log.
 // `aktif: false` is its own branch for the same reason as the manifest card. A failed read
 // also clears the summary: old counts next to "could not be read" would look current.
 async function muatTraining() {
@@ -11758,7 +11769,7 @@ function barisAntreanLine(kode, d, sekarangMs) {
     .replace("{jumlah}", d.ditolak ?? KOSONG)
     .replace("{jam}", d.ditolak_at ? waktu(d.ditolak_at * 1000) : KOSONG);
   // Galat terakhir worker line: jamnya saja, teksnya (galat mentah, alasan penolakan) milik
-  // tab Log (keputusan user 2026-10-01). Tidak pernah dikosongkan saat konsol pulih, jadi
+  // Sistem, Log (keputusan user 2026-10-01). Tidak pernah dikosongkan saat konsol pulih, jadi
   // jamnya yang membuat galat lama tidak terbaca seperti masalah sekarang. Tidak ditulis
   // saat antrean kosong (tidak ada yang tertahan olehnya) atau saat line tidak terbaca
   // (kolom Keadaan sudah bilang kenapa).
@@ -11788,7 +11799,7 @@ const SARAN_KIRIM_ULANG = { line_menolak: "saranKunciLine", line_tidak_dikenal: 
 
 function pesanGagalKirimUlang(e, kode, saat) {
   const status = e.params && e.params.status;
-  // Kode asing: kalimat umumnya sudah menyebut apa yang harus dilakukan (dan tab Log).
+  // Kode asing: kalimat umumnya sudah menyebut apa yang harus dilakukan (dan Sistem, Log).
   let saran = "";
   if (kodeDikenal(e)) {
     saran = e.kode === "line_tidak_menjawab" && status == null
@@ -11885,7 +11896,7 @@ function ringkasLisensi(l) {
   return t("lisensiSisaHari").replace("{hari}", l.sisa_hari);
 }
 
-// Baris lisensi, dipakai tab Versi dan kotak detail di header.
+// Baris lisensi, dipakai Sistem, Versi dan kotak detail di header.
 function barisLisensi(l) {
   const baris = [barisVersi(t("labelLisensi"), ringkasLisensi(l))];
   // Tanggal cuma ditampilkan kalau memang ada tokennya. Baris "-" berjejer
@@ -11938,7 +11949,7 @@ function teksInfoSistem(versi, l) {
   return { teks: bagian.join(" · "), tingkat };
 }
 
-// Isi kotak detail: baris yang sama dengan tab Versi, tanpa environment. Tidak ada nomor
+// Isi kotak detail: baris yang sama dengan Sistem, Versi, tanpa environment. Tidak ada nomor
 // token: yang ikut ke operator cuma tanggal, tingkat, dan nama perusahaan.
 function barisInfoSistem(versi, l) {
   const baris = [];
@@ -12029,7 +12040,7 @@ function teksHasilPembaruan(h) {
   return t(kunci).replace("{versi}", h.target || "").replace("{lama}", h.installed || t("pembaruanVersiLama"));
 }
 
-// Tombol Pasang sekarang sendiri: di tab Status ia ikut di bawah kalimatnya, di kotak Versi &
+// Tombol Pasang sekarang sendiri: di Sistem, Versi ia ikut di bawah kalimatnya, di kotak Versi &
 // lisensi ia duduk di baris tombol modal, sebelah Tutup.
 function tombolPasang(p) {
   if (!p || !p.terpasang || p.berjalan || !p.siap) return "";

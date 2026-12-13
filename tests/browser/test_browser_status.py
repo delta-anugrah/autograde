@@ -104,6 +104,25 @@ def test_training_queue_rows_are_worded_never_raw(halaman):
     expect(baris).not_to_contain_text("endpoint")
 
 
+def test_line_queue_card_keeps_its_button_and_sentence_inside_at_1400(halaman):
+    """A 2 x 2 card is about 650 px: the Keadaan sentence wraps (not cut) and the per-line Kirim Ulang
+    stays inside the card box instead of sitting past the edge."""
+    line = {"terjangkau": True, "aktif": True, "menunggu": 12, "tertua_at": 1700000000, "tersambung": True,
+            "ditolak": 3, "ditolak_at": 1700000100, "galat": "x", "galat_at": 1700000200, "lama_tertinggal": False}
+    halaman.route("**/api/console/dev/antrean/line",
+                  lambda route: route.fulfill(json={"lines": {"line-1": line, "line-2": line, "line-3": line}}))
+    halaman.set_viewport_size({"width": 1400, "height": 900})
+    masuk(halaman, SUPPORT)
+    buka_sistem(halaman, "antrean")
+    tombol = halaman.locator("[data-kirim-ulang-line]").first
+    expect(tombol).to_be_visible()
+    kartu = halaman.locator("#antrean-line-baris").locator("xpath=ancestor::div[contains(@class,'antrean-kartu')]").bounding_box()
+    kotak = tombol.bounding_box()
+    assert kotak["x"] + kotak["width"] <= kartu["x"] + kartu["width"] + 1, (kotak, kartu)
+    sel = halaman.locator("#antrean-line-baris tr").first.locator("td").nth(3)
+    assert sel.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), "Keadaan sentence is cut"
+
+
 def test_sub_tab_bars_span_their_panel(halaman):
     """User 2026-10-05: every sub-tab bar spans the full width. Since the tabs moved to a left
     rail (2026-10-07) that width is the open panel's content box."""

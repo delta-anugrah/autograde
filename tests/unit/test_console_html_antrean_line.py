@@ -99,7 +99,8 @@ def test_antrean_line_menjadi_kartu_pertama_sebelum_antrean_erp_dan_diagnostik()
 def test_dimuat_saat_tab_status_dibuka_dan_disegarkan_5_detik():
     assert "muatAntreanLine()" in _fungsi("muatStatus")
     buka = _fungsi("bukaTabDev")
-    assert "clearInterval(antreanLineTimer)" in buka
+    assert "clearInterval(antreanLineTimer)" in _fungsi("hentikanPollTab")
+    assert "hentikanPollTab();" in buka
     assert 'antreanLineTimer = setInterval(muatAntreanLine, 5000)' in buka
     assert "let antreanLineTimer = null;" in HTML
 

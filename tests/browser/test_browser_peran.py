@@ -3,6 +3,8 @@ hiding is tidiness, the 403 is the lock."""
 
 from __future__ import annotations
 
+import re
+
 from langkah import OPERATOR, SUPPORT, masuk
 from playwright.sync_api import expect
 
@@ -32,3 +34,6 @@ def test_operator_never_sees_sistem(halaman, konsol):
     expect(halaman.locator('#tabs [data-tab="sistem"]')).to_have_count(0)
     expect(halaman.locator("#sec-sistem")).to_have_count(0)
     assert halaman.request.get(konsol.url + "/api/console/dev/log").status == 403
+    # The remembered Status tab does not leave the operator on an empty screen: Grading opens.
+    expect(halaman.locator("#sec-grading")).to_be_visible()
+    expect(halaman.locator('#tabs [data-tab="grading"]')).to_have_class(re.compile(r"\baktif\b"))
