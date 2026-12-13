@@ -515,7 +515,7 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang delapan, lihat di bawah; tab operator **Kartu NFC**
+    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang tujuh, lihat di bawah; tab operator **Kartu NFC**
     cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Sistem** (sejak 2026-12-13 gabungan tab Log dan Status; Status
@@ -535,7 +535,7 @@ end of this file.
     Simpan); tab `akun` yang tersimpan membuka Setelan di item itu, akun operator jatuh ke Grading.
     Tab utama sesudahnya tujuh: Grading, Truk, Timbangan, Kartu NFC (kondisional), Rekap, Sistem
     (`data-dev="1"`), Setelan. Timer ikut yang terlihat (`bukaTabDev`, `muatBagianSetelan`): diagnostik dan antrean line 5 s di Sistem (Log tanpa timer),
-    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, dan di gerbang masuk saat sesi habis (`hentikanPollSetelan`), Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
+    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, dan di gerbang masuk saat sesi habis (`hentikanPollTab`, juga untuk diagnostik, antrean line, Rekap dan Kartu NFC), Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
     tanggal di kotak belum diubah (yang sedang diketik tidak boleh tertimpa).
     **`ERP_ALLOWED_ROLES`** (bawaan `support`) membatasi role mana yang boleh datang
     dari AutoERP (`domain/role.py`, `filter_erp_role`): **satu-satunya rem sisi
