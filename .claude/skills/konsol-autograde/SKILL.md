@@ -164,7 +164,7 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
 - Isi panel selebar panelnya (2026-10-05): tidak ada `margin:0 var(--pad)` di dalam `.panel`
   (dulu indentasi ganda; Rekam Video, Akun, Log, Manifest, konfirmasi PLC sudah diluruskan).
 - Satu komponen sub-tab (user 2026-10-05): `<div class="line-sub-bar"><div class="sub-tab" id=...
-  role="group">` dengan `button[data-sub]` + `aria-pressed`, dipakai Status, tampilan Rekap
+  role="group">` dengan `button[data-sub]` + `aria-pressed`, dipakai Sistem (`#sistem-sub`), Timbangan (`#timbangan-sub`), tampilan Rekap
   (`.sub-tab.riwayat-tampilan`), dan baris tab `.bagian-sub` di dalam item Setelan (menu Setelan
   sendiri = `#setelan-menu`, `SUB_SETELAN`). Garis bawah, bukan tombol: yang terbuka
   teks `--merek` dan garis bawah 3 px `inset 0 -3px 0 var(--merek)` (biru merek, sejak PR 5). `.line-sub-bar` tanpa padding samping, jadi barnya

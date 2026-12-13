@@ -453,7 +453,7 @@ Aturan angka yang dijaga konsol:
   tersimpan tidak pindah tanggal.
 - Buah REJ dinaikkan lagi ke truk dan ikut ditimbang saat keluar, jadi otomatis tidak dibayar.
 
-### 3.4 Tab operator (empat, plus Kartu NFC kalau dipakai)
+### 3.4 Tab operator (tiga, plus Kartu NFC kalau dipakai)
 
 | Tab | Isi | Yang bisa dilakukan |
 |---|---|---|
@@ -509,7 +509,7 @@ Pakai berkas asli hasil Unduh CSV. Berkas yang disimpan ulang dari Excel ditolak
 pemisah dan format tanggal, dan membuang detik. Janjang hasil impor diberi label **IMPOR** di
 tampilan Per janjang, dan tidak pernah dikirim ke AutoERP.
 
-### 3.5 Tiga tab support
+### 3.5 Dua tab support
 
 Muncul hanya untuk akun berperan `support`. Tujuannya: memeriksa PC pabrik dari layar, tanpa
 `docker logs` yang hilang tiap restart.
@@ -1009,8 +1009,8 @@ Angka kapasitas terukur (±178 KB per gambar, tiga line satu disk): skill `spek-
 ### 7.1 Janjang yang ditolak konsol
 
 Line tidak pernah membuang janjang (`docs/rules.md` aturan 31). Janjang yang dijawab konsol dengan
-400/422 dicoba lagi tiap 10 menit selamanya dan tidak akan pernah sampai sendiri. Tandanya: tab
-Status, bagian Antrean line, menulis **"N janjang DITOLAK konsol"**, dan Sistem → Log punya baris
+400/422 dicoba lagi tiap 10 menit selamanya dan tidak akan pernah sampai sendiri. Tandanya: Sistem →
+Antrean, kartu Antrean line, menulis **"N janjang DITOLAK konsol"**, dan Sistem → Log punya baris
 `Janjang <event_id> dari line-N (jam …) DITOLAK konsol: <alasan>`. Selama baris itu ada, Danger
 Zone hapus data dan `autograde reset-data` menolak, karena antrean line belum kosong. Tidak ada
 tombol yang membuangnya: orang yang memutuskan, dengan tiga langkah di PC pabrik (AnyDesk).
