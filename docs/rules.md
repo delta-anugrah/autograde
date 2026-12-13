@@ -515,7 +515,7 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
+    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang delapan, lihat di bawah; tab operator **Kartu NFC**
     cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
@@ -532,7 +532,7 @@ end of this file.
     Simpan); tab `akun` yang tersimpan membuka Setelan di item itu, akun operator jatuh ke Grading.
     Tab utama sesudahnya delapan: Grading, Truk, Timbangan, Kartu NFC (kondisional), Rekap, Log,
     Status, Setelan. Timer ikut yang terlihat (`bukaTabDev`, `muatBagianSetelan`): diagnostik 5 s di Status,
-    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
+    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, dan di gerbang masuk saat sesi habis (`hentikanPollSetelan`), Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
     tanggal di kotak belum diubah (yang sedang diketik tidak boleh tertimpa).
     **`ERP_ALLOWED_ROLES`** (bawaan `support`) membatasi role mana yang boleh datang
     dari AutoERP (`domain/role.py`, `filter_erp_role`): **satu-satunya rem sisi
@@ -1664,7 +1664,7 @@ end of this file.
     dev (Mode dev and Timbangan dummy) and **Demo** (only while `/state` says `demo_mode`; the demo console
     opens on it) are the two tabs of the Mode dev & alat uji item. Every setting is one full-width row (`.setelan-baris`):
     label and help on the left, the control on the right; "Line yang dipakai" is a row of check chips. **One
-    Simpan for the whole of Setelan** (Deteksi, Kamera, Mode dev, Kartu NFC & FTP, Alur truk, Penugasan line,
+    Simpan for the whole of Setelan** (Deteksi, Kamera & line, Mode dev & alat uji, Kartu NFC & FTP, Alur truk, Penugasan line,
     Scanner QR, Slip grading and Hari kerja; the per-form Simpan buttons are gone). Its bar (`#set-simpan-bar`)
     shows only when something changed, names the count, and has **Batal** (puts the loaded values back, sends
     nothing) and **Simpan**: each changed part goes to its own endpoint, unchanged ones are not sent
@@ -1679,7 +1679,7 @@ end of this file.
     the reader or the flow keeps the screen under the loading veil until the new `/state` is drawn. Demo holds no
     setting and hides the Simpan; immediate actions keep their own buttons ("Pakai bawaan PC", "Kirim ulang ke
     line", the Demo buttons, Reset demo, the Danger Zone, the account table of the Akun item, and the five
-    former Line screens: Deteksi > Model, Kamera > Sumber and Setelan Kamera, Mode dev > Uji PLC and Rekam
+    former Line screens: Deteksi > Model, Kamera & line > Sumber and Setelan Kamera, Mode dev & alat uji > Uji PLC and Rekam
     Video, each with its own Simpan or action button and confirmation because it restarts a line or moves
     hardware; their Uji PLC 1 s and Rekam 3 s polls run only while that tab is in sight). Where a value comes from shows only when it came
     from the screen: a **Diubah** badge and "Pakai bawaan PC" (never a "Sumber" line); a value from `.env`

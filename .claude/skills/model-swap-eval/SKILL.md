@@ -1,6 +1,6 @@
 ---
 name: model-swap-eval
-description: Evaluasi, ganti, dan rollback model deteksi YOLO di autograde, pilih kandidat dari hasil training, pasang ke models/release/, pilih per line dari layar Support > Line > Model Deteksi, rebuild TensorRT engine, verifikasi. Pakai kalau ada model baru dari tim AI, mau bandingin model, ganti model satu line, ganti MODEL_FILE, deteksi tiba-tiba meleset, atau rebuild engine setelah ganti GPU.
+description: Evaluasi, ganti, dan rollback model deteksi YOLO di autograde, pilih kandidat dari hasil training, pasang ke models/release/, pilih per line dari layar Support > Setelan > Deteksi > Model, rebuild TensorRT engine, verifikasi. Pakai kalau ada model baru dari tim AI, mau bandingin model, ganti model satu line, ganti MODEL_FILE, deteksi tiba-tiba meleset, atau rebuild engine setelah ganti GPU.
 ---
 
 # Ganti & Evaluasi Model

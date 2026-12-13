@@ -4,7 +4,7 @@ Untuk teknisi di lapangan (AnyDesk ke PC pabrik) yang perlu mengganti sumber
 gambar satu line kamera: misalnya kamera lepas kabel dan sementara mau diuji
 pakai video rekaman, atau sedang training pakai foto diam.
 
-Layar: konsol → login **support** (bukan operator biasa) → **Setelan** → **Kamera & tampilan** → tab
+Layar: konsol → login **support** (bukan operator biasa) → **Setelan** → **Kamera & line** → tab
 **Sumber Kamera**.
 
 ## Yang bisa dipilih
