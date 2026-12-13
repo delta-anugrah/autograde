@@ -368,7 +368,7 @@ E2E_ERP_ADMIN_PASSWORD=admin .venv/bin/pytest tests/e2e -v
 
 ## Camera sources
 
-The source is chosen per line from the console (Setelan, Kamera & tampilan, Sumber Kamera tab, support only), stored in
+The source is chosen per line from the console (Setelan, Kamera & line, Sumber Kamera tab, support only), stored in
 `media.env` and read by the line at boot. No code change is needed to switch.
 
 | `CAMERA_TYPE` | Source | Selected by |

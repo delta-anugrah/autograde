@@ -685,7 +685,7 @@ end of this file.
 
 24. **Alarm PLC: satu pita untuk seluruh layar, bukan per kartu** (2026-09-23).
     Bit yang dibaca dari PLC (M1100–M1111: motor 1–11 fault, E-stop) dulu berhenti
-    di **Uji PLC** (Setelan, Mode dev) yang support-only dan di `/health/detail`, **layar operator
+    di **Uji PLC** (Setelan, Mode dev & alat uji) yang support-only dan di `/health/detail`, **layar operator
     nol**. Sekarang jalurnya `domain/plc_alarm.py` (bit → kode alarm, logika murni)
     → `/internal/status.alarms` → `LineStatusWorker` → `/api/console/state` →
     `gambarPitaAlarm()`.
@@ -1476,7 +1476,7 @@ end of this file.
     Putus dicatat sekali saat mulai dan sekali saat pulih (aturan 33). Aturan murni:
     `domain/timbangan_live.py`; layar polling `GET /api/console/scale/live` tiap detik di semua
     tab (tiap 30 detik selama `tidak_dipakai`).
-    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode dev
+    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode dev & alat uji
     (`GET/POST /api/console/dev/timbangan-dummy`, kunci `setelan_timbangan_dummy` di `sync_state`).
     Menyala = scan timbang isi menyimpan **30.000 kg** dan timbang kosong **10.000 kg**, tanpa
     peduli apa yang dibaca timbangan asli (dummy **menang** atas timbangan live, dan atas
@@ -1656,13 +1656,13 @@ end of this file.
     and the next tap of that card closes the trip with a number in the new format.
 
 42. **Developer hub and Demo manual** (2026-12-03). Setelan is a side menu since 2026-12-11 (`#setelan-menu`):
-    **Operasional** (Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja & slip, Akun), **Developer** (Mode dev,
+    **Operasional** (Deteksi, Kamera & line, Truk & antrean, Hari kerja & slip, Akun), **Developer** (Mode dev & alat uji,
     Kartu NFC & FTP, Alur truk) and the **Danger Zone** at the bottom in red, always open. An item with
     more than one group shows one tab per group and one group in sight (the pick per item is kept in
     `localStorage` `bagianSetelan`, the item in `subSetelan`; names kept by an older browser map forward in
     `subDariSimpanan` and `bagianDariSimpanan`). Support only (`require_support` on every route, rule 21). Mode
     dev (Mode dev and Timbangan dummy) and **Demo** (only while `/state` says `demo_mode`; the demo console
-    opens on it) are the two tabs of the Mode dev item. Every setting is one full-width row (`.setelan-baris`):
+    opens on it) are the two tabs of the Mode dev & alat uji item. Every setting is one full-width row (`.setelan-baris`):
     label and help on the left, the control on the right; "Line yang dipakai" is a row of check chips. **One
     Simpan for the whole of Setelan** (Deteksi, Kamera, Mode dev, Kartu NFC & FTP, Alur truk, Penugasan line,
     Scanner QR, Slip grading and Hari kerja; the per-form Simpan buttons are gone). Its bar (`#set-simpan-bar`)
