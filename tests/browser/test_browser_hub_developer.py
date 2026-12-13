@@ -9,6 +9,7 @@ comes from the console, and a refused device code is worded, never saved.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -57,7 +58,13 @@ class TestHubDeveloper:
         halaman.wait_for_load_state("networkidle")
         # A refused value: worded from its code, nothing saved, its section stays in sight.
         halaman.fill("#set-nfc-alat", "AG-01")
-        expect(halaman.locator("#set-nfc-contoh")).to_have_text(kamus(halaman, "err_alat_tidak_sah"))
+        contoh = halaman.locator("#set-nfc-contoh")
+        ditolak = kamus(halaman, "nfcFormatDitolak")
+        expect(contoh).to_have_text(f'{ditolak} {kamus(halaman, "err_alat_tidak_sah")}')
+        # Refused reads as refused: red text and the field it blames marked, not the other one.
+        expect(contoh).to_have_class(re.compile(r"\bsalah\b"))
+        expect(halaman.locator("#set-nfc-alat")).to_have_attribute("aria-invalid", "true")
+        expect(halaman.locator("#set-nfc-format")).not_to_have_attribute("aria-invalid", "true")
         halaman.click("#set-simpan")
         expect(halaman.locator("#set-pesan")).to_have_text(kamus(halaman, "err_alat_tidak_sah"))
         expect(halaman.locator("#set-nfc-alat")).to_be_visible()
@@ -65,9 +72,14 @@ class TestHubDeveloper:
         halaman.fill("#set-nfc-alat", "AG02")
         # The number format: a live preview from the server, worded from its code when refused.
         halaman.fill("#set-nfc-format", "{ALAT}-{YYMMDD}")
-        expect(halaman.locator("#set-nfc-contoh")).to_have_text(kamus(halaman, "err_format_tanpa_urut"))
+        expect(contoh).to_have_text(f'{ditolak} {kamus(halaman, "err_format_tanpa_urut")}')
+        expect(halaman.locator("#set-nfc-format")).to_have_attribute("aria-invalid", "true")
+        expect(halaman.locator("#set-nfc-alat")).not_to_have_attribute("aria-invalid", "true")
         halaman.fill("#set-nfc-format", "{ALAT}/{YYYYMMDD}/{NNNN}")
         expect(halaman.locator("#set-nfc-contoh")).to_contain_text("AG02/")
+        # A valid format clears the red at once.
+        expect(contoh).not_to_have_class(re.compile(r"\bsalah\b"))
+        expect(halaman.locator("#set-nfc-format")).not_to_have_attribute("aria-invalid", "true")
         expect(halaman.locator("#set-nfc-contoh")).to_contain_text("/0001")
         halaman.fill("#set-nfc-format", "{ALAT}-{YYMMDD}-{NNN}")
         halaman.click("#set-nfc-pembaca .pilih-tombol")

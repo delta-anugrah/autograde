@@ -1689,7 +1689,9 @@ end of this file.
     (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
     domain code. `GET /api/console/dev/nfc-settings/preview?format=&device=` answers `{contoh, periode}`: the first number of the
     counter's period and that period (`hari` or `tahun`), so the preview says "first number today" or "first
-    number this year", never "today" for a yearly counter. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
+    number this year", never "today" for a yearly counter. A refused value reads "Tidak bisa disimpan:" plus the
+    worded code, in red, and only the field it blames (device code or format) gets the red border; a failed
+    request blames no field (2026-12-11). **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
     `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
     simulation stops and the screen shows the server. The switch reloads the page under the loading veil
     (`sessionStorage` `tiraiMuat`, lifted once the first `/state` is drawn or after 15 s), so simulated and real
