@@ -18,6 +18,31 @@ Next:           ...
 
 ---
 
+## 2026-12-13 · console · Log and Status become one Sistem tab (konsol seragam, PR 3)
+Changed:        The Log and Status main tabs are one support tab Sistem (seven main tabs left) with sub-tabs Log,
+                Antrean, Diagnostik, Versi (`SUB_SISTEM`, `#sec-sistem`, `#sistem-sub`). Antrean shows Antrean line,
+                Antrean ERP, Manifest R2 and Foto training as four cards in a 2 x 2 grid (one column under 900 px);
+                long text in those cards wraps so the per-line Kirim Ulang stays in view. Diagnostik and Antrean
+                line poll every 5 s only while Sistem is open; `hentikanPollTab()` stops every tab poll on a tab
+                switch and at the sign-in gate (it also covers PR 2's PLC and rekam polls). Old remembered names
+                (`log`, `status`, `diagnostik`, `antrean`, `versi`, `subStatus`) open the matching Sistem sub-tab;
+                an operator lands on Grading. On-screen "tab Log" sentences now say "Sistem, Log"; en tab label
+                "System". No endpoint or backend file changed. Docs: rules 21, 34, 40 and F6 pointers, CLAUDE.md
+                index lines 34 and 40, MANUAL v2.41 (PDF rebuilt, 47 pages), demo runbook, konsol-autograde and
+                panduan-autograde skills.
+Validated:      `pytest tests/unit -q -o addopts=""` → 6065 passed, 28 skipped; `ruff check src/ tests/` → All checks
+                passed; `pytest tests/e2e tests/integration` → 624 passed, 20 skipped; `pytest tests/browser --browser
+                chromium` → 249 passed. Sistem > Antrean looked at by eye in Chromium, light and dark, 1400 and 820 px.
+                Reviews: opus (task + whole branch), docs-sweep, rule-reviewer, scoped re-review of the fix wave.
+Not validated:  Firefox (cannot launch on this Mac; CI after the PR targets staging); a node test of the top-level
+                init for `tab=status` + `subStatus=manifest` (the init is not an extractable function; the mapping
+                itself is tested).
+Decisions:      Backend strings that still say "tab Log" (Discord digest `domain/digest_galat.py`, line-log worker
+                messages) stay for a follow-up PR: this plan keeps routes, services and domain unchanged. The
+                Manifest card keeps its "R2 belum disetel" sentence instead of hiding.
+Next:           Owner: whether the Antrean line card should span the full width (long error text makes tall rows in
+                the 2 x 2 grid); then PR 4 (Truk as a tab of Timbangan).
+
 ## 2026-12-13 · console · Akun and Line live in the Setelan menu (PR #289)
 Changed:        The Line and Akun main tabs are gone (eight main tabs left). Line's screens are Setelan tabs:
                 Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan (opens on Sumber);
