@@ -11,7 +11,7 @@
                                           change an EXISTING account's role, without
                                           touching its password
 
-The same rules also run from the console's Users tab (support only) since 2026-09-26:
+The same rules also run from the console's Settings > Users item (support only) since 2026-09-26:
 add, change password, switch off/on, change role. This command stays for a PC whose
 screen cannot be reached, and for switching off an AutoERP account before the next pull.
 
