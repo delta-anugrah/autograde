@@ -96,7 +96,11 @@ def test_the_format_preview_asks_the_server_and_drops_late_answers():
     js = fungsi("pratinjauFormat")
     assert '"/api/console/dev/nfc-settings/preview?"' in js
     assert "clearTimeout(jedaPratinjau)" in js
-    assert "if (urut === urutPratinjau) el.textContent = teks;" in js
+    assert "if (urut !== urutPratinjau) return;" in js
+    # A refused value is red and marks the field it blames; a failed request blames no field.
+    assert 't("nfcFormatDitolak") + " " + alasan(e)' in js
+    assert 'el.classList.toggle("salah", kolomSalah !== null);' in js
+    assert 'e.kode === "alat_tidak_sah" ? "set-nfc-alat" : "set-nfc-format"' in js
     assert 'alasan(e, "gagalSetelanMuat")' in js
     # The sentence follows the counter's period from the server: "today" is wrong for a yearly one.
     assert 'jawab.periode === "tahun" ? "nfcContohTahun" : "nfcContoh"' in js
