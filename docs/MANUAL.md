@@ -522,7 +522,8 @@ Uji PLC, Rekam Video** → tab **Setelan** (Sumber Kamera dan Setelan Kamera di 
 Tab **Sistem** (support; sejak 13 Desember 2026 gabungan tab Log dan tab Status) punya baris sub-tab di atas isinya, selebar
 kartunya, dengan garis bawah tebal di sub-tab yang terbuka (Setelan memakai menu samping, lihat barisnya di bawah). Satu bagian tampil sekaligus, dan
 sub-tab terakhir diingat browser. Sistem punya empat: **Log**, **Antrean**, **Diagnostik**, dan **Versi & pembaruan**.
-**Antrean** menampilkan empat kartu dalam kisi 2 x 2 (satu kolom di layar sempit): **Antrean line ke konsol**,
+**Antrean** menampilkan empat kartu dua kolom, **Antrean line ke konsol** selebar layar di baris atas (satu kolom di layar sempit):
+**Antrean line ke konsol**,
 **Antrean ERP**, **Manifest R2**, dan **Foto training**. Tab lama yang masih diingat browser (Log, Status) dibuka di sub-tab yang sama.
 
 | Tab | Isi |

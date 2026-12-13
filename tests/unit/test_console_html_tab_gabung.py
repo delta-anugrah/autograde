@@ -150,14 +150,15 @@ def test_old_log_and_status_names_map_to_sistem():
 
 
 def test_antrean_holds_four_cards():
-    """Antrean = the four queues as cards in a 2 x 2 grid (one column under 900 px), each card keeping its
-    inner ids; the R2 queues still say in words when they are not set."""
+    """Antrean = the four queues as cards in a 2-column grid (one column under 900 px), the line queue
+    spanning the row (owner 2026-12-14), each card keeping its inner ids; the R2 queues still say in
+    words when they are not set."""
     panel = _panel("sistem")
     antrean = panel.split('data-sistem-sub="antrean"', 1)[1].split('data-sistem-sub="diagnostik"', 1)[0]
     assert 'class="antrean-grid"' in antrean
-    kartu = re.findall(r'<div class="card antrean-kartu"[^>]*>', antrean)
+    kartu = re.findall(r'<div class="card antrean-kartu[^"]*"[^>]*>', antrean)
     assert len(kartu) == 4
-    potong = antrean.split('<div class="card antrean-kartu"')[1:]
+    potong = re.split(r'<div class="card antrean-kartu[^"]*"', antrean)[1:]
     for isi, (judul, ids) in zip(potong, (
             ("judulAntreanLine", ("antrean-line-baris",)), ("judulAntrean", ("antrean-ringkas", "antrean-kirim-ulang", "antrean-baris")),
             ("judulManifest", ("manifest-nonaktif", "manifest-ringkas", "manifest-baris")),
@@ -167,6 +168,8 @@ def test_antrean_holds_four_cards():
             assert f'id="{el}"' in isi, (judul, el)
     assert re.search(r"\.antrean-grid \{[^}]*grid-template-columns:repeat\(2, minmax\(0, 1fr\)\)", HTML)
     assert re.search(r"@media \(max-width:900px\) \{ \.antrean-grid \{ grid-template-columns:minmax\(0, 1fr\)", HTML)
+    assert "antrean-lebar" in kartu[0] and not any("antrean-lebar" in k for k in kartu[1:])
+    assert re.search(r"\.antrean-lebar \{ grid-column:1 / -1; \}", HTML)
 
 
 def test_line_tab_gone():

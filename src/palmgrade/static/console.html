@@ -1780,6 +1780,8 @@
   /* Antrean: the four queues as cards, 2 x 2, one column on a narrow screen. */
   .antrean-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
   @media (max-width:900px) { .antrean-grid { grid-template-columns:minmax(0, 1fr); } }
+  /* The line queue spans the row (owner 2026-12-14): its Keadaan and Pesan sentences are long. */
+  .antrean-lebar { grid-column:1 / -1; }
   .antrean-isi { padding:12px 14px; min-width:0; }
   /* A 2 x 2 card is about 650 px wide: the long text columns wrap and the cells are tighter, so the
      Keadaan sentence is not cut and the per-line Kirim Ulang stays inside the card. */
@@ -3885,7 +3887,7 @@
     set (R2, training bucket) says so in words, never as zeros.
   -->
   <div class="antrean-grid">
-    <div class="card antrean-kartu">
+    <div class="card antrean-kartu antrean-lebar">
       <h2 data-t="judulAntreanLine">Antrean line ke konsol</h2>
       <div class="antrean-isi">
       <!--
