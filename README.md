@@ -407,7 +407,7 @@ curl -b /tmp/console.jar http://localhost:8100/api/console/state
 
 - **Logs** carry the factory time zone (`FACTORY_TZ`) and the line code or `console` on every line.
   Line warnings and errors are also stored in `state/line-N/log_line.db` and pulled into the
-  console's Log tab, so they survive a recreated container. Errors can be sent to Discord as a
+  console's Sistem → Log, so they survive a recreated container. Errors can be sent to Discord as a
   digest when `DISCORD_WEBHOOK_URL` is set (rules 33 to 35).
 - **Weighbridge:** `neto_kg` is computed, never trusted (more than 1 kg off `bruto - tara` is
   refused with 400), and the 1-tonne minimum catches a thousands separator read as a decimal
@@ -427,7 +427,7 @@ one is optional:
    `TRAINING_INBOX_BUCKET` set, the console queues each bunch's `clean/` photo plus a JSON manifest
    in `state/training_outbox.db` at ingest, and `TrainingUploadWorker` PUTs photo then manifest to
    the R2 bucket `autograde-training` for the nexio training app. Off while the bucket is empty; shown on
-   Status → Foto training.
+   Sistem → Antrean (Foto training).
 
 ```
 artifacts/line-1/results/2026-05-18/                     date folder (UTC)
@@ -517,7 +517,7 @@ photos (`captures.smagri.id`, behind a password gate since 2026-09-24).
 
 `detail_url` is sent only when R2 is configured. Without R2 the key is **absent**, not an empty
 string: each message to AutoERP replaces the parts it carries, so an empty string would erase a URL
-AutoERP already has (`domain/erp_messages.py`). The Status tab shows this queue as **Manifest R2**,
+AutoERP already has (`domain/erp_messages.py`). The Sistem tab (Antrean) shows this queue as **Manifest R2**,
 reading "not active" rather than zero while R2 is not set. Setup and rollout:
 `sawit/docs/runbooks/2026-09-16-rencana-detail-grading-r2.md`.
 
@@ -610,7 +610,7 @@ New logic gets a failing pure-logic test first; hardware never enters CI
   also gets `latest`; the demo image never does.
 - **Factory PCs do not build or run `make`.** They run the GHCR image through the launcher in
   `/opt/palmgrade/` with three compose files that live on the host. `:latest` is downloaded after a
-  healthy start and installed at the next start, or at once with **Update now** in the Status tab.
+  healthy start and installed at the next start, or at once with **Update now** in Sistem → Versi.
   A version that fails its health check at start is rolled back by the launcher. Install steps:
   [`docs/SETUP.md`](docs/SETUP.md), [`docs/MANUAL.md`](docs/MANUAL.md) §5, and the
   `install-factory-pc` skill in the sawit workspace.
