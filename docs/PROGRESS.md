@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-13 · console · Log and Status become one Sistem tab (konsol seragam, PR 3)
+## 2026-12-13 · console · Log and Status become one Sistem tab (PR #290)
 Changed:        The Log and Status main tabs are one support tab Sistem (seven main tabs left) with sub-tabs Log,
                 Antrean, Diagnostik, Versi (`SUB_SISTEM`, `#sec-sistem`, `#sistem-sub`). Antrean shows Antrean line,
                 Antrean ERP, Manifest R2 and Foto training as four cards in a 2 x 2 grid (one column under 900 px);
