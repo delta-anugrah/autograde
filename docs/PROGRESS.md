@@ -18,6 +18,18 @@ Next:           ...
 
 ---
 
+## 2026-12-14 · logging · Discord digest and line-log messages name Sistem → Log
+Changed:        Text a person reads outside the screen now points at Sistem → Log instead of the gone "tab Log":
+                the Discord digest footer (`domain/digest_galat.py`), the line-log pull warnings
+                (`workers/tarik_log_line_worker.py`), the Discord queue and line-log store complaints
+                (`services/lapor_discord.py`, `services/antrean_log_line.py`). Comments and docstrings left as they were.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → 6689 passed, 48 skipped, 1 failed (an integration test
+                quoting the old text, fixed; rerun 13 passed); `ruff check src/ tests/` → All checks passed.
+Not validated:  A real Discord post (no webhook on this Mac).
+Next:           Merge after PR #291.
+
+---
+
 ## 2026-12-14 · console · Owner answers on the stacked console PRs (PR #290, PR #291)
 Changed:        Sistem > Antrean: the line queue card spans the row (`.antrean-lebar`), the other three stay two
                 columns (PR 3). Timbangan always opens on Tiket, on a reload and on every click of the main tab;

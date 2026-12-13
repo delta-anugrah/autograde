@@ -225,7 +225,7 @@ def test_baris_yang_dibuang_line_dilaporkan_sekali(tmp_path, caplog):
     peringatan = [r.getMessage() for r in caplog.records if "membuang" in r.getMessage()]
     assert peringatan == [
         "line-1 membuang 12 baris log sebelum sempat ditarik konsol (log line penuh saat konsol "
-        "tidak menariknya). Galat yang tersisa tetap tampil di tab Log."
+        "tidak menariknya). Galat yang tersisa tetap tampil di Sistem → Log."
     ]
 
 
@@ -534,7 +534,7 @@ def test_line_menjawab_500_diperingatkan_sekali_lalu_pulih(tmp_path, caplog):
     peringatan = _peringatan(caplog)
     assert len(peringatan) == 2, peringatan
     assert "line-1" in peringatan[0] and "HTTP 500" in peringatan[0] and "30 detik" in peringatan[0]
-    assert peringatan[1] == "Log line-1 kembali tertarik ke tab Log"
+    assert peringatan[1] == "Log line-1 kembali tertarik ke Sistem → Log"
     assert _pesan(store) == [("line-1", "pesan 1")]
 
 
@@ -564,7 +564,7 @@ def test_bentuk_jawaban_asing_diperingatkan_sekali_lalu_pulih(tmp_path, caplog):
     peringatan = _peringatan(caplog)
     assert len(peringatan) == 2, peringatan
     assert "line-1" in peringatan[0] and "bentuk jawaban" in peringatan[0]
-    assert peringatan[1] == "Log line-1 kembali tertarik ke tab Log"
+    assert peringatan[1] == "Log line-1 kembali tertarik ke Sistem → Log"
 
 
 def test_503_lalu_500_masing_masing_diperingatkan(tmp_path, caplog):
