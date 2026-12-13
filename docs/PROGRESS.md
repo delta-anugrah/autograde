@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-13 · console · Truk becomes a tab of Timbangan (konsol seragam, PR 4)
+## 2026-12-13 · console · Truk becomes a tab of Timbangan (PR #291)
 Changed:        The Truk main tab is gone (six main tabs: Grading, Timbangan, Kartu NFC when its reader is on,
                 Rekap, Sistem, Setelan). Timbangan has sub-tabs Tiket | Truk (`#timbangan-sub`, remembered as
                 `subTimbangan`) with a count chip of registered trucks on Truk. Truk stays an operator screen; every
