@@ -9,7 +9,7 @@ import pytest
 from langkah import SUPPORT, buka_setelan, buka_status, buka_tab, masuk
 from playwright.sync_api import expect
 
-TABS = ("grading", "truk", "timbangan", "rekap", "log", "status", "akun", "setelan")
+TABS = ("grading", "truk", "timbangan", "rekap", "log", "status", "setelan")
 
 # The five screens that were the Line tab until 2026-12-12: (item, tab) in Setelan, and their panel.
 SETELAN_DARI_LINE = (("deteksi", "model", "model-deteksi"), ("kamera", "sumber", "sumber-kamera"),
@@ -49,6 +49,8 @@ def test_no_raw_key_on_any_tab(halaman, bahasa):
     for tab in TABS:
         buka_tab(halaman, tab)
         assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on tab {tab} ({bahasa})"
+    buka_setelan(halaman, "akun")
+    assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on Setelan/akun ({bahasa})"
 
 
 @pytest.mark.parametrize("bahasa", ["id", "en"])
@@ -76,7 +78,7 @@ def test_a_narrow_screen_never_scrolls_sideways(halaman):
         halaman.evaluate(_MUAT_TAB, tab)
         lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
         assert lebar[0] <= lebar[1], f"tab {tab} is {lebar[0]} px wide on a {lebar[1]} px screen"
-    for item, tab, _panel in SETELAN_DARI_LINE:
+    for item, tab, _panel in (*SETELAN_DARI_LINE, ("akun", None, None)):
         buka_setelan(halaman, item, tab)
         lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
         assert lebar[0] <= lebar[1], f"Setelan {item}/{tab} is {lebar[0]} px wide on a {lebar[1]} px screen"

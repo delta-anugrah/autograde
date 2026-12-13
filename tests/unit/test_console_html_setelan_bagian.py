@@ -95,7 +95,7 @@ def test_a_refused_value_shows_its_tab_and_section():
 
 # ── Side menu replaces the `#setelan-sub` bar (2026-12-11) ────────────────────
 
-SUB_MENU = ["deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya"]
+SUB_MENU = ["deteksi", "kamera", "truk", "harian", "akun", "dev", "nfc", "alur", "bahaya"]
 
 
 def _menu() -> str:

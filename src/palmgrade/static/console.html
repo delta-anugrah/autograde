@@ -1046,7 +1046,7 @@
   .daftar-definisi dd { margin:0; font-weight:600; }
 
   /* Akun: catatan sandi di atas tabel, selebar tabelnya. */
-  #sec-akun .akun-catatan { margin:0 0 12px; }
+  #setform-akun .akun-catatan { margin:0 0 12px; }
   /* Tombol Tambah akun berdiri sendiri di atas, tanpa kotak `.tools`: kotak itu
      dirancang menempel ke tabel di bawahnya, dan di sini yang di bawahnya form. */
   .akun-alat { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
@@ -1089,8 +1089,8 @@
      dan selebar label), jadi Ganti sandi / Matikan / Jadikan operator bergerigi di tiap
      baris. Lebarnya muat label terpanjang dua bahasa ("Jadikan operator", "Yes, switch
      off") tanpa membungkus. Tombol Lihat di kolom sandi bukan tombol aksi. */
-  #sec-akun { --lebar-tombol-akun:11.5rem; }
-  #sec-akun :is(.akun-alat, .akun-form-tombol, .akun-tombol, .akun-panel) button:not(.sandi-lihat) {
+  #setform-akun { --lebar-tombol-akun:11.5rem; }
+  #setform-akun :is(.akun-alat, .akun-form-tombol, .akun-tombol, .akun-panel) button:not(.sandi-lihat) {
     flex:0 0 var(--lebar-tombol-akun); width:var(--lebar-tombol-akun); min-width:0;
     white-space:nowrap; text-align:center; }
 
@@ -2546,7 +2546,6 @@
   <span class="rel-pisah" data-dev="1" data-t="relSupport">Support</span>
   <button data-tab="log" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg><span data-t="judulLog">Log</span></button>
   <button data-tab="status" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span data-t="judulStatus">Status</span></button>
-  <button data-tab="akun" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="judulAkun">Akun</span></button>
   <!-- Setelan sengaja PALING KANAN (permintaan operator 2026-09-18): tab yang
        paling jarang dibuka dan yang paling mahal kalau tersenggol — angkanya
        menggeser tonase yang dibayar. -->
@@ -3019,11 +3018,12 @@
   <nav id="setelan-menu" class="setelan-menu" data-t-lb="menuSetelanAria" aria-label="Bagian setelan">
     <h4 data-t="menuOperasional">Operasional</h4>
     <button type="button" data-sub="deteksi" data-t="menuDeteksi">Deteksi</button>
-    <button type="button" data-sub="kamera" data-t="menuKamera">Kamera &amp; tampilan</button>
+    <button type="button" data-sub="kamera" data-t="menuKamera">Kamera &amp; line</button>
     <button type="button" data-sub="truk" data-t="menuTruk">Truk &amp; antrean</button>
     <button type="button" data-sub="harian" data-t="menuHarian">Hari kerja &amp; slip</button>
+    <button type="button" data-sub="akun" data-dev="1" data-t="judulAkun">Akun</button>
     <h4 data-t="menuDeveloper">Developer</h4>
-    <button type="button" data-sub="dev" data-t="menuDev">Mode dev</button>
+    <button type="button" data-sub="dev" data-t="menuDev">Mode dev &amp; alat uji</button>
     <button type="button" data-sub="nfc" data-t="menuNfc">Kartu NFC &amp; FTP</button>
     <button type="button" data-sub="alur" data-t="bagianAlur">Alur truk</button>
     <div class="pisah"></div>
@@ -3785,6 +3785,68 @@
     </div>
   </div>
   </div>
+  <div id="setform-akun" class="setelan-akun" hidden data-dev="1">
+  <!--
+    Support-only. Semua akun yang bisa masuk konsol di PC ini, aktif atau tidak
+    (/api/console/dev/akun). Sejak 2026-09-26 akun LOKAL juga dibuat dan diurus
+    dari sini (tambah, ganti sandi, matikan/aktifkan, ubah role), supaya support
+    tidak perlu AnyDesk + terminal. Akun AutoERP tetap baca saja: yang punya
+    AutoERP, dan tarikan berikutnya akan membatalkan perubahan apa pun.
+    Sandi tidak ditampilkan karena memang tidak disimpan: yang ada cuma hash-nya,
+    dan hash itu pun tidak dikirim ke layar.
+    Konfirmasi dibuka DI BAWAH barisnya, bukan dialog yang menutup layar (pola
+    yang sama dengan Danger Zone). Server yang menjaga (`require_support`,
+    `OperatorAdmin`); layar cuma tidak menawarkan tombol yang pasti ditolak.
+  -->
+  <div class="akun-alat">
+    <button type="button" id="akun-tambah-buka" class="utama" data-t="akunTambahTombol" data-ikon="akun-tambah">Tambah akun</button>
+  </div>
+  <!-- `novalidate`: salah isian dijawab server sebagai kode yang diterjemahkan
+       layar, bukan tooltip browser dalam bahasa sistem. -->
+  <form id="akun-tambah" class="setelan-form" hidden novalidate>
+    <div class="setelan-grup-isi">
+      <label><span data-t="thNama">Nama</span>
+        <input type="text" id="akun-nama" maxlength="100" autocomplete="off"></label>
+      <label><span data-t="thEmail">Email</span>
+        <input type="email" id="akun-email" maxlength="254" autocomplete="off"
+               autocapitalize="none" spellcheck="false"></label>
+      <div class="label"><span data-t="thRole">Role</span>
+        <div class="pilih" id="akun-role" data-nilai="operator">
+          <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks">Operator</span></button>
+          <div class="pilih-panel" role="listbox" hidden>
+            <div role="option" tabindex="-1" data-nilai="operator" aria-selected="true">Operator</div>
+            <div role="option" tabindex="-1" data-nilai="support" aria-selected="false">Support</div>
+          </div>
+        </div></div>
+      <!-- new-password: tanpa ini Firefox menawarkan sandi support yang sedang
+           masuk untuk akun orang lain. -->
+      <label><span data-t="lbSandi">Sandi</span>
+        <span class="sandi-baris"><input type="password" id="akun-sandi" autocomplete="new-password">
+          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
+                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
+      <label><span data-t="lbSandiUlang">Ulangi sandi</span>
+        <span class="sandi-baris"><input type="password" id="akun-sandi-ulang" autocomplete="new-password">
+          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
+                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
+    </div>
+    <p class="muted akun-form-catatan" data-t="akunTambahCatatan">Akun ini cuma ada di PC ini dan tidak masuk ke AutoERP. Sandi minimal 8 karakter.</p>
+    <div class="akun-form-tombol">
+      <button type="submit" id="akun-tambah-simpan" class="utama" data-t="akunSimpan" data-ikon="simpan">Simpan</button>
+      <button type="button" id="akun-tambah-batal" class="bahaya" data-t="btnBatal" data-ikon="tutup">Batal</button>
+    </div>
+    <p id="akun-tambah-pesan" class="akun-pesan" role="alert"></p>
+  </form>
+  <p class="muted akun-catatan" data-t="akunCatatanSandi">Sandi tidak bisa dilihat.</p>
+  <div class="tabel">
+    <table>
+      <thead><tr><th data-t="thNama">Nama</th><th data-t="thEmail">Email</th>
+        <th data-t="thRole">Role</th><th data-t="thAsal">Asal</th>
+        <th data-t="thStatus">Status</th><th data-t="thSedangMasuk">Sedang masuk</th>
+        <th data-t="thDibuat">Dibuat</th><th data-t="thAksi">Aksi</th></tr></thead>
+      <tbody id="akun-baris"></tbody>
+    </table>
+  </div>
+  </div>
   </div>
   </div>
 </section>
@@ -3897,69 +3959,6 @@
       <tbody id="training-baris"></tbody>
     </table>
   </div>
-  </div>
-</section>
-
-<section id="sec-akun" class="panel" hidden data-dev="1">
-  <!--
-    Support-only. Semua akun yang bisa masuk konsol di PC ini, aktif atau tidak
-    (/api/console/dev/akun). Sejak 2026-09-26 akun LOKAL juga dibuat dan diurus
-    dari sini (tambah, ganti sandi, matikan/aktifkan, ubah role), supaya support
-    tidak perlu AnyDesk + terminal. Akun AutoERP tetap baca saja: yang punya
-    AutoERP, dan tarikan berikutnya akan membatalkan perubahan apa pun.
-    Sandi tidak ditampilkan karena memang tidak disimpan: yang ada cuma hash-nya,
-    dan hash itu pun tidak dikirim ke layar.
-    Konfirmasi dibuka DI BAWAH barisnya, bukan dialog yang menutup layar (pola
-    yang sama dengan Danger Zone). Server yang menjaga (`require_support`,
-    `OperatorAdmin`); layar cuma tidak menawarkan tombol yang pasti ditolak.
-  -->
-  <div class="akun-alat">
-    <button type="button" id="akun-tambah-buka" class="utama" data-t="akunTambahTombol" data-ikon="akun-tambah">Tambah akun</button>
-  </div>
-  <!-- `novalidate`: salah isian dijawab server sebagai kode yang diterjemahkan
-       layar, bukan tooltip browser dalam bahasa sistem. -->
-  <form id="akun-tambah" class="setelan-form" hidden novalidate>
-    <div class="setelan-grup-isi">
-      <label><span data-t="thNama">Nama</span>
-        <input type="text" id="akun-nama" maxlength="100" autocomplete="off"></label>
-      <label><span data-t="thEmail">Email</span>
-        <input type="email" id="akun-email" maxlength="254" autocomplete="off"
-               autocapitalize="none" spellcheck="false"></label>
-      <div class="label"><span data-t="thRole">Role</span>
-        <div class="pilih" id="akun-role" data-nilai="operator">
-          <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks">Operator</span></button>
-          <div class="pilih-panel" role="listbox" hidden>
-            <div role="option" tabindex="-1" data-nilai="operator" aria-selected="true">Operator</div>
-            <div role="option" tabindex="-1" data-nilai="support" aria-selected="false">Support</div>
-          </div>
-        </div></div>
-      <!-- new-password: tanpa ini Firefox menawarkan sandi support yang sedang
-           masuk untuk akun orang lain. -->
-      <label><span data-t="lbSandi">Sandi</span>
-        <span class="sandi-baris"><input type="password" id="akun-sandi" autocomplete="new-password">
-          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
-                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
-      <label><span data-t="lbSandiUlang">Ulangi sandi</span>
-        <span class="sandi-baris"><input type="password" id="akun-sandi-ulang" autocomplete="new-password">
-          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
-                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
-    </div>
-    <p class="muted akun-form-catatan" data-t="akunTambahCatatan">Akun ini cuma ada di PC ini dan tidak masuk ke AutoERP. Sandi minimal 8 karakter.</p>
-    <div class="akun-form-tombol">
-      <button type="submit" id="akun-tambah-simpan" class="utama" data-t="akunSimpan" data-ikon="simpan">Simpan</button>
-      <button type="button" id="akun-tambah-batal" class="bahaya" data-t="btnBatal" data-ikon="tutup">Batal</button>
-    </div>
-    <p id="akun-tambah-pesan" class="akun-pesan" role="alert"></p>
-  </form>
-  <p class="muted akun-catatan" data-t="akunCatatanSandi">Sandi tidak bisa dilihat.</p>
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thNama">Nama</th><th data-t="thEmail">Email</th>
-        <th data-t="thRole">Role</th><th data-t="thAsal">Asal</th>
-        <th data-t="thStatus">Status</th><th data-t="thSedangMasuk">Sedang masuk</th>
-        <th data-t="thDibuat">Dibuat</th><th data-t="thAksi">Aksi</th></tr></thead>
-      <tbody id="akun-baris"></tbody>
-    </table>
   </div>
 </section>
 
@@ -4251,8 +4250,8 @@ const KAMUS = {
     judulLog:"Log", judulDiagnostik:"Diagnostik", judulAntrean:"Antrean ERP", judulVersi:"Versi", subStatusVersi:"Versi & pembaruan", judulPlc:"Uji PLC",
     judulSetelan:"Setelan", labelConf:"Ambang keyakinan (0-1)", labelMinSize:"Ukuran minimum (piksel)",
     menuSetelanAria:"Bagian setelan", menuOperasional:"Operasional", menuDeveloper:"Developer",
-    menuDeteksi:"Deteksi", menuKamera:"Kamera & tampilan", menuTruk:"Truk & antrean",
-    menuHarian:"Hari kerja & slip", menuDev:"Mode dev", menuNfc:"Kartu NFC & FTP",
+    menuDeteksi:"Deteksi", menuKamera:"Kamera & line", menuTruk:"Truk & antrean",
+    menuHarian:"Hari kerja & slip", menuDev:"Mode dev & alat uji", menuNfc:"Kartu NFC & FTP",
     tabAmbang:"Ambang & ukuran", tabGaris:"Garis & area", tabTampilan:"Tampilan",
     labelUkuranLabel:"Ukuran tulisan label (%)", bantuUkuranLabel:"Tulisan Ripe, Unripe, JK, TP di atas kotak pada video. 100 = bawaan, 200 = dua kali lebih besar (25 sampai 400).",
     bantuConf:"Makin tinggi = makin sedikit yang dianggap buah.",
@@ -4947,8 +4946,8 @@ const KAMUS = {
     judulLog:"Log", judulDiagnostik:"Diagnostics", judulAntrean:"ERP Queue", judulVersi:"Version", subStatusVersi:"Version & update", judulPlc:"PLC Test",
     judulSetelan:"Settings", labelConf:"Confidence threshold (0-1)", labelMinSize:"Minimum size (pixels)",
     menuSetelanAria:"Settings sections", menuOperasional:"Operations", menuDeveloper:"Developer",
-    menuDeteksi:"Detection", menuKamera:"Camera & display", menuTruk:"Trucks & queue",
-    menuHarian:"Working day & slip", menuDev:"Dev mode", menuNfc:"NFC card & FTP",
+    menuDeteksi:"Detection", menuKamera:"Camera & line", menuTruk:"Trucks & queue",
+    menuHarian:"Working day & slip", menuDev:"Dev mode & test tools", menuNfc:"NFC card & FTP",
     tabAmbang:"Threshold & size", tabGaris:"Line & area", tabTampilan:"Display",
     labelUkuranLabel:"Label text size (%)", bantuUkuranLabel:"The Ripe, Unripe, JK, TP text above each box on the video. 100 = default, 200 = twice as big (25 to 400).",
     bantuConf:"Higher = fewer things counted as fruit.",
@@ -5607,6 +5606,8 @@ $("bahasa").addEventListener("click", async () => {
 // support is typing, and their labels are translated in place by `data-t`.
 const TAB_TANPA_MUAT_ULANG = ["setelan"];
 function muatUlangTabTerbuka() {
+  // The Akun item is a table drawn in JS, not a form: it is reloaded like the old tab was.
+  if (tab === "setelan" && subSetelan === "akun") return muatAkun();
   if (!MUAT_TAB[tab] || TAB_TANPA_MUAT_ULANG.includes(tab)) return undefined;
   return MUAT_TAB[tab]();
 }
@@ -5885,17 +5886,18 @@ document.addEventListener("focusout", (ev) => {
 });
 
 // ── truck / weighbridge tabs ───────────────────────────────────────────
-// Sembilan tab sejak 2026-09-28 (dulu 15, "tab kebanyakan"): Rekap = Rekap + Riwayat, Status =
-// Versi + Diagnostik + Antrean ERP, Line = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video.
-const TAB_SAH = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "akun", "setelan"];
+// Delapan tab sejak 2026-12-12 (Akun dan Line pindah ke Setelan; 2026-09-28 dulu 15): Rekap = Rekap + Riwayat, Status =
+// Versi + Diagnostik + Antrean ERP.
+const TAB_SAH = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "setelan"];
 // The Line tab is gone (2026-12-12): its five screens are Setelan tabs. A name a browser still
 // remembers (the tab or its `subLine`) opens the item and tab that hold the screen now.
 const LINE_KE_SETELAN = {
   "sumber-kamera": ["kamera", "sumber"], "setelan-kamera": ["kamera", "setelan-kamera"],
   "model-deteksi": ["deteksi", "model"], plc: ["dev", "plc"], rekam: ["dev", "rekam"],
+  akun: ["akun", null],
 };
 // Tab lama yang masih tersimpan di browser dibuka di tempat barunya, bukan jatuh ke Grading.
-const TAB_LAMA = { riwayat: "rekap", diagnostik: "status", antrean: "status", versi: "status", line: "setelan" };
+const TAB_LAMA = { riwayat: "rekap", diagnostik: "status", antrean: "status", versi: "status", line: "setelan", akun: "setelan" };
 
 function tabDariSimpanan(nama) {
   // `sub` = the old Line screen to open inside Setelan (null: nothing to map).
@@ -5926,11 +5928,11 @@ function terapkanTab() {
 // tab stays open (a line coming back or dying should show up unattended);
 // the timer is started/stopped in `bukaTabDev` below, never left running
 // behind a tab nobody is looking at.
-const MUAT_TAB = { kartu: muatKartu, rekap: muatRiwayat, log: muatLog, status: muatStatus, akun: muatAkun, setelan: muatSetelan };
+const MUAT_TAB = { kartu: muatKartu, rekap: muatRiwayat, log: muatLog, status: muatStatus, setelan: muatSetelan };
 // The five screens that came from the Line tab load when their Setelan tab opens (`muatBagianSetelan`).
 const MUAT_BAGIAN = {
   "deteksi/model": muatModelDeteksi, "kamera/sumber": muatSumberKamera, "kamera/setelan-kamera": muatSetelanKamera,
-  "dev/plc": muatPlc, "dev/rekam": muatRekam,
+  "dev/plc": muatPlc, "dev/rekam": muatRekam, "akun": muatAkun,
 };
 
 function muatStatus() {
@@ -5977,7 +5979,9 @@ $("tabs").addEventListener("click", (ev) => {
 // The PLC (1 s) and rekam (3 s) polls run only while their Setelan tab is in sight. Every switch of
 // item, tab or main tab calls this first (`bukaTabDev` clears both), so neither runs behind another view.
 function kunciBagian() {
-  return tab === "setelan" ? `${subSetelan}/${bagianAktif(subSetelan)}` : "";
+  if (tab !== "setelan") return "";
+  const bagian = bagianAktif(subSetelan);
+  return bagian ? `${subSetelan}/${bagian}` : subSetelan;
 }
 function muatBagianSetelan() {
   clearInterval(rekamTimer);
@@ -5996,12 +6000,12 @@ function muatBagianSetelan() {
 // Settings side menu (2026-12-11; sub-tabs since 2026-10-05): one item at a time. Deteksi, Kamera,
 // Mode dev, Kartu NFC & FTP and Alur truk live in one form (`setform-utama`); Truk and Hari kerja &
 // slip show two forms each. One save bar saves them all (`BAGIAN_SETELAN` below).
-const SUB_SETELAN = ["deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya"];
+const SUB_SETELAN = ["deteksi", "kamera", "truk", "harian", "akun", "dev", "nfc", "alur", "bahaya"];
 const FORM_SETELAN = {
   deteksi: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-utama"],
   nfc: ["setform-utama"], alur: ["setform-utama"],
   truk: ["setform-penugasan", "setform-scanner"], harian: ["setform-harikerja", "setform-slip"],
-  bahaya: ["setform-bahaya"],
+  akun: ["setform-akun"], bahaya: ["setform-bahaya"],
 };
 
 // ── One save bar (rule 42, 2026-12-11) ───────────────────────────────────────

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from langkah import SUPPORT, buka_tab, kamus, keluar, masuk
+from langkah import SUPPORT, buka_setelan, kamus, keluar, masuk
 from playwright.sync_api import expect
 
 SANDI = "sandiuji123"  # PASSWORD_MIN_LENGTH is 8
@@ -13,7 +13,7 @@ SANDI = "sandiuji123"  # PASSWORD_MIN_LENGTH is 8
 def test_a_new_account_can_sign_in(halaman, browser_name):
     email = f"uji-{browser_name}@pks.test"
     masuk(halaman, SUPPORT)
-    buka_tab(halaman, "akun")
+    buka_setelan(halaman, "akun")
     halaman.click("#akun-tambah-buka")
     halaman.fill("#akun-nama", "Uji Browser")
     halaman.fill("#akun-email", email)

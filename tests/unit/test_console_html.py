@@ -927,7 +927,7 @@ def test_setiap_tab_berpanel_punya_id_yang_cocok():
     # The tabs wired to a working panel today - kept here, not derived from
     # TAB_SAH in the script, so a JS-side typo cannot make this test agree
     # with the very bug it exists to catch.
-    tab_dengan_panel = {"grading", "truk", "timbangan", "rekap", "log", "status", "akun", "setelan"}
+    tab_dengan_panel = {"grading", "truk", "timbangan", "rekap", "log", "status", "setelan"}
 
     data_tab = set(re.findall(r'data-tab="(\w+)"', HTML))
     id_panel = set(re.findall(r'<section id="sec-(\w+)"', HTML))

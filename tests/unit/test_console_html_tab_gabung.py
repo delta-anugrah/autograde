@@ -24,7 +24,7 @@ NODE = shutil.which("node")
 butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada (image CI)")
 
 # `kartu` (Kartu NFC, rule 41) is an operator tab its console hides while NFC_READER is off.
-TAB_BARU = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "akun", "setelan"]
+TAB_BARU = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "setelan"]
 # Layar bekas tab Line: nama lama -> (item Setelan, tab di dalamnya, id panel).
 SUB_LINE = ["sumber-kamera", "setelan-kamera", "model-deteksi", "plc", "rekam"]
 KE_SETELAN = {"sumber-kamera": ("kamera", "sumber"), "setelan-kamera": ("kamera", "setelan-kamera"),
@@ -59,7 +59,7 @@ def _node(kode: str):
 # ── susunan ────────────────────────────────────────────────────────────────
 
 
-def test_sembilan_tab_urut_dan_empat_untuk_operator():
+def test_eight_tabs_in_order_and_four_for_operator():
     tombol = re.findall(r"<button[^>]*data-tab=\"([^\"]+)\"[^>]*>", _nav())
     assert tombol == TAB_BARU
     for baris in _nav().splitlines():
@@ -136,7 +136,7 @@ def test_muat_tab_dan_tab_sah_memakai_nama_baru():
     bagian = re.search(r"const MUAT_BAGIAN = \{(.*?)\};", HTML, re.S).group(1)
     for kunci, fungsi in (("deteksi/model", "muatModelDeteksi"), ("kamera/sumber", "muatSumberKamera"),
                           ("kamera/setelan-kamera", "muatSetelanKamera"), ("dev/plc", "muatPlc"),
-                          ("dev/rekam", "muatRekam")):
+                          ("dev/rekam", "muatRekam"), ("akun", "muatAkun")):
         assert f'"{kunci}": {fungsi}' in bagian, kunci
 
 
@@ -160,9 +160,9 @@ def test_old_line_names_map_into_setelan():
         {"tab": "setelan", "sub": "plc"}, {"tab": "setelan", "sub": "sumber-kamera"},
         {"tab": "setelan", "sub": "model-deteksi"}, {"tab": "setelan", "sub": "rekam"},
         {"tab": "setelan", "sub": "setelan-kamera"},
-        {"tab": "akun", "sub": None}, {"tab": "grading", "sub": None}, {"tab": "grading", "sub": None},
+        {"tab": "setelan", "sub": "akun"}, {"tab": "grading", "sub": None}, {"tab": "grading", "sub": None},
     ]
-    assert peta == {k: list(v) for k, v in KE_SETELAN.items()}
+    assert peta == {**{k: list(v) for k, v in KE_SETELAN.items()}, "akun": ["akun", None]}
 
 
 @butuh_node
@@ -178,7 +178,7 @@ def test_plc_timer_runs_only_on_its_tab():
         "const bagianAktif = (grup) => dipilih[grup];\n"
         "const MUAT_TAB = { setelan: () => Promise.resolve() };\n"
         "const muatDiagnostik = () => {}, muatAntreanLine = () => {}, segarkanRekap = () => {}, muatKartu = () => {},\n"
-        "  muatRekam = () => {}, segarkanPlc = () => {}, muatPlc = () => {}, muatSumberKamera = () => {};\n"
+        "  muatRekam = () => {}, segarkanPlc = () => {}, muatPlc = () => {}, muatSumberKamera = () => {}, muatAkun = () => {};\n"
         "const muatModelDeteksi = () => {}, muatSetelanKamera = () => {};\n"
         + re.search(r"const MUAT_BAGIAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
         + _fungsi("kunciBagian") + _fungsi("muatBagianSetelan") + _fungsi("bukaTabDev")
@@ -212,13 +212,13 @@ def test_timer_ikut_tab_utama():
         " segarkanRekap = () => {}, muatKartu = () => {}, muatBagianSetelan = () => {};\n"
         + _fungsi("bukaTabDev")
         + "\nconst hasil = {};\n"
-        "for (const t of ['status', 'rekap', 'kartu', 'grading', 'akun']) {\n"
+        "for (const t of ['status', 'rekap', 'kartu', 'grading']) {\n"
         "  jalan.length = 0; bukaTabDev(t); hasil[t] = [...jalan]; }\n"
         "console.log(JSON.stringify(hasil));"
     )
     assert _node(kode) == {
         "status": ["muatDiagnostik:5000", "muatAntreanLine:5000"],
-        "rekap": ["segarkanRekap:15000"], "kartu": ["muatKartu:3000"], "grading": [], "akun": [],
+        "rekap": ["segarkanRekap:15000"], "kartu": ["muatKartu:3000"], "grading": [],
     }
 
 
