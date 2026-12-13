@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 from konsol_js import HTML
 
-SETELAN = HTML.split('<section id="sec-setelan"', 1)[1].split('<section id="sec-status"', 1)[0]
+SETELAN = HTML.split('<section id="sec-setelan"', 1)[1].split('<section id="sec-sistem"', 1)[0]
 FORMS = ("setform-utama", "setform-penugasan", "setform-scanner", "setform-slip", "setform-harikerja")
 VOID = {"input", "br", "hr", "img", "meta", "link"}
 

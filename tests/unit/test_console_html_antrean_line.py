@@ -90,9 +90,9 @@ def _kamus(bahasa: str) -> str:
 # ── invarian teks ───────────────────────────────────────────────────────
 
 
-def test_bagian_antrean_line_di_antara_diagnostik_dan_antrean_erp():
-    panel = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
-    posisi = [panel.index(f'id="{i}"') for i in ("diagnostik-kartu", "antrean-line-baris", "antrean-baris")]
+def test_antrean_line_menjadi_kartu_pertama_sebelum_antrean_erp_dan_diagnostik():
+    panel = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
+    posisi = [panel.index(f'id="{i}"') for i in ("antrean-line-baris", "antrean-baris", "diagnostik-kartu")]
     assert posisi == sorted(posisi)
 
 

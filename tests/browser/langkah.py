@@ -99,13 +99,14 @@ def isi_beda(page: Page, selektor: str, *calon: str) -> str:
     return nilai
 
 
-def buka_status(page: Page, sub: str) -> None:
-    """The Status tab, then one of its sub-tabs (2026-10-05), like `buka_setelan`: only the
-    chosen section is visible, and the browser remembers the last one."""
-    buka_tab(page, "status")
-    page.click(f'#status-sub button[data-sub="{sub}"]')
-    expect(page.locator(f'#status-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
-    expect(page.locator(f'#sec-status [data-status-sub="{sub}"]')).to_be_visible()
+def buka_sistem(page: Page, sub: str) -> None:
+    """The Sistem tab (Log and Status since 2026-12-13), then one of its sub-tabs (`log`, `antrean`,
+    `diagnostik`, `versi`), like `buka_setelan`: only the chosen section is visible, and the browser
+    remembers the last one."""
+    buka_tab(page, "sistem")
+    page.click(f'#sistem-sub button[data-sub="{sub}"]')
+    expect(page.locator(f'#sistem-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(f'#sec-sistem [data-sistem-sub="{sub}"]')).to_be_visible()
 
 
 def setel_scanner(url: str, aktif: bool) -> None:

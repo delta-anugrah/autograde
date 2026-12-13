@@ -5,7 +5,7 @@ icons at one height, the header controls share one height, and the log level is 
 from __future__ import annotations
 
 import pytest
-from langkah import OPERATOR, SUPPORT, buka_tab, masuk
+from langkah import OPERATOR, SUPPORT, buka_sistem, buka_tab, masuk
 from playwright.sync_api import expect
 
 _ISI = ('{hasil:"tersimpan", langkah:"%s", plate_number:"B 1995 SME", supplier:null, kg:null,'
@@ -82,7 +82,7 @@ def test_kepala_satu_tinggi_tanpa_tanggal(halaman):
 
 def test_level_log_berwarna(halaman):
     masuk(halaman, SUPPORT)
-    buka_tab(halaman, "log")
+    buka_sistem(halaman, "log")
     chip = halaman.locator(".log-tingkat").first
     expect(chip).to_be_visible()
     level = chip.get_attribute("data-level")

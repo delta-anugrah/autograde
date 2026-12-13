@@ -87,52 +87,52 @@ def test_setelan_form_tidak_dipatok_sempit():
     assert "max-width:30rem" not in cocok.group(0).replace(" ", "")
 
 
-# ── Status: sub-tabs (user 2026-10-05), the Settings pattern ────────────────
+# ── Sistem: sub-tabs (Status since user 2026-10-05, Log joined 2026-12-13), the Settings pattern ──────
 
-SUB_STATUS = ("versi", "diagnostik", "antrean-line", "antrean-erp", "manifest", "training")
-
-
-def _status() -> str:
-    return HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
+SUB_SISTEM = ("log", "antrean", "diagnostik", "versi")
 
 
-def test_status_enam_sub_tab_berlabel_dua_bahasa():
-    bar = re.search(r'<div class="sub-tab" id="status-sub" role="group">(.*?)</div>', _status(), re.S)
-    assert bar, "the Status sub-tab bar is missing"
+def _sistem() -> str:
+    return HTML.split('<section id="sec-sistem"', 1)[1].split("\n</section>", 1)[0]
+
+
+def test_sistem_empat_sub_tab_berlabel_dua_bahasa():
+    bar = re.search(r'<div class="sub-tab" id="sistem-sub" role="group">(.*?)</div>', _sistem(), re.S)
+    assert bar, "the Sistem sub-tab bar is missing"
     tombol = re.findall(r'<button type="button" data-sub="([\w-]+)" data-t="(\w+)">', bar.group(1))
-    assert [sub for sub, _ in tombol] == list(SUB_STATUS)
+    assert [sub for sub, _ in tombol] == list(SUB_SISTEM)
     for _, kunci in tombol:
         assert HTML.count(f"{kunci}:") == 2, f"{kunci} must exist in id and en"
 
 
-def test_status_tiap_bagian_punya_panel_dan_isinya():
-    """Every section the tab had is still there, each inside its own sub-tab panel."""
-    isi = {"versi": ("versi-daftar", "pembaruan-support"), "diagnostik": ("diagnostik-kartu",),
-           "antrean-line": ("antrean-line-baris",), "antrean-erp": ("antrean-kirim-ulang", "antrean-baris"),
-           "manifest": ("manifest-nonaktif", "manifest-baris"),
-           "training": ("training-nonaktif", "training-ringkas", "training-baris")}
-    potong = re.split(r'<div class="status-bagian" data-status-sub="([\w-]+)"', _status())
+def test_sistem_tiap_bagian_punya_panel_dan_isinya():
+    """Every section the two old tabs had is still there, each inside its own sub-tab panel."""
+    isi = {"log": ("log-discord", "log-level", "log-cari", "log-baris", "log-prev", "log-next"),
+           "antrean": ("antrean-line-baris", "antrean-kirim-ulang", "antrean-baris", "manifest-nonaktif",
+                       "manifest-baris", "training-nonaktif", "training-ringkas", "training-baris"),
+           "diagnostik": ("diagnostik-kartu",), "versi": ("versi-daftar", "pembaruan-support")}
+    potong = re.split(r'<div class="sistem-bagian" data-sistem-sub="([\w-]+)"', _sistem())
     panel = dict(zip(potong[1::2], potong[2::2], strict=True))
-    assert list(panel) == list(SUB_STATUS)
+    assert list(panel) == list(SUB_SISTEM)
     for sub, ids in isi.items():
         for el in ids:
             assert f'id="{el}"' in panel[sub], (sub, el)
-    assert 'data-status-sub="versi">' in _status(), "the first section opens without a stored choice"
+    assert 'data-sistem-sub="log">' in _sistem(), "the first section opens without a stored choice"
 
 
-def test_status_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
-    js = HTML.split("function terapkanSubStatus()", 1)[1].split("\n}", 1)[0]
-    assert "g.hidden = g.dataset.statusSub !== subStatus" in js
-    assert 'simpan("subStatus", subStatus)' in HTML
-    assert 'baca("subStatus", "versi")' in HTML
-    assert ".status-bagian[hidden] { display:none; }" in HTML
+def test_sistem_pindah_sub_tab_menyembunyikan_yang_lain_dan_diingat():
+    js = HTML.split("function terapkanSubSistem()", 1)[1].split("\n}", 1)[0]
+    assert "g.hidden = g.dataset.sistemSub !== subSistem" in js
+    assert 'simpan("subSistem", subSistem)' in HTML
+    assert 'baca("subSistem", "log")' in HTML
+    assert ".sistem-bagian[hidden] { display:none; }" in HTML
 
 
 # ── Sub-tab bars and the Log filter (user 2026-10-05) ─────────────────────
 
 
 def test_semua_bar_sub_tab_satu_komponen_selebar_tab_utama():
-    for bar in ('id="status-sub"',):
+    for bar in ('id="sistem-sub"',):
         assert f'<div class="sub-tab" {bar} role="group">' in HTML, bar
     assert '<div class="sub-tab riwayat-tampilan" role="group">' in HTML
     # The panel's padding is the main tab bar's: a second `var(--pad)` made the bar narrower.
