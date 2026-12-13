@@ -275,10 +275,10 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   Cloud Photo); a day summary (bunches, live scale, trucks on the lines, unloading queue); one
   card per camera line (live stream, latest photos, manual reject, piston, a menu to assign or
   release a truck).
-- **Tabs.** Operators see Grading, Truk, Timbangan and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Log,
+- **Tabs.** Operators see Grading, Timbangan (sub-tabs Tiket and Truk) and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Log,
   Status, Akun, Line and Setelan. Indonesian and English, light (default) and dark theme; the
   choices live in `localStorage`. With Alur truk `nfc` (the default when a card reader is on,
-  rule 43) the Truk and Timbangan tabs, the scale card, the unloading queue, the QR field and the
+  rule 43) the Timbangan tab (Truk is inside it), the scale card, the unloading queue, the QR field and the
   line card truck picker are hidden.
 - **Sign-in.** Email and password. Every `/api/console/*` call answers 401 without the
   `konsol_sesi` cookie, except the page itself, the account list and `login`. A session ends 12 h

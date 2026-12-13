@@ -61,7 +61,7 @@ The paper manual lists no suffix (Enter) and no keyboard-language setting.
   1 s after a key outside it (a scan that stalled after "B"). An Enter that sends nothing is
   held back with the same popup when 3+ keys came within 1.5 s, so a late scanner Enter never
   presses a focused button. The field `#scan-otomatis` still keeps
-  the focus on the Timbangan tab (`jagaFokusScan`) and still takes a plate typed by hand.
+  the focus on the Timbangan tab, Tiket part (`jagaFokusScan`; on the Truk part nothing holds it, the capture still reads the scan) and still takes a plate typed by hand.
 - Space+N (Manual Reject) and P+N (piston) are guarded by `ledakanScan()`: only 3 or more fast
   characters count as a scan, so the plate `B 1995 SME` does not fire Space+1. Both shortcuts
   also work while the weight popup's box has the focus, and the digit never enters the box.
