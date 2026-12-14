@@ -39,23 +39,26 @@ def test_popup_scan_padat_dan_berwarna_per_langkah(halaman):
     assert len(set(warna.values())) == 4, warna
 
 
-def test_rekap_dua_baris_tombol_satu_baris_di_kanan(halaman):
+def test_rekap_tampilkan_di_kanan_baris_dan_tombol_kepala_satu_ukuran(halaman):
     halaman.set_viewport_size({"width": 1366, "height": 768})
     masuk(halaman, SUPPORT)
     buka_tab(halaman, "rekap")
-    tombol = halaman.locator(".riwayat-aksi button:visible")
-    expect(tombol).to_have_count(3)
-    kotak = [tombol.nth(i).bounding_box() for i in range(3)]
-    assert len({round(k["y"]) for k in kotak}) == 1, kotak
-    assert len({round(k["height"]) for k in kotak}) == 1 and kotak[0]["height"] >= 43.5, kotak
+    tampilkan = halaman.locator(".riwayat-aksi button:visible")
+    expect(tampilkan).to_have_count(1)
+    kotak = tampilkan.nth(0).bounding_box()
+    assert kotak["height"] >= 43.5, kotak
     # Same row as the Line picker, and right of it.
     line = halaman.locator("#riwayat-line .pilih-tombol").bounding_box()
-    assert abs((line["y"] + line["height"]) - (kotak[0]["y"] + kotak[0]["height"])) < 1.5, (line, kotak[0])
-    assert kotak[0]["x"] > line["x"] + line["width"]
-    # Every action button shows its icon.
-    for i in range(3):
-        isi = tombol.nth(i).evaluate("(b) => getComputedStyle(b, '::before').content")
-        assert isi not in ("none", "normal"), i
+    assert abs((line["y"] + line["height"]) - (kotak["y"] + kotak["height"])) < 1.5, (line, kotak)
+    assert kotak["x"] > line["x"] + line["width"]
+    # Unduh CSV, Impor CSV and Info sit in the tab header at the one button height; the two actions show an icon.
+    for sel in ("#riwayat-csv", "#riwayat-impor", "#sec-rekap button.info"):
+        tombol = halaman.locator(f"#sec-rekap .kepala-aksi {sel}" if sel.startswith("#riwayat") else sel)
+        expect(tombol).to_be_visible()
+        assert tombol.bounding_box()["height"] >= 43.5, sel
+    for sel in ("#riwayat-csv", "#riwayat-impor", ".riwayat-aksi button"):
+        isi = halaman.locator(sel).first.evaluate("(b) => getComputedStyle(b, '::before').content")
+        assert isi not in ("none", "normal"), sel
 
 
 @pytest.mark.parametrize("lebar", [1680, 1920])

@@ -143,16 +143,16 @@ def test_semua_bar_sub_tab_satu_komponen_selebar_tab_utama():
 def test_filter_log_bergaris_tepi_berwarna_tanpa_isi_dan_tanpa_centang():
     """User 2026-10-05: outlined, not filled; All = text colour, WARNING yellow, ERROR red, kept
     when chosen; no tick."""
-    dasar = re.search(r"#log-level button\s*\{([^}]*)\}", HTML)
+    dasar = re.search(r"#log-level \.chip\s*\{([^}]*)\}", HTML)
     assert dasar and "background:transparent" in dasar.group(1)
     for nilai, warna in (('""', "var(--fg)"), ('"WARNING"', "var(--warn)"), ('"ERROR"', "var(--rej)")):
-        aturan = re.search(rf"#log-level button\[data-nilai={nilai}\]\s*\{{([^}}]*)\}}", HTML)
+        aturan = re.search(rf"#log-level \.chip\[data-nilai={nilai}\]\s*\{{([^}}]*)\}}", HTML)
         assert aturan, nilai
         assert f"color:{warna}" in aturan.group(1) and f"border-color:{warna}" in aturan.group(1), nilai
         assert "background" not in aturan.group(1), nilai
-    aktif = re.search(r"#log-level button\.aktif[^{]*\{([^}]*)\}", HTML)
+    aktif = re.search(r'#log-level \.chip\[aria-pressed="true"\][^{]*\{([^}]*)\}', HTML)
     assert aktif and "background" not in aktif.group(1), "the chosen filter must stay unfilled"
-    assert "#log-level button.aktif::before" not in HTML, "no tick"
+    assert "#log-level .chip[aria-pressed=\"true\"]::before" not in HTML, "no tick"
 
 
 def test_tooltip_satu_komponen_di_tombol_bar_atas():
