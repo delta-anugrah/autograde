@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-14 · tests · console JS tests read the script from stdin (PR #TBD)
+## 2026-12-14 · tests · console JS tests read the script from stdin (PR #296)
 Changed:        44 `subprocess.run([NODE, "-e", skrip])` calls in 33 test files now pass the script on stdin (`[NODE, "-"], input=skrip`); coding standard T3b says why. `tests/cek_skrip_konsol.py` keeps `-e` (its script is small, the console file is an argument path).
 Validated:      `ruff check src/ tests/` → All checks passed; `pytest tests/unit tests/e2e tests/integration` → 6713 passed, 48 skipped.
 Not validated:  Linux behaviour is proven by CI on this PR, not locally.
