@@ -117,7 +117,7 @@ class TarikLogLineWorker:
                 self._tunda(line.line_code, JEDA_GAGAL_S)
                 self._masuk_masalah(
                     line.line_code, _GALAT,
-                    "Log %s tidak bisa ditarik ke tab Log: %s: %s. Dicoba lagi tiap %.0f detik.",
+                    "Log %s tidak bisa ditarik ke Sistem → Log: %s: %s. Dicoba lagi tiap %.0f detik.",
                     line.line_code, type(exc).__name__, exc, JEDA_GAGAL_S,
                     exc_info=True,
                 )
@@ -161,14 +161,14 @@ class TarikLogLineWorker:
                 self._masuk_masalah(
                     line.line_code, _LOG_LINE_MATI,
                     "Log %s tidak bisa dibaca di line itu (log_line.db tidak bisa dibuka, jawaban "
-                    "503 log_line_mati): tab Log tidak menerima log line ini sampai line itu "
+                    "503 log_line_mati): Sistem → Log tidak menerima log line ini sampai line itu "
                     "direstart. Sebabnya tertulis di docker logs line itu.",
                     line.line_code,
                 )
             elif isinstance(status, int) and status >= 500:
                 self._masuk_masalah(
                     line.line_code, _LINE_GALAT_HTTP,
-                    "Log %s tidak bisa ditarik ke tab Log: line menjawab HTTP %s. Dicoba lagi tiap "
+                    "Log %s tidak bisa ditarik ke Sistem → Log: line menjawab HTTP %s. Dicoba lagi tiap "
                     "%.0f detik; sebabnya tertulis di docker logs line itu.",
                     line.line_code, status, JEDA_GAGAL_S,
                 )
@@ -176,7 +176,7 @@ class TarikLogLineWorker:
             self._tunda(line.line_code, JEDA_GAGAL_S)
             self._masuk_masalah(
                 line.line_code, _BENTUK_ASING,
-                "Log %s tidak bisa ditarik ke tab Log: bentuk jawaban line asing (%s). Versi konsol "
+                "Log %s tidak bisa ditarik ke Sistem → Log: bentuk jawaban line asing (%s). Versi konsol "
                 "dan line mungkin berbeda; samakan versinya. Dicoba lagi tiap %.0f detik.",
                 line.line_code, exc, JEDA_GAGAL_S,
             )
@@ -230,7 +230,7 @@ class TarikLogLineWorker:
         if hasil.dibuang_baru:
             logger.warning(
                 "%s membuang %d baris log sebelum sempat ditarik konsol (log line penuh "
-                "saat konsol tidak menariknya). Galat yang tersisa tetap tampil di tab Log.",
+                "saat konsol tidak menariknya). Galat yang tersisa tetap tampil di Sistem → Log.",
                 kode, hasil.dibuang_baru,
             )
 
@@ -246,7 +246,7 @@ class TarikLogLineWorker:
 
     def _pulih(self, kode: str) -> None:
         if self._masalah.pop(kode, None) is not None:
-            logger.warning("Log %s kembali tertarik ke tab Log", kode)
+            logger.warning("Log %s kembali tertarik ke Sistem → Log", kode)
 
     async def run_loop(self) -> None:
         while True:

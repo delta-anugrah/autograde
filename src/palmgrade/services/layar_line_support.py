@@ -1,4 +1,4 @@
-"""Tiga layar Support di tab Line: Rekam Video, Sumber Kamera, Model Deteksi.
+"""Tiga layar Support di Setelan (dulu tab Line): Rekam Video, Sumber Kamera, Model Deteksi.
 
 Dipisah dari `console_service.py` (batch 1, 2026-09-28) karena berkas itu lewat
 1.000 baris. Mixin, bukan service sendiri: route, test, dan layar memanggil

@@ -384,7 +384,7 @@ luar: `curl -b <cookie> :8100/api/console/scale/live` → `{keadaan, kg, umur_de
 
 ## Melihat state PLC dari luar
 
-Konsol: tab **Line → Uji PLC** (akun support) menampilkan blok input, tombol per coil bernama
+Konsol: **Setelan → Mode dev → Uji PLC** (akun support) menampilkan blok input, tombol per coil bernama
 ("Kamera 1 OK / M1000"), dan peta alamat lengkap. Uji coil ditolak selama line itu punya truk
 terpasang. Motor fault dan E-stop tampil sebagai pita merah di atas kartu line.
 
@@ -457,7 +457,7 @@ Hambatan yang sudah pernah terjadi dan jawabannya: runbook commissioning Lampung
 2. **Di PC:** `.env` cukup `PLC_ENABLED=true` dan `PLC_HOST`; jangan isi `PLC_PORT` /
    `PLC_COIL_*` (literal compose yang berlaku). Nyalakan line 1 saja dulu, supaya sumber
    keanehan kelihatan.
-3. Lepas truk dari line 1, picu satu pulse dari tab **Line → Uji PLC**, lalu **pastikan bersama
+3. Lepas truk dari line 1, picu satu pulse dari **Setelan → Mode dev → Uji PLC**, lalu **pastikan bersama
    bahwa tombol "Kamera 1 OK" = M1000 di monitor GX Works2.** Beda satu alamat saja, OK jatuh
    ke NG.
 4. **Ukur lebar pulse yang benar-benar sampai di PLC** (monitor bit GX Works2). Angka 200 ms

@@ -182,7 +182,7 @@ class AntreanLogLine:
             return
         self._sudah_mengeluh = True
         _ke_stderr(
-            "log line could not be written; the console Log tab will miss this line:"
+            "log line could not be written; the console's Sistem → Log will miss this line:"
             f" {type(galat).__name__}: {galat}"
         )
 
@@ -258,7 +258,7 @@ def pasang_penulis_log_line(folder_db: Path) -> PenulisLogLine | None:
     try:
         store = LogLineStore(folder_db / NAMA_DB_LOG_LINE)
     except Exception:  # noqa: BLE001, log yang rusak tidak boleh menjatuhkan line
-        logger.exception("Log line di %s tidak bisa dibuka; tab Log konsol tidak menerima log line ini", folder_db)
+        logger.exception("Log line di %s tidak bisa dibuka; Sistem → Log di konsol tidak menerima log line ini", folder_db)
         return None
     antrean = AntreanLogLine(store)
     berhenti = antrean.mulai()

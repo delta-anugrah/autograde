@@ -454,7 +454,7 @@ def test_favicon_tidak_memutus_atribut_href():
 
 
 def test_tab_truk_punya_tombol_cetak_qr():
-    blok = HTML.split('<section id="sec-truk"', 1)[1].split("</section>", 1)[0]
+    blok = HTML.split('<div class="timbang-bagian" data-timbang-sub="truk"', 1)[1].split("</section>", 1)[0]
     assert 'id="cetak-qr"' in blok
 
 
@@ -486,7 +486,7 @@ def test_nama_truk_di_kartu_lewat_esc():
 
 def test_halaman_cetak_disembunyikan_saat_tidak_mencetak():
     """Kartunya menumpuk di bawah tabel kalau tidak disembunyikan, dan layar operator
-    dibaca dari jauh — satu layar penuh kartu QR membuat tab Truk tidak terpakai."""
+    dibaca dari jauh; satu layar penuh kartu QR membuat bagian Truk tidak terpakai."""
     assert 'id="qr-cetak"' in HTML
     aturan = [b for b in HTML.splitlines() if "#qr-cetak" in b and "display" in b]
     assert aturan, "#qr-cetak tidak punya aturan display"
@@ -853,14 +853,14 @@ def test_konsol_tetap_tanpa_referensi_https():
 
 
 # ── antrean manifest R2: second row on the same Antrean screen (task B7) ───
-# Pattern: the Antrean ERP part of `sec-status` (tab Status since 2026-09-28) shows erp_outbox (pending/gagal/gagal
+# Pattern: the Antrean ERP part of `sec-sistem` (tab Status since 2026-09-28, Sistem > Antrean since 2026-12-13) shows erp_outbox (pending/gagal/gagal
 # terakhir). This adds the manifest queue's own numbers alongside it, on the
 # SAME screen — not a new tab, not a new nav button — because it is the same
 # kind of data (an ErpOutboxStore) about a different queue.
 
 
 def test_antrean_punya_baris_manifest_r2():
-    blok = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
+    blok = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
     assert 'id="manifest-ringkas"' in blok, "belum ada ringkasan antrean manifest"
     assert 'id="manifest-baris"' in blok, "belum ada tabel gagal antrean manifest"
 
@@ -868,7 +868,7 @@ def test_antrean_punya_baris_manifest_r2():
 def test_manifest_tidak_aktif_punya_pesan_tersendiri():
     """R2 belum disetel harus terbaca beda dari antrean kosong (0 pending, 0
     gagal) — dua keadaan itu SAMA angkanya, jadi harus beda elemen/pesan."""
-    blok = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
+    blok = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
     assert 'id="manifest-nonaktif"' in blok
     assert 'id="manifest-nonaktif" hidden' in blok, "pesan nonaktif harus mulai tersembunyi"
 
@@ -888,8 +888,8 @@ def test_muat_manifest_membedakan_nonaktif_dari_kosong():
 
 def test_manifest_dipanggil_saat_tab_antrean_dibuka():
     """Sama seperti muatAntrean() - bagian Antrean ERP memuat dua sumber, jadi
-    keduanya harus dipanggil saat tab Status dibuka."""
-    assert "status: muatStatus" in HTML, "MUAT_TAB tidak lagi memetakan tab Status"
+    keduanya harus dipanggil saat tab Sistem dibuka."""
+    assert "sistem: muatSistem" in HTML, "MUAT_TAB tidak lagi memetakan tab Sistem"
     assert "muatAntrean()" in _fungsi("muatStatus")
     assert "muatManifest(" in _fungsi("muatAntrean"), (
         "muatManifest() tidak dipanggil dari pemuat antrean"
@@ -927,7 +927,7 @@ def test_setiap_tab_berpanel_punya_id_yang_cocok():
     # The tabs wired to a working panel today - kept here, not derived from
     # TAB_SAH in the script, so a JS-side typo cannot make this test agree
     # with the very bug it exists to catch.
-    tab_dengan_panel = {"grading", "truk", "timbangan", "rekap", "log", "status", "akun", "line", "setelan"}
+    tab_dengan_panel = {"grading", "timbangan", "rekap", "sistem", "setelan"}
 
     data_tab = set(re.findall(r'data-tab="(\w+)"', HTML))
     id_panel = set(re.findall(r'<section id="sec-(\w+)"', HTML))
@@ -1308,10 +1308,12 @@ def test_kotak_area_deteksi_bisa_diatur_dan_kosong_berarti_null():
     assert 'const KOTAK_ROI = ["roi_x1", "roi_y1", "roi_x2", "roi_y2"];' in HTML
     assert '.value.trim() || null])' in HTML
     assert '.value = r[k] ?? "";' in HTML
-    for kunci in ("subConveyor", "subGaris", "subKotak", "bantuKotak", "labelRoiX1", "labelRoiY2"):
+    for kunci in ("bantuKotak", "labelRoiX1", "labelRoiY2"):
         assert HTML.count(f"{kunci}:") == 2, f"{kunci} must exist in both languages"
-    blok = HTML.split('data-setelan-grup="kamera"', 1)[1].split('data-setelan-grup="dev"', 1)[0]
-    assert blok.count('<div class="setelan-bagian" data-bagian="') == 3
+    # Garis capture and the box share the `garis` section of Deteksi since 2026-12-11.
+    # (the third tab, Model Deteksi, came from the old Line tab on 2026-12-12).
+    blok = HTML.split('data-setelan-grup="deteksi"', 1)[1].split('data-setelan-grup="kamera"', 1)[0]
+    assert re.findall(r'<div class="setelan-bagian" data-bagian="(\w+)"', blok) == ["ambang", "garis", "model"]
 
 
 def test_kelompok_diagnostik_tertutup_dan_yang_dibuka_diingat():

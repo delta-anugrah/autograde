@@ -287,8 +287,8 @@ CAMERA_FPS=20             # cadangan, lihat §5.2
 
 Jenis sumber per line (`hikrobot` untuk produksi, `opencv` untuk webcam atau
 berkas video, `photo` untuk gambar statis) tidak lagi di `.env`: ada di
-`media.env` sebagai `LINE_N_CAMERA_TYPE`, diatur dari konsol tab **Line → Sumber
-Kamera** ([runbook](runbooks/2026-09-21-sumber-kamera-per-line.md)).
+`media.env` sebagai `LINE_N_CAMERA_TYPE`, diatur dari konsol **Setelan → Kamera &
+tampilan → Sumber Kamera** ([runbook](runbooks/2026-09-21-sumber-kamera-per-line.md)).
 
 > `CAMERA_WIDTH` / `CAMERA_HEIGHT` hanya dipakai sumber OpenCV dan pemanasan model.
 > Kamera Hikrobot mengirim ukuran dari `.mfs`, yaitu **1224×1024** karena binning
@@ -302,7 +302,7 @@ bisa menjangkau subnet kamera) dan GPU passthrough.
 
 ### 6.4 Suhu kamera
 
-Kartu Diagnostik (tab **Status**, support) menampilkan suhu badan tiap kamera dalam °C.
+Kartu Diagnostik (Sistem → Diagnostik, support) menampilkan suhu badan tiap kamera dalam °C.
 
 - Sumbernya node `DeviceTemperature`, dibaca thread capture tiap **10 detik** selama gambar
   mengalir, di bawah kunci kamera yang sama dengan `grab_frame()` (aturan 3). Nilainya ikut
@@ -310,7 +310,7 @@ Kartu Diagnostik (tab **Status**, support) menampilkan suhu badan tiap kamera da
 - Bacaan yang lebih tua dari **60 detik** dilaporkan `null` (kartu menampilkan `-`): kamera
   yang dicabut tidak meninggalkan angka lama di layar.
 - Kamera yang menolak menjawab: satu WARNING `Camera did not report DeviceTemperature (<kode SDK>)`
-  di tab Log, sesudahnya diam; line tetap jalan. Webcam, video, dan foto selalu `-`.
+  di Sistem → Log, sesudahnya diam; line tetap jalan. Webcam, video, dan foto selalu `-`.
 - **Belum ada batas aman dan warna.** Batasnya diputuskan nanti dari datasheet dan beberapa hari
   bacaan Lampung.
 - **Kamera Lampung tidak punya sensor suhu** (MV-CS050-10GC firmware V4.0.43, dicek 2026-10-05:

@@ -21,7 +21,7 @@ def _aturan_nfc() -> str:
 
 
 @pytest.mark.parametrize("pemilih", [
-    '#tabs button[data-tab="truk"]', '#tabs button[data-tab="timbangan"]', "#timbang", "#antrean-bongkar",
+    '#tabs button[data-tab="timbangan"]', "#timbang", "#antrean-bongkar",
     "#scan-otomatis-grup", "#lines .assign > .pilih", '#lines .assign > button[data-aksi="tugaskan"]',
 ])
 def test_nfc_hides_the_weighbridge_and_manual_truck_controls(pemilih):
@@ -48,18 +48,17 @@ def test_refresh_applies_the_flow_and_turns_the_qr_scan_off_in_nfc():
 @butuh_node
 @pytest.mark.parametrize(("alur", "tab_awal", "hasil"), [
     ("nfc", "timbangan", ["nfc", "grading", 1]),
-    ("nfc", "truk", ["nfc", "grading", 1]),
     ("nfc", "kartu", ["nfc", "kartu", 0]),
     ("autoerp", "timbangan", ["autoerp", "timbangan", 0]),
-    (None, "truk", ["autoerp", "truk", 0]),  # an older server: as it always was
+    (None, "timbangan", ["autoerp", "timbangan", 0]),  # an older server: as it always was
 ])
 def test_flow_writes_the_body_attribute_and_leaves_a_hidden_tab(alur, tab_awal, hasil):
     stub = f"""
     const document = {{ body: {{ dataset: {{}} }} }};
     let tab = "{tab_awal}"; let diterapkan = 0;
     const simpan = () => {{}}; const terapkanTab = () => {{ diterapkan++; }};
-    const TAB_ALUR_AUTOERP = ["truk", "timbangan"]; let alurTruk = "autoerp";
-    let subSetelan = "grading"; const SUB_ALUR_AUTOERP = ["penugasan", "scanner"]; const terapkanSubSetelan = () => {{}};
+    const TAB_ALUR_AUTOERP = ["timbangan"]; let alurTruk = "autoerp";
+    let subSetelan = "deteksi"; const SUB_ALUR_AUTOERP = ["truk"]; const terapkanSubSetelan = () => {{}};
     """
     out = jalankan(["aturAlurTruk"], f"(() => {{ aturAlurTruk({'null' if alur is None else repr(alur)});"
                    " return [document.body.dataset.alur, tab, diterapkan]; })()", tambahan=stub)
@@ -68,7 +67,7 @@ def test_flow_writes_the_body_attribute_and_leaves_a_hidden_tab(alur, tab_awal, 
 
 @pytest.mark.parametrize("pemilih", [
     "#sinkron-erp", "#pita-dummy",
-    '#setelan-sub button[data-sub="penugasan"]', '#setelan-sub button[data-sub="scanner"]',
+    '#setelan-menu button[data-sub="truk"]',
 ])
 def test_nfc_hides_the_autoerp_status_and_its_setting_tabs(pemilih):
     assert pemilih in _aturan_nfc()
@@ -76,18 +75,18 @@ def test_nfc_hides_the_autoerp_status_and_its_setting_tabs(pemilih):
 
 @butuh_node
 @pytest.mark.parametrize(("alur", "sub_awal", "hasil"), [
-    ("nfc", "penugasan", ["grading", 1]),
-    ("nfc", "scanner", ["grading", 1]),
+    ("nfc", "truk", ["deteksi", 1]),
     ("nfc", "dev", ["dev", 0]),
-    ("autoerp", "penugasan", ["penugasan", 0]),
+    ("nfc", "harian", ["harian", 0]),
+    ("autoerp", "truk", ["truk", 0]),
 ])
 def test_a_hidden_setting_tab_falls_back_to_the_first_one(alur, sub_awal, hasil):
     stub = f"""
     const document = {{ body: {{ dataset: {{}} }} }};
     let tab = "setelan"; const simpan = () => {{}}; const terapkanTab = () => {{}};
-    const TAB_ALUR_AUTOERP = ["truk", "timbangan"]; let alurTruk = "autoerp";
+    const TAB_ALUR_AUTOERP = ["timbangan"]; let alurTruk = "autoerp";
     let subSetelan = "{sub_awal}"; let diterapkan = 0;
-    const SUB_ALUR_AUTOERP = ["penugasan", "scanner"]; const terapkanSubSetelan = () => {{ diterapkan++; }};
+    const SUB_ALUR_AUTOERP = ["truk"]; const terapkanSubSetelan = () => {{ diterapkan++; }};
     """
     out = jalankan(["aturAlurTruk"], f"(() => {{ aturAlurTruk({alur!r}); return [subSetelan, diterapkan]; }})()",
                    tambahan=stub)
@@ -112,10 +111,10 @@ def test_setting_form_lives_in_the_developer_hub_under_the_one_save():
 @pytest.mark.parametrize(("sumber", "tombol"), [("konsol", True), ("env", False)])
 def test_use_default_button_only_for_a_value_saved_here(sumber, tombol):
     stub = """
-    const el = { innerHTML: "" }; let dipilih = null; let alurTersimpan = null;
+    const el = { innerHTML: "" }; let dipilih = null; const catatBagian = () => {};
     const $ = () => el; const aturPilih = (_, v) => { dipilih = v; };
     """
-    out = jalankan(["tulisAlurSetelan"], f"(() => {{ tulisAlurSetelan({{flow: 'nfc', source: '{sumber}'}});"
+    out = jalankan(["tandaSumber", "tulisAlurSetelan"], f"(() => {{ tulisAlurSetelan({{flow: 'nfc', source: '{sumber}'}});"
                    " return [dipilih, el.innerHTML]; })()", tambahan=stub)
     assert out[0] == "nfc"
     assert ('id="set-alur-bawaan"' in out[1]) is tombol

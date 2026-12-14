@@ -39,12 +39,12 @@ def _rekap_tujuh_hari(halaman) -> None:
 
 def test_support_switches_it_on_and_an_operator_prints_one_truck(halaman, slip_mati):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "slip")
+    buka_setelan(halaman, "harian")
     halaman.evaluate("() => MUAT_TAB.setelan()")
     expect(halaman.locator("#set-slip")).not_to_be_checked()
     halaman.check("#set-slip")
-    halaman.click("#set-slip-simpan")
-    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "slipTersimpan"))).to_be_visible()
+    halaman.click("#set-simpan")
+    expect(halaman.locator("#toasts .toast.sukses", has_text=kamus(halaman, "setelanTersimpanLokal"))).to_be_visible()
     keluar(halaman)
 
     masuk(halaman, OPERATOR)
@@ -106,7 +106,8 @@ def test_the_qr_card_print_still_works_after_a_slip(halaman, konsol, slip_mati):
     buka_tab(halaman, "truk")
     halaman.emulate_media(media="print")
     try:
-        expect(halaman.locator("#sec-truk")).to_be_visible()
+        expect(halaman.locator("#sec-timbangan")).to_be_visible()
         expect(halaman.locator("#slip-cetak")).to_be_hidden()
+        expect(halaman.locator('.timbang-bagian[data-timbang-sub="tiket"]')).to_be_hidden()
     finally:
         halaman.emulate_media(media="screen")

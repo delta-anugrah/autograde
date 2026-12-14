@@ -5,7 +5,7 @@ description: Use when working on or operating AutoGrade (repo autograde) as some
 
 # Panduan AutoGrade: peta untuk pemegang baru
 
-Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.31; PDF 49 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
+Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.42; PDF 47 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
 Baca bagian yang relevan dari situ dulu, bukan menyusun ulang dari kode. Skill ini
 cuma peta: ke mana melihat, apa yang tidak boleh, dan jawaban cepat yang paling sering
 ditanya.
@@ -39,33 +39,34 @@ ditanya.
   `restart` dan reboot **tidak** membaca ulang `.env`; ubah deps/Dockerfile → `make up`.
   Setelan "tidak berlaku" padahal `.env` benar → env var proses menang atas `.env`
   (`load_dotenv(override=False)`), lihat nilai efektifnya di `/health/detail`.
-- **Akun konsol:** email + sandi, sesi geser 12 jam sejak sentuhan terakhir (pita kuning 15 menit sebelum habis). Lokal: tab **Akun** (support) → Tambah akun,
+- **Akun konsol:** email + sandi, sesi geser 12 jam sejak sentuhan terakhir (pita kuning 15 menit sebelum habis). Lokal: **Setelan → Akun** (support) → Tambah akun,
   Ganti sandi, Matikan/Aktifkan, Jadikan support/operator (sejak 2026-09-26), atau `make operator`
-  (`AKSI=daftar|matikan|role ROLE=support`). PC pabrik tidak punya Makefile: di sana pakai tab Akun,
+  (`AKSI=daftar|matikan|role ROLE=support`). PC pabrik tidak punya Makefile: di sana pakai Setelan → Akun,
   atau `docker exec -it <konsol> python scripts/console-operator.py`. Nama container konsol dicek
   dulu dengan `docker ps` (Lampung `autograde-console-1`, compose repo `palmgrade_console`). Akun lokal
   **tidak naik ke AutoERP**; arah akun cuma AutoERP → PC.
   Akun dari AutoERP direset di AutoERP. Bawaan: `operator@autograde.local`,
   `support@autograde.local`, sandi beda per PKS (`make hash-sandi`, tulis `$$`).
-- **Menu kiri** (sejak 2026-10-07; bisa disembunyikan, diingat browser). **Tab operator** (Grading, Truk, Timbangan, Rekap; plus Kartu NFC selama pembaca yang berlaku hidup, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk `nfc`, aturan 43). Support mengatur pembaca, kode alat, format No Grading, dan FTP di Setelan > Mode Developer, bagian Kartu NFC dan FTP (nilai layar menang atas `.env`, aturan 42). **Rekap** = Rekap + Riwayat sejak
+- **Menu kiri** (sejak 2026-10-07; bisa disembunyikan, diingat browser). **Tab operator** (Grading, Timbangan dengan sub-tab Tiket dan Truk sejak 2026-12-13, Rekap; plus Kartu NFC selama pembaca yang berlaku hidup, aturan 41; Timbangan (dengan Truk) disembunyikan selama Alur truk `nfc`, aturan 43). Support mengatur pembaca, kode alat, format No Grading, dan FTP di Setelan > Kartu NFC & FTP (tab Kartu NFC dan FTP untuk RSP) (nilai layar menang atas `.env`, aturan 42). **Rekap** = Rekap + Riwayat sejak
   2026-09-28: dibuka di Hari ini, Per truk (segar tiap 15 dtk), ganti tanggal untuk hari
   sebelumnya (maks 31 hari per tampilan), per hari / per truk / per janjang + CSV. Query-nya
   koneksi SQLite baca-saja sendiri (aturan 26).
 - **Last Sync** (pil di kepala layar sejak 2026-10-07, semua operator): **AutoERP** dan **Cloud Photo**.
   Jam = data terakhir yang benar-benar lewat; titik hijau/kuning = sambungan hidup/putus
-  SEKARANG (cek tiap 60 detik), bukan umur jam: foto naik tiap jam. Kuning → tab Log
+  SEKARANG (cek tiap 60 detik), bukan umur jam: foto naik tiap jam. Kuning → Sistem → Log
   ("AutoERP terputus: …" / "Cloud Photo line-N terputus: …"); data menunggu di antrean,
   tidak hilang. Line mati atau versi lama tidak membuat Cloud Photo kuning (aturan 27).
-- **Tab support** (Log, Status, Akun, Line, Setelan; digabung 2026-09-28: **Status** =
-  enam sub-tab: Versi & pembaruan, Diagnostik, Antrean line ke konsol, Antrean ERP,
-  Manifest R2, Foto training (sejak 2026-10-13); **Line** = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video sebagai empat sub-tab) hanya untuk peran `support`; 403 untuk operator,
-  401 kalau belum masuk. **Akun** = daftar akun PC ini (asal Lokal/AutoERP, aktif/mati/
+- **Tab support** (Sistem, Setelan; sejak 2026-12-13 **Sistem** = Log + Status, empat sub-tab: Log,
+  Antrean (kartu Antrean line ke konsol, Antrean ERP, Manifest R2, Foto training sejak 2026-10-13),
+  Diagnostik, Versi & pembaruan; layar bekas tab **Line** jadi tab Setelan sejak 2026-12-13:
+  Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan; Mode dev & alat uji > Uji PLC, Rekam Video) hanya untuk peran `support`; 403 untuk operator,
+  401 kalau belum masuk. **Akun** (item Setelan sesudah Hari kerja & slip) = daftar akun PC ini (asal Lokal/AutoERP, aktif/mati/
   terkunci) + tombol untuk akun lokal (akun AutoERP tanpa tombol; akun sendiri cuma ganti
   sandi): sandi tidak bisa dilihat (cuma hash yang disimpan); lupa sandi: akun AutoERP
   diganti di AutoERP, akun lokal dengan tombol Ganti sandi. **Impor CSV** di tab Rekap juga
   support saja (unduh CSV untuk semua): CSV Per janjang, periksa dulu, hari ini tidak diimpor,
   bisa dibatalkan per impor (aturan 26).
-- **Tab Log** (batch 3.2 + 3.5): ERROR/WARNING konsol DAN ketiga line, tag `line-1/2/3` atau
+- **Sistem → Log** (batch 3.2 + 3.5): ERROR/WARNING konsol DAN ketiga line, tag `line-1/2/3` atau
   konsol per baris, jam pertama muncul untuk baris yang digabung, traceback bisa dibuka per
   baris. `muatLog` memanggil `muatLaporDiscord`, yang menulis satu kalimat di atas tabel
   tentang keadaan lapor ke Discord (`mati`/`url_salah`/`aktif`/`tertahan`/`ditolak`); alamat
@@ -85,11 +86,11 @@ ditanya.
   ⚠️ **~2 GB/jam per line** pada 20 fps; disk pabrik 232 GB ≈ 4 hari rekam terus.
 - **Kartu "Kamera tidak tersambung" padahal container jalan:** itu teks fallback saat
   **browser** gagal memuat `http://<host konsol>:800N/api/video_feed`: port line
-  harus terjangkau dari PC yang membuka konsol. Status kamera sesungguhnya ada di tab
-  Status (bagian Diagnostik) / `:800N/health/detail` (`camera_connected`). Janjang nyasar ke kartu
+  harus terjangkau dari PC yang membuka konsol. Status kamera sesungguhnya ada di
+  Sistem → Diagnostik / `:800N/health/detail` (`camera_connected`). Janjang nyasar ke kartu
   lain = `LINE_N_MACHINE_ID` kembar (konsol mencocokkan lewat `machine_id`, bukan port).
 - **Layar nol + log line "Konsol tidak bisa dikirimi (alamat_salah): HTTP 404":** `BACKEND_URL`
-  line salah port (harus konsol, 8100). Tab **Status** bagian Antrean line menulis "Alamat konsol
+  line salah port (harus konsol, 8100). Sistem → Antrean, kartu Antrean line, menulis "Alamat konsol
   salah sejak …". Janjang menunggu di antrean line, tidak hilang.
 - **Konsol atau line menolak start** dengan `APP_ENV=production`: `WEBHOOK_SECRET` kosong atau masih
   bawaan publik `supersecret123` (line sudah lama begitu; konsol ikut sejak v1.20.0, batch 1). Isi `openssl rand -hex 32` di `.env`,
@@ -108,7 +109,7 @@ ditanya.
 - **Banner langganan / kamera berhenti tanpa sebab:** cek banner di atas layar konsol.
   Kuning = habis N hari lagi; oranye = sudah lewat tanggal tapi masih masa tenggang
   (grading **tetap jalan**); merah = tenggang habis dan **grading dihentikan**. Tanggal
-  lengkapnya di bawah tulisan AUTOGRADE (semua akun, klik untuk detail) dan tab **Status** (support). Token baru diterbitkan di **AutoERP** oleh
+  lengkapnya di bawah tulisan AUTOGRADE (semua akun, klik untuk detail) dan Sistem → Versi (support). Token baru diterbitkan di **AutoERP** oleh
   Administrator, lalu dipasang `autograde licence <token>` di PC pabrik, token baru
   cuma berlaku setelah container dibuat ulang, **reboot saja tidak cukup**. Data grading
   dan antrean ERP **tidak hilang** selama lisensi mati.

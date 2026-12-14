@@ -18,6 +18,139 @@ Next:           ...
 
 ---
 
+## 2026-12-14 · logging · Discord digest and line-log messages name Sistem → Log (PR #292)
+Changed:        Text a person reads outside the screen now points at Sistem → Log instead of the gone "tab Log":
+                the Discord digest footer (`domain/digest_galat.py`), the line-log pull warnings
+                (`workers/tarik_log_line_worker.py`), the Discord queue and line-log store complaints
+                (`services/lapor_discord.py`, `services/antrean_log_line.py`). Comments and docstrings left as they were.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → 6689 passed, 48 skipped, 1 failed (an integration test
+                quoting the old text, fixed; rerun 13 passed); `ruff check src/ tests/` → All checks passed.
+Not validated:  A real Discord post (no webhook on this Mac).
+Next:           Merge after PR #291.
+
+---
+
+## 2026-12-14 · console · Owner answers on the stacked console PRs (PR #290, PR #291)
+Changed:        Sistem > Antrean: the line queue card spans the row (`.antrean-lebar`), the other three stay two
+                columns (PR 3). Timbangan always opens on Tiket, on a reload and on every click of the main tab;
+                the part is no longer remembered (`subTimbangan` gone; an old remembered `truk` tab still opens
+                Truk once). The truck count chip on the Truk sub-tab is removed: a total of registered trucks
+                (hundreds once AutoERP trucks sync) asks nothing of the operator (PR 4). MANUAL, rules (Antrean),
+                konsol-autograde skill updated; MANUAL.pdf rebuilt (47 pages).
+Validated:      PR 4 head: `pytest tests/unit` → 6066 passed, 28 skipped; `pytest tests/browser --browser chromium`
+                → 251 passed; `ruff check src/ tests/` → All checks passed. PR 3 head: `pytest tests/unit` →
+                6065 passed after the card regex fix; `tests/browser/test_browser_status.py` chromium → 13 passed.
+Not validated:  Firefox (does not launch on this Mac; CI runs it once each PR targets staging).
+Decisions:      Owner 2026-12-14: line queue card full width; Timbangan opens on Tiket; chip removed on my
+                recommendation (owner asked for it).
+Next:           Merge chain #287, #288, #289, #290, #291 in order.
+
+---
+
+## 2026-12-13 · console · Truk becomes a tab of Timbangan (PR #291)
+Changed:        The Truk main tab is gone (six main tabs: Grading, Timbangan, Kartu NFC when its reader is on,
+                Rekap, Sistem, Setelan). Timbangan has sub-tabs Tiket | Truk (`#timbangan-sub`, remembered as
+                `subTimbangan`) with a count chip of registered trucks on Truk. Truk stays an operator screen; every
+                id inside is kept; the two step forms (Datang, Timbang isi), the tara bar and the scan field are
+                unchanged. A QR scan still works from any tab (document-level listener) and refreshes the truck list.
+                A remembered `truk` tab opens Timbangan > Truk; under the nfc truck flow it lands on Grading (rule 43:
+                hiding Timbangan hides Truk). Screen text that pointed at "tab Truk" now says Timbangan, Truk. Print
+                rules for the QR cards reworked for the nested panel. No endpoint or backend file changed. Docs:
+                rules 21 and 43, CLAUDE.md rule 43, README, MANUAL v2.42 (PDF rebuilt, 47 pages), konsol-autograde,
+                panduan-autograde and scanner-qr skills.
+Validated:      `pytest tests/unit -q -o addopts=""` → 6066 passed, 28 skipped; `ruff check src/ tests/` → All checks
+                passed; `pytest tests/e2e tests/integration -o addopts=""` → 624 passed, 20 skipped; `pytest
+                tests/browser --browser chromium -o addopts=""` → 251 passed (before and after the fix wave). Timbangan
+                looked at by eye in Chromium, light and dark, 1400 and 520 px. Reviews: opus, docs-sweep,
+                rule-reviewer, scoped re-review of the fix wave.
+Not validated:  Firefox (cannot launch on this Mac; CI after the PR targets staging); the factory PC with a real
+                scanner on the Truk part.
+Decisions:      Kept the two Timbangan step forms (plan default; merging them needs operator sign-off). Timbangan
+                remembers its open part like Sistem; the chip counts every registered truck. Both are open to the owner.
+Next:           Owner decisions above; then PR 5 (one page style), re-planned against the file after PR 4 merges.
+
+## 2026-12-13 · console · Log and Status become one Sistem tab (PR #290)
+Changed:        The Log and Status main tabs are one support tab Sistem (seven main tabs left) with sub-tabs Log,
+                Antrean, Diagnostik, Versi (`SUB_SISTEM`, `#sec-sistem`, `#sistem-sub`). Antrean shows Antrean line,
+                Antrean ERP, Manifest R2 and Foto training as four cards in a 2 x 2 grid (one column under 900 px);
+                long text in those cards wraps so the per-line Kirim Ulang stays in view. Diagnostik and Antrean
+                line poll every 5 s only while Sistem is open; `hentikanPollTab()` stops every tab poll on a tab
+                switch and at the sign-in gate (it also covers PR 2's PLC and rekam polls). Old remembered names
+                (`log`, `status`, `diagnostik`, `antrean`, `versi`, `subStatus`) open the matching Sistem sub-tab;
+                an operator lands on Grading. On-screen "tab Log" sentences now say "Sistem, Log"; en tab label
+                "System". No endpoint or backend file changed. Docs: rules 21, 34, 40 and F6 pointers, CLAUDE.md
+                index lines 34 and 40, MANUAL v2.41 (PDF rebuilt, 47 pages), demo runbook, konsol-autograde and
+                panduan-autograde skills.
+Validated:      `pytest tests/unit -q -o addopts=""` → 6065 passed, 28 skipped; `ruff check src/ tests/` → All checks
+                passed; `pytest tests/e2e tests/integration` → 624 passed, 20 skipped; `pytest tests/browser --browser
+                chromium` → 249 passed. Sistem > Antrean looked at by eye in Chromium, light and dark, 1400 and 820 px.
+                Reviews: opus (task + whole branch), docs-sweep, rule-reviewer, scoped re-review of the fix wave.
+Not validated:  Firefox (cannot launch on this Mac; CI after the PR targets staging); a node test of the top-level
+                init for `tab=status` + `subStatus=manifest` (the init is not an extractable function; the mapping
+                itself is tested).
+Decisions:      Backend strings that still say "tab Log" (Discord digest `domain/digest_galat.py`, line-log worker
+                messages) stay for a follow-up PR: this plan keeps routes, services and domain unchanged. The
+                Manifest card keeps its "R2 belum disetel" sentence instead of hiding.
+Next:           Owner: whether the Antrean line card should span the full width (long error text makes tall rows in
+                the 2 x 2 grid); then PR 4 (Truk as a tab of Timbangan).
+
+## 2026-12-13 · console · Akun and Line live in the Setelan menu (PR #289)
+Changed:        The Line and Akun main tabs are gone (eight main tabs left). Line's screens are Setelan tabs:
+                Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan (opens on Sumber);
+                Mode dev & alat uji > Mode dev, Uji PLC, Rekam Video (Demo under `DEMO_MODE`). Akun is a Setelan
+                item after Hari kerja & slip. Menu labels renamed to the approved mockup: "Kamera & line",
+                "Mode dev & alat uji". The moved screens and the account table keep their own buttons and
+                confirmations, outside the one Simpan bar (rule 42). `MUAT_BAGIAN` / `muatBagianSetelan` load a
+                screen when its tab opens; the PLC 1 s and rekam 3 s polls run only while their tab is in sight and
+                stop on any switch, a refused save that jumps items, and the sign-in gate (`hentikanPollSetelan`).
+                A remembered `line` (+ `subLine`) or `akun` tab opens its Setelan home (`TAB_LAMA`,
+                `LINE_KE_SETELAN`); an operator lands on Grading. A language flip redraws an open Akun table.
+                Two scoped CSS fixes (source radios no longer stretched, Setelan sections never wider than the
+                card at 520 px). No endpoint changed. Docs: rules 21 and 42, CLAUDE.md rule 42 line, MANUAL v2.40
+                (PDF rebuilt, 46 pages), overview, backend-overview, commands, SETUP, README, konsol-autograde,
+                panduan-autograde and model-swap-eval skills.
+Validated:      `pytest tests/unit -q` → 6062 passed, 28 skipped; `ruff check src/ tests/` → All checks passed;
+                `pytest tests/unit tests/e2e tests/integration -q` → exit 0; `pytest tests/browser --browser chromium`
+                → 247 tests, no failure in the final run (`test_timer_ticks_never_stack_a_second_request_on_a_slow_console`
+                failed once under full-suite load, passed alone and in the rerun). Screens looked at by eye in
+                Chromium, light and dark, 1400 and 520 px. Reviews: per task, whole branch (opus), docs-sweep,
+                rule-reviewer.
+Not validated:  Firefox (Playwright cannot launch on this Mac; CI `browser (firefox)` must pass); the remembered-tab
+                browser test and the two Akun unit tests were never seen failing (behaviour already worked, or
+                written after the move); the factory PC.
+Next:           Merge PR #288, retarget this PR to `staging`, merge staging in (merge, never rebase), then PR 3 (Sistem).
+
+## 2026-12-11 · console · Setelan side menu with one save bar (PR #288)
+Changed:        Setelan is a side menu (Operasional: Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja
+                & slip; Developer: Mode dev, Kartu NFC & FTP, Alur truk; Danger Zone last, red) with one tab
+                per group inside an item. One row per setting, "Diubah" badge instead of the "Sumber" line,
+                "Lihat token" chips for the grading number format, one save bar for all of Setelan (only on a
+                change, Batal, yellow and red dots) replacing the Simpan of Penugasan, Scanner QR, Slip and
+                Hari kerja, "Kirim ulang ke line" as its own button. Rule 43 now hides the Truk & antrean
+                item. No endpoint, body or backend rule changed. Docs: rules 42 and 43, CLAUDE.md lines 42
+                and 43, skill `konsol-autograde`, MANUAL 2.39 (+ PDF).
+                Sign-out drops unsaved Setelan edits.
+Validated:      `pytest tests/unit tests/e2e tests/integration -q` → exit 0, no failures;
+                `pytest tests/browser --browser chromium` → exit 0, 0 failed; `ruff check src/ tests/` → All checks passed.
+Not validated:  Firefox browser suite (Playwright Firefox cannot start on the dev Mac; CI covers it).
+Decisions:      old `subSetelan` / `bagianSetelan` values map forward, so no browser needs a reset.
+                Declining the cutoff or NFC confirmation cancels the whole save; a reload drops unsaved edits.
+Next:           PR 2: Akun and Line move into Setelan.
+
+---
+
+## 2026-12-11 · console · Refused grading number format shows in red (PR #287)
+Changed:        console.html `pratinjauFormat`: a refused format or device code in the Kartu NFC preview reads
+                "Tidak bisa disimpan:" (`nfcFormatDitolak`) plus the worded code, red and bold (`#set-nfc-contoh.salah`,
+                `--danger-fg`, warning sign), and only the blamed field gets `aria-invalid` (red border); a failed request
+                stays plain and blames no field. Owner's request after trying v1.33.0 on the demo. rules.md 41, MANUAL 2.39
+                (PDF rebuilt), konsol-autograde skill.
+Validated:      pytest tests/unit → 6025 passed, 28 skipped; ruff check src/ tests/ → All checks passed;
+                browser hub developer + kartu NFC (chromium) → 4 passed.
+Not validated:  Firefox locally (launch crashes on this Mac; CI runs it).
+Risks:          screen only; no data or API change.
+Next:           release as v1.33.1 once merged.
+
 ## 2026-12-10 · nfc · Gradis-shaped grading number, yearly counter (PR #285)
 Changed:        `domain/format_grading.py`: a format needs the year (no longer day and month); new
                 `periode_urut` = the working day with the full date, else the year; the length check

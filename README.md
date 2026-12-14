@@ -275,10 +275,10 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   Cloud Photo); a day summary (bunches, live scale, trucks on the lines, unloading queue); one
   card per camera line (live stream, latest photos, manual reject, piston, a menu to assign or
   release a truck).
-- **Tabs.** Operators see Grading, Truk, Timbangan and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Log,
-  Status, Akun, Line and Setelan. Indonesian and English, light (default) and dark theme; the
+- **Tabs.** Operators see Grading, Timbangan (sub-tabs Tiket and Truk) and Rekap, plus Kartu NFC while `NFC_READER` is on (rule 41). Support accounts also see Sistem
+  (Log, Antrean, Diagnostik, Versi) and Setelan (Akun and the line screens live there). Indonesian and English, light (default) and dark theme; the
   choices live in `localStorage`. With Alur truk `nfc` (the default when a card reader is on,
-  rule 43) the Truk and Timbangan tabs, the scale card, the unloading queue, the QR field and the
+  rule 43) the Timbangan tab (Truk is inside it), the scale card, the unloading queue, the QR field and the
   line card truck picker are hidden.
 - **Sign-in.** Email and password. Every `/api/console/*` call answers 401 without the
   `konsol_sesi` cookie, except the page itself, the account list and `login`. A session ends 12 h
@@ -289,7 +289,7 @@ Its two fonts (Plus Jakarta Sans, Barlow Condensed) and the sign-in photos are e
   this PC. Every image carries two built-in accounts, `operator@autograde.local` and
   `support@autograde.local`, whose password hashes are set per mill at install
   (`make hash-sandi` -> `CONSOLE_DEFAULT_HASH`, `CONSOLE_SUPPORT_HASH`). They are created only when
-  missing, so a changed password survives a restart. Local accounts are managed in the Akun tab
+  missing, so a changed password survives a restart. Local accounts are managed in Setelan > Akun
   (support) or with `make operator` / `make operator-docker`; AutoERP accounts are reset in AutoERP.
 - **Camera streams** go straight to the lines. Cards are drawn once and patched every 2 s (moving
   DOM nodes would reopen the streams). Camera status shows as **ONLINE / OFFLINE** in words, never
@@ -368,7 +368,7 @@ E2E_ERP_ADMIN_PASSWORD=admin .venv/bin/pytest tests/e2e -v
 
 ## Camera sources
 
-The source is chosen per line from the console (Line tab, Sumber Kamera, support only), stored in
+The source is chosen per line from the console (Setelan, Kamera & line, Sumber Kamera tab, support only), stored in
 `media.env` and read by the line at boot. No code change is needed to switch.
 
 | `CAMERA_TYPE` | Source | Selected by |
@@ -407,7 +407,7 @@ curl -b /tmp/console.jar http://localhost:8100/api/console/state
 
 - **Logs** carry the factory time zone (`FACTORY_TZ`) and the line code or `console` on every line.
   Line warnings and errors are also stored in `state/line-N/log_line.db` and pulled into the
-  console's Log tab, so they survive a recreated container. Errors can be sent to Discord as a
+  console's Sistem → Log, so they survive a recreated container. Errors can be sent to Discord as a
   digest when `DISCORD_WEBHOOK_URL` is set (rules 33 to 35).
 - **Weighbridge:** `neto_kg` is computed, never trusted (more than 1 kg off `bruto - tara` is
   refused with 400), and the 1-tonne minimum catches a thousands separator read as a decimal
@@ -427,7 +427,7 @@ one is optional:
    `TRAINING_INBOX_BUCKET` set, the console queues each bunch's `clean/` photo plus a JSON manifest
    in `state/training_outbox.db` at ingest, and `TrainingUploadWorker` PUTs photo then manifest to
    the R2 bucket `autograde-training` for the nexio training app. Off while the bucket is empty; shown on
-   Status → Foto training.
+   Sistem → Antrean (Foto training).
 
 ```
 artifacts/line-1/results/2026-05-18/                     date folder (UTC)
@@ -517,7 +517,7 @@ photos (`captures.smagri.id`, behind a password gate since 2026-09-24).
 
 `detail_url` is sent only when R2 is configured. Without R2 the key is **absent**, not an empty
 string: each message to AutoERP replaces the parts it carries, so an empty string would erase a URL
-AutoERP already has (`domain/erp_messages.py`). The Status tab shows this queue as **Manifest R2**,
+AutoERP already has (`domain/erp_messages.py`). The Sistem tab (Antrean) shows this queue as **Manifest R2**,
 reading "not active" rather than zero while R2 is not set. Setup and rollout:
 `sawit/docs/runbooks/2026-09-16-rencana-detail-grading-r2.md`.
 
@@ -610,7 +610,7 @@ New logic gets a failing pure-logic test first; hardware never enters CI
   also gets `latest`; the demo image never does.
 - **Factory PCs do not build or run `make`.** They run the GHCR image through the launcher in
   `/opt/palmgrade/` with three compose files that live on the host. `:latest` is downloaded after a
-  healthy start and installed at the next start, or at once with **Update now** in the Status tab.
+  healthy start and installed at the next start, or at once with **Update now** in Sistem → Versi.
   A version that fails its health check at start is rolled back by the launcher. Install steps:
   [`docs/SETUP.md`](docs/SETUP.md), [`docs/MANUAL.md`](docs/MANUAL.md) §5, and the
   `install-factory-pc` skill in the sawit workspace.

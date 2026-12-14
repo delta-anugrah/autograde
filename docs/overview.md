@@ -66,7 +66,7 @@ mengirim gambar): coil ERROR dan `/health` 503 seperti AI mati, `ai.mati` tetap 
 
 **Log line (batch 3.2).** WARNING/ERROR line dulu berhenti di stdout + `PenulisLogLine` (antrean
 memori tiap ~0,2 detik, thread deteksi tidak pernah menunggu disk, aturan 1b), sekarang juga
-ditulis ke `log_line.db` di folder DB line (maks 2.000 baris). Konsol menariknya ke tab Log
+ditulis ke `log_line.db` di folder DB line (maks 2.000 baris). Konsol menariknya ke Sistem → Log
 (`TarikLogLineWorker`, tiap 10 detik), jadi galat line tetap terbaca sesudah container di-recreate.
 Aturan lengkapnya `docs/rules.md` aturan 34.
 
@@ -290,8 +290,8 @@ Kontraknya beku sejak palmgrade-api: konsol meniru URL dan header yang sama, jad
 **line → konsol** (`BACKEND_URL` = konsol di mesin yang sama, `http://localhost:8100` di PC pabrik),
 header `x-webhook-secret`:
 - `POST {BACKEND_URL}{BACKEND_API_VER}/internal/vision/events`: event per janjang. Secret salah →
-  401; payload cacat → 400, dan outbox line menahannya dan terus mencoba (tab Status → Antrean
-  line, sengaja terlihat gagal).
+  401; payload cacat → 400, dan outbox line menahannya dan terus mencoba (Sistem → Antrean,
+  kartu Antrean line, sengaja terlihat gagal).
 - `GET .../internal/setelan` dan `GET .../internal/penugasan?machine_id=`: dibaca line saat start,
   supaya setelan grading dan truk terpasang selamat dari container yang dibuat ulang.
 
@@ -384,7 +384,7 @@ operator sejak batch 1; `/captures` line sendiri tetap terbuka, tanpa konsep ses
 
 `CAMERA_TYPE` (default `hikrobot`) selects the implementation in `lifespan()`, no code edit to switch.
 Per line it comes from `media.env` (`LINE_N_CAMERA_TYPE` + `LINE_N_MEDIA_FILE`), written by the console
-tab **Line → Sumber Kamera** and read by the line itself at boot (`Settings.__post_init__`):
+**Setelan → Kamera & line → Sumber Kamera** and read by the line itself at boot (`Settings.__post_init__`):
 
 | `CAMERA_TYPE` | Class | When |
 |---|---|---|
@@ -489,7 +489,7 @@ dan `logger.error` mencatat kenapa. Isi berkas lama **diserap** ke lokasi baru s
 `artifacts/outbox.db` yang barisnya tidak terhitung `pending_count()`. Supaya tidak terbaca
 "antrean kosong": `/health/detail` melapor `outbox_lama_tertinggal: true` dan `outbox_pending:
 null` (tidak diketahui, bukan 0), Danger Zone menahan hapus data dengan hambatan `outbox_lama`
-(menyebut line-nya dan menyuruh restart line itu, lalu tab Log + teknisi kalau masih muncul),
+(menyebut line-nya dan menyuruh restart line itu, lalu Sistem → Log + teknisi kalau masih muncul),
 dan hapus-data saat boot (`hapus_kalau_diminta(..., folder_db=...)`) **tidak** menghapus
 `artifacts/outbox.db*` selama folder DB line bukan `artifacts/`. Boot berikutnya mencoba
 menyerapnya lagi. `autograde reset-data` di host hanya mengenali angka di `outbox_pending`, jadi
@@ -578,8 +578,8 @@ hari UTC memotong satu shift jadi dua tanggal. `work_date` dihitung **saat inges
 timestamp event itu sendiri (`domain/working_day.py`, zona `FACTORY_TZ`) lalu **disimpan
 sebagai kolom**: bukan diturunkan ulang saat query, dan tidak pernah dari `now()`, `creation`,
 atau nama folder. Event yang datang telat (outbox menyusul setelah listrik mati) tetap mendarat
-di harinya sendiri. Timestamp cacat → 400 → outbox line menahannya dan terus mencoba (tab Status
-→ Antrean line), sengaja terlihat gagal. Batasnya tengah malam, kecuali support menggeser awal
+di harinya sendiri. Timestamp cacat → 400 → outbox line menahannya dan terus mencoba (Sistem
+→ Antrean, kartu Antrean line), sengaja terlihat gagal. Batasnya tengah malam, kecuali support menggeser awal
 hari kerja (batch 5.11, tab Setelan, jam apa saja; lewat 12:00 layar minta konfirmasi): `work_date` = tanggal dari
 `timestamp - cutoff`, dihitung hanya lewat `services/hari_kerja.py` (`HariKerja.untuk` / `kini`),
 dan baris yang sudah tersimpan tidak pernah dihitung ulang (aturan 10). `python:3.11-slim` butuh `tzdata` (sudah
@@ -742,7 +742,7 @@ di AutoERP sendiri (`upsert_visit`), bukan konsol:
   sekarang (`domain/jawaban_kunjungan.py`).
 
 Tag Timbangan hidup selama **hari kerja itu saja** (dihitung ulang tiap query, tidak pernah
-dibersihkan tindakan backoffice di AutoERP); jejak yang tahan lama adalah WARNING di tab Log
+dibersihkan tindakan backoffice di AutoERP); jejak yang tahan lama adalah WARNING di Sistem → Log
 (retensi 180 hari, sama dengan `event_log` lain). WARNING dicatat **sekali per catatan AutoERP
 yang berbeda**, bukan sekali per kirim ulang harian: kirim ulang harian yang menjawab catatan
 sama persis lagi cuma mencatat INFO (`visit unchanged`). Harga yang disadari: janjang susulan
@@ -795,7 +795,7 @@ jadi tidak akan ada yang bisa ditarik. Dua skema berdampingan: `pbkdf2_sha256` m
 (dibaca `hashlib` saja) dan `scrypt` untuk akun lokal. Sesi geser 12 jam sejak aktivitas terakhir (`sesi`, aturan 19), lockout berlipat dua
 sesudah lima kali salah, dan `requested_by` Reject Manual sekarang nama operator yang masuk,
 bukan lagi string `"operator"`. Akun lokal dibuat dari PC dengan `make operator`, dan sejak
-2026-09-26 juga dari tab Akun (support) dengan aturan yang sama. Rincian aturannya di `docs/rules.md`
+2026-09-26 juga dari Setelan > Akun (support) dengan aturan yang sama. Rincian aturannya di `docs/rules.md`
 aturan 19.
 
 **Impor grading dari CSV (2026-09-27, support).** Kebalikan Unduh CSV di tab Rekap: CSV Per janjang

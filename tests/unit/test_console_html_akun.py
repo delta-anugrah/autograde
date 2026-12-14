@@ -72,30 +72,23 @@ _AKUN = {
 }
 
 
-def test_tab_akun_ada_dan_ditandai_dev():
-    baris = [b for b in HTML.splitlines() if 'data-tab="akun"' in b]
-    assert baris, "tombol tab Akun tidak ada"
-    assert 'data-dev="1"' in baris[0]
+def test_akun_is_a_setelan_item():
+    """Akun is a Setelan menu item right after Hari kerja, support only, with no main tab."""
+    assert 'data-tab="akun"' not in HTML
+    menu = HTML.split('<nav id="setelan-menu"', 1)[1].split("</nav>", 1)[0]
+    item = re.findall(r'data-sub="([^"]+)"', menu)
+    assert item.index("akun") == item.index("harian") + 1
+    assert re.search(r'<button[^>]*data-sub="akun"[^>]*data-dev="1"', menu)
+    assert re.search(r'<div id="setform-akun"[^>]*data-dev="1"', HTML)
+    assert '"akun"' in HTML.split("const SUB_SETELAN = [", 1)[1].split("]", 1)[0]
+    assert 'akun: ["setform-akun"]' in HTML
+    assert "\"akun\": muatAkun" in HTML.split("const MUAT_BAGIAN = {", 1)[1].split("};", 1)[0]
 
 
-def test_setelan_tetap_tab_paling_kanan():
-    """Permintaan operator 2026-09-18: Setelan paling kanan, tab yang paling
-    mahal kalau tersenggol. Tab baru masuk SEBELUM Setelan."""
-    nav = HTML.split('<nav id="tabs">', 1)[1].split("</nav>", 1)[0]
-    tab = re.findall(r'data-tab="([^"]+)"', nav)
-    assert tab[-1] == "setelan"
-    assert tab.index("akun") == tab.index("status") + 1
-
-
-def test_panel_akun_ditandai_dev():
-    tag = re.search(r'<section id="sec-akun"[^>]*>', HTML)
-    assert tag, "panel sec-akun tidak ada"
-    assert 'data-dev="1"' in tag.group(0)
-
-
-def test_dimuat_saat_tab_dibuka():
-    assert "akun: muatAkun" in HTML
-    assert '"/api/console/dev/akun"' in HTML
+def test_old_akun_tab_maps_to_setelan():
+    assert "akun: \"setelan\"" in HTML.split("const TAB_LAMA = {", 1)[1].split("};", 1)[0]
+    assert 'akun: ["akun", null]' in HTML.split("const LINE_KE_SETELAN = {", 1)[1].split("};", 1)[0]
+    assert '"akun"' not in HTML.split("const TAB_SAH = [", 1)[1].split("]", 1)[0]
 
 
 def test_kunci_i18n_ada_di_dua_bahasa():
@@ -110,7 +103,7 @@ def test_kunci_i18n_ada_di_dua_bahasa():
 
 
 def _panel() -> str:
-    return HTML.split('<section id="sec-akun"', 1)[1].split("</section>", 1)[0]
+    return HTML.split('<div id="setform-akun"', 1)[1].split("</section>", 1)[0]
 
 
 def test_form_tambah_akun_tersembunyi_sampai_tombolnya_ditekan():
@@ -329,14 +322,14 @@ def test_sandi_tertutup_lagi_saat_form_ditutup_dan_saat_ganti_bahasa():
     assert "tutupLihatSandi(" in _fungsi("terapkanBahasa")
 
 
-# ── permintaan operator 2026-09-29: semua tombol aksi tab Akun selebar sama ──
+# ── permintaan operator 2026-09-29: semua tombol aksi layar Akun selebar sama ──
 
 _KELOMPOK_TOMBOL_AKUN = (".akun-alat", ".akun-form-tombol", ".akun-tombol", ".akun-panel")
 
 
 def _aturan_lebar_tombol_akun() -> str:
-    cocok = re.search(r"#sec-akun :is\(([^)]*)\) button:not\(\.sandi-lihat\)\s*\{([^}]*)\}", HTML)
-    assert cocok, "aturan lebar tombol tab Akun tidak ada"
+    cocok = re.search(r"#setform-akun :is\(([^)]*)\) button:not\(\.sandi-lihat\)\s*\{([^}]*)\}", HTML)
+    assert cocok, "aturan lebar tombol layar Akun tidak ada"
     kelompok = tuple(k.strip() for k in cocok.group(1).split(","))
     assert kelompok == _KELOMPOK_TOMBOL_AKUN
     return cocok.group(2).replace(" ", "")
@@ -351,7 +344,7 @@ def test_semua_tombol_aksi_akun_satu_lebar_tetap_tanpa_membungkus():
     assert lebar, aturan
     assert "flex:00var(--lebar-tombol-akun)" in aturan  # spasi dibuang
     assert "white-space:nowrap" in aturan
-    assert re.search(r"#sec-akun\s*\{[^}]*--lebar-tombol-akun:\s*[\d.]+rem", HTML)
+    assert re.search(r"#setform-akun\s*\{[^}]*--lebar-tombol-akun:\s*[\d.]+rem", HTML)
     # Tombol Lihat di kolom sandi bukan tombol aksi: tetap selebar labelnya.
     assert ":not(.sandi-lihat)" in HTML
 

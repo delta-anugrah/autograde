@@ -28,7 +28,7 @@ def test_cameras_only_on_the_grading_view(halaman):
     buka_tab(halaman, "truk")
     expect(halaman.locator("#lines")).to_be_hidden()
     expect(halaman.locator("#lines .card")).not_to_have_count(0)
-    expect(halaman.locator('#tabs [data-tab="truk"]')).to_have_class("aktif")
+    expect(halaman.locator('#tabs [data-tab="timbangan"]')).to_have_class("aktif")
 
 
 def test_space_and_line_number_rejects_from_the_truck_view(halaman, lines, browser_name, penugasan_bersih):

@@ -133,10 +133,10 @@ def test_hapus_data_menandai_line_yang_menerima(konsol):
 @butuh_node
 @pytest.mark.parametrize("bahasa,jalan,lama,tanpa", [
     ("id", ["Line 1 sedang dinyalakan ulang", 'class="restart-bar"'],
-     ["Line 1 belum kembali", "Restart diminta pukul 21.13", "Cek tab Log dan terminal line itu", "60 detik"],
+     ["Line 1 belum kembali", "Restart diminta pukul 21.13", "Cek Sistem, Log dan terminal line itu", "60 detik"],
      ["12 detik", "75 detik"]),
     ("en", ["Line 1 is restarting", 'class="restart-bar"'],
-     ["Line 1 has not come back", "Restart requested at 21:13", "Check the Log tab", "60 s"],
+     ["Line 1 has not come back", "Restart requested at 21:13", "Check System, Log", "60 s"],
      ["12 s", "75 s"]),
 ])
 def test_kotak_kamera_dengan_kamus_asli_tanpa_em_dash(bahasa, jalan, lama, tanpa):

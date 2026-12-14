@@ -523,7 +523,7 @@ async def dev_akun(dev: Dev, operator: Support) -> dict:
     return dev.akun()
 
 
-#: Penolakan tab Akun yang bukan salah isian. Sisanya 400: email, nama, atau sandi
+#: Penolakan layar Akun (Setelan) yang bukan salah isian. Sisanya 400: email, nama, atau sandi
 #: yang tidak lolos aturan.
 _AKUN_STATUS = {
     AKUN_TIDAK_ADA: 404,
@@ -537,7 +537,7 @@ def _akun_ditolak(exc: OperatorError) -> HTTPException:
     return _operator_error(_AKUN_STATUS.get(exc.code, 400), exc)
 
 
-# Empat aksi tab Akun (2026-09-26, membalik "tidak ada lane web" di aturan 19).
+# Empat aksi layar Akun (Setelan) (2026-09-26, membalik "tidak ada lane web" di aturan 19).
 # Semuanya `def`, bukan `async def`: sandi di-hash dengan scrypt yang sengaja
 # lambat, dan di thread pool itu tidak menahan loop yang melayani layar lain dan
 # kiriman janjang dari line. Yang menjaga tetap `require_support`; akun AutoERP

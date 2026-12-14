@@ -172,7 +172,7 @@ end of this file.
     `domain/working_day.py` menurunkannya dari timestamp event itu sendiri di `FACTORY_TZ`:
     **jangan pernah** dari `now()`, `creation`, atau nama folder. Timestamp cacat → `ValueError`
     → ingest balas **400** → outbox line menahannya dan terus mencoba (jeda sampai 10 menit, tab
-    Status → Antrean line); sengaja terlihat gagal daripada mendarat di hari yang salah.
+    Sistem → Antrean); sengaja terlihat gagal daripada mendarat di hari yang salah.
     Satu pengecualian yang disengaja: baris grading kartu NFC (`nfc_gradings`) pindah ke hari kerja
     tap 2 saat ditutup (aturan 41, K14); janjangnya sendiri tetap di hari ingest-nya.
     `python:3.11-slim` butuh `tzdata`
@@ -291,7 +291,7 @@ end of this file.
     antrean sebelumnya berangkat **menggantikan** baris itu (dan halaman R2-nya), jadi AutoERP
     cuma menerima satu kiriman berisi semua janjang, tidak ada yang ditandai. Janjang susulan
     yang tiba SESUDAH tiket final dijawab AutoERP `revised`, yang **tidak menulis ulang** angka
-    yang sudah dibukukan: tab Timbangan menandai baris itu **Cek AutoERP**, dan tab Log mencatat
+    yang sudah dibukukan: tab Timbangan menandai baris itu **Cek AutoERP**, dan Sistem → Log mencatat
     satu WARNING `[TIKET_FINAL_BERBEDA]` (tiket dibatalkan → `[TIKET_DIBATALKAN]`)
     (`domain/jawaban_kunjungan.py`), sekali per catatan AutoERP yang berbeda, bukan sekali per
     kirim ulang harian. `visit unchanged` (kirim ulang harian untuk tiket final yang angkanya
@@ -476,7 +476,7 @@ end of this file.
     Sandi minimal 8 karakter, tanpa aturan jenis karakter (aturan yang memaksa simbol di
     layar sentuh luar ruangan berakhir jadi tulisan di monitor).
     **Akun `lokal` diurus dari DUA jalan, dengan aturan yang sama** (`services/operator_admin.py`):
-    `make operator` di PC itu, dan sejak 2026-09-26 tab **Akun** (support): tambah, ganti sandi,
+    `make operator` di PC itu, dan sejak 2026-09-26 layar **Akun** (sejak 2026-12-13 item Setelan > Akun, support): tambah, ganti sandi,
     matikan/aktifkan, ubah role. Dulu aturannya "tidak ada lane web untuk membuat akun" (akun
     yang bisa dibuat dari layar = akun yang bisa dibuat siapa pun di LAN pabrik); dibalik atas
     permintaan user supaya support tidak perlu AnyDesk + terminal. Pengamannya: `require_support`
@@ -515,24 +515,33 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
-    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
+    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang enam, lihat di bawah; tab operator **Kartu NFC**
+    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Timbangan, dengan Truk di dalamnya, disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
-    (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
-    Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
-    2026-10-13; `SUB_STATUS`, diingat
-    `subStatus`, satu bagian tampil sekaligus; dulu bertumpuk),
-    **Line** = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video sebagai empat sub-tab
-    bergaris bawah (`SUB_LINE`, diingat di localStorage `subLine`, panel `sub-*`). Nama tab lama yang
-    masih tersimpan dipetakan `tabDariSimpanan`/`TAB_LAMA`, bukan jatuh ke Grading. Timer ikut
-    yang terlihat (`bukaTabDev`): diagnostik 5 s di Status, PLC 1 s dan rekam 3 s cuma di
-    pilihan Line-nya, Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
+    (dibuka di Hari ini, Per truk), **Sistem** (sejak 2026-12-13 gabungan tab Log dan Status; Status
+    sendiri bersub-tab sejak 2026-10-05) = empat sub-tab `SUB_SISTEM`: **Log**, **Antrean** (empat kartu dua kolom, Antrean line selebar baris, satu
+    kolom di bawah 900 px: Antrean line ke konsol, Antrean ERP, Manifest R2, Foto training sejak 2026-10-13),
+    **Diagnostik**, **Versi & pembaruan**; satu bagian tampil sekaligus, diingat `subSistem`, semuanya dimuat
+    bersama (`muatSistem`); nama lama (`log`, `status`, `diagnostik`, `antrean`, `versi`, dan `subStatus`
+    `antrean-line`/`antrean-erp`/`manifest`/`training`) dipetakan `TAB_LAMA`/`SUB_SISTEM_LAMA`/`SUB_STATUS_LAMA`,
+    bukan jatuh ke Grading,
+    **Line** (sampai 2026-12-12) = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video; sejak
+    itu tab Line hilang dan kelimanya (dengan Setelan Kamera) jadi tab Setelan: `deteksi/model`,
+    `kamera/sumber`, `kamera/setelan-kamera`, `dev/plc`, `dev/rekam` (`MUAT_BAGIAN`, dimuat saat tabnya
+    dibuka; tombol simpan dan konfirmasinya sendiri, di luar bilah Simpan; `data-dev="1"`). Nama
+    tab dan `subLine` lama yang masih tersimpan dipetakan `LINE_KE_SETELAN`/`TAB_LAMA`, bukan jatuh
+    ke Grading. **Akun** (sampai 2026-12-13 tab utama) sejak itu item Setelan `akun`, tepat sesudah
+    Hari kerja & slip di grup Operasional (`data-dev="1"`; tombolnya aksi langsung di luar bilah
+    Simpan); tab `akun` yang tersimpan membuka Setelan di item itu, akun operator jatuh ke Grading.
+    Tab utama sesudahnya enam: Grading, Timbangan, Kartu NFC (kondisional), Rekap, Sistem
+    (`data-dev="1"`), Setelan. Timer ikut yang terlihat (`bukaTabDev`, `muatBagianSetelan`): diagnostik dan antrean line 5 s di Sistem (Log tanpa timer),
+    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, dan di gerbang masuk saat sesi habis (`hentikanPollTab`, juga untuk diagnostik, antrean line, Rekap dan Kartu NFC), Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
     tanggal di kotak belum diubah (yang sedang diketik tidak boleh tertimpa).
     **`ERP_ALLOWED_ROLES`** (bawaan `support`) membatasi role mana yang boleh datang
     dari AutoERP (`domain/role.py`, `filter_erp_role`): **satu-satunya rem sisi
     pabrik**: kosongkan lalu restart, dan tidak ada akun ERP yang bisa membuka layar
     developer lagi, tanpa perlu menyentuh AutoERP sama sekali. Akun `lokal` (dibuat
-    `make operator` atau tab Akun) tidak lewat penyaring ini.
+    `make operator` atau Setelan > Akun) tidak lewat penyaring ini.
     **`event_log` cuma menyimpan ERROR dan WARNING**, retensi 180 hari
     (`LOG_RETENSI_HARI`). Pesan identik yang datang dalam 60 detik **digabung** jadi satu
     (sejak batch 3.3 "identik" dihitung sesudah uuid, id hex 8+, desimal lepas, dan bilangan
@@ -566,10 +575,10 @@ end of this file.
     bukan cuma tab yang hilang, seluruh menunya buntu di 403. Lifespan konsol memeriksa
     ini saat startup dan `logger.warning` kalau kosong, supaya yang pasang PC tahu
     sebelum AnyDesk pertama yang butuh layar ini datang.
-    **Di luar tab Log tidak ada teks galat sistem** (keputusan user 2026-10-01, sesudah tes
+    **Di luar Sistem → Log tidak ada teks galat sistem** (keputusan user 2026-10-01, sesudah tes
     PR #200): tidak ada kode HTTP, alamat, teks exception atau jawaban server, nama env atau
     konfigurasi, nama berkas, atau kode galat (`AI_MATI`, `RESTART_LAMA`, ...) di layar mana
-    pun selain tab Log; kalimatnya tetap menyebut apa yang terjadi, line mana, sejak kapan, dan
+    pun selain Sistem → Log; kalimatnya tetap menyebut apa yang terjadi, line mana, sejak kapan, dan
     harus apa. `alasan()` memulangkan kalimat umum untuk kode asing, diawali konteks pemanggil
     (`gagalKarena` untuk awalan): `err_ditolak` (nilai yang ditolak) untuk 4xx tanpa kode kecuali 404,
     `err_umum` untuk 404, 5xx, dan selebihnya, dan `err_konsol_putus` untuk konsol yang tidak menjawab sama
@@ -583,7 +592,7 @@ end of this file.
     semuanya lewat KAMUS dan kode yang tidak dikenal jatuh ke kalimat umum. Satu-satunya
     pengecualian: kalimat info di layar support boleh menyebut folder rekaman (`rekamSelesai`,
     `rekamCatatanRetensi`, `bahayaRekamanTeks`), karena support harus menemukan berkasnya;
-    kalimat galat tidak pernah memuat jalur atau perintah. Teks mentahnya ada di tab Log: ketiga
+    kalimat galat tidak pernah memuat jalur atau perintah. Teks mentahnya ada di Sistem → Log: ketiga
     pembaca line di konsol (`LineStatusWorker`, kartu Diagnostik, Antrean line) memakai satu
     aturan (`domain/episode_tak_terbaca.py`, `services/jejak_tak_terbaca.py`, per line): SATU
     WARNING dengan sebab dan alasan mentah PERTAMA kejadian sesudah tiga poll gagal berturut,
@@ -617,7 +626,7 @@ end of this file.
     Data yang sama ditulis **di kepala layar, di bawah tulisan AutoGrade, untuk semua akun** (2026-09-28,
     `teksInfoSistem`): versi + "Lisensi s/d …", warnanya dari `severity` server, bukan
     dihitung ulang. Klik membuka kotak detail (`barisInfoSistem`), yang berbagi
-    `barisLisensi` dengan tab Status (bagian Versi). Fitur lisensi mati = versi saja, supaya kata "mati"
+    `barisLisensi` dengan Sistem → Versi. Fitur lisensi mati = versi saja, supaya kata "mati"
     tidak terbaca sebagai kerusakan di layar operator.
     ⚠️ **Token yang tidak terbaca diperlakukan sama dengan habis.** Kebalikannya
     berarti token rusak = gratis.
@@ -679,7 +688,7 @@ end of this file.
 
 24. **Alarm PLC: satu pita untuk seluruh layar, bukan per kartu** (2026-09-23).
     Bit yang dibaca dari PLC (M1100–M1111: motor 1–11 fault, E-stop) dulu berhenti
-    di **Uji PLC** (tab Line) yang support-only dan di `/health/detail`, **layar operator
+    di **Uji PLC** (Setelan, Mode dev & alat uji) yang support-only dan di `/health/detail`, **layar operator
     nol**. Sekarang jalurnya `domain/plc_alarm.py` (bit → kode alarm, logika murni)
     → `/internal/status.alarms` → `LineStatusWorker` → `/api/console/state` →
     `gambarPitaAlarm()`.
@@ -865,7 +874,7 @@ end of this file.
     kiriman yang gagal diulang sampai sejam kemudian, dan titiknya tidak boleh merah selama itu.
     **Kiriman yang ditolak (417, 404) atau yang memicu 5xx BERAMPLOP FRAPPE (`ErpServerError`) =
     tersambung**: AutoERP menjawab, isi pesan itu yang bermasalah, per pesan, terlihat di Antrean
-    ERP (tab Status); **401/403 = putus** (kunci ditolak, tidak ada yang akan sampai). **Tarikan
+    ERP (Sistem → Antrean); **401/403 = putus** (kunci ditolak, tidak ada yang akan sampai). **Tarikan
     data yang gagal = putus** sampai tarikan berikutnya berhasil (data tidak mengalir walau
     server hidup).
     **Cloud Photo = cek R2 konsol + blok `unggah` tiap line** (lewat `/internal/status`). Satu
@@ -877,7 +886,7 @@ end of this file.
     pertama (jam R2 yang tersimpan bukan bukti hidup), dan "hapus semua" di Danger Zone langsung
     mengosongkannya. Jam Cloud Photo tiap line cuma bergerak kalau batch itu benar-benar menaikkan
     foto, bukan karena batch-nya jalan. **Putus dan pulih =
-    masing-masing SATU WARNING** di tab Log, termasuk upload foto tiap line (line menulis
+    masing-masing SATU WARNING** di Sistem → Log, termasuk upload foto tiap line (line menulis
     log_sink-nya sendiri ke `log_line.db` sejak batch 3.2, tapi WARNING sisi konsol ini tetap
     dicatat supaya transisinya terbaca dari sudut konsol). **Pesan galat mentah tidak
     dikirim ke layar.** ⚠️ Line yang restart melupakan status gagalnya sampai batch jam berikutnya;
@@ -889,7 +898,7 @@ end of this file.
 28. **Batch 1 keamanan LAN pabrik** (2026-09-28): lubang yang ketahuan audit, ditutup tanpa
     mengubah kontrak §5 line ↔ konsol.
     **Piston butuh sesi operator** (`POST /api/console/lines/{line}/piston`), sama seperti
-    manual-reject; tiap penekanan dicatat WARNING menyebut pelakunya di tab Log, dipicu atau
+    manual-reject; tiap penekanan dicatat WARNING menyebut pelakunya di Sistem → Log, dipicu atau
     ditolak (aturan yang sama dengan Uji PLC di aturan 21).
     **Semua pemeriksaan secret mesin constant-time dan fail closed**
     (`domain/rahasia.py`/`routes/penjaga_rahasia.py`): secret yang dikonfigurasi kosong tidak
@@ -1025,7 +1034,7 @@ end of this file.
     sekarang (`kirim_ulang_sekarang`) lalu antrean dikuras dalam putaran yang sama. Saat putus,
     percobaannya memakai baris yang paling jarang dicoba dan mengabaikan jadwal mundur, jadi
     konsol yang hidup lagi ketahuan dalam 30 detik walau pabrik diam.
-    **Tab Status → Antrean line** (support): per line jumlah menunggu, umur janjang tertua,
+    **Sistem → Antrean, kartu Antrean line** (support): per line jumlah menunggu, umur janjang tertua,
     keadaan (dengan sebab, sejak kapan, dan harus ngapain), galat terakhir, dan tombol **Kirim
     Ulang** (`POST /api/console/dev/antrean/line/{line}/kirim-ulang` → `POST /internal/outbox/requeue`
     line itu: semua baris jatuh tempo sekarang dan worker dibangunkan). Kunci konsol yang ditolak
@@ -1040,7 +1049,7 @@ end of this file.
     berikutnya gagal dengan cara lain) dan `/internal/outbox` membawa `ditolak`, `ditolak_at`,
     `ditolak_alasan`; layar menulis keadaan **"N janjang DITOLAK konsol"** dengan jam, alasan, dan
     saran. Konsol mencatat satu WARNING per `event_id` per proses (`ConsoleService.ingest`) supaya
-    tab Log menyebutnya: line menulis log_sink-nya sendiri ke `log_line.db` sejak batch 3.2, tapi
+    Sistem → Log menyebutnya: line menulis log_sink-nya sendiri ke `log_line.db` sejak batch 3.2, tapi
     WARNING sisi konsol ini tetap dicatat supaya transisinya terbaca dari sudut konsol.
     **Tetap tidak ada yang dibuang otomatis**:
     cara melihat, menyimpan ke berkas, lalu menghapus satu baris ditolak dengan tangan ada di
@@ -1120,7 +1129,7 @@ end of this file.
     **Zona dari `FACTORY_TZ` lewat formatter, JANGAN `TZ` di compose** (aturan 8: `TZ` memindah
     folder hasil); kosong = `+00:00`, salah (termasuk nama folder zona seperti `Asia`) = UTC +
     satu WARNING. **`LOG_LEVEL`** (bawaan INFO, salah ketik = INFO + satu WARNING) cuma mengatur
-    keluaran proses: root tidak pernah di atas WARNING, jadi tab Log tetap menerima WARNING.
+    keluaran proses: root tidak pernah di atas WARNING, jadi Sistem → Log tetap menerima WARNING.
     `LOG_LEVEL=DEBUG` cuma menyalakan DEBUG untuk logger paket ini (`palmgrade.*`), tidak pernah
     root atau pustaka pihak ketiga; `DEBUG_MODEL_OUTPUT` menumpang lewat filter keluaran
     tersendiri, jadi baris `[MODEL]` tetap lolos apa pun `LOG_LEVEL`-nya. `httpx`/`httpcore`
@@ -1130,7 +1139,7 @@ end of this file.
     POST tetap tertulis. Jalur polling baru = satu baris di konstanta itu. Baris uvicorn
     "timeout graceful shutdown exceeded" (tiap restart line, karena layar konsol selalu membuka
     video feed) diturunkan ke INFO (`TurunkanTenggangTutup`): tetap di `docker logs`, tidak masuk
-    tab Log dan Discord. **Transisi**
+    Sistem → Log dan Discord. **Transisi**
     (`domain/transisi.PelacakTransisi`, pola `status_sinkron.py`): PLC putus (klien,
     `plc/jejak_sambungan.py`, satu tracker per alamat koneksi, pulih baru sesudah satu
     baca/tulis berhasil) dan coil yang gagal ditulis (`plc/worker.py` `_tracker_tulis`, satu
@@ -1148,11 +1157,11 @@ end of this file.
     DEBUG, laju kamera INFO hanya saat angkanya berubah, dan WARNING "Camera did not report a
     frame rate" sekali per objek kamera. Dulu: PLC dicabut ±10 baris/detik, kamera
     ±10/detik, pabrik offline ±288 traceback/hari. Konsol tetap memasang logging sesudah start
-    yang gagal (sengaja): traceback `Application startup failed` uvicorn ikut sampai tab Log.
+    yang gagal (sengaja): traceback `Application startup failed` uvicorn ikut sampai Sistem → Log.
     ⚠️ Pengecualian tetap: exception deteksi tiap detik saat AI mati belum disaring (ditandai
     penjaga AI, aturan 32).
 
-34. **Log line sampai tab Log, galat penting sampai Discord** (batch 3.2 + 3.5, 2026-09-30).
+34. **Log line sampai Sistem → Log, galat penting sampai Discord** (batch 3.2 + 3.5, 2026-09-30).
     Line menulis WARNING/ERROR-nya ke `log_line.db` di folder DB line lewat `SqliteLogHandler`
     yang sama dengan konsol, tapi `write()` cuma menaruh di antrean memori (`AntreanLogLine`,
     maks 1.000) dan thread `log_line` yang menulis ke disk tiap ~0,2 detik: thread deteksi tidak
@@ -1189,7 +1198,7 @@ end of this file.
     dan sesudah 3 kali (`kiriman.isi_ditolak`, cuma penolakan isi; kegagalan jaringan/5xx tidak
     ikut dihitung) pesan itu **disisihkan** (`kiriman.disisihkan_at`, tetap di disk, tidak
     dikirim lagi) supaya satu pesan tidak menahan semua laporan sesudahnya. 4xx lain (`ditolak`,
-    webhook salah/dihapus): berhenti sejam, kalimat merah di atas tabel tab Log. Tiap perubahan
+    webhook salah/dihapus): berhenti sejam, kalimat merah di atas tabel Sistem → Log. Tiap perubahan
     jenis kegagalan satu WARNING dengan sarannya sendiri, pulihnya satu WARNING. Worker lapor
     tidak pernah menulis ERROR (akan melaporkan dirinya sendiri). Alamat webhook itu rahasia:
     tidak pernah dicatat atau dikirim ke layar.
@@ -1240,9 +1249,9 @@ end of this file.
     (langkah pengosongan ada di MANUAL dan log line); peringatan bisa ditutup 24 jam per browser
     (`localStorage` `pitaDiskDitutupPada`), kritis tidak.
     Fakta milik line (AI mati, frame berhenti, disk) dicatat WARNING/ERROR oleh line dan sampai
-    tab Log lewat tarikan log line (aturan 34); cermin `LineStatusWorker` konsol cuma INFO,
+    Sistem → Log lewat tarikan log line (aturan 34); cermin `LineStatusWorker` konsol cuma INFO,
     supaya satu kejadian satu baris dan satu kelompok Discord. "Satu kejadian" itu per line:
-    satu disk penuh yang ditulisi ketiga line = tiga baris tab Log dan tiga baris di satu
+    satu disk penuh yang ditulisi ketiga line = tiga baris Sistem → Log dan tiga baris di satu
     ringkasan Discord (`line-1`, `line-2`, `line-3`), sengaja tidak digabung di sana. Tiap line
     mengukurnya sendiri dan line bisa ada di disk yang berbeda; menggabung per kode di digest
     akan menyembunyikan line mana yang terkena. Yang digabung cuma layar (satu `#pita-disk`). Baris "Kamera tidak mengirim
@@ -1261,7 +1270,7 @@ end of this file.
     thread capture tiap `PANTAU_KAMERA_JEDA_DETIK` (10 detik) di bawah kunci kamera (aturan 3),
     bersama suhu. Line yang menilai (`ringkas_kesehatan_kamera`, L4), layar cuma mewarnai, dan
     judul grup Kamera dan gambar menulis "perlu dicek" supaya terlihat walau grupnya tertutup.
-    Laju tertahan dan frame hilang ditulis ke tab Log sekali saat mulai dan sekali saat pulih
+    Laju tertahan dan frame hilang ditulis ke Sistem → Log sekali saat mulai dan sekali saat pulih
     (aturan 33). "Laju tertahan" dilapor `false` begitu gambar berhenti: baris gambar terakhir
     sudah merah. Kamera yang menjawab NI untuk `DeviceTemperature` ditanya **sekali per
     sambung** lalu tidak lagi (`suhu_didukung = False`), dan kartu menulis "tidak didukung
@@ -1306,7 +1315,7 @@ end of this file.
     (`pelepasanOtomatisGabung`, tanpa saran "tugaskan lagi" yang akan menimpa truk berikutnya);
     saklar mati: satu toast per line seperti dulu.
     ⚠️ "Antrean bongkar" bukan "Antrean line": yang kedua sudah dipakai untuk antrean janjang
-    line ke konsol (aturan 31, tab Status). ⚠️ Selama saklar nyala, satu timbang isi bisa
+    line ke konsol (aturan 31, Sistem → Antrean). ⚠️ Selama saklar nyala, satu timbang isi bisa
     menunggu sampai 10 detik per line yang menggantung (pemasangan memanggil tiap line satu
     per satu, 10 detik batas per panggilan). ⚠️ Kalau timbang kosong sebuah truk tidak
     bisa melepas line yang mati, line itu tetap memegang truk yang sudah timbang kosong dan truk
@@ -1431,7 +1440,7 @@ end of this file.
     versi yang lebih baru di-stage; `failed` berarti belum dicoba (kunci launcher, promote
     dilewat, skrip terhenti) dan ditawarkan lagi. Penanda tanpa jawaban 20 menit
     (`BATAS_TUNGGU_S`) terbaca `timeout`; hasil tampil 24 jam. Kabar hasil cukup di layar dan
-    tab Log (sekali per hasil, `.result-logged.json` bertahan lewat restart; gagal = ERROR
+    Sistem → Log (sekali per hasil, `.result-logged.json` bertahan lewat restart; gagal = ERROR
     sampai Discord), tanpa notifikasi desktop (keputusan user 2026-10-02). Rute pasangnya ada di
     `routes/console_pembaruan.py`. **Layarnya (2026-10-07):** tombol Pasang bertanya dulu lewat
     `tanyaKonfirmasi` dengan kalimat yang menyebut tiap truk dan line-nya (tanpa truk: cuma
@@ -1470,7 +1479,7 @@ end of this file.
     Putus dicatat sekali saat mulai dan sekali saat pulih (aturan 33). Aturan murni:
     `domain/timbangan_live.py`; layar polling `GET /api/console/scale/live` tiap detik di semua
     tab (tiap 30 detik selama `tidak_dipakai`).
-    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode Developer
+    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode dev & alat uji
     (`GET/POST /api/console/dev/timbangan-dummy`, kunci `setelan_timbangan_dummy` di `sync_state`).
     Menyala = scan timbang isi menyimpan **30.000 kg** dan timbang kosong **10.000 kg**, tanpa
     peduli apa yang dibaca timbangan asli (dummy **menang** atas timbangan live, dan atas
@@ -1514,7 +1523,7 @@ end of this file.
     which also stops the pass with one WARNING per tick, or when one photo or manifest cannot be
     read, which holds that row only. Rows that already failed keep their backoff (up to 1 hour) even after
     `autograde restart`; they leave on their own within the hour. `sent` and `gone` rows are pruned after 7 days.
-    **Seen on Status, not Last Sync**: support sub-tab Status → Foto training
+    **Seen on Sistem, not Last Sync**: support Sistem → Antrean, card Foto training
     (`GET /api/console/dev/antrean/training`) shows waiting, failed and the last send, rows worded
     from `error_kind`; "belum disetel" when off, never a zero. Last Sync keeps its two rows (rule 27).
     Danger Zone empties the queue (rule 25).
@@ -1590,7 +1599,7 @@ end of this file.
     Port `FTP_PORT` (2121), passive range `FTP_PASSIVE_PORTS` (30000-30009), `FTP_MASQUERADE_ADDRESS` only when the
     console runs with mapped ports (every compose here uses host networking, so leave it empty). Plain FTP sends the password unencrypted: mill LAN only, only RSP's IP allowed to the port, and
     `FTP_BIND` set to the mill-LAN IP so it is not offered on the internet card or ZeroTier (empty = every
-    card). pyftpdlib's per-login INFO lines stay out of the Log tab. A taken port, a wrong `FTP_BIND` or a dead FTP thread never stops the console: it is logged and the tab shows the status
+    card). pyftpdlib's per-login INFO lines stay out of Sistem → Log. A taken port, a wrong `FTP_BIND` or a dead FTP thread never stops the console: it is logged and the tab shows the status
     (`ftp`: `up`, `off`, `no_password`, `down`; the last two in the warning colour, coding standard L7).
     **Screen**: operator tab **Kartu NFC** (`#sec-kartu`), shown only while the server answers `aktif`. The tap
     box stands for the reader in dummy mode; the result line is big and readable from the ramp; tables of
@@ -1649,25 +1658,43 @@ end of this file.
     runs so a queued ticket truck goes on); support changes the format
     and the next tap of that card closes the trip with a number in the new format.
 
-42. **Developer hub and Demo manual** (2026-12-03). Setelan > Mode Developer is one hub, Support only
-    (`require_support` on every route, rule 21). Since 2026-12-07 it is one row of sections, one shown at a
-    time, like every Setelan tab with more than one section (no accordion left in Setelan; the section picked
-    per tab is kept in `localStorage` `bagianSetelan`): **Mode dev** (Mode dev and Timbangan dummy),
-    **Kartu NFC** and **FTP** (rule 41), **Alur truk** (rule 43) and **Demo** (only while `/state` says
-    `demo_mode`; the demo console opens on it). **One Simpan** for the whole Setelan tab (Grading, Kamera &
-    Conveyor and Mode Developer share it): it sends only the parts that changed, each to its own endpoint
-    (`/dev/setelan`, `/dev/timbangan-dummy`, `/dev/nfc-settings`, `/dev/truck-flow`; no contract changed), and
-    the line settings again when nothing changed, so a line that missed them catches up. One toast reports the
-    result; a refused value names its field and opens its section. A save that changes the dummy scale, the
-    reader or the flow keeps the screen under the loading veil until the new `/state` is drawn. Demo holds no
-    setting and hides the Simpan; immediate actions keep their own buttons ("Pakai bawaan PC", the Demo
-    buttons, Reset demo, the Danger Zone, which is always open). Each field says where its value comes from (`.env` or the screen). The FTP
+42. **Developer hub and Demo manual** (2026-12-03). Setelan is a side menu since 2026-12-11 (`#setelan-menu`):
+    **Operasional** (Deteksi, Kamera & line, Truk & antrean, Hari kerja & slip, Akun), **Developer** (Mode dev & alat uji,
+    Kartu NFC & FTP, Alur truk) and the **Danger Zone** at the bottom in red, always open. An item with
+    more than one group shows one tab per group and one group in sight (the pick per item is kept in
+    `localStorage` `bagianSetelan`, the item in `subSetelan`; names kept by an older browser map forward in
+    `subDariSimpanan` and `bagianDariSimpanan`). Support only (`require_support` on every route, rule 21). Mode
+    dev (Mode dev and Timbangan dummy) and **Demo** (only while `/state` says `demo_mode`; the demo console
+    opens on it) are the two tabs of the Mode dev & alat uji item. Every setting is one full-width row (`.setelan-baris`):
+    label and help on the left, the control on the right; "Line yang dipakai" is a row of check chips. **One
+    Simpan for the whole of Setelan** (Deteksi, Kamera & line, Mode dev & alat uji, Kartu NFC & FTP, Alur truk, Penugasan line,
+    Scanner QR, Slip grading and Hari kerja; the per-form Simpan buttons are gone). Its bar (`#set-simpan-bar`)
+    shows only when something changed, names the count, and has **Batal** (puts the loaded values back, sends
+    nothing) and **Simpan**: each changed part goes to its own endpoint, unchanged ones are not sent
+    (`/dev/setelan`, `/dev/timbangan-dummy`, `/dev/nfc-settings`, `/dev/truck-flow`, `/dev/auto-assign`,
+    `/dev/scanner-qr`, `/dev/slip`, `/dev/shift`; no contract changed), after the confirmations that
+    stay (a cutoff after 12:00, the switch to the NFC flow). A yellow dot marks the menu item and the tab holding
+    a change, a red one the item and tab holding a refused value (the tab also carries its state in its
+    `aria-label`); a refused value names its field and opens its group. **Kirim ulang ke line** is its own
+    immediate button (it re-sends the line settings without an edit; Simpan no longer does that), and it and
+    "Pakai nilai .env" refuse while their own part has unsaved edits. While any field is unsaved, Segarkan or a
+    language switch does not reload Setelan. One toast reports the result. A save that changes the dummy scale,
+    the reader or the flow keeps the screen under the loading veil until the new `/state` is drawn. Demo holds no
+    setting and hides the Simpan; immediate actions keep their own buttons ("Pakai bawaan PC", "Kirim ulang ke
+    line", the Demo buttons, Reset demo, the Danger Zone, the account table of the Akun item, and the five
+    former Line screens: Deteksi > Model, Kamera & line > Sumber and Setelan Kamera, Mode dev & alat uji > Uji PLC and Rekam
+    Video, each with its own Simpan or action button and confirmation because it restarts a line or moves
+    hardware; their Uji PLC 1 s and Rekam 3 s polls run only while that tab is in sight). Where a value comes from shows only when it came
+    from the screen: a **Diubah** badge and "Pakai bawaan PC" (never a "Sumber" line); a value from `.env`
+    shows nothing. The grading number format has "Lihat token" chips that insert a token at the caret. The FTP
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
     password field keeps the saved one. Every save logs one WARNING with the account and the fields changed
-    (the password as "diubah", never its value), so it shows in the Log tab. A refused value answers 400 with its
+    (the password as "diubah", never its value), so it shows in Sistem → Log. A refused value answers 400 with its
     domain code. `GET /api/console/dev/nfc-settings/preview?format=&device=` answers `{contoh, periode}`: the first number of the
     counter's period and that period (`hari` or `tahun`), so the preview says "first number today" or "first
-    number this year", never "today" for a yearly counter. **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
+    number this year", never "today" for a yearly counter. A refused value reads "Tidak bisa disimpan:" plus the
+    worded code, in red, and only the field it blames (device code or format) gets the red border; a failed
+    request blames no field (2026-12-11). **Demo** (shown only while `/state` says `demo_mode`; its routes answer 404 on any other console,
     `require_demo`): the **Demo manual** switch is kept in this browser only (`localStorage`); on, the browser
     simulation stops and the screen shows the server. The switch reloads the page under the loading veil
     (`sessionStorage` `tiraiMuat`, lifted once the first `/state` is drawn or after 15 s), so simulated and real
@@ -1684,7 +1711,7 @@ end of this file.
     the Kartu NFC tab's own Trip baru keeps `dummy-cards/clear` unguarded), "Tempel kartu di AutoGrade (tap 1 /
     tap 2)", "Simulasi timbangan 2 klien" (reads the number back) and **Panduan demo** (one modal, the five
     steps from weighbridge 1 to weighbridge 2, each naming the demo button that plays it). Setelan > Mode
-    Developer > Demo keeps only the Demo manual switch, Reset demo and one line pointing to the strip.
+    dev > Demo keeps only the Demo manual switch, Reset demo and one line pointing to the strip.
     **Kirim 10 janjang** on each line card
     (`POST /api/console/dev/demo/lines/{line_code}/send-bunches`: 10 events 1.5 s apart through the real ingest,
     mixed Ripe, Unripe, JK and TP, `capture_type` `demo`; one send per line, a second answers
@@ -1722,13 +1749,13 @@ end of this file.
     Switching to `nfc` from the screen asks first (`tanyaKonfirmasi`): it hides weigh-out on every screen.
     Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
     ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
-    value, on Setelan > Mode Developer > Alur truk, saved by the one Simpan (rule 42). `nfc` only **hides**
-    (`body[data-alur="nfc"]` in CSS, never removed, F3): the Truk and Timbangan tabs, the Timbangan sekarang
+    value, on Setelan > Alur truk (Developer), saved by the one Simpan (rule 42). `nfc` only **hides**
+    (`body[data-alur="nfc"]` in CSS, never removed, F3): the Timbangan tab (Truk is a sub-tab of it since 2026-12-13), the Timbangan sekarang
     card, the unloading queue, the QR scan field (the screen also stops listening for scans), the truck picker
     and Tugaskan in the line card menu (Lepas, Lepas paksa and card order stay), and since 2026-12-07 the
-    AutoERP sync status at the top, the dummy-scale band and the Setelan tabs Penugasan line and Scanner QR;
-    an open Truk or Timbangan tab falls back to Grading, a remembered Penugasan or Scanner tab to Grading
-    settings. A line card with no truck (yellow border) says why under its camera, worded for the flow:
+    AutoERP sync status at the top, the dummy-scale band and, since 2026-12-11, the Setelan menu item
+    **Truk & antrean** (it holds Penugasan line and Scanner QR);
+    an open Timbangan tab falls back to Grading (a remembered `truk` opens Timbangan and so lands there too), a remembered Truk & antrean item to Deteksi. A line card with no truck (yellow border) says why under its camera, worded for the flow:
     "Tugaskan truk ke line ini dulu" (`autoerp`) or "Tempelkan kartu NFC (tap 1) sebelum buah dituang"
     (`nfc`); the strip goes once a truck is on the line, and a red card keeps its own message. The "Di line
     sekarang" card on Grading has one column per line since 2026-12-07 (`htmlKolomLine`): green with the
@@ -1759,7 +1786,7 @@ pabrik), `opencv` (file video lewat `CAMERA_VIDEO_PATH`, atau webcam), `photo`
 **`docker-compose.override.yml` tidak ada di repo dan tidak wajib**: dia
 `.gitignore`, berkas pribadi per mesin. Compose membacanya otomatis kalau ada dan
 menimpa `docker-compose.yml`. ⚠️ **Bukan lagi cara menyetel sumber per line**, itu
-sekarang layar Line → Sumber Kamera + `media.env`. Sisakan override untuk hal lain yang
+sekarang layar Setelan → Kamera & line → Sumber Kamera + `media.env`. Sisakan override untuk hal lain yang
 memang khas satu mesin.
 
 
@@ -1776,7 +1803,7 @@ memang khas satu mesin.
   garis (`domain/garis_capture.menyentuh_garis`): bukan lagi saat titik tengahnya masuk kotak ROI,
   yang memfoto janjang saat separuhnya sudah lewat. ROI tetap menyaring wilayah conveyor, dan `TP`
   tetap dikecualikan dari keduanya.
-  **Disetel dari layar support konsol** (Setelan → Garis capture), satu angka untuk semua line,
+  **Disetel dari layar support konsol** (Setelan → Deteksi → Garis & area), satu angka untuk semua line,
   berlaku tanpa restart lewat `/internal/setelan`, jalur yang sama dengan `CONF_THRESHOLD` dan
   `MINIMUM_SIZE`. `GARIS_CAPTURE` di `.env` cuma nilai awal, bawaannya **300** (`config.py`, compose, `.env.example`). **`0` = tidak ada
   garis**, dan itu perilaku sebelum fitur ini ada (semua janjang di dalam ROI difoto),

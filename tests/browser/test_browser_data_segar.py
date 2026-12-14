@@ -13,7 +13,7 @@ import re
 
 import httpx
 import pytest
-from langkah import OPERATOR, SUPPORT, buka_menu_line, buka_tab, kamus, masuk, plat
+from langkah import OPERATOR, SUPPORT, buka_menu_line, buka_setelan, buka_tab, kamus, masuk, plat
 from playwright.sync_api import expect
 
 # The screen polls every 2 s; generous for a slow CI runner.
@@ -263,17 +263,22 @@ def test_a_language_flip_redraws_the_open_tab(halaman, tab):
     """The tab after a flip reads like the same tab loaded fresh in that language. Akun (like
     Log and Status) is drawn in JS and kept the old words until it was opened again."""
     masuk(halaman, SUPPORT)
-    buka_tab(halaman, tab)
-    bagian = f"#sec-{tab}"
+    # Akun is a Setelan item since 2026-12-12: same redraw, opened from the side menu.
+    if tab == "akun":
+        buka_setelan(halaman, "akun")
+    else:
+        buka_tab(halaman, tab)
+    bagian = "#setform-akun" if tab == "akun" else f"#sec-{tab}"
+    muat = "() => muatAkun()" if tab == "akun" else f"() => MUAT_TAB['{tab}']()"
     try:
         # What the tab looks like in English, loaded fresh.
         halaman.click("#bahasa")
         expect(halaman.locator("#bahasa-teks")).to_have_text("ID")
-        halaman.evaluate("(t) => MUAT_TAB[t]()", tab)
+        halaman.evaluate(muat)
         acuan = halaman.evaluate(_TEKS_TAB, bagian)
         halaman.click("#bahasa")
         expect(halaman.locator("#bahasa-teks")).to_have_text("EN")
-        halaman.evaluate("(t) => MUAT_TAB[t]()", tab)
+        halaman.evaluate(muat)
         assert halaman.evaluate(_TEKS_TAB, bagian) != acuan, "the tab reads differently in Indonesian"
 
         halaman.click("#bahasa")

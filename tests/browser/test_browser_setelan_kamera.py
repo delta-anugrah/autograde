@@ -1,16 +1,15 @@
-"""Tab Line, Setelan Kamera: the values a line's camera reports reach the support screen; an offline line
+"""Setelan > Kamera > Setelan Kamera: the values a line's camera reports reach the support screen; an offline line
 says why instead of showing nothing."""
 
 from __future__ import annotations
 
-from langkah import SUPPORT, buka_tab, kamus, masuk
+from langkah import SUPPORT, buka_setelan, kamus, masuk
 from playwright.sync_api import expect
 
 
 def test_camera_settings_of_each_line(halaman):
     masuk(halaman, SUPPORT)
-    buka_tab(halaman, "line")
-    halaman.click('#line-sub [data-sub="setelan-kamera"]')
+    buka_setelan(halaman, "kamera", "setelan-kamera")
     kartu = halaman.locator('#setelan-kamera-kartu .card[data-line="line-1"]')
     label = kamus(halaman, "setelanKamera_exposure")
     expect(kartu.locator("dt", has_text=label).locator("xpath=following-sibling::dd[1]")).to_contain_text("4.000 µs")

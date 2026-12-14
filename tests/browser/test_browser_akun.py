@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 
-from langkah import SUPPORT, buka_tab, kamus, keluar, masuk
+import pytest
+from langkah import SUPPORT, buka_setelan, kamus, keluar, masuk
 from playwright.sync_api import expect
 
 SANDI = "sandiuji123"  # PASSWORD_MIN_LENGTH is 8
@@ -13,7 +14,7 @@ SANDI = "sandiuji123"  # PASSWORD_MIN_LENGTH is 8
 def test_a_new_account_can_sign_in(halaman, browser_name):
     email = f"uji-{browser_name}@pks.test"
     masuk(halaman, SUPPORT)
-    buka_tab(halaman, "akun")
+    buka_setelan(halaman, "akun")
     halaman.click("#akun-tambah-buka")
     halaman.fill("#akun-nama", "Uji Browser")
     halaman.fill("#akun-email", email)
@@ -39,3 +40,24 @@ def test_a_new_account_can_sign_in(halaman, browser_name):
 
     keluar(halaman)
     masuk(halaman, (email, SANDI))
+
+
+@pytest.mark.parametrize(
+    ("tab", "sub_line", "item", "terlihat"),
+    [("line", "plc", "dev", "#sub-plc"), ("akun", None, "akun", "#akun-tambah-buka")],
+)
+def test_old_remembered_tab_opens_its_setelan_screen(halaman, tab, sub_line, item, terlihat):
+    """A browser that last had the old Line or Akun tab open lands on the Setelan screen that holds
+    it now (2026-12-12), after the sign-in."""
+    halaman.evaluate(
+        "([t, s]) => { localStorage.setItem('tab', t); if (s) localStorage.setItem('subLine', s); }",
+        [tab, sub_line],
+    )
+    # The fake lines have no PLC (their 502 would trip the page guard): this is about the layout.
+    halaman.route(re.compile(r".*/api/console/dev/plc/line-[0-9]+$"),
+                  lambda route: route.fulfill(json={"enabled": False}))
+    halaman.reload()
+    masuk(halaman, SUPPORT)
+    expect(halaman.locator("#sec-setelan")).to_be_visible()
+    expect(halaman.locator(f'#setelan-menu button[data-sub="{item}"]')).to_have_attribute("aria-current", "page")
+    expect(halaman.locator(terlihat)).to_be_visible()

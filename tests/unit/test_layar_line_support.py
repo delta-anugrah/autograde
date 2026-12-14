@@ -1,4 +1,4 @@
-"""Tiga layar Support tab Line dipindah ke mixin tanpa mengubah cara memanggilnya."""
+"""Tiga layar Support Setelan (dulu tab Line) dipindah ke mixin tanpa mengubah cara memanggilnya."""
 from __future__ import annotations
 
 from palmgrade.services.console_service import ConsoleService
