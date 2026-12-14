@@ -18,6 +18,32 @@ Next:           ...
 
 ---
 
+## 2026-12-13 · console · Akun and Line live in the Setelan menu (PR #289)
+Changed:        The Line and Akun main tabs are gone (eight main tabs left). Line's screens are Setelan tabs:
+                Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan (opens on Sumber);
+                Mode dev & alat uji > Mode dev, Uji PLC, Rekam Video (Demo under `DEMO_MODE`). Akun is a Setelan
+                item after Hari kerja & slip. Menu labels renamed to the approved mockup: "Kamera & line",
+                "Mode dev & alat uji". The moved screens and the account table keep their own buttons and
+                confirmations, outside the one Simpan bar (rule 42). `MUAT_BAGIAN` / `muatBagianSetelan` load a
+                screen when its tab opens; the PLC 1 s and rekam 3 s polls run only while their tab is in sight and
+                stop on any switch, a refused save that jumps items, and the sign-in gate (`hentikanPollSetelan`).
+                A remembered `line` (+ `subLine`) or `akun` tab opens its Setelan home (`TAB_LAMA`,
+                `LINE_KE_SETELAN`); an operator lands on Grading. A language flip redraws an open Akun table.
+                Two scoped CSS fixes (source radios no longer stretched, Setelan sections never wider than the
+                card at 520 px). No endpoint changed. Docs: rules 21 and 42, CLAUDE.md rule 42 line, MANUAL v2.40
+                (PDF rebuilt, 46 pages), overview, backend-overview, commands, SETUP, README, konsol-autograde,
+                panduan-autograde and model-swap-eval skills.
+Validated:      `pytest tests/unit -q` → 6062 passed, 28 skipped; `ruff check src/ tests/` → All checks passed;
+                `pytest tests/unit tests/e2e tests/integration -q` → exit 0; `pytest tests/browser --browser chromium`
+                → 247 tests, no failure in the final run (`test_timer_ticks_never_stack_a_second_request_on_a_slow_console`
+                failed once under full-suite load, passed alone and in the rerun). Screens looked at by eye in
+                Chromium, light and dark, 1400 and 520 px. Reviews: per task, whole branch (opus), docs-sweep,
+                rule-reviewer.
+Not validated:  Firefox (Playwright cannot launch on this Mac; CI `browser (firefox)` must pass); the remembered-tab
+                browser test and the two Akun unit tests were never seen failing (behaviour already worked, or
+                written after the move); the factory PC.
+Next:           Merge PR #288, retarget this PR to `staging`, merge staging in (merge, never rebase), then PR 3 (Sistem).
+
 ## 2026-12-11 · console · Setelan side menu with one save bar (PR #288)
 Changed:        Setelan is a side menu (Operasional: Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja
                 & slip; Developer: Mode dev, Kartu NFC & FTP, Alur truk; Danger Zone last, red) with one tab

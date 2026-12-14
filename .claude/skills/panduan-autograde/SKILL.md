@@ -5,7 +5,7 @@ description: Use when working on or operating AutoGrade (repo autograde) as some
 
 # Panduan AutoGrade: peta untuk pemegang baru
 
-Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.31; PDF 49 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
+Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.40; PDF 46 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
 Baca bagian yang relevan dari situ dulu, bukan menyusun ulang dari kode. Skill ini
 cuma peta: ke mana melihat, apa yang tidak boleh, dan jawaban cepat yang paling sering
 ditanya.
@@ -39,9 +39,9 @@ ditanya.
   `restart` dan reboot **tidak** membaca ulang `.env`; ubah deps/Dockerfile → `make up`.
   Setelan "tidak berlaku" padahal `.env` benar → env var proses menang atas `.env`
   (`load_dotenv(override=False)`), lihat nilai efektifnya di `/health/detail`.
-- **Akun konsol:** email + sandi, sesi geser 12 jam sejak sentuhan terakhir (pita kuning 15 menit sebelum habis). Lokal: tab **Akun** (support) → Tambah akun,
+- **Akun konsol:** email + sandi, sesi geser 12 jam sejak sentuhan terakhir (pita kuning 15 menit sebelum habis). Lokal: **Setelan → Akun** (support) → Tambah akun,
   Ganti sandi, Matikan/Aktifkan, Jadikan support/operator (sejak 2026-09-26), atau `make operator`
-  (`AKSI=daftar|matikan|role ROLE=support`). PC pabrik tidak punya Makefile: di sana pakai tab Akun,
+  (`AKSI=daftar|matikan|role ROLE=support`). PC pabrik tidak punya Makefile: di sana pakai Setelan → Akun,
   atau `docker exec -it <konsol> python scripts/console-operator.py`. Nama container konsol dicek
   dulu dengan `docker ps` (Lampung `autograde-console-1`, compose repo `palmgrade_console`). Akun lokal
   **tidak naik ke AutoERP**; arah akun cuma AutoERP → PC.
@@ -56,10 +56,11 @@ ditanya.
   SEKARANG (cek tiap 60 detik), bukan umur jam: foto naik tiap jam. Kuning → tab Log
   ("AutoERP terputus: …" / "Cloud Photo line-N terputus: …"); data menunggu di antrean,
   tidak hilang. Line mati atau versi lama tidak membuat Cloud Photo kuning (aturan 27).
-- **Tab support** (Log, Status, Akun, Line, Setelan; digabung 2026-09-28: **Status** =
+- **Tab support** (Log, Status, Setelan; digabung 2026-09-28: **Status** =
   enam sub-tab: Versi & pembaruan, Diagnostik, Antrean line ke konsol, Antrean ERP,
-  Manifest R2, Foto training (sejak 2026-10-13); **Line** = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video sebagai empat sub-tab) hanya untuk peran `support`; 403 untuk operator,
-  401 kalau belum masuk. **Akun** = daftar akun PC ini (asal Lokal/AutoERP, aktif/mati/
+  Manifest R2, Foto training (sejak 2026-10-13); layar bekas tab **Line** jadi tab Setelan sejak 2026-12-13:
+  Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan; Mode dev & alat uji > Uji PLC, Rekam Video) hanya untuk peran `support`; 403 untuk operator,
+  401 kalau belum masuk. **Akun** (item Setelan sesudah Hari kerja & slip) = daftar akun PC ini (asal Lokal/AutoERP, aktif/mati/
   terkunci) + tombol untuk akun lokal (akun AutoERP tanpa tombol; akun sendiri cuma ganti
   sandi): sandi tidak bisa dilihat (cuma hash yang disimpan); lupa sandi: akun AutoERP
   diganti di AutoERP, akun lokal dengan tombol Ganti sandi. **Impor CSV** di tab Rekap juga

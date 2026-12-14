@@ -59,7 +59,7 @@ def test_ulang_terus_ada_untuk_tiap_line():
 def test_tab_terdaftar_di_muat_tab():
     # Tab yang tidak masuk MUAT_TAB terbuka tapi tidak pernah memuat data -
     # layar kosong tanpa satu pun error.
-    assert '"sumber-kamera": muatSumberKamera' in HTML
+    assert '"kamera/sumber": muatSumberKamera' in HTML
 
 
 def test_tab_sah_memuat_sumber_kamera():

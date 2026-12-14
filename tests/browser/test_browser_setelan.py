@@ -83,7 +83,7 @@ def test_the_label_size_reaches_the_lines(halaman, lines):
     for kode in _HIDUP:
         lines[kode].diterima.clear()
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "kamera")
+    buka_setelan(halaman, "kamera", "tampilan")
     expect(halaman.locator("#set-ukuran-label")).to_have_value("100")
     halaman.fill("#set-ukuran-label", "150")
     halaman.click("#set-simpan")
@@ -184,7 +184,7 @@ def test_kirim_ulang_sends_without_edit(halaman, lines):
 
 def test_bar_appears_on_change_and_hides_after_save(halaman, lines):
     masuk(halaman, SUPPORT)
-    buka_setelan(halaman, "kamera")
+    buka_setelan(halaman, "kamera", "tampilan")
     bilah = halaman.locator("#set-simpan-bar")
     expect(halaman.locator("#set-ukuran-label")).to_have_value("100")
     expect(bilah).to_be_hidden()
@@ -210,6 +210,7 @@ def test_bar_appears_on_change_and_hides_after_save(halaman, lines):
     # Two changes in two items, one Simpan, then the bar is gone.
     halaman.locator("#set-dev").set_checked(not awal)
     halaman.click("#setelan-menu button[data-sub='kamera']")
+    pilih_bagian(halaman, "kamera", "tampilan")
     halaman.fill("#set-ukuran-label", "120")
     expect(halaman.locator("#set-ubah-jumlah")).to_have_text(kamus(halaman, "setelanDiubahJumlah").replace("{n}", "2"))
     # The bar never covers the last row: the panel makes room for it.

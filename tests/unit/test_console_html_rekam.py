@@ -25,12 +25,10 @@ def _blok_css(selector: str) -> str:
 
 
 def test_tab_rekam_ada_dan_ditandai_dev():
-    # Sejak 2026-09-28 Rekam Video adalah pilihan di tab Line. `data-dev="1"` di tab
-    # Line yang membuatnya hilang untuk operator. Kerapian, bukan pengaman (backend
-    # yang menolak), tapi tanpa itu operator melihat menu yang selalu dijawab 403.
-    assert 'data-sub="rekam"' in HTML
-    baris = [b for b in HTML.splitlines() if 'data-tab="line"' in b][0]
-    assert 'data-dev="1"' in baris
+    # Sejak 2026-12-12 Rekam Video adalah tab Setelan > Mode dev. `data-dev="1"` di tombol dan
+    # panelnya membuatnya hilang untuk operator. Kerapian, bukan pengaman (backend yang menolak).
+    assert re.search(r'<button[^>]*data-bagian="rekam"[^>]*data-dev="1"', HTML)
+    assert '<div class="setelan-bagian" data-bagian="rekam" data-dev="1">' in HTML
 
 
 def test_panel_rekam_ada():

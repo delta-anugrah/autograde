@@ -1,4 +1,4 @@
-"""Console side of the camera settings screen (tab Line, Setelan Kamera, spec §3.2).
+"""Console side of the camera settings screen (Setelan > Kamera & line, Setelan Kamera, spec §3.2).
 
 Its own module because `services/console_service.py` stays under 1,000 lines. Holds the same line list and
 `LineClient` as `ConsoleService` (`routes/console_kamera.get_setelan_kamera`), like `SambungUlangKamera`.

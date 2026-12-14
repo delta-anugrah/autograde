@@ -384,7 +384,7 @@ operator sejak batch 1; `/captures` line sendiri tetap terbuka, tanpa konsep ses
 
 `CAMERA_TYPE` (default `hikrobot`) selects the implementation in `lifespan()`, no code edit to switch.
 Per line it comes from `media.env` (`LINE_N_CAMERA_TYPE` + `LINE_N_MEDIA_FILE`), written by the console
-tab **Line → Sumber Kamera** and read by the line itself at boot (`Settings.__post_init__`):
+**Setelan → Kamera & line → Sumber Kamera** and read by the line itself at boot (`Settings.__post_init__`):
 
 | `CAMERA_TYPE` | Class | When |
 |---|---|---|
@@ -795,7 +795,7 @@ jadi tidak akan ada yang bisa ditarik. Dua skema berdampingan: `pbkdf2_sha256` m
 (dibaca `hashlib` saja) dan `scrypt` untuk akun lokal. Sesi geser 12 jam sejak aktivitas terakhir (`sesi`, aturan 19), lockout berlipat dua
 sesudah lima kali salah, dan `requested_by` Reject Manual sekarang nama operator yang masuk,
 bukan lagi string `"operator"`. Akun lokal dibuat dari PC dengan `make operator`, dan sejak
-2026-09-26 juga dari tab Akun (support) dengan aturan yang sama. Rincian aturannya di `docs/rules.md`
+2026-09-26 juga dari Setelan > Akun (support) dengan aturan yang sama. Rincian aturannya di `docs/rules.md`
 aturan 19.
 
 **Impor grading dari CSV (2026-09-27, support).** Kebalikan Unduh CSV di tab Rekap: CSV Per janjang

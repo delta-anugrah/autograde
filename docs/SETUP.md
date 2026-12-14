@@ -284,7 +284,7 @@ Yang paling sering salah:
 - `LINE_N_MACHINE_ID` unik per line dan tidak pernah berubah. Compose sudah membawa bawaan;
   tiga line dengan id sama menumpuk di kartu line-1 di konsol.
 - Sumber kamera per line (Hikrobot, video, foto) tidak diatur di `.env`, tapi di `media.env`
-  lewat konsol tab **Line → Sumber Kamera**
+  lewat konsol **Setelan → Kamera & line → Sumber Kamera**
   ([runbook](runbooks/2026-09-21-sumber-kamera-per-line.md)).
 
 ---
@@ -387,7 +387,7 @@ Catatan:
 
 ### Kamera terconnect di MVS tapi tidak muncul di line
 
-- Pastikan sumber line itu **Kamera Hikrobot** (konsol tab Line → Sumber Kamera; tersimpan sebagai `LINE_N_CAMERA_TYPE=hikrobot` di `media.env`)
+- Pastikan sumber line itu **Kamera Hikrobot** (konsol Setelan → Kamera & line → Sumber Kamera; tersimpan sebagai `LINE_N_CAMERA_TYPE=hikrobot` di `media.env`)
 - Container jalan dengan `network_mode: host`, cek `docker-compose.yml`
 - Pastikan MVS sudah di-close (SDK hanya bisa diakses 1 proses sekaligus)
 

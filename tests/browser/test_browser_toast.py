@@ -15,7 +15,7 @@ import json
 import re
 
 import pytest
-from langkah import OPERATOR, SUPPORT, buka_setelan, buka_status, buka_tab, isi_beda, kamus, masuk
+from langkah import OPERATOR, SUPPORT, buka_setelan, buka_status, isi_beda, kamus, masuk
 from playwright.sync_api import expect
 
 _SEJAJAR_PX = 2
@@ -108,8 +108,7 @@ def test_plc_coil_test_answers_with_a_toast_that_outlives_the_poll(halaman):
     halaman.route(re.compile(r".*/api/console/dev/plc/line-[0-9]+/coil$"),
                   lambda route: route.fulfill(json=next(jawaban)))
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_tab(halaman, "line")
-    halaman.click('[data-sub="plc"]')
+    buka_setelan(halaman, "dev", "plc")
     coil = halaman.locator('#plc-kartu button.uji-coil[data-line="line-1"][data-coil="1001"]')
     for kelas, kunci in (("sukses", "ujiPlcBerhasil"), ("peringatan", "ujiPlcDijatuhkan")):
         coil.click()
@@ -139,8 +138,7 @@ def test_recording_start_answers_with_a_toast(halaman):
     halaman.route("**/api/console/dev/rekam", status)
     halaman.route("**/api/console/dev/rekam/line-1/mulai", mulai)
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_tab(halaman, "line")
-    halaman.click('[data-sub="rekam"]')
+    buka_setelan(halaman, "dev", "rekam")
     halaman.click('[data-rekam-mulai="line-1"]')
     expect(_toast(halaman, "sukses", kamus(halaman, "rekamDimulai").replace("{line}", "line-1"))).to_have_count(1)
 

@@ -27,8 +27,10 @@ class _Pohon(HTMLParser):
         if a.get("id") in FORMS:
             self.di_form = True
         if self.di_form and (tag == "input" or "pilih" in kelas or "saklar" in kelas):
-            ada = any("setelan-baris" in k for _, k, _ in self.tumpukan)
-            self.kontrol.append((tag, a.get("id") or "", ada))
+            # The five screens moved from the Line tab (`#sub-*`) keep their own markup and buttons.
+            if not any(i.startswith("sub-") for _, _, i in self.tumpukan):
+                ada = any("setelan-baris" in k for _, k, _ in self.tumpukan)
+                self.kontrol.append((tag, a.get("id") or "", ada))
         if tag not in VOID:
             self.tumpukan.append((tag, kelas, a.get("id") or ""))
 

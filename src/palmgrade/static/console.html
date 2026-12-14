@@ -341,7 +341,7 @@
   .toast[data-geser] { transition:none; }
   .toast .ikon-toast { flex:none; width:1.25rem; height:1.25rem; }
   /* `min-width:0` wajib: item flex menolak menyusut di bawah lebar isinya,
-     jadi satu kata panjang — jalur berkas rekaman, misalnya — mendorong toast
+     jadi satu kata panjang, jalur berkas rekaman, misalnya, mendorong toast
      melewati tepi layar dan bagian yang paling perlu dibaca justru terpotong.
      `overflow-wrap` memutus kata itu sendiri, karena jalur tidak punya spasi
      untuk dijadikan titik potong. */
@@ -744,7 +744,7 @@
                         font-size:1rem; color:#000; }
 
   /* Yang dicetak cuma kartunya. Tanpa ini, satu halaman berisi kamera, tabel, dan
-     strip tally — puluhan lembar terbuang sebelum kartu pertama muncul. */
+     strip tally, puluhan lembar terbuang sebelum kartu pertama muncul. */
   /* Batch 5.9: a grading slip prints alone (`body[data-cetak="slip"]`, set by `cetakSlip`
      and cleared on `afterprint`); the QR card rules stand down while it does. */
   @media print {
@@ -994,7 +994,7 @@
   button.uji-coil.error { border-color:var(--warn); background:var(--warn-bg); color:var(--warn); }
   button.uji-coil:disabled { background:none; color:var(--muted); border-color:var(--line-kuat); }
   /* Dua baris: peran yang dibaca manusia di atas, alamat M yang dicocokkan ke
-     GX Works2 di bawah. Keduanya perlu — nama saja tidak bisa dicocokkan ke
+     GX Works2 di bawah. Keduanya perlu, nama saja tidak bisa dicocokkan ke
      ladder, angka saja tidak berarti apa-apa buat yang memegang panel. */
   button.uji-coil { display:flex; flex-direction:column; align-items:center; justify-content:center;
                     gap:2px; line-height:1.25; padding:6px 10px; }
@@ -1046,7 +1046,7 @@
   .daftar-definisi dd { margin:0; font-weight:600; }
 
   /* Akun: catatan sandi di atas tabel, selebar tabelnya. */
-  #sec-akun .akun-catatan { margin:0 0 12px; }
+  #setform-akun .akun-catatan { margin:0 0 12px; }
   /* Tombol Tambah akun berdiri sendiri di atas, tanpa kotak `.tools`: kotak itu
      dirancang menempel ke tabel di bawahnya, dan di sini yang di bawahnya form. */
   .akun-alat { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
@@ -1084,13 +1084,13 @@
   .akun-panel.awas { border-left-color:var(--rej); }
   .akun-panel p { flex:1 1 100%; margin:0; }
   .akun-panel input { flex:0 1 14rem; min-width:0; }
-  /* Semua tombol aksi tab Akun selebar SAMA (permintaan operator 2026-09-29): tombol per
+  /* Semua tombol aksi layar Akun (Setelan) selebar SAMA (permintaan operator 2026-09-29): tombol per
      baris, Tambah akun, form, dan panel konfirmasi. Dulu empat lebar (12rem, 10rem, 8rem,
      dan selebar label), jadi Ganti sandi / Matikan / Jadikan operator bergerigi di tiap
      baris. Lebarnya muat label terpanjang dua bahasa ("Jadikan operator", "Yes, switch
      off") tanpa membungkus. Tombol Lihat di kolom sandi bukan tombol aksi. */
-  #sec-akun { --lebar-tombol-akun:11.5rem; }
-  #sec-akun :is(.akun-alat, .akun-form-tombol, .akun-tombol, .akun-panel) button:not(.sandi-lihat) {
+  #setform-akun { --lebar-tombol-akun:11.5rem; }
+  #setform-akun :is(.akun-alat, .akun-form-tombol, .akun-tombol, .akun-panel) button:not(.sandi-lihat) {
     flex:0 0 var(--lebar-tombol-akun); width:var(--lebar-tombol-akun); min-width:0;
     white-space:nowrap; text-align:center; }
 
@@ -1773,12 +1773,6 @@
   .log-discord { margin:0 0 10px; font-size:.9rem; }
   .log-discord.peringatan { color:var(--warn); font-weight:600; }
   .log-discord.gagal { color:var(--rej); font-weight:700; }
-  /* Empat pilihan Line membentang selebar panel, dibagi empat sama rata (permintaan
-     operator 2026-09-29); layar sempit jadi 2 x 2, tetap sama lebar. `minmax(0,1fr)`,
-     bukan `1fr`: label panjang tidak boleh melebarkan kolomnya sendiri. */
-  #line-sub { flex:1 1 100%; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:0; }
-  #line-sub button { width:100%; min-width:0; }
-  @media (max-width:600px) { #line-sub { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   /* Status sub-tabs (user 2026-10-05): one section of the tab at a time. */
   #status-sub { flex:1 1 100%; grid-template-columns:repeat(6, minmax(0, 1fr)); }
   @media (max-width:800px) { #status-sub { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
@@ -1855,7 +1849,7 @@
   /* The column heads already say ACC and REJ, so the colour is a second signal
      here, never the only one. */
   /* Form setelan: kolom sempit dan label di atas, bukan sebaris. Angkanya
-     diketik jarang tapi harus terbaca ulang sebelum Simpan ditekan — ini dua
+     diketik jarang tapi harus terbaca ulang sebelum Simpan ditekan, ini dua
      nilai yang menggeser tonase. */
   /* Kartu, bukan kolom mengambang: tanpa bingkai, tiga kolom di layar lebar
      terbaca seperti tiga hal yang tidak berhubungan, dan tombol Simpan-nya
@@ -1867,7 +1861,8 @@
   /* Settings side menu (2026-12-11, replaces the eight-button sub-tab bar): a left column of items
      under two titles, Danger Zone last behind a rule; the open item carries `aria-current`. */
   #sec-setelan .setelan-isi { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:20px; align-items:start; }
-  #sec-setelan .setelan-kanan { display:grid; gap:12px; min-width:0; }
+  /* One column capped at the panel: an implicit `auto` track grew to the Akun table's min-content (CI fonts, 1024 px). */
+  #sec-setelan .setelan-kanan { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; min-width:0; }
   .setelan-menu { display:grid; gap:6px; }
   .setelan-menu h4 { margin:14px 0 2px; padding:0 4px; font-size:1rem; letter-spacing:.04em; color:var(--muted); }
   .setelan-menu h4:first-child { margin-top:0; }
@@ -1907,7 +1902,9 @@
   #sec-setelan .setelan-grup-isi { grid-template-columns:minmax(0, 1fr); gap:12px; }
   .setelan-bagian { min-width:0; border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); }
   .setelan-bagian[hidden], #set-simpan-bar[hidden] { display:none; }
-  .setelan-bagian-isi { display:grid; gap:16px; padding:16px 18px 18px; }
+  /* `minmax(0, 1fr)`: an implicit `auto` column grows to its widest child (the Rekam table), so on a
+     narrow screen the section and the Simpan bar ran past the card. */
+  .setelan-bagian-isi { display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; padding:16px 18px 18px; }
   .setelan-bagian-isi :is(input[type="text"], select) { box-sizing:border-box; }
   /* One row per setting (2026-12-11, approved mockup): label and help on the left, the control in
      a column on the right (36% of the row, at least 340 px). A `label` or `.label` row is its own
@@ -1998,7 +1995,7 @@
   .baris-tombol button { white-space:normal; }
 
   /* Danger Zone: bingkai merah di bawah kartu Setelan, tertutup saat tab
-     dibuka. Token bahaya yang sama dengan tombol Uji PLC — satu bahasa warna
+     dibuka. Token bahaya yang sama dengan tombol Uji PLC, satu bahasa warna
      untuk "ini bisa merusak". */
   /* `#bahaya`, bukan `.bahaya`: `button.bahaya` adalah varian tombol bahaya, dan
      aturan tanpa id akan memberi setiap tombol Batal margin dan bingkai ini. Always open since
@@ -2031,7 +2028,7 @@
   /* Layar Rekam Video memakai ulang `.setelan-form`, tapi kolomnya empat dan
      berdampingan dengan tabel selebar layar. Kolomnya dibuat lebih sempit dari
      Setelan: yang diketik di sini angka pendek ("5", "1280"), bukan ambang
-     desimal. `minmax(0,…)` wajib — tanpa itu kolom grid menolak menyusut di
+     desimal. `minmax(0,…)` wajib, tanpa itu kolom grid menolak menyusut di
      bawah lebar isinya dan halaman melebar ke samping di layar sempit. */
   #sub-rekam .setelan-form { grid-template-columns:minmax(0, 1fr); }
   #sub-rekam .setelan-grup-isi {
@@ -2040,10 +2037,10 @@
 
   /* Tabel rekaman: yang dibaca dari jarak beberapa meter itu KOLOM STATUS,
      jadi dia yang dapat warna. Kata-katanya tetap yang membawa arti (sebagian
-     teknisi buta warna, dan layar pabrik kena matahari langsung) — warnanya
+     teknisi buta warna, dan layar pabrik kena matahari langsung), warnanya
      mempercepat, bukan menggantikan. */
   /* Teks yang cuma dibaca pembaca layar. Header kolom tombol tidak perlu
-     terlihat — lebarnya terbatas dan isinya sudah jelas dari tombolnya — tapi
+     terlihat, lebarnya terbatas dan isinya sudah jelas dari tombolnya, tapi
      header tabel yang benar-benar kosong membuat pembaca layar menyebut
      "kolom 5" alih-alih namanya. */
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
@@ -2072,7 +2069,7 @@
                               font-variant-numeric:tabular-nums; }
   /* Tombol di kolom PALING KANAN, rata kanan: mata menyusuri baris dari kiri
      (line → status → angka) dan berakhir pada aksinya. Lebarnya dipatok supaya
-     Record dan Stop tidak berganti ukuran saat status berubah — tombol yang
+     Record dan Stop tidak berganti ukuran saat status berubah, tombol yang
      melompat sulit ditekan. */
   /* Kolom aksi dipatok selebar tombolnya; tanpa itu DIA yang menyerap sisa
      lebar dan tombolnya melayang jauh dari angka yang dijelaskannya. Yang
@@ -2085,7 +2082,7 @@
      `width:auto` pernah dicoba untuk memadatkan kolom, dan memindahkan
      masalahnya, bukan menyelesaikannya: tabelnya menciut ke kiri dan
      menyisakan dua pertiga layar kosong.
-     Yang dipadatkan sekarang kolomnya satu per satu — tiga kolom kiri
+     Yang dipadatkan sekarang kolomnya satu per satu, tiga kolom kiri
      secukupnya, dan kolom Terekam yang menyerap sisa lebar sambil tetap
      memegang angkanya di dekat judul. */
   #sub-rekam table { width:100%; }
@@ -2099,7 +2096,7 @@
      table sat 20 px inside the settings card, which touched the table). */
   #sub-rekam .rekam-catatan { margin:0 0 12px; }
   #sub-rekam .rekam-kaki { display:flex; flex-wrap:wrap; gap:12px 24px;
-                           align-items:center; margin:12px 0 0; }
+                           align-items:center; margin:12px 0 0; overflow-wrap:anywhere; }
   #sub-rekam .setelan-form { margin-top:16px; }
   /* Its one collapsible group: the heading is the card's own title row. */
   details.setelan-grup > summary { cursor:pointer; padding:2px 0; font-weight:700; user-select:none;
@@ -2145,6 +2142,9 @@
   .sumber-baris { flex:1 1 18rem; min-width:18rem; display:grid; gap:10px; padding:16px 20px;
                   border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); }
   .sumber-baris label, .sumber-baris .label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+  /* The panel now sits in `.setelan-form`, whose `input { width:100% }` stretched every radio. */
+  .sumber-baris :is(input[type="radio"], input[type="checkbox"]) {
+    width:auto; padding:0; flex:none; accent-color:var(--merek); }
   .sumber-berkas { display:grid; gap:10px; padding-top:10px; margin-top:4px;
                    border-top:1px solid var(--line); }
   /* Tanpa baris ini `[hidden]` kalah lawan `display:grid` di atas (spesifisitas
@@ -2171,7 +2171,7 @@
   .model-tolak { color:var(--rej); }
   .model-ok { color:var(--acc); }
   /* Modal konfirmasi: pola `<dialog>` yang sama dengan lapisan foto. Menutup
-     layar di sini memang yang diminta — ini keputusan yang merestart line,
+     layar di sini memang yang diminta, ini keputusan yang merestart line,
      bukan pekerjaan gerbang yang butuh kamera tetap terlihat (aturan 20). */
   /* Padding 0 di <dialog>, padding di pembungkus isinya: klik yang target-nya
      dialog itu sendiri cuma bisa datang dari backdrop, jadi klik di tepi kotak
@@ -2248,7 +2248,7 @@
   /* A new row on page 1 flashes once in the logo blue. */
   @keyframes baris-baru { from { background:var(--merek-tint); } }
   tr.baris-baru { animation:baris-baru 1.6s ease-out; }
-  /* Pemicu foto: tombol, bukan tautan — tujuannya membuka lapisan di halaman
+  /* Pemicu foto: tombol, bukan tautan, tujuannya membuka lapisan di halaman
      ini, bukan menavigasi ke mana pun. Dibuat setipis mungkin supaya thumbnail
      tetap terlihat persis seperti sebelumnya. */
   button.foto { padding:0; border:0; background:none; cursor:pointer; display:block;
@@ -2271,7 +2271,7 @@
   /* `100%` = lebar dialog, BUKAN lebar layar. Dulu `96vw` di sini sementara
      dialognya dibatasi `min(96vw, 1100px)`: di layar lebih lebar dari 1100px
      gambarnya jadi lebih besar daripada wadahnya, dan `overflow:hidden` di atas
-     memotongnya — sisi kanan foto hilang tanpa scrollbar apa pun sebagai
+     memotongnya, sisi kanan foto hilang tanpa scrollbar apa pun sebagai
      petunjuk. Tingginya tetap dipatok ke viewport dikurangi baris judul supaya
      foto potret tidak mendorong tombol tutup keluar layar. */
   #foto-besar { display:block; width:100%; max-height:calc(92vh - 64px);
@@ -2282,7 +2282,7 @@
   /* Lebarnya dipatok, bukan mengikuti teks: `Unripe` (6 huruf) di sebelah `JK`
      (2) membuat tepi kolom bergerigi. Kolom itu dibaca MENURUN untuk mencari
      REJ di antara puluhan baris, dan tepi yang rata membuat mata bisa
-     menyusurinya — lebar yang berubah tiap baris memaksa membaca satu per satu.
+     menyusurinya, lebar yang berubah tiap baris memaksa membaca satu per satu.
      `min-width`, bukan `width`: nilai tak terduga dari baris lama (`ACC`,
      `REJ`, label model yang dilatih ulang) tetap muat, tidak terpotong. */
   .tag { display:inline-block; font:700 .78rem/1 var(--font); letter-spacing:.1em;
@@ -2555,10 +2555,8 @@
   <span class="rel-pisah" data-dev="1" data-t="relSupport">Support</span>
   <button data-tab="log" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg><span data-t="judulLog">Log</span></button>
   <button data-tab="status" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span data-t="judulStatus">Status</span></button>
-  <button data-tab="akun" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="judulAkun">Akun</span></button>
-  <button data-tab="line" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg><span data-t="judulLine">Line</span></button>
   <!-- Setelan sengaja PALING KANAN (permintaan operator 2026-09-18): tab yang
-       paling jarang dibuka dan yang paling mahal kalau tersenggol — angkanya
+       paling jarang dibuka dan yang paling mahal kalau tersenggol, angkanya
        menggeser tonase yang dibayar. -->
   <button data-tab="setelan" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg><span data-t="judulSetelan">Setelan</span></button>
   <!-- Account at the foot of the rail (owner 2026-10-07, as in the mockup): initials, name, Keluar. -->
@@ -2643,7 +2641,7 @@
     <!--
       Kartu QR untuk ditempel di kaca truk atau dikirim ke HP supir. Sekali cetak untuk
       semua truk: menempel satu per satu berarti membuka halaman ini puluhan kali.
-      Cetaknya lewat dialog print browser — halaman di sandbox tidak bisa memaksa
+      Cetaknya lewat dialog print browser, halaman di sandbox tidak bisa memaksa
       unduhan berkas, jadi tombol "Download PDF" akan diam-diam tidak melakukan apa pun.
     -->
     <button id="cetak-qr" data-t="btnCetakQr" data-ikon="qr">Cetak QR truk</button>
@@ -3014,7 +3012,7 @@
     email yang mengubahnya - angka ini menggeser tonase yang dibayar.
 
     Sub-tabs since 2026-10-05 (user: "berantakan banget"): one part at a time, the same
-    component as the Line tab. Since 2026-12-11 one save bar saves every form here (each part
+    component as the old Line tab. Since 2026-12-11 one save bar saves every form here (each part
     to its own endpoint); only Danger Zone and the immediate buttons act on their own.
     Since 2026-12-07 a tab with several sections shows them as a second row of sub-tabs, one
     section at a time (no accordions, user: "Setelan pakai sub-tab"); a tab with one section
@@ -3029,11 +3027,12 @@
   <nav id="setelan-menu" class="setelan-menu" data-t-lb="menuSetelanAria" aria-label="Bagian setelan">
     <h4 data-t="menuOperasional">Operasional</h4>
     <button type="button" data-sub="deteksi" data-t="menuDeteksi">Deteksi</button>
-    <button type="button" data-sub="kamera" data-t="menuKamera">Kamera &amp; tampilan</button>
+    <button type="button" data-sub="kamera" data-t="menuKamera">Kamera &amp; line</button>
     <button type="button" data-sub="truk" data-t="menuTruk">Truk &amp; antrean</button>
     <button type="button" data-sub="harian" data-t="menuHarian">Hari kerja &amp; slip</button>
+    <button type="button" data-sub="akun" data-dev="1" data-t="judulAkun">Akun</button>
     <h4 data-t="menuDeveloper">Developer</h4>
-    <button type="button" data-sub="dev" data-t="menuDev">Mode dev</button>
+    <button type="button" data-sub="dev" data-t="menuDev">Mode dev &amp; alat uji</button>
     <button type="button" data-sub="nfc" data-t="menuNfc">Kartu NFC &amp; FTP</button>
     <button type="button" data-sub="alur" data-t="bagianAlur">Alur truk</button>
     <div class="pisah"></div>
@@ -3053,6 +3052,7 @@
         <div class="sub-tab bagian-sub" data-bagian-sub="deteksi" role="group">
           <button type="button" data-bagian="ambang" data-t="tabAmbang">Ambang &amp; ukuran</button>
           <button type="button" data-bagian="garis" data-t="tabGaris">Garis &amp; area</button>
+          <button type="button" data-bagian="model" data-dev="1" data-t="judulModelDeteksi">Model Deteksi</button>
         </div>
       </div>
       <div class="setelan-grup-isi">
@@ -3067,7 +3067,7 @@
           diketik. `type="text"` dipertahankan, BUKAN `type="number"`: yang terakhir
           punya panah spinner yang gampang tersenggol di layar sentuh, menolak koma
           desimal papan ketik Indonesia, dan mengosongkan dirinya sendiri kalau
-          isinya dianggap tidak sah — angkanya hilang tanpa operator sadar.
+          isinya dianggap tidak sah, angkanya hilang tanpa operator sadar.
         -->
         <label class="setelan-baris">
           <span data-t="labelConf">Ambang keyakinan (0-1)</span>
@@ -3137,12 +3137,174 @@
           </label></div>
           </div>
         </div>
+        <div class="setelan-bagian" data-bagian="model" data-dev="1">
+          <div class="setelan-bagian-isi">
+  <div id="sub-model-deteksi" data-dev="1">
+  <!--
+    Support-only. Model YOLO dipilih per line dari berkas yang SUDAH ada di
+    `models/release/` PC ini (layar ini tidak mengunduh apa pun). Simpan menulis
+    `LINE_N_MODEL_FILE` di `media.env` lalu me-restart line yang berubah,
+    lewat modal konfirmasi dulu, karena restart menghentikan grading ±10 detik.
+    Model yang kelasnya bukan tepat Ripe/Unripe/JK/TP tampil tapi tidak bisa
+    dipilih: line yang memuatnya tetap jalan dan tidak menghitung apa pun
+    (Lampung, seminggu, 2026-09-23). "Sedang jalan" dibaca dari line sendiri
+    (`/health/detail`), bukan dari pilihan yang tersimpan.
+  -->
+  <div id="model-deteksi-panel">
+    <p class="muted" data-t="modelPeringatan">
+      Mengganti model akan <strong>merestart</strong> line itu (sekitar 10 detik). Janjang yang lewat selama restart tidak dihitung.
+    </p>
+
+    <div class="sumber-baris-baris">
+      <div data-model-line="line-1" class="sumber-baris model-baris">
+        <strong data-t="sumberLabelLine1">Line 1</strong>
+        <div class="model-jalan" data-model-jalan="line-1"></div>
+        <div class="label"><span data-t="modelPilih">Model</span>
+          <div class="pilih" data-model="line-1" data-nilai="">
+            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
+            <div class="pilih-panel" role="listbox" hidden></div>
+          </div></div>
+        <div class="model-rinci" data-model-rinci="line-1"></div>
+      </div>
+      <div data-model-line="line-2" class="sumber-baris model-baris">
+        <strong data-t="sumberLabelLine2">Line 2</strong>
+        <div class="model-jalan" data-model-jalan="line-2"></div>
+        <div class="label"><span data-t="modelPilih">Model</span>
+          <div class="pilih" data-model="line-2" data-nilai="">
+            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
+            <div class="pilih-panel" role="listbox" hidden></div>
+          </div></div>
+        <div class="model-rinci" data-model-rinci="line-2"></div>
+      </div>
+      <div data-model-line="line-3" class="sumber-baris model-baris">
+        <strong data-t="sumberLabelLine3">Line 3</strong>
+        <div class="model-jalan" data-model-jalan="line-3"></div>
+        <div class="label"><span data-t="modelPilih">Model</span>
+          <div class="pilih" data-model="line-3" data-nilai="">
+            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
+            <div class="pilih-panel" role="listbox" hidden></div>
+          </div></div>
+        <div class="model-rinci" data-model-rinci="line-3"></div>
       </div>
     </div>
 
-    <!-- Kamera: the conveyor direction and the label size, one section, so no sub-tab row. -->
+    <div class="tools lepas">
+      <button type="button" id="model-simpan" class="utama" data-t="btnModelSimpan" data-ikon="simpan">Simpan &amp; Restart</button>
+    </div>
+
+    <strong data-t="modelSemuaJudul">Semua model di PC ini</strong>
+    <div class="tabel">
+      <table>
+        <thead><tr><th data-t="thModelBerkas">Berkas</th><th class="num" data-t="thModelUkuran">Ukuran</th>
+          <th data-t="thModelKelas">Kelas</th><th data-t="thModelEngine">Engine TensorRT</th>
+          <th data-t="thModelStatus">Status</th></tr></thead>
+        <tbody id="model-baris"></tbody>
+      </table>
+    </div>
+  </div>
+  </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kamera: Sumber Kamera and Setelan Kamera (support, moved here from the old Line tab), then the conveyor direction and the label size. -->
     <div class="setelan-grup" data-setelan-grup="kamera">
+      <div class="line-sub-bar">
+        <div class="sub-tab bagian-sub" data-bagian-sub="kamera" role="group">
+          <button type="button" data-bagian="sumber" data-dev="1" data-t="judulSumberKamera">Sumber Kamera</button>
+          <button type="button" data-bagian="setelan-kamera" data-dev="1" data-t="judulSetelanKamera">Setelan Kamera</button>
+          <button type="button" data-bagian="tampilan" data-t="tabTampilan">Tampilan</button>
+        </div>
+      </div>
       <div class="setelan-grup-isi">
+        <div class="setelan-bagian" data-bagian="sumber" data-dev="1">
+          <div class="setelan-bagian-isi">
+  <div id="sub-sumber-kamera" data-dev="1">
+  <!--
+    Support-only. Tiap line memilih sumber gambarnya sendiri (kamera Hikrobot,
+    webcam, berkas video, atau foto diam), dulu cuma bisa lewat AnyDesk +
+    edit .env + restart manual. Simpan menulis `media.env` lalu me-restart
+    HANYA line yang setelannya berubah (`services/console_service.py
+    simpan_sumber_kamera`); line yang tidak menjawab restart TETAP tersimpan,
+    dia membaca setelan baru sendiri saat hidup lagi, itu sebabnya pesan hasil
+    di bawah tidak boleh dibaca sebagai "gagal simpan".
+  -->
+  <div id="sumber-kamera-panel">
+    <p class="muted" data-t="sumberPeringatan">
+      Menyimpan akan <strong>merestart</strong> line yang setelannya berubah (sekitar 10 detik). Grading di line itu berhenti sebentar.
+    </p>
+
+    <div class="sumber-baris-baris">
+      <div data-sumber-line="line-1" class="sumber-baris">
+        <strong data-t="sumberLabelLine1">Line 1</strong>
+        <label><input type="radio" name="sumber-line-1" value="hikrobot"> <span data-t="sumberHikrobot">Kamera Hikrobot</span></label>
+        <label><input type="radio" name="sumber-line-1" value="webcam"> <span data-t="sumberWebcam">Webcam</span></label>
+        <label><input type="radio" name="sumber-line-1" value="video"> <span data-t="sumberVideo">Video</span></label>
+        <label><input type="radio" name="sumber-line-1" value="foto"> <span data-t="sumberFoto">Foto</span></label>
+        <div class="sumber-berkas" hidden>
+          <div class="label"><span data-t="sumberBerkas">Berkas</span>
+            <div class="pilih" data-berkas="line-1" data-nilai="">
+            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
+            <div class="pilih-panel" role="listbox" hidden></div>
+            </div></div>
+          <label><input type="checkbox" data-ulang="line-1"> <span data-t="sumberUlang">Ulang terus</span></label>
+        </div>
+      </div>
+
+      <div data-sumber-line="line-2" class="sumber-baris">
+        <strong data-t="sumberLabelLine2">Line 2</strong>
+        <label><input type="radio" name="sumber-line-2" value="hikrobot"> <span data-t="sumberHikrobot">Kamera Hikrobot</span></label>
+        <label><input type="radio" name="sumber-line-2" value="webcam"> <span data-t="sumberWebcam">Webcam</span></label>
+        <label><input type="radio" name="sumber-line-2" value="video"> <span data-t="sumberVideo">Video</span></label>
+        <label><input type="radio" name="sumber-line-2" value="foto"> <span data-t="sumberFoto">Foto</span></label>
+        <div class="sumber-berkas" hidden>
+          <div class="label"><span data-t="sumberBerkas">Berkas</span>
+            <div class="pilih" data-berkas="line-2" data-nilai="">
+            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
+            <div class="pilih-panel" role="listbox" hidden></div>
+            </div></div>
+          <label><input type="checkbox" data-ulang="line-2"> <span data-t="sumberUlang">Ulang terus</span></label>
+        </div>
+      </div>
+
+      <div data-sumber-line="line-3" class="sumber-baris">
+        <strong data-t="sumberLabelLine3">Line 3</strong>
+        <label><input type="radio" name="sumber-line-3" value="hikrobot"> <span data-t="sumberHikrobot">Kamera Hikrobot</span></label>
+        <label><input type="radio" name="sumber-line-3" value="webcam"> <span data-t="sumberWebcam">Webcam</span></label>
+        <label><input type="radio" name="sumber-line-3" value="video"> <span data-t="sumberVideo">Video</span></label>
+        <label><input type="radio" name="sumber-line-3" value="foto"> <span data-t="sumberFoto">Foto</span></label>
+        <div class="sumber-berkas" hidden>
+          <div class="label"><span data-t="sumberBerkas">Berkas</span>
+            <div class="pilih" data-berkas="line-3" data-nilai="">
+            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
+            <div class="pilih-panel" role="listbox" hidden></div>
+            </div></div>
+          <label><input type="checkbox" data-ulang="line-3"> <span data-t="sumberUlang">Ulang terus</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools lepas">
+      <button type="button" id="sumber-simpan" class="utama" data-t="btnSumberSimpan" data-ikon="simpan">Simpan &amp; Restart</button>
+    </div>
+  </div>
+  </div>
+          </div>
+        </div>
+        <div class="setelan-bagian" data-bagian="setelan-kamera" data-dev="1">
+          <div class="setelan-bagian-isi">
+  <div id="sub-setelan-kamera" data-dev="1">
+  <!--
+    Support-only (spec §3.2, phase 1): what each Hikrobot camera is really using, asked of the camera through
+    the line's capture thread. Read-only until phase 2 adds change, Simpan and Kembalikan ke baku.
+  -->
+    <p class="muted" data-t="setelanKameraInfo">Nilai yang dipakai kamera sekarang. Mengubahnya menyusul di versi berikutnya; sampai itu lewat MVS.</p>
+    <button type="button" id="setelan-kamera-baca" data-t="setelanKameraBacaUlang" data-ikon="segarkan">Segarkan</button>
+    <div id="setelan-kamera-kartu" class="kartu-grid"></div>
+  </div>
+          </div>
+        </div>
         <div class="setelan-bagian" data-bagian="tampilan">
           <div class="setelan-bagian-isi">
           <!-- A `div`, not a `label`: a click on a row inside a label is sent on to the
@@ -3183,6 +3345,8 @@
       <div class="line-sub-bar" id="dev-sub-bar">
         <div class="sub-tab bagian-sub" id="dev-sub" data-bagian-sub="dev" role="group">
           <button type="button" data-bagian="mode" data-t="bagianDev">Mode dev</button>
+          <button type="button" data-bagian="plc" data-dev="1" data-t="judulPlc">Uji PLC</button>
+          <button type="button" data-bagian="rekam" data-dev="1" data-t="judulRekamVideo">Rekam Video</button>
           <button type="button" data-bagian="demo" data-t="hubDemo" hidden>Demo</button>
         </div>
       </div>
@@ -3205,6 +3369,151 @@
             <small class="muted" data-t="hintTimbanganDummy">Untuk mencoba alur scan sebelum timbangan tersambung. Datanya tetap dikirim ke AutoERP.</small>
           </span>
         </label></div>
+          </div>
+        </div>
+        <div class="setelan-bagian" data-bagian="plc" data-dev="1">
+          <div class="setelan-bagian-isi">
+  <div id="sub-plc" data-dev="1">
+  <!--
+    Support-only. The ONLY screen in the console that moves physical hardware -
+    reading (this panel) is always safe to open, firing a coil is not. One
+    card per line (a coil address only means something on its own line's PLC
+    connection - main.py per line, never console_main.py). Coil buttons are
+    disabled while that line is busy, with a visible reason, and confirming a
+    fire always goes through a typed dialog, never a bare click.
+  -->
+  <div id="plc-kartu" class="kartu-grid"></div>
+  <!--
+    Inline, BUKAN kotak dialog bawaan browser: kotaknya kecil untuk jempol bersarung
+    tangan, tidak bisa diatur ukurannya, dan menerima teks apa pun tanpa validasi.
+    Sama seperti tara-grup di tab Timbangan - dialog yang menutup layar
+    menghilangkan kamera line dan strip tally justru saat firing sedang ditunggu.
+
+    Ketikan UJI dicabut 2026-09-24 atas permintaan pengguna: layar ini dipakai
+    developer/teknisi saat commissioning, dan mengetik kata yang sama sebelum
+    tiap coil memperlambat pekerjaan yang memang berulang. Yang benar-benar
+    menahan kecelakaan tetap ada dan ada di sisi LINE, bukan di layar: coil
+    ditolak selama line itu memproses truk, dan tiap percobaan meninggalkan
+    baris WARNING di event_log.
+  -->
+  <div id="plc-konfirmasi" class="plc-konfirmasi" hidden>
+    <b id="plc-konfirmasi-teks"></b>
+    <button type="button" id="plc-konfirmasi-jalankan" class="utama" data-t="btnUjiPlcJalankan" data-ikon="jalankan">Jalankan</button>
+    <button type="button" id="plc-konfirmasi-batal" class="bahaya" data-t="btnBatal" data-ikon="tutup">Batal</button>
+  </div>
+  <!--
+    Peta alamat, statis: daftar yang dipegang tim PLC (23 Sep 2026), ditaruh di
+    layar yang sama dengan tombolnya supaya teknisi tidak perlu membuka PDF
+    sambil berdiri di depan panel. Sengaja HTML mati, bukan dirender dari
+    server: ini dokumen kesepakatan dengan panel, bukan keadaan yang berubah.
+    Sumber kebenaran alamat tetap docker-compose.yml, diikat ke dokumen lewat
+    test_plc_docs_match_compose.
+
+    Satu kartu, gaya yang sama dengan kartu line di atasnya (2026-09-25): dulu
+    teks lepas di pojok kiri dengan sisa layar kosong.
+  -->
+  <div id="plc-peta" class="card">
+    <h2><span class="nama" data-t="petaJudul">Peta alamat PLC</span></h2>
+    <div class="peta-grid">
+    <table>
+      <caption data-t="petaDariPc"></caption>
+      <tbody>
+      <tr><td>M1000</td><td>CAMERA 1 ADJUGMEN OK</td></tr>
+      <tr><td>M1001</td><td>CAMERA 1 ADJUGMEN NG</td></tr>
+      <tr><td>M1002</td><td>CAMERA 1 ERROR</td></tr>
+      <tr><td>M1003</td><td>CAMERA 2 ADJUGMEN OK</td></tr>
+      <tr><td>M1004</td><td>CAMERA 2 ADJUGMEN NG</td></tr>
+      <tr><td>M1005</td><td>CAMERA 2 ERROR</td></tr>
+      <tr><td>M1006</td><td>CAMERA 3 ADJUGMEN OK</td></tr>
+      <tr><td>M1007</td><td>CAMERA 3 ADJUGMEN NG</td></tr>
+      <tr><td>M1008</td><td>CAMERA 3 ERROR</td></tr>
+      <tr><td>M1009</td><td>HEARTBIT PC</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption data-t="petaKePc"></caption>
+      <tbody>
+      <tr><td>M1100</td><td>MOTOR 1 FAULT</td></tr>
+      <tr><td>M1101</td><td>MOTOR 2 FAULT</td></tr>
+      <tr><td>M1102</td><td>MOTOR 3 FAULT</td></tr>
+      <tr><td>M1103</td><td>MOTOR 4 FAULT</td></tr>
+      <tr><td>M1104</td><td>MOTOR 5 FAULT</td></tr>
+      <tr><td>M1105</td><td>MOTOR 6 FAULT</td></tr>
+      <tr><td>M1106</td><td>MOTOR 7 FAULT</td></tr>
+      <tr><td>M1107</td><td>MOTOR 8 FAULT</td></tr>
+      <tr><td>M1108</td><td>MOTOR 9 FAULT</td></tr>
+      <tr><td>M1109</td><td>MOTOR 10 FAULT</td></tr>
+      <tr><td>M1110</td><td>MOTOR 11 FAULT</td></tr>
+      <tr><td>M1111</td><td>E-STOP OP PANEL</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  </div>
+          </div>
+        </div>
+        <div class="setelan-bagian" data-bagian="rekam" data-dev="1">
+          <div class="setelan-bagian-isi">
+  <div id="sub-rekam" data-dev="1">
+  <!--
+    Support-only. Merekam frame kamera APA ADANYA (clean, tanpa bbox) ke MP4,
+    untuk menelusuri masalah line. Satu tombol per line, jalan terus sampai
+    ditekan Stop.
+
+    Rekaman TIDAK dihapus otomatis, sengaja, karena yang merekam sedang
+    menelusuri masalah dan retensi yang menyapu berkasnya di tengah jalan lebih
+    buruk daripada disk yang penuh perlahan. Karena itu catatannya ditulis
+    besar di layar, dan rekaman berhenti sendiri kalau disk menipis.
+  -->
+  <p class="muted rekam-catatan" data-t="rekamCatatanRetensi">Rekaman tidak dihapus otomatis. Hapus sendiri dari folder videos/ di PC pabrik.</p>
+
+  <div class="tabel">
+    <table>
+      <thead>
+        <tr>
+          <th class="rekam-line" data-t="thLine">Line</th>
+          <th class="rekam-stat" data-t="thStatus">Status</th>
+          <th class="num rekam-lama" data-t="thLama">Lama</th>
+          <th class="num" data-t="thMajuRekam">Terekam</th>
+          <th class="rekam-aksi"><span class="sr-only" data-t="thAksi">Aksi</span></th>
+        </tr>
+      </thead>
+      <tbody id="rekam-baris"></tbody>
+    </table>
+  </div>
+
+  <div class="setelan-form">
+    <details class="setelan-grup" data-rekam-grup="setelan">
+      <summary data-t="rekamSetelanJudul">Setelan rekaman</summary>
+      <div class="setelan-grup-isi">
+        <label>
+          <span data-t="rekamLebar">Lebar (piksel)</span>
+          <input id="rekam-width" type="text" inputmode="numeric" autocomplete="off"
+                 data-angka="bulat" maxlength="5">
+        </label>
+        <label>
+          <span data-t="rekamTinggi">Tinggi (piksel)</span>
+          <input id="rekam-height" type="text" inputmode="numeric" autocomplete="off"
+                 data-angka="bulat" maxlength="5">
+        </label>
+      </div>
+    </details>
+    <div class="tools lepas">
+      <button type="button" id="rekam-simpan" class="utama" data-t="rekamSimpanSetelan" data-ikon="simpan">Simpan setelan</button>
+    </div>
+  </div>
+
+  <!--
+    Jalur folder ditulis di layar, bukan cuma di toast: toast hilang sesudah
+    beberapa detik, dan yang mencari berkasnya sering baru membuka AnyDesk
+    setengah jam kemudian. Jalurnya datang dari backend, berbeda per mesin,
+    jadi layar tidak boleh mengarangnya.
+  -->
+  <div class="rekam-kaki">
+    <span class="muted"><span data-t="rekamDisimpanDi">Disimpan di</span>: <code id="rekam-folder">-</code></span>
+    <span id="rekam-disk" class="muted"></span>
+  </div>
+  </div>
           </div>
         </div>
         <div class="setelan-bagian" data-bagian="demo">
@@ -3431,11 +3740,11 @@
     panel is closed each time Setelan opens. Urut dari yang paling ringan ke paling berat.
 
     Tombol tiap baris MEMBUKA panel di bawahnya, bukan dialog yang menutup
-    layar (kamera line dan strip tally tidak boleh hilang dari pandangan —
+    layar (kamera line dan strip tally tidak boleh hilang dari pandangan,
     alasan yang sama dengan tara di Timbangan). Panel menyebut akibatnya dengan
     angka, hambatan (merah: tidak ada tombol eksekusi sama sekali), dan
     peringatan (kuning). Aksi hapus wajib mengetik HAPUS. Server memeriksa
-    ulang semuanya — layar cuma menjelaskan.
+    ulang semuanya, layar cuma menjelaskan.
     Aturannya: CLAUDE.md aturan 25 (Danger Zone).
   -->
   <div id="setform-bahaya">
@@ -3483,6 +3792,68 @@
       </div>
       <div class="bahaya-panel" data-bahaya-panel="semua" hidden></div>
     </div>
+  </div>
+  </div>
+  <div id="setform-akun" class="setelan-akun" hidden data-dev="1">
+  <!--
+    Support-only. Semua akun yang bisa masuk konsol di PC ini, aktif atau tidak
+    (/api/console/dev/akun). Sejak 2026-09-26 akun LOKAL juga dibuat dan diurus
+    dari sini (tambah, ganti sandi, matikan/aktifkan, ubah role), supaya support
+    tidak perlu AnyDesk + terminal. Akun AutoERP tetap baca saja: yang punya
+    AutoERP, dan tarikan berikutnya akan membatalkan perubahan apa pun.
+    Sandi tidak ditampilkan karena memang tidak disimpan: yang ada cuma hash-nya,
+    dan hash itu pun tidak dikirim ke layar.
+    Konfirmasi dibuka DI BAWAH barisnya, bukan dialog yang menutup layar (pola
+    yang sama dengan Danger Zone). Server yang menjaga (`require_support`,
+    `OperatorAdmin`); layar cuma tidak menawarkan tombol yang pasti ditolak.
+  -->
+  <div class="akun-alat">
+    <button type="button" id="akun-tambah-buka" class="utama" data-t="akunTambahTombol" data-ikon="akun-tambah">Tambah akun</button>
+  </div>
+  <!-- `novalidate`: salah isian dijawab server sebagai kode yang diterjemahkan
+       layar, bukan tooltip browser dalam bahasa sistem. -->
+  <form id="akun-tambah" class="setelan-form" hidden novalidate>
+    <div class="setelan-grup-isi">
+      <label><span data-t="thNama">Nama</span>
+        <input type="text" id="akun-nama" maxlength="100" autocomplete="off"></label>
+      <label><span data-t="thEmail">Email</span>
+        <input type="email" id="akun-email" maxlength="254" autocomplete="off"
+               autocapitalize="none" spellcheck="false"></label>
+      <div class="label"><span data-t="thRole">Role</span>
+        <div class="pilih" id="akun-role" data-nilai="operator">
+          <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks">Operator</span></button>
+          <div class="pilih-panel" role="listbox" hidden>
+            <div role="option" tabindex="-1" data-nilai="operator" aria-selected="true">Operator</div>
+            <div role="option" tabindex="-1" data-nilai="support" aria-selected="false">Support</div>
+          </div>
+        </div></div>
+      <!-- new-password: tanpa ini Firefox menawarkan sandi support yang sedang
+           masuk untuk akun orang lain. -->
+      <label><span data-t="lbSandi">Sandi</span>
+        <span class="sandi-baris"><input type="password" id="akun-sandi" autocomplete="new-password">
+          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
+                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
+      <label><span data-t="lbSandiUlang">Ulangi sandi</span>
+        <span class="sandi-baris"><input type="password" id="akun-sandi-ulang" autocomplete="new-password">
+          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
+                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
+    </div>
+    <p class="muted akun-form-catatan" data-t="akunTambahCatatan">Akun ini cuma ada di PC ini dan tidak masuk ke AutoERP. Sandi minimal 8 karakter.</p>
+    <div class="akun-form-tombol">
+      <button type="submit" id="akun-tambah-simpan" class="utama" data-t="akunSimpan" data-ikon="simpan">Simpan</button>
+      <button type="button" id="akun-tambah-batal" class="bahaya" data-t="btnBatal" data-ikon="tutup">Batal</button>
+    </div>
+    <p id="akun-tambah-pesan" class="akun-pesan" role="alert"></p>
+  </form>
+  <p class="muted akun-catatan" data-t="akunCatatanSandi">Sandi tidak bisa dilihat.</p>
+  <div class="tabel">
+    <table>
+      <thead><tr><th data-t="thNama">Nama</th><th data-t="thEmail">Email</th>
+        <th data-t="thRole">Role</th><th data-t="thAsal">Asal</th>
+        <th data-t="thStatus">Status</th><th data-t="thSedangMasuk">Sedang masuk</th>
+        <th data-t="thDibuat">Dibuat</th><th data-t="thAksi">Aksi</th></tr></thead>
+      <tbody id="akun-baris"></tbody>
+    </table>
   </div>
   </div>
   </div>
@@ -3600,371 +3971,12 @@
   </div>
 </section>
 
-<section id="sec-akun" class="panel" hidden data-dev="1">
-  <!--
-    Support-only. Semua akun yang bisa masuk konsol di PC ini, aktif atau tidak
-    (/api/console/dev/akun). Sejak 2026-09-26 akun LOKAL juga dibuat dan diurus
-    dari sini (tambah, ganti sandi, matikan/aktifkan, ubah role), supaya support
-    tidak perlu AnyDesk + terminal. Akun AutoERP tetap baca saja: yang punya
-    AutoERP, dan tarikan berikutnya akan membatalkan perubahan apa pun.
-    Sandi tidak ditampilkan karena memang tidak disimpan: yang ada cuma hash-nya,
-    dan hash itu pun tidak dikirim ke layar.
-    Konfirmasi dibuka DI BAWAH barisnya, bukan dialog yang menutup layar (pola
-    yang sama dengan Danger Zone). Server yang menjaga (`require_support`,
-    `OperatorAdmin`); layar cuma tidak menawarkan tombol yang pasti ditolak.
-  -->
-  <div class="akun-alat">
-    <button type="button" id="akun-tambah-buka" class="utama" data-t="akunTambahTombol" data-ikon="akun-tambah">Tambah akun</button>
-  </div>
-  <!-- `novalidate`: salah isian dijawab server sebagai kode yang diterjemahkan
-       layar, bukan tooltip browser dalam bahasa sistem. -->
-  <form id="akun-tambah" class="setelan-form" hidden novalidate>
-    <div class="setelan-grup-isi">
-      <label><span data-t="thNama">Nama</span>
-        <input type="text" id="akun-nama" maxlength="100" autocomplete="off"></label>
-      <label><span data-t="thEmail">Email</span>
-        <input type="email" id="akun-email" maxlength="254" autocomplete="off"
-               autocapitalize="none" spellcheck="false"></label>
-      <div class="label"><span data-t="thRole">Role</span>
-        <div class="pilih" id="akun-role" data-nilai="operator">
-          <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks">Operator</span></button>
-          <div class="pilih-panel" role="listbox" hidden>
-            <div role="option" tabindex="-1" data-nilai="operator" aria-selected="true">Operator</div>
-            <div role="option" tabindex="-1" data-nilai="support" aria-selected="false">Support</div>
-          </div>
-        </div></div>
-      <!-- new-password: tanpa ini Firefox menawarkan sandi support yang sedang
-           masuk untuk akun orang lain. -->
-      <label><span data-t="lbSandi">Sandi</span>
-        <span class="sandi-baris"><input type="password" id="akun-sandi" autocomplete="new-password">
-          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
-                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
-      <label><span data-t="lbSandiUlang">Ulangi sandi</span>
-        <span class="sandi-baris"><input type="password" id="akun-sandi-ulang" autocomplete="new-password">
-          <button type="button" class="sandi-lihat" data-lihat-sandi aria-pressed="false"
-                  data-t="lihatSingkat" data-t-lb="lihatSandi">Lihat</button></span></label>
-    </div>
-    <p class="muted akun-form-catatan" data-t="akunTambahCatatan">Akun ini cuma ada di PC ini dan tidak masuk ke AutoERP. Sandi minimal 8 karakter.</p>
-    <div class="akun-form-tombol">
-      <button type="submit" id="akun-tambah-simpan" class="utama" data-t="akunSimpan" data-ikon="simpan">Simpan</button>
-      <button type="button" id="akun-tambah-batal" class="bahaya" data-t="btnBatal" data-ikon="tutup">Batal</button>
-    </div>
-    <p id="akun-tambah-pesan" class="akun-pesan" role="alert"></p>
-  </form>
-  <p class="muted akun-catatan" data-t="akunCatatanSandi">Sandi tidak bisa dilihat.</p>
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thNama">Nama</th><th data-t="thEmail">Email</th>
-        <th data-t="thRole">Role</th><th data-t="thAsal">Asal</th>
-        <th data-t="thStatus">Status</th><th data-t="thSedangMasuk">Sedang masuk</th>
-        <th data-t="thDibuat">Dibuat</th><th data-t="thAksi">Aksi</th></tr></thead>
-      <tbody id="akun-baris"></tbody>
-    </table>
-  </div>
-</section>
-
-<section id="sec-line" class="panel" hidden data-dev="1">
-  <!--
-    Support-only. Digabung 2026-09-28 dari Sumber Kamera, Model Deteksi, Uji PLC, dan Rekam
-    Video: semuanya urusan per line kamera. Satu pilihan tampil sekaligus, dan timer PLC
-    dan rekam cuma jalan untuk pilihan yang sedang dilihat (`bukaTabDev`).
-  -->
-  <div class="line-sub-bar">
-    <div class="sub-tab" id="line-sub" role="group">
-      <button type="button" data-sub="sumber-kamera" data-t="judulSumberKamera">Sumber Kamera</button>
-      <button type="button" data-sub="setelan-kamera" data-t="judulSetelanKamera">Setelan Kamera</button>
-      <button type="button" data-sub="model-deteksi" data-t="judulModelDeteksi">Model Deteksi</button>
-      <button type="button" data-sub="plc" data-t="judulPlc">Uji PLC</button>
-      <button type="button" data-sub="rekam" data-t="judulRekamVideo">Rekam Video</button>
-    </div>
-  </div>
-  <div id="sub-sumber-kamera" class="sub-line" hidden>
-  <!--
-    Support-only. Tiap line memilih sumber gambarnya sendiri (kamera Hikrobot,
-    webcam, berkas video, atau foto diam) — dulu cuma bisa lewat AnyDesk +
-    edit .env + restart manual. Simpan menulis `media.env` lalu me-restart
-    HANYA line yang setelannya berubah (`services/console_service.py
-    simpan_sumber_kamera`); line yang tidak menjawab restart TETAP tersimpan,
-    dia membaca setelan baru sendiri saat hidup lagi — itu sebabnya pesan hasil
-    di bawah tidak boleh dibaca sebagai "gagal simpan".
-  -->
-  <div id="sumber-kamera-panel">
-    <p class="muted" data-t="sumberPeringatan">
-      Menyimpan akan <strong>merestart</strong> line yang setelannya berubah (sekitar 10 detik). Grading di line itu berhenti sebentar.
-    </p>
-
-    <div class="sumber-baris-baris">
-      <div data-sumber-line="line-1" class="sumber-baris">
-        <strong data-t="sumberLabelLine1">Line 1</strong>
-        <label><input type="radio" name="sumber-line-1" value="hikrobot"> <span data-t="sumberHikrobot">Kamera Hikrobot</span></label>
-        <label><input type="radio" name="sumber-line-1" value="webcam"> <span data-t="sumberWebcam">Webcam</span></label>
-        <label><input type="radio" name="sumber-line-1" value="video"> <span data-t="sumberVideo">Video</span></label>
-        <label><input type="radio" name="sumber-line-1" value="foto"> <span data-t="sumberFoto">Foto</span></label>
-        <div class="sumber-berkas" hidden>
-          <div class="label"><span data-t="sumberBerkas">Berkas</span>
-            <div class="pilih" data-berkas="line-1" data-nilai="">
-            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
-            <div class="pilih-panel" role="listbox" hidden></div>
-            </div></div>
-          <label><input type="checkbox" data-ulang="line-1"> <span data-t="sumberUlang">Ulang terus</span></label>
-        </div>
-      </div>
-
-      <div data-sumber-line="line-2" class="sumber-baris">
-        <strong data-t="sumberLabelLine2">Line 2</strong>
-        <label><input type="radio" name="sumber-line-2" value="hikrobot"> <span data-t="sumberHikrobot">Kamera Hikrobot</span></label>
-        <label><input type="radio" name="sumber-line-2" value="webcam"> <span data-t="sumberWebcam">Webcam</span></label>
-        <label><input type="radio" name="sumber-line-2" value="video"> <span data-t="sumberVideo">Video</span></label>
-        <label><input type="radio" name="sumber-line-2" value="foto"> <span data-t="sumberFoto">Foto</span></label>
-        <div class="sumber-berkas" hidden>
-          <div class="label"><span data-t="sumberBerkas">Berkas</span>
-            <div class="pilih" data-berkas="line-2" data-nilai="">
-            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
-            <div class="pilih-panel" role="listbox" hidden></div>
-            </div></div>
-          <label><input type="checkbox" data-ulang="line-2"> <span data-t="sumberUlang">Ulang terus</span></label>
-        </div>
-      </div>
-
-      <div data-sumber-line="line-3" class="sumber-baris">
-        <strong data-t="sumberLabelLine3">Line 3</strong>
-        <label><input type="radio" name="sumber-line-3" value="hikrobot"> <span data-t="sumberHikrobot">Kamera Hikrobot</span></label>
-        <label><input type="radio" name="sumber-line-3" value="webcam"> <span data-t="sumberWebcam">Webcam</span></label>
-        <label><input type="radio" name="sumber-line-3" value="video"> <span data-t="sumberVideo">Video</span></label>
-        <label><input type="radio" name="sumber-line-3" value="foto"> <span data-t="sumberFoto">Foto</span></label>
-        <div class="sumber-berkas" hidden>
-          <div class="label"><span data-t="sumberBerkas">Berkas</span>
-            <div class="pilih" data-berkas="line-3" data-nilai="">
-            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
-            <div class="pilih-panel" role="listbox" hidden></div>
-            </div></div>
-          <label><input type="checkbox" data-ulang="line-3"> <span data-t="sumberUlang">Ulang terus</span></label>
-        </div>
-      </div>
-    </div>
-
-    <div class="tools lepas">
-      <button type="button" id="sumber-simpan" class="utama" data-t="btnSumberSimpan" data-ikon="simpan">Simpan &amp; Restart</button>
-    </div>
-  </div>
-  </div>
-  <div id="sub-setelan-kamera" class="sub-line" hidden>
-  <!--
-    Support-only (spec §3.2, phase 1): what each Hikrobot camera is really using, asked of the camera through
-    the line's capture thread. Read-only until phase 2 adds change, Simpan and Kembalikan ke baku.
-  -->
-    <p class="muted" data-t="setelanKameraInfo">Nilai yang dipakai kamera sekarang. Mengubahnya menyusul di versi berikutnya; sampai itu lewat MVS.</p>
-    <button type="button" id="setelan-kamera-baca" data-t="setelanKameraBacaUlang" data-ikon="segarkan">Segarkan</button>
-    <div id="setelan-kamera-kartu" class="kartu-grid"></div>
-  </div>
-  <div id="sub-model-deteksi" class="sub-line" hidden>
-  <!--
-    Support-only. Model YOLO dipilih per line dari berkas yang SUDAH ada di
-    `models/release/` PC ini (layar ini tidak mengunduh apa pun). Simpan menulis
-    `LINE_N_MODEL_FILE` di `media.env` lalu me-restart line yang berubah —
-    lewat modal konfirmasi dulu, karena restart menghentikan grading ±10 detik.
-    Model yang kelasnya bukan tepat Ripe/Unripe/JK/TP tampil tapi tidak bisa
-    dipilih: line yang memuatnya tetap jalan dan tidak menghitung apa pun
-    (Lampung, seminggu, 2026-09-23). "Sedang jalan" dibaca dari line sendiri
-    (`/health/detail`), bukan dari pilihan yang tersimpan.
-  -->
-  <div id="model-deteksi-panel">
-    <p class="muted" data-t="modelPeringatan">
-      Mengganti model akan <strong>merestart</strong> line itu (sekitar 10 detik). Janjang yang lewat selama restart tidak dihitung.
-    </p>
-
-    <div class="sumber-baris-baris">
-      <div data-model-line="line-1" class="sumber-baris model-baris">
-        <strong data-t="sumberLabelLine1">Line 1</strong>
-        <div class="model-jalan" data-model-jalan="line-1"></div>
-        <div class="label"><span data-t="modelPilih">Model</span>
-          <div class="pilih" data-model="line-1" data-nilai="">
-            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
-            <div class="pilih-panel" role="listbox" hidden></div>
-          </div></div>
-        <div class="model-rinci" data-model-rinci="line-1"></div>
-      </div>
-      <div data-model-line="line-2" class="sumber-baris model-baris">
-        <strong data-t="sumberLabelLine2">Line 2</strong>
-        <div class="model-jalan" data-model-jalan="line-2"></div>
-        <div class="label"><span data-t="modelPilih">Model</span>
-          <div class="pilih" data-model="line-2" data-nilai="">
-            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
-            <div class="pilih-panel" role="listbox" hidden></div>
-          </div></div>
-        <div class="model-rinci" data-model-rinci="line-2"></div>
-      </div>
-      <div data-model-line="line-3" class="sumber-baris model-baris">
-        <strong data-t="sumberLabelLine3">Line 3</strong>
-        <div class="model-jalan" data-model-jalan="line-3"></div>
-        <div class="label"><span data-t="modelPilih">Model</span>
-          <div class="pilih" data-model="line-3" data-nilai="">
-            <button type="button" class="pilih-tombol" aria-haspopup="listbox" aria-expanded="false"><span class="pilih-teks"></span></button>
-            <div class="pilih-panel" role="listbox" hidden></div>
-          </div></div>
-        <div class="model-rinci" data-model-rinci="line-3"></div>
-      </div>
-    </div>
-
-    <div class="tools lepas">
-      <button type="button" id="model-simpan" class="utama" data-t="btnModelSimpan" data-ikon="simpan">Simpan &amp; Restart</button>
-    </div>
-
-    <strong data-t="modelSemuaJudul">Semua model di PC ini</strong>
-    <div class="tabel">
-      <table>
-        <thead><tr><th data-t="thModelBerkas">Berkas</th><th class="num" data-t="thModelUkuran">Ukuran</th>
-          <th data-t="thModelKelas">Kelas</th><th data-t="thModelEngine">Engine TensorRT</th>
-          <th data-t="thModelStatus">Status</th></tr></thead>
-        <tbody id="model-baris"></tbody>
-      </table>
-    </div>
-  </div>
-  </div>
-  <div id="sub-plc" class="sub-line" hidden>
-  <!--
-    Support-only. The ONLY screen in the console that moves physical hardware -
-    reading (this panel) is always safe to open, firing a coil is not. One
-    card per line (a coil address only means something on its own line's PLC
-    connection - main.py per line, never console_main.py). Coil buttons are
-    disabled while that line is busy, with a visible reason, and confirming a
-    fire always goes through a typed dialog, never a bare click.
-  -->
-  <div id="plc-kartu" class="kartu-grid"></div>
-  <!--
-    Inline, BUKAN kotak dialog bawaan browser: kotaknya kecil untuk jempol bersarung
-    tangan, tidak bisa diatur ukurannya, dan menerima teks apa pun tanpa validasi.
-    Sama seperti tara-grup di tab Timbangan - dialog yang menutup layar
-    menghilangkan kamera line dan strip tally justru saat firing sedang ditunggu.
-
-    Ketikan UJI dicabut 2026-09-24 atas permintaan pengguna: layar ini dipakai
-    developer/teknisi saat commissioning, dan mengetik kata yang sama sebelum
-    tiap coil memperlambat pekerjaan yang memang berulang. Yang benar-benar
-    menahan kecelakaan tetap ada dan ada di sisi LINE, bukan di layar: coil
-    ditolak selama line itu memproses truk, dan tiap percobaan meninggalkan
-    baris WARNING di event_log.
-  -->
-  <div id="plc-konfirmasi" class="plc-konfirmasi" hidden>
-    <b id="plc-konfirmasi-teks"></b>
-    <button type="button" id="plc-konfirmasi-jalankan" class="utama" data-t="btnUjiPlcJalankan" data-ikon="jalankan">Jalankan</button>
-    <button type="button" id="plc-konfirmasi-batal" class="bahaya" data-t="btnBatal" data-ikon="tutup">Batal</button>
-  </div>
-  <!--
-    Peta alamat, statis: daftar yang dipegang tim PLC (23 Sep 2026), ditaruh di
-    layar yang sama dengan tombolnya supaya teknisi tidak perlu membuka PDF
-    sambil berdiri di depan panel. Sengaja HTML mati, bukan dirender dari
-    server: ini dokumen kesepakatan dengan panel, bukan keadaan yang berubah.
-    Sumber kebenaran alamat tetap docker-compose.yml, diikat ke dokumen lewat
-    test_plc_docs_match_compose.
-
-    Satu kartu, gaya yang sama dengan kartu line di atasnya (2026-09-25): dulu
-    teks lepas di pojok kiri dengan sisa layar kosong.
-  -->
-  <div id="plc-peta" class="card">
-    <h2><span class="nama" data-t="petaJudul">Peta alamat PLC</span></h2>
-    <div class="peta-grid">
-    <table>
-      <caption data-t="petaDariPc"></caption>
-      <tbody>
-      <tr><td>M1000</td><td>CAMERA 1 ADJUGMEN OK</td></tr>
-      <tr><td>M1001</td><td>CAMERA 1 ADJUGMEN NG</td></tr>
-      <tr><td>M1002</td><td>CAMERA 1 ERROR</td></tr>
-      <tr><td>M1003</td><td>CAMERA 2 ADJUGMEN OK</td></tr>
-      <tr><td>M1004</td><td>CAMERA 2 ADJUGMEN NG</td></tr>
-      <tr><td>M1005</td><td>CAMERA 2 ERROR</td></tr>
-      <tr><td>M1006</td><td>CAMERA 3 ADJUGMEN OK</td></tr>
-      <tr><td>M1007</td><td>CAMERA 3 ADJUGMEN NG</td></tr>
-      <tr><td>M1008</td><td>CAMERA 3 ERROR</td></tr>
-      <tr><td>M1009</td><td>HEARTBIT PC</td></tr>
-      </tbody>
-    </table>
-    <table>
-      <caption data-t="petaKePc"></caption>
-      <tbody>
-      <tr><td>M1100</td><td>MOTOR 1 FAULT</td></tr>
-      <tr><td>M1101</td><td>MOTOR 2 FAULT</td></tr>
-      <tr><td>M1102</td><td>MOTOR 3 FAULT</td></tr>
-      <tr><td>M1103</td><td>MOTOR 4 FAULT</td></tr>
-      <tr><td>M1104</td><td>MOTOR 5 FAULT</td></tr>
-      <tr><td>M1105</td><td>MOTOR 6 FAULT</td></tr>
-      <tr><td>M1106</td><td>MOTOR 7 FAULT</td></tr>
-      <tr><td>M1107</td><td>MOTOR 8 FAULT</td></tr>
-      <tr><td>M1108</td><td>MOTOR 9 FAULT</td></tr>
-      <tr><td>M1109</td><td>MOTOR 10 FAULT</td></tr>
-      <tr><td>M1110</td><td>MOTOR 11 FAULT</td></tr>
-      <tr><td>M1111</td><td>E-STOP OP PANEL</td></tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-  </div>
-  <div id="sub-rekam" class="sub-line" hidden>
-  <!--
-    Support-only. Merekam frame kamera APA ADANYA (clean, tanpa bbox) ke MP4,
-    untuk menelusuri masalah line. Satu tombol per line, jalan terus sampai
-    ditekan Stop.
-
-    Rekaman TIDAK dihapus otomatis — sengaja, karena yang merekam sedang
-    menelusuri masalah dan retensi yang menyapu berkasnya di tengah jalan lebih
-    buruk daripada disk yang penuh perlahan. Karena itu catatannya ditulis
-    besar di layar, dan rekaman berhenti sendiri kalau disk menipis.
-  -->
-  <p class="muted rekam-catatan" data-t="rekamCatatanRetensi">Rekaman tidak dihapus otomatis. Hapus sendiri dari folder videos/ di PC pabrik.</p>
-
-  <div class="tabel">
-    <table>
-      <thead>
-        <tr>
-          <th class="rekam-line" data-t="thLine">Line</th>
-          <th class="rekam-stat" data-t="thStatus">Status</th>
-          <th class="num rekam-lama" data-t="thLama">Lama</th>
-          <th class="num" data-t="thMajuRekam">Terekam</th>
-          <th class="rekam-aksi"><span class="sr-only" data-t="thAksi">Aksi</span></th>
-        </tr>
-      </thead>
-      <tbody id="rekam-baris"></tbody>
-    </table>
-  </div>
-
-  <div class="setelan-form">
-    <details class="setelan-grup" data-rekam-grup="setelan">
-      <summary data-t="rekamSetelanJudul">Setelan rekaman</summary>
-      <div class="setelan-grup-isi">
-        <label>
-          <span data-t="rekamLebar">Lebar (piksel)</span>
-          <input id="rekam-width" type="text" inputmode="numeric" autocomplete="off"
-                 data-angka="bulat" maxlength="5">
-        </label>
-        <label>
-          <span data-t="rekamTinggi">Tinggi (piksel)</span>
-          <input id="rekam-height" type="text" inputmode="numeric" autocomplete="off"
-                 data-angka="bulat" maxlength="5">
-        </label>
-      </div>
-    </details>
-    <div class="tools lepas">
-      <button type="button" id="rekam-simpan" class="utama" data-t="rekamSimpanSetelan" data-ikon="simpan">Simpan setelan</button>
-    </div>
-  </div>
-
-  <!--
-    Jalur folder ditulis di layar, bukan cuma di toast: toast hilang sesudah
-    beberapa detik, dan yang mencari berkasnya sering baru membuka AnyDesk
-    setengah jam kemudian. Jalurnya datang dari backend — berbeda per mesin,
-    jadi layar tidak boleh mengarangnya.
-  -->
-  <div class="rekam-kaki">
-    <span class="muted"><span data-t="rekamDisimpanDi">Disimpan di</span>: <code id="rekam-folder">-</code></span>
-    <span id="rekam-disk" class="muted"></span>
-  </div>
-  </div>
-</section>
 
 <!--
   Konfirmasi ganti model. Tombol Simpan cuma MEMBUKA ini; POST dikirim dari
   tombol Ganti & Restart di dalamnya (permintaan user 2026-09-24: "sebelum
   restart kasih semacam modal info"). Batal sengaja tombol pertama, jadi fokus
-  awal `showModal()` jatuh di situ — Enter yang tidak disengaja membatalkan,
+  awal `showModal()` jatuh di situ, Enter yang tidak disengaja membatalkan,
   bukan merestart. Esc dan klik di luar kotak juga membatalkan.
 -->
 <dialog id="model-modal" class="modal" aria-labelledby="model-modal-judul" data-dev="1">
@@ -4063,7 +4075,7 @@
 <!--
   Foto satu janjang, dibuka di tempat. Dulu `target="_blank"`: tiap foto yang
   dilihat meninggalkan satu tab, dan di kiosk Chrome (`--kiosk`) tab baru tidak
-  punya bar alamat maupun tombol tutup — operator kehilangan layarnya sendiri.
+  punya bar alamat maupun tombol tutup, operator kehilangan layarnya sendiri.
 
   <dialog> bawaan, bukan lapisan buatan sendiri: Esc menutupnya, fokus terkunci
   di dalam, dan sisa halaman disembunyikan dari pembaca layar tanpa satu baris JS
@@ -4072,7 +4084,7 @@
 
   Berbeda dari dialog tara yang DITOLAK operator (§ Critical Rules 20): yang itu
   menutup kamera line justru saat operator sedang butuh melihatnya. Di sini
-  menutup layar memang yang diminta — melihat foto lebih besar, sebentar, lalu
+  menutup layar memang yang diminta, melihat foto lebih besar, sebentar, lalu
   kembali.
 -->
 <dialog id="info-sistem-modal" class="modal" aria-labelledby="info-sistem-judul">
@@ -4205,7 +4217,7 @@ const KAMUS = {
     trukDiLineGalat:"Line bermasalah, lihat kartunya",
     trukDiLineSaranAutoerp:"Tugaskan truk ke line ini", trukDiLineSaranNfc:"Tempelkan kartu NFC (tap 1)",
     trukDiLineDi:"di {line}", sukLepasTruk:"{truk} dilepas dari {line}", antreanBongkarKosong:"Tidak ada truk menunggu",
-    riwayatHariIni:"Hari ini", judulStatus:"Status", judulLine:"Line",
+    riwayatHariIni:"Hari ini", judulStatus:"Status",
     riwayatDari:"Dari", riwayatSampai:"Sampai",
     riwayatKemarin:"Kemarin", riwayat7Hari:"7 hari", riwayatBulanIni:"Bulan ini", riwayatBulanLalu:"Bulan lalu",
     riwayatSemuaLine:"Semua line", riwayatPlat:"Plat", riwayatPlatPh:"Semua truk",
@@ -4247,9 +4259,9 @@ const KAMUS = {
     judulLog:"Log", judulDiagnostik:"Diagnostik", judulAntrean:"Antrean ERP", judulVersi:"Versi", subStatusVersi:"Versi & pembaruan", judulPlc:"Uji PLC",
     judulSetelan:"Setelan", labelConf:"Ambang keyakinan (0-1)", labelMinSize:"Ukuran minimum (piksel)",
     menuSetelanAria:"Bagian setelan", menuOperasional:"Operasional", menuDeveloper:"Developer",
-    menuDeteksi:"Deteksi", menuKamera:"Kamera & tampilan", menuTruk:"Truk & antrean",
-    menuHarian:"Hari kerja & slip", menuDev:"Mode dev", menuNfc:"Kartu NFC & FTP",
-    tabAmbang:"Ambang & ukuran", tabGaris:"Garis & area",
+    menuDeteksi:"Deteksi", menuKamera:"Kamera & line", menuTruk:"Truk & antrean",
+    menuHarian:"Hari kerja & slip", menuDev:"Mode dev & alat uji", menuNfc:"Kartu NFC & FTP",
+    tabAmbang:"Ambang & ukuran", tabGaris:"Garis & area", tabTampilan:"Tampilan",
     labelUkuranLabel:"Ukuran tulisan label (%)", bantuUkuranLabel:"Tulisan Ripe, Unripe, JK, TP di atas kotak pada video. 100 = bawaan, 200 = dua kali lebih besar (25 sampai 400).",
     bantuConf:"Makin tinggi = makin sedikit yang dianggap buah.",
     bantuMinSize:"Janjang lebih kecil dari ini otomatis REJ.",
@@ -4753,7 +4765,7 @@ const KAMUS = {
     err_akun_sandi_beda:"Sandi kedua tidak sama dengan yang pertama",
     err_akun_sudah_ada:"{email} sudah dipakai akun lain di PC ini. Kalau lupa sandinya, pakai Ganti sandi di baris akun itu.",
     err_akun_milik_erp:"{email} akun AutoERP. Ubah di AutoERP, bukan di PC ini.",
-    err_akun_tidak_ada:"Akun {email} tidak ada. Muat ulang tab Akun.",
+    err_akun_tidak_ada:"Akun {email} tidak ada. Muat ulang Setelan > Akun.",
     err_akun_diri_sendiri:"Akunmu sendiri tidak bisa dimatikan atau diubah role-nya. Minta tolong akun support lain.",
     err_riwayat_tanggal_tidak_sah:"Tanggal {tanggal} tidak sah. Pilih tanggal dari kalender.",
     err_riwayat_rentang_terbalik:"Tanggal Dari harus sama dengan atau sebelum tanggal Sampai.",
@@ -4902,7 +4914,7 @@ const KAMUS = {
     trukDiLineGalat:"Line fault, see its card",
     trukDiLineSaranAutoerp:"Assign a truck to this line", trukDiLineSaranNfc:"Tap the NFC card (tap 1)",
     trukDiLineDi:"on {line}", sukLepasTruk:"{truk} released from {line}", antreanBongkarKosong:"No truck waiting",
-    riwayatHariIni:"Today", judulStatus:"Status", judulLine:"Line",
+    riwayatHariIni:"Today", judulStatus:"Status",
     riwayatDari:"From", riwayatSampai:"To",
     riwayatKemarin:"Yesterday", riwayat7Hari:"7 days", riwayatBulanIni:"This month", riwayatBulanLalu:"Last month",
     riwayatSemuaLine:"All lines", riwayatPlat:"Plate", riwayatPlatPh:"All trucks",
@@ -4944,9 +4956,9 @@ const KAMUS = {
     judulLog:"Log", judulDiagnostik:"Diagnostics", judulAntrean:"ERP Queue", judulVersi:"Version", subStatusVersi:"Version & update", judulPlc:"PLC Test",
     judulSetelan:"Settings", labelConf:"Confidence threshold (0-1)", labelMinSize:"Minimum size (pixels)",
     menuSetelanAria:"Settings sections", menuOperasional:"Operations", menuDeveloper:"Developer",
-    menuDeteksi:"Detection", menuKamera:"Camera & display", menuTruk:"Trucks & queue",
-    menuHarian:"Working day & slip", menuDev:"Dev mode", menuNfc:"NFC card & FTP",
-    tabAmbang:"Threshold & size", tabGaris:"Line & area",
+    menuDeteksi:"Detection", menuKamera:"Camera & line", menuTruk:"Trucks & queue",
+    menuHarian:"Working day & slip", menuDev:"Dev mode & test tools", menuNfc:"NFC card & FTP",
+    tabAmbang:"Threshold & size", tabGaris:"Line & area", tabTampilan:"Display",
     labelUkuranLabel:"Label text size (%)", bantuUkuranLabel:"The Ripe, Unripe, JK, TP text above each box on the video. 100 = default, 200 = twice as big (25 to 400).",
     bantuConf:"Higher = fewer things counted as fruit.",
     bantuMinSize:"Bunches smaller than this are auto-REJ.",
@@ -5436,7 +5448,7 @@ const KAMUS = {
     err_akun_sandi_beda:"The second password does not match the first",
     err_akun_sudah_ada:"{email} is already used by another account on this PC. For a forgotten password, use Change password on that account's row.",
     err_akun_milik_erp:"{email} is an AutoERP account. Change it in AutoERP, not on this PC.",
-    err_akun_tidak_ada:"Account {email} does not exist. Reload the Users tab.",
+    err_akun_tidak_ada:"Account {email} does not exist. Reload Settings > Users.",
     err_akun_diri_sendiri:"Your own account cannot be switched off or have its role changed. Ask another support account.",
     err_riwayat_tanggal_tidak_sah:"The date {tanggal} is not valid. Pick a date from the calendar.",
     err_riwayat_rentang_terbalik:"The From date must be on or before the To date.",
@@ -5603,8 +5615,10 @@ $("bahasa").addEventListener("click", async () => {
 // Tabs whose tables are drawn in JS keep the old language until they are loaded again
 // (batch 5.3). Setelan and Line are forms: loading them again would throw away what
 // support is typing, and their labels are translated in place by `data-t`.
-const TAB_TANPA_MUAT_ULANG = ["setelan", "line"];
+const TAB_TANPA_MUAT_ULANG = ["setelan"];
 function muatUlangTabTerbuka() {
+  // The Akun item is a table drawn in JS, not a form: it is reloaded like the old tab was.
+  if (tab === "setelan" && subSetelan === "akun") return muatAkun();
   if (!MUAT_TAB[tab] || TAB_TANPA_MUAT_ULANG.includes(tab)) return undefined;
   return MUAT_TAB[tab]();
 }
@@ -5883,34 +5897,28 @@ document.addEventListener("focusout", (ev) => {
 });
 
 // ── truck / weighbridge tabs ───────────────────────────────────────────
-// Sembilan tab sejak 2026-09-28 (dulu 15, "tab kebanyakan"): Rekap = Rekap + Riwayat, Status =
-// Versi + Diagnostik + Antrean ERP, Line = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video.
-const TAB_SAH = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "akun", "line", "setelan"];
-// Pilihan di dalam tab Line.
-const SUB_LINE = ["sumber-kamera", "setelan-kamera", "model-deteksi", "plc", "rekam"];
+// Delapan tab sejak 2026-12-12 (Akun dan Line pindah ke Setelan; 2026-09-28 dulu 15): Rekap = Rekap + Riwayat, Status =
+// Versi + Diagnostik + Antrean ERP.
+const TAB_SAH = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "setelan"];
+// The Line tab is gone (2026-12-12): its five screens are Setelan tabs. A name a browser still
+// remembers (the tab or its `subLine`) opens the item and tab that hold the screen now.
+const LINE_KE_SETELAN = {
+  "sumber-kamera": ["kamera", "sumber"], "setelan-kamera": ["kamera", "setelan-kamera"],
+  "model-deteksi": ["deteksi", "model"], plc: ["dev", "plc"], rekam: ["dev", "rekam"],
+  akun: ["akun", null],
+};
 // Tab lama yang masih tersimpan di browser dibuka di tempat barunya, bukan jatuh ke Grading.
-const TAB_LAMA = { riwayat: "rekap", diagnostik: "status", antrean: "status", versi: "status" };
+const TAB_LAMA = { riwayat: "rekap", diagnostik: "status", antrean: "status", versi: "status", line: "setelan", akun: "setelan" };
 
 function tabDariSimpanan(nama) {
-  if (SUB_LINE.includes(nama)) return { tab: "line", sub: nama };
+  // `sub` = the old Line screen to open inside Setelan (null: nothing to map).
+  if (LINE_KE_SETELAN[nama]) return { tab: "setelan", sub: nama };
   const baru = TAB_LAMA[nama] || nama;
-  return { tab: TAB_SAH.includes(baru) ? baru : "grading", sub: null };
+  return { tab: TAB_SAH.includes(baru) ? baru : "grading", sub: nama === "line" ? baca("subLine", "sumber-kamera") : null };
 }
 
 const tabAwal = tabDariSimpanan(baca("tab", "grading"));
 let tab = tabAwal.tab;
-let subLine = tabAwal.sub
-  || (SUB_LINE.includes(baca("subLine", "sumber-kamera")) ? baca("subLine", "sumber-kamera") : "sumber-kamera");
-
-function terapkanSubLine() {
-  document.querySelectorAll("#line-sub button[data-sub]").forEach((b) => {
-    const aktif = b.dataset.sub === subLine;
-    b.classList.toggle("aktif", aktif);
-    b.setAttribute("aria-pressed", String(aktif));
-    const panel = $("sub-" + b.dataset.sub);
-    if (panel) panel.hidden = !aktif;
-  });
-}
 
 function terapkanTab() {
   document.querySelectorAll("#tabs button[data-tab]").forEach((b) => {
@@ -5931,15 +5939,15 @@ function terapkanTab() {
 // tab stays open (a line coming back or dying should show up unattended);
 // the timer is started/stopped in `bukaTabDev` below, never left running
 // behind a tab nobody is looking at.
-const MUAT_TAB = { kartu: muatKartu, rekap: muatRiwayat, log: muatLog, status: muatStatus, akun: muatAkun, line: muatLine, setelan: muatSetelan };
-const MUAT_SUB_LINE = { "sumber-kamera": muatSumberKamera, "setelan-kamera": muatSetelanKamera, "model-deteksi": muatModelDeteksi, plc: muatPlc, rekam: muatRekam };
+const MUAT_TAB = { kartu: muatKartu, rekap: muatRiwayat, log: muatLog, status: muatStatus, setelan: muatSetelan };
+// The five screens that came from the Line tab load when their Setelan tab opens (`muatBagianSetelan`).
+const MUAT_BAGIAN = {
+  "deteksi/model": muatModelDeteksi, "kamera/sumber": muatSumberKamera, "kamera/setelan-kamera": muatSetelanKamera,
+  "dev/plc": muatPlc, "dev/rekam": muatRekam, "akun": muatAkun,
+};
 
 function muatStatus() {
   return Promise.all([muatVersi(), muatDiagnostik(), muatAntreanLine(), muatAntrean()]);
-}
-
-function muatLine() {
-  return MUAT_SUB_LINE[subLine]();
 }
 
 function bukaTabDev(namaTab) {
@@ -5949,24 +5957,18 @@ function bukaTabDev(namaTab) {
   antreanLineTimer = null;
   // Polling rekam dihentikan begitu tabnya ditutup: menanyai tiga line tiap 3
   // detik dari tab lain membebani line tanpa ada yang melihat hasilnya.
-  clearInterval(rekamTimer);
-  rekamTimer = null;
-  clearInterval(plcTimer);
-  plcTimer = null;
+  hentikanPollSetelan();
   clearInterval(rekapTimer);
   rekapTimer = null;
   clearInterval(kartuTimer);
   kartuTimer = null;
   const muat = MUAT_TAB[namaTab] ? MUAT_TAB[namaTab]() : Promise.resolve();
+  // Setelan: the open tab may be one of the five Line screens; it loads and starts its timer.
+  if (namaTab === "setelan") muatBagianSetelan();
   // Kartu NFC: the counts climb while the fruit runs through, so the table follows (3 s).
   if (namaTab === "kartu") kartuTimer = setInterval(muatKartu, 3000);
   if (namaTab === "status") diagnostikTimer = setInterval(muatDiagnostik, 5000);
   if (namaTab === "status") antreanLineTimer = setInterval(muatAntreanLine, 5000);
-  if (namaTab === "line" && subLine === "rekam") rekamTimer = setInterval(muatRekam, 3000);
-  // 1 detik: lebih rapat dari diagnostik (5 s) karena di sini orang menunggu
-  // jawaban tombol yang baru saja ditekan. Tiap tick = satu GET ringan per line,
-  // dan tabnya cuma terbuka saat commissioning — bukan sepanjang shift.
-  if (namaTab === "line" && subLine === "plc") plcTimer = setInterval(segarkanPlc, 1000);
   // Rekap hari ini segar sendiri seperti tab Rekap lama (15 s); segarkanRekap yang
   // memutuskan apakah rentangnya memang memuat hari ini.
   if (namaTab === "rekap") rekapTimer = setInterval(segarkanRekap, 15000);
@@ -5982,15 +5984,39 @@ $("tabs").addEventListener("click", (ev) => {
   bukaTabDev(tab);
 });
 
+// The PLC (1 s) and rekam (3 s) polls run only while their Setelan tab is in sight. Every switch of
+// item, tab or main tab calls this first (`bukaTabDev` clears both), so neither runs behind another view.
+function kunciBagian() {
+  if (tab !== "setelan") return "";
+  const bagian = bagianAktif(subSetelan);
+  return bagian ? `${subSetelan}/${bagian}` : subSetelan;
+}
+function hentikanPollSetelan() {
+  clearInterval(rekamTimer);
+  rekamTimer = null;
+  clearInterval(plcTimer);
+  plcTimer = null;
+}
+function muatBagianSetelan() {
+  hentikanPollSetelan();
+  const kunci = kunciBagian();
+  if (!MUAT_BAGIAN[kunci]) return undefined;
+  // Rekam asks three lines every 3 s, so it stops once its tab is left. PLC 1 s: the reader waits for
+  // the answer of the button just pressed; only while commissioning, not all shift.
+  if (kunci === "dev/rekam") rekamTimer = setInterval(muatRekam, 3000);
+  if (kunci === "dev/plc") plcTimer = setInterval(segarkanPlc, 1000);
+  return MUAT_BAGIAN[kunci]();
+}
+
 // Settings side menu (2026-12-11; sub-tabs since 2026-10-05): one item at a time. Deteksi, Kamera,
 // Mode dev, Kartu NFC & FTP and Alur truk live in one form (`setform-utama`); Truk and Hari kerja &
 // slip show two forms each. One save bar saves them all (`BAGIAN_SETELAN` below).
-const SUB_SETELAN = ["deteksi", "kamera", "truk", "harian", "dev", "nfc", "alur", "bahaya"];
+const SUB_SETELAN = ["deteksi", "kamera", "truk", "harian", "akun", "dev", "nfc", "alur", "bahaya"];
 const FORM_SETELAN = {
   deteksi: ["setform-utama"], kamera: ["setform-utama"], dev: ["setform-utama"],
   nfc: ["setform-utama"], alur: ["setform-utama"],
   truk: ["setform-penugasan", "setform-scanner"], harian: ["setform-harikerja", "setform-slip"],
-  bahaya: ["setform-bahaya"],
+  akun: ["setform-akun"], bahaya: ["setform-bahaya"],
 };
 
 // ── One save bar (rule 42, 2026-12-11) ───────────────────────────────────────
@@ -6136,8 +6162,7 @@ function subDariSimpanan(nama) {
 // of Deteksi, and NFC, FTP and Alur truk left Mode dev, so those old choices are dropped.
 function bagianDariSimpanan(simpanan) {
   const baru = { ...simpanan };
-  if (baru.kamera === "garis" || baru.kamera === "kotak") baru.deteksi = "garis";
-  delete baru.kamera;
+  if (baru.kamera === "garis" || baru.kamera === "kotak") { baru.deteksi = "garis"; delete baru.kamera; }
   if (["nfc", "ftp", "alur"].includes(baru.dev)) delete baru.dev;
   return baru;
 }
@@ -6155,6 +6180,15 @@ try {
   subSetelan = subDariSimpananLama(subSetelan, simpanan);
   bagianSetelan = bagianDariSimpanan(simpanan);
 } catch (e) { bagianSetelan = {}; }
+// A browser that last had a Line screen open opens the Setelan tab that holds it now, once.
+if (tabAwal.sub && LINE_KE_SETELAN[tabAwal.sub]) {
+  const [item, bagian] = LINE_KE_SETELAN[tabAwal.sub];
+  subSetelan = item;
+  bagianSetelan[item] = bagian;
+  simpan("tab", "setelan");
+  simpan("subSetelan", subSetelan);
+  simpan("bagianSetelan", JSON.stringify(bagianSetelan));
+}
 
 // The section shown in an item: the remembered one if it still exists, else the first. The demo
 // console opens Mode dev on Demo until the reader picks a section.
@@ -6208,6 +6242,7 @@ function tampilkanBagian(el) {
   bagianSetelan[subSetelan] = panel.dataset.bagian;
   simpan("bagianSetelan", JSON.stringify(bagianSetelan));
   terapkanSubSetelan();
+  muatBagianSetelan();
 }
 
 $("setelan-menu").addEventListener("click", (ev) => {
@@ -6216,6 +6251,7 @@ $("setelan-menu").addEventListener("click", (ev) => {
   subSetelan = b.dataset.sub;
   simpan("subSetelan", subSetelan);
   terapkanSubSetelan();
+  muatBagianSetelan();
 });
 // One listener for every section row (Deteksi, Mode dev, Kartu NFC & FTP).
 document.querySelectorAll("#sec-setelan [data-bagian-sub]").forEach((bar) => bar.addEventListener("click", (ev) => {
@@ -6224,6 +6260,7 @@ document.querySelectorAll("#sec-setelan [data-bagian-sub]").forEach((bar) => bar
   bagianSetelan[bar.dataset.bagianSub] = b.dataset.bagian;
   simpan("bagianSetelan", JSON.stringify(bagianSetelan));
   terapkanSubSetelan();
+  muatBagianSetelan();
 }));
 
 // Status sub-tabs (user 2026-10-05): one section at a time, remembered like Settings. All of
@@ -6249,16 +6286,6 @@ $("status-sub").addEventListener("click", (ev) => {
   subStatus = b.dataset.sub;
   simpan("subStatus", subStatus);
   terapkanSubStatus();
-});
-
-terapkanSubLine();
-$("line-sub").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button[data-sub]");
-  if (!b || b.dataset.sub === subLine) return;
-  subLine = b.dataset.sub;
-  simpan("subLine", subLine);
-  terapkanSubLine();
-  bukaTabDev("line");
 });
 
 // ── camera layout ──────────────────────────────────────────────────────
@@ -6650,7 +6677,7 @@ function pesan(text) {
 // sentence and decide what to do next, so it gets the longest.
 // `sukses` 5 detik, sama dengan `peringatan`: tiga detik cukup untuk pesan
 // yang dikenali sekilas ("Line 1 ditugaskan"), tapi tidak untuk yang harus
-// DIBACA — toast rekaman membawa jalur berkas sepanjang puluhan karakter, dan
+// DIBACA, toast rekaman membawa jalur berkas sepanjang puluhan karakter, dan
 // yang membacanya sering sambil memegang hal lain.
 // TIDAK ADA toast yang menunggu ditutup selamanya (keputusan user 2026-09-29):
 // dulu `gagal` dan hasil Danger Zone yang perlu dibaca (`durasi` 0) tetap
@@ -7286,7 +7313,7 @@ const kg = (v) => (v === null || v === undefined ? KOSONG : Number(v).toLocaleSt
 // Hasil satu janjang sebagai badge berbingkai, tidak pernah warna saja: katanya
 // yang jadi sinyal, warnanya cuma mempercepat.
 //
-// Yang ditampilkan `grade_class` (Ripe/Unripe/JK) kalau ada — itu yang bisa
+// Yang ditampilkan `grade_class` (Ripe/Unripe/JK) kalau ada, itu yang bisa
 // menjawab "kenapa dibuang". Baris yang ditulis sebelum kolom itu ada jatuh
 // kembali ke verdict biner, jadi riwayat lama tetap terbaca apa adanya, bukan
 // jadi strip kosong. Warnanya ikut VERDICT, bukan kelas: hijau = lolos, merah =
@@ -7309,7 +7336,7 @@ document.addEventListener("click", (ev) => {
 
 $("foto-tutup").addEventListener("click", () => $("foto-modal").close());
 
-// Klik di luar gambar menutup — kebiasaan yang dibawa orang dari aplikasi lain.
+// Klik di luar gambar menutup, kebiasaan yang dibawa orang dari aplikasi lain.
 // <dialog> menganggap backdrop bagian dari dirinya, jadi yang dibandingkan
 // targetnya: hanya klik yang mendarat di elemen dialog itu sendiri (= backdrop)
 // yang menutup, bukan klik pada gambar atau judulnya.
@@ -7619,7 +7646,7 @@ function isiTally(lines) {
   // Baris lama (sebelum kolom `grade_class` ada) cuma punya ACC/REJ, jadi
   // keempat angka kelas ini bisa nol padahal `total` tidak. Itu bukan bug:
   // kelas aslinya memang tidak pernah direkam, dan menebaknya dari verdict
-  // akan mengarang — REJ bisa Unripe atau JK.
+  // akan mengarang, REJ bisa Unripe atau JK.
   tulisAngka($("tot-ripe"), jml("ripe"));
   tulisAngka($("tot-unripe"), jml("unripe"));
   tulisAngka($("tot-jk"), jml("jk"));
@@ -7823,7 +7850,7 @@ function isiSinkron(s) {
 }
 
 // Kotak timbangan di strip "Hari ini". Tanpa tiket: tanda kosong, bukan
-// "0 kg" — nol kilo terbaca seperti truk yang ditimbang kosong.
+// "0 kg", nol kilo terbaca seperti truk yang ditimbang kosong.
 function isiTallyTimbangan(tb) {
   if (!tb || !tb.tiket) {
     $("tot-neto").textContent = KOSONG;
@@ -7940,7 +7967,7 @@ $("lines").addEventListener("click", async (ev) => {
     // Nama line seperti yang tertulis di kartu ("Line 1"), bukan kode internal
     // `line-1`: operator menekan tombol di salah satu dari tiga panel yang bisa
     // dia urutkan sendiri, jadi toast tanpa nama line tidak memberi tahu apa pun
-    // yang belum dia tahu — dan reject manual lewat SPASI+angka tidak punya
+    // yang belum dia tahu, dan reject manual lewat SPASI+angka tidak punya
     // panel yang berkedip sama sekali.
     const namaLine = kartu.querySelector(".nama")?.textContent?.trim() || line;
     if (tombol.dataset.aksi === "tugaskan") {
@@ -7968,7 +7995,7 @@ $("lines").addEventListener("click", async (ev) => {
       toastSukses(t(buka ? "sukPistonBuka" : "sukPistonTutup").replace("{line}", namaLine));
     } else {
       // No `requested_by`: the server records whoever holds the session (Fase 4). The
-      // page used to send the literal "operator", which the server now ignores — left
+      // page used to send the literal "operator", which the server now ignores, left
       // in, it would read like the name still comes from here.
       await api(`/api/console/lines/${encodeURIComponent(line)}/manual-reject`,
                 { method: "POST" });
@@ -9434,6 +9461,8 @@ async function bukaGerbang() {
   $("gerbang").hidden = false;
   // The marker survives: the first poll after login brings the curtain back.
   tutupTirai();
+  // Session gone while on Uji PLC or Rekam: their polls would 403 all shift behind the gate.
+  hentikanPollSetelan();
   aturSisaSesi(null);
   $("operator-aktif").hidden = true;
   $("operator-inisial").textContent = "";
@@ -9448,7 +9477,7 @@ async function bukaGerbang() {
   // The gate replaces whatever the banner was saying. A "console not responding" left
   // over from the poll that discovered the session was gone would otherwise sit above
   // the gate for the rest of the shift, since nothing clears the banner until a lane
-  // succeeds again — and none can while the gate is up.
+  // succeeds again, and none can while the gate is up.
   pesan("");
   // Several polls find out the session is gone at the same moment: load once.
   if (gerbangAktif) return;
@@ -9554,17 +9583,17 @@ async function kirimSandi() {
     await muatKartu();
     // Tab developer yang sudah AKTIF sebelum login (dipulihkan dari localStorage
     // oleh init di bawah) sempat mencoba memuat datanya saat gerbang masih
-    // tertutup, dan ditolak 401 — diam-diam, karena `belum_masuk` memang bukan
+    // tertutup, dan ditolak 401, diam-diam, karena `belum_masuk` memang bukan
     // galat untuk dilaporkan. Empat pemuatan di atas tidak menyentuh tab itu,
     // jadi tanpa baris ini layarnya tetap kosong sesudah login sampai tab-nya
     // diklik ulang: dropdown berkas tanpa isi DAN tanpa keterangan, karena
     // `isiBerkasSumber` pulang lebih dulu begitu melihat data belum pernah
     // datang. Terbaca persis seperti fitur yang rusak. Rumus yang sama dengan
-    // pemulihan tab di init — satu sumber kebenaran untuk "tab dev mana yang
+    // pemulihan tab di init, satu sumber kebenaran untuk "tab dev mana yang
     // sedang terbuka", supaya keduanya tidak bisa menyimpang.
     //
     // `document.querySelector`, BUKAN `$(...)`: `$` di berkas ini adalah
-    // getElementById, dan diberi selector CSS ia selalu memulangkan null — jadi
+    // getElementById, dan diberi selector CSS ia selalu memulangkan null, jadi
     // kondisi ini diam-diam tidak pernah benar. Itu yang membuat baris di init
     // mati sejak ditulis, dan salinannya di sini ikut mati (2026-09-21).
     if (tab === tabSaatMasuk && MUAT_TAB[tab] && document.querySelector(`button[data-tab="${tab}"]`)) await bukaTabDev(tab);
@@ -10199,7 +10228,7 @@ async function refresh() {
         if (!c) return;
         // Dicocokkan lewat `data-k`, bukan urutan. Dulu `b[0]/b[1]/b[2]`, dan
         // menukar urutan markup di `kartuLine` diam-diam menukar angka yang
-        // tampil di layar line — salah yang tidak kelihatan salah.
+        // tampil di layar line, salah yang tidak kelihatan salah.
         c.querySelectorAll(".counts b[data-k]").forEach((el) => {
           tulisAngka(el, l[el.dataset.k] || 0);
         });
@@ -11122,7 +11151,7 @@ $("riwayat-baris").addEventListener("error", (ev) => {
   if (tombol) tombol.outerHTML = `<span class="muted">${esc(t("riwayatFotoHilang"))}</span>`;
 }, true);
 
-// One QR card: the image comes from the server (no CDN library — this screen
+// One QR card: the image comes from the server (no CDN library, this screen
 // has to stay open while the internet is down), and the plate is also
 // printed as text so a dirty or damaged card can still be typed manually by
 // the operator.
@@ -11348,7 +11377,7 @@ $("log-next").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, ()
 let diagnostikTimer = null;
 let antreanLineTimer = null;
 // Layar Uji PLC dipakai saat commissioning, sambil orang lain menekan tombol di
-// panel — tanpa timer, `muatPlc()` cuma jalan sekali saat tab dibuka dan bit
+// panel, tanpa timer, `muatPlc()` cuma jalan sekali saat tab dibuka dan bit
 // motor/E-stop jadi foto lama sampai operator pindah tab lalu kembali. Terbaca
 // di pabrik sebagai "PLC-nya delay" (Lampung 2026-09-23), padahal PlcWorker
 // sudah membaca blok M tiap 200 ms.
@@ -11795,7 +11824,7 @@ $("antrean-line-baris").addEventListener("click", (ev) => {
 // ── developer: versi & lisensi (support only) ───────────────────────────
 // Tiap pasangan dibungkus satu `<div>`: `.daftar-definisi` menyebar jadi
 // beberapa kolom di layar lebar, dan tanpa pembungkus ini `auto-fit` memecah
-// dt dan dd ke kolom berbeda — namanya di satu kolom, nilainya di kolom lain.
+// dt dan dd ke kolom berbeda, namanya di satu kolom, nilainya di kolom lain.
 function barisVersi(label, nilai) {
   return `<div><dt>${esc(label)}</dt><dd>${esc(nilai)}</dd></div>`;
 }
@@ -11920,11 +11949,11 @@ async function muatVersi() {
     const l = r.lisensi;
     const baris = [
       // `unknown` adalah nilai bawaan APP_VERSION saat konsol dijalankan dari
-      // source, bukan dari image rilis — bukan kerusakan. Ditulis apa adanya,
+      // source, bukan dari image rilis, bukan kerusakan. Ditulis apa adanya,
       // kata itu terbaca support seperti ada yang salah dan memancing
       // penelusuran yang tidak perlu.
       barisVersi(t("labelVersi"), r.versi === "unknown" ? t("versiDariSource") : r.versi),
-      // Machine ID disembunyikan dulu (permintaan 2026-09-25) — kolomnya kosong
+      // Machine ID disembunyikan dulu (permintaan 2026-09-25), kolomnya kosong
       // di konsol Lampung dan terbaca seperti kerusakan. Hidupkan lagi dengan
       // membuang `//` di bawah; backend tetap mengirim `machine_id`.
       // barisVersi(t("labelMachineId"), r.machine_id),
@@ -12260,7 +12289,7 @@ async function muatAkun() {
   }
 }
 
-// Satu jalan kirim untuk semua aksi tab Akun, dan kuncinya ikut di sini: klik
+// Satu jalan kirim untuk semua aksi layar Akun, dan kuncinya ikut di sini: klik
 // kedua selama permintaan pertama jalan tidak mengirim apa pun (pulang undefined).
 async function kirimAkun(tombol, path, isi) {
   return denganSibuk(tombol, () => api(path, { method: "POST", body: JSON.stringify(isi) }));
@@ -12468,7 +12497,7 @@ function kartuPlc(kode, sibuk) {
 // Dua-duanya sengaja tidak ditebak dari alamat. Blok alamat milik panel dan
 // sudah pernah berubah sekali (coil 0/3/6 jadi M1000/1003/1006), jadi
 // menghitung nomor kamera dari jaraknya ke 1000 membuat ketiga line menulis
-// "Kamera 1" begitu basenya bukan 1000-an — persis yang terjadi di konsol dev.
+// "Kamera 1" begitu basenya bukan 1000-an, persis yang terjadi di konsol dev.
 // Kode line sudah ada di tangan konsol; tidak ada alasan menebaknya.
 function peranCoil(coil, base, kodeLine) {
   const d = coil - base;
@@ -12480,13 +12509,13 @@ function peranCoil(coil, base, kodeLine) {
 }
 
 // Alamat sebagaimana ditulis di GX Works2: prefiks device datang dari line,
-// bukan dipatok "M" di layar — panel boleh memberi B atau Y, dan alamat yang
+// bukan dipatok "M" di layar, panel boleh memberi B atau Y, dan alamat yang
 // salah huruf tidak bisa dicocokkan ke ladder.
 function alamatPlc(nomor, prefiks) {
   return `${prefiks || "M"}${nomor}`;
 }
 
-// Kelas warna satu coil, dari OFFSET-nya (base+0 = OK, +2 = Error) — bukan dari nomor
+// Kelas warna satu coil, dari OFFSET-nya (base+0 = OK, +2 = Error), bukan dari nomor
 // alamat. Base milik panel dan pernah berubah sekali; mencocokkan angka di
 // sini berarti warnanya salah diam-diam pada perubahan berikutnya.
 function kelasCoil(coil, base) {
@@ -12510,8 +12539,8 @@ function isiCoilPlc(kode, data, sibuk) {
 // jadi tidak ada dua sumber kebenaran yang bisa berbeda diam-diam.
 // Kolom angka menolak huruf saat diketik (permintaan operator 2026-09-18).
 // `inputmode` saja tidak cukup: itu cuma memilih papan ketik di layar sentuh,
-// dan PC pabrik punya papan ketik fisik. Dibersihkan pada `input` — bukan
-// dicegah pada `keydown` — supaya tempel dari papan klip ikut tersaring, dan
+// dan PC pabrik punya papan ketik fisik. Dibersihkan pada `input`, bukan
+// dicegah pada `keydown`, supaya tempel dari papan klip ikut tersaring, dan
 // supaya tombol navigasi (panah, Home, Ctrl+A) tidak ikut diblokir.
 //
 // Posisi kursor dipulihkan setelah pembersihan: tanpa itu, mengetik satu huruf
@@ -12607,7 +12636,7 @@ async function muatSetelan() {
     $("set-conf").value = r.conf_threshold;
     $("set-minsize").value = r.minimum_size;
     // `?? 0` bukan `|| 0`: 0 itu nilai yang sah (garis mati), dan `||` akan
-    // menukarnya dengan 0 juga — kebetulan benar di sini, tapi salah begitu
+    // menukarnya dengan 0 juga, kebetulan benar di sini, tapi salah begitu
     // nilainya berubah makna. Yang dijaga: server lama tanpa field ini.
     $("set-garis").value = r.garis_capture ?? 0;
     aturPilih($("set-sumbu"), r.sumbu_garis ?? "tegak");
@@ -13186,7 +13215,7 @@ const BAHAYA_URL = {
   transaksi: "hapus-data", semua: "hapus-data",
 };
 
-// Persis HAPUS, spasi di tepi dibuang, huruf besar-kecil dibedakan — aturan
+// Persis HAPUS, spasi di tepi dibuang, huruf besar-kecil dibedakan, aturan
 // yang sama dengan server (`domain/bahaya.konfirmasi_sah`).
 function hapusSah(teks) {
   return String(teks ?? "").trim() === "HAPUS";
@@ -13219,7 +13248,7 @@ function akibatBahaya(aksi, r) {
 
 // Isi satu panel. Batal SELALU lebih dulu: fokus awal jatuh di situ, jadi Enter
 // yang tidak disengaja membatalkan. Ada hambatan = tidak ada tombol eksekusi
-// sama sekali, bukan tombol mati — tombol mati mengundang dicoba terus.
+// sama sekali, bukan tombol mati, tombol mati mengundang dicoba terus.
 function panelBahaya(aksi, r) {
   const info = (r.aksi || {})[aksi] || {};
   const hambatan = info.hambatan || [];
@@ -13274,7 +13303,7 @@ async function bukaPanelBahaya(aksi) {
 
 // Ringkasan hasil untuk toast. Line yang GAGAL (harus diulang) dan line yang
 // menerima tapi PERLU DICEK (`belum_mati`: datanya baru terhapus saat ia
-// restart) disebut terpisah — dua-duanya bukan "sukses" yang boleh dilewati.
+// restart) disebut terpisah, dua-duanya bukan "sukses" yang boleh dilewati.
 function hasilBahaya(aksi, h) {
   if (aksi === "logout") return t("bahayaHasilLogout").replace("{n}", h.sesi_dihapus);
   const lines = h.lines || [];
@@ -13325,7 +13354,7 @@ function tampilHasilBahaya(aksi, hasil) {
 
 // Logout paksa dan hapus semua mengakhiri sesi yang menekan juga: gerbang login
 // langsung menutup layar beserta toast hasilnya. Hasilnya dititipkan ke
-// sessionStorage (tab ini saja) dan ditampilkan sesudah login berikutnya —
+// sessionStorage (tab ini saja) dan ditampilkan sesudah login berikutnya,
 // kecuali sudah basi, supaya tidak muncul untuk orang lain berjam-jam kemudian.
 const HASIL_TERTUNDA = "bahayaHasilTertunda";
 const TENGGAT_HASIL_MS = 10 * 60 * 1000;
@@ -13357,7 +13386,7 @@ async function jalankanBahaya(aksi, tombol) {
   tombol.classList.add("sibuk");
   tombol.textContent = t("bahayaMenunggu");
   try {
-    // `api()` meneruskan opts ke fetch apa adanya, jadi body WAJIB string —
+    // `api()` meneruskan opts ke fetch apa adanya, jadi body WAJIB string,
     // objek telanjang terkirim sebagai "[object Object]" dan dijawab 400 input_tidak_sah.
     const hasil = await api(`/api/console/dev/bahaya/${BAHAYA_URL[aksi]}`, {
       method: "POST", body: JSON.stringify(body),
@@ -13394,7 +13423,7 @@ $("bahaya").addEventListener("input", (ev) => {
 // ── Rekam video per line (support only) ────────────────────────────────
 //
 // Merekam frame CLEAN (tanpa bbox) ke MP4 di PC line. Satu tombol per line,
-// jalan terus sampai ditekan Stop. Konsol cuma mengirim perintah — yang
+// jalan terus sampai ditekan Stop. Konsol cuma mengirim perintah, yang
 // merekam line, dan setelannya dikirim ulang tiap kali mulai (itu yang membuat
 // "restart container = rekaman mati" jadi sifat, bukan kode tambahan).
 
@@ -13432,7 +13461,7 @@ function majuRekam(b) {
 function barisRekam(b) {
   // Line yang tidak menjawab dibedakan dari line yang mati: yang pertama
   // artinya "belum tahu" (line sedang restart), yang kedua "tahu, dan tidak
-  // merekam". Tombolnya dimatikan untuk yang pertama — menekan Rekam ke line
+  // merekam". Tombolnya dimatikan untuk yang pertama, menekan Rekam ke line
   // yang tidak menjawab cuma menghasilkan pesan gagal.
   //
   // Warnanya mempercepat, bukan menggantikan: kata-katanya tetap yang membawa
@@ -13493,7 +13522,7 @@ $("rekam-baris").addEventListener("click", async (ev) => {
   // Stop menahan ~2 detik (diukur 1,9 dtk): line menunggu encoder menutup
   // berkasnya dengan rapi sebelum menjawab, karena berkas yang ditutup
   // setengah jalan terbaca rusak. Tanpa tulisan yang berubah, jeda itu
-  // terbaca persis seperti tombol yang tidak bereaksi — dan support akan
+  // terbaca persis seperti tombol yang tidak bereaksi, dan support akan
   // menekannya lagi.
   el.disabled = true;
   el.classList.add("sibuk");
@@ -13511,7 +13540,7 @@ $("rekam-baris").addEventListener("click", async (ev) => {
       if (baris) baris.outerHTML = barisRekam({ ...hasil, terbaca: true });
     }
     // Berhenti merekam tanpa memberi tahu di mana berkasnya membuat support
-    // menebak — folder `videos/` tidak muncul di layar operator mana pun, dan
+    // menebak, folder `videos/` tidak muncul di layar operator mana pun, dan
     // yang mencarinya membuka PC pabrik lewat AnyDesk. Disebut sekali di toast
     // (terbaca saat itu juga) dan permanen di kaki layar.
     if (stop && hasil && hasil.berkas) {
@@ -13528,7 +13557,7 @@ $("rekam-baris").addEventListener("click", async (ev) => {
     el.textContent = tulisanAsli;
     // Keadaan line sudah berbeda dari yang digambar layar (dua tab terbuka,
     // atau rekaman berhenti sendiri karena disk). Menyegarkan di sini membuat
-    // tombol berikutnya menekan hal yang benar — tanpa itu support menekan
+    // tombol berikutnya menekan hal yang benar, tanpa itu support menekan
     // Stop berulang kali ke line yang sudah berhenti.
     await muatRekam();
   }
@@ -13537,7 +13566,7 @@ $("rekam-baris").addEventListener("click", async (ev) => {
 $("rekam-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget, async () => {
   try {
     // `api()` meneruskan opts ke fetch apa adanya, jadi body WAJIB string.
-    // Objek telanjang dikirim sebagai "[object Object]" dan dijawab 400 input_tidak_sah —
+    // Objek telanjang dikirim sebagai "[object Object]" dan dijawab 400 input_tidak_sah,
     // toast merah muncul, tapi yang terbaca "gagal menyimpan", bukan "salah
     // bentuk". Ketemu di browser 2026-09-22.
     await api("/api/console/dev/rekam/setelan", {
@@ -13591,7 +13620,7 @@ function perbaruiTampakSumber(kode) {
   blok.querySelector(".sumber-berkas").hidden = !SUMBER_BUTUH_BERKAS.has(sumber);
 }
 
-// ── Line > Setelan Kamera (support only, spec §3.2) ────────────────────────
+// ── Setelan > Kamera & line > Setelan Kamera (support only, spec §3.2) ────────────────────────
 // Rows and their order come from the line (domain/setelan_kamera.py); the screen only formats them.
 // Two decimals: `diagAngka`'s one decimal would show gain 23,981 as 24.
 function angkaSetelan(v) {
@@ -13719,7 +13748,7 @@ $("sumber-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarge
 // ── Model deteksi per line (support only) ──────────────────────────────
 // Pilihan disimpan konsol di media.env; yang BENAR-BENAR dimuat dilaporkan
 // line sendiri lewat /health/detail. Dua-duanya ditampilkan berdampingan,
-// karena "sudah dipilih" bukan "sudah berlaku" — kebutaan itu yang membuat
+// karena "sudah dipilih" bukan "sudah berlaku", kebutaan itu yang membuat
 // Lampung seminggu memakai model lama tanpa ada yang tahu (2026-09-23).
 const MODEL_KODE_LINE = ["line-1", "line-2", "line-3"];
 let modelTerakhir = null;       // jawaban GET terakhir: {lines, model}
@@ -13734,7 +13763,7 @@ const chipKelas = (kelas) => kelas
   : `<span class="model-tolak">${esc(t("modelKelasTakTerbaca"))}</span>`;
 
 // GPU yang dilaporkan line (`gpu_sm` di /health/detail). Kosong = belum tahu:
-// line belum menjawab, versi lama, atau CPU — engine lalu ditulis apa adanya.
+// line belum menjawab, versi lama, atau CPU, engine lalu ditulis apa adanya.
 function smLineDikenal() {
   return new Set(Object.values(modelJalan)
     .filter((d) => d && d.terjangkau && d.gpu_sm)
@@ -13826,7 +13855,7 @@ function tulisJalan(kode) {
     ? `<div class="model-awas">${esc(t("modelBelumBerlaku"))}</div>` : "";
   // Kelas yang BENAR-BENAR dimuat, bukan kelas berkas yang dipilih. Nama dan
   // backend bisa terlihat sehat sementara engine lama bernama sama yang jalan
-  // (Lampung 2026-09-23) — cuma kelasnya yang membuka itu.
+  // (Lampung 2026-09-23), cuma kelasnya yang membuka itu.
   const kelas = (d.model_kelas || []).length ? `<div>${chipKelas(d.model_kelas)}</div>` : "";
   const asing = d.model_kelas_cocok === false
     ? `<div class="model-tolak">${esc(t("modelJalanKelasAsing"))}</div>` : "";
@@ -13899,7 +13928,7 @@ document.querySelectorAll("[data-model]").forEach((el) => {
 
 // Sesudah simpan: tanyai line tiap 5 detik sampai tiap line yang berubah
 // menjawab dengan model pilihannya, paling lama 1 menit. Satu tanya-ulang
-// saja tidak cukup — line ber-engine TensorRT + kamera Hikrobot bisa butuh
+// saja tidak cukup, line ber-engine TensorRT + kamera Hikrobot bisa butuh
 // lebih dari 15 detik untuk kembali, dan kartunya tertinggal "Tidak
 // terjangkau" sampai tab dibuka ulang (review 2026-09-24).
 let modelPantauTimer = null;
@@ -13908,7 +13937,7 @@ function pantauSesudahSimpan(pilihan, berubah) {
   const mulai = Date.now();
   let sedang = false;
   modelPantauTimer = setInterval(async () => {
-    if (tab !== "line" || subLine !== "model-deteksi" || Date.now() - mulai > 60000) {
+    if (kunciBagian() !== "deteksi/model" || Date.now() - mulai > 60000) {
       clearInterval(modelPantauTimer);
       modelPantauTimer = null;
       return;
@@ -13945,7 +13974,7 @@ $("model-simpan").addEventListener("click", (ev) => denganSibuk(ev.currentTarget
   // Truk yang sedang dibongkar di line yang akan restart: ganti model tetap
   // boleh (keputusan user 2026-09-24, untuk development), tapi disebut, karena
   // hasil truk itu jadi campuran dua model. Gagal membaca keadaan tidak
-  // menghalangi modal — cuma peringatan truknya yang hilang.
+  // menghalangi modal, cuma peringatan truknya yang hilang.
   const sibuk = {};
   try {
     const s = await api("/api/console/state");
@@ -14123,7 +14152,7 @@ $("plc-konfirmasi-batal").addEventListener("click", tutupUjiPlc);
 
 // Esc menutup, seperti dialog mana pun: coil yang salah dipilih tidak boleh
 // memaksa siapa pun menekan Jalankan.
-// The dialog lives in the support-only Line tab, which an operator's screen removes
+// The dialog lives in the support-only Setelan tabs (the old Line tab), which an operator's screen removes
 // (`aturTabDeveloper`): without the null check every Escape an operator pressed (closing a
 // dropdown) threw a TypeError. Found by the browser test of 2026-10-02.
 document.addEventListener("keydown", (ev) => {
@@ -14272,7 +14301,7 @@ $("kartu-isi").addEventListener("click", (ev) => {
   // drawn, or by itself after TIRAI_MUAT_MAKS_MS.
   if (!$("tirai-muat").hidden) jedaTiraiMuat = setTimeout(tutupTiraiMuat, TIRAI_MUAT_MAKS_MS);
   // Still signed in (cookie valid): the name goes in the bar and the gate comes down.
-  // If not, the gate stays up — before four polls each find that out on their own.
+  // If not, the gate stays up, before four polls each find that out on their own.
   await cekSesi();
   await muatTrucks();
   try { await refresh(); } finally { tutupTiraiMuat(); }
@@ -14292,7 +14321,7 @@ $("kartu-isi").addEventListener("click", (ev) => {
   // this check) only survive for an account that is still support.
   // `document.querySelector`, BUKAN `$(...)`: `$` adalah getElementById, dan
   // diberi selector CSS ia selalu null. Dengan `$` baris ini tidak pernah jalan
-  // — tab dev yang dipulihkan dari localStorage tampil tapi tidak pernah memuat
+  //, tab dev yang dipulihkan dari localStorage tampil tapi tidak pernah memuat
   // datanya, sampai diklik ulang. Ketahuan 2026-09-21 di layar Sumber Kamera.
   if (MUAT_TAB[tab] && document.querySelector(`button[data-tab="${tab}"]`)) await bukaTabDev(tab);
 })();

@@ -142,9 +142,12 @@ def test_tab_uji_plc_punya_timer_muat_ulang():
     Terbaca di pabrik sebagai "PLC-nya delay" (Lampung 2026-09-23), padahal
     PlcWorker sudah membaca blok M tiap 200 ms.
     """
-    blok = HTML.split("function bukaTabDev(", 1)[1].split("\n}\n", 1)[0]
+    # Sejak 2026-12-12 PLC adalah tab Setelan > Mode dev: timer mulai di `muatBagianSetelan`.
+    blok = HTML.split("function muatBagianSetelan(", 1)[1].split("\n}\n", 1)[0]
     assert "plcTimer = setInterval(segarkanPlc" in blok, "tab PLC tidak punya timer"
-    assert "clearInterval(plcTimer)" in blok, "timer PLC tidak dihentikan saat pindah tab"
+    assert "clearInterval(plcTimer)" in HTML.split("function hentikanPollSetelan(", 1)[1].split("\n}\n", 1)[0]
+    assert "hentikanPollSetelan()" in blok, "timer PLC tidak dihentikan saat pindah tab"
+    assert "hentikanPollSetelan()" in HTML.split("function bukaTabDev(", 1)[1].split("\n}\n", 1)[0]
 
 
 def test_timer_uji_plc_tidak_membangun_ulang_kartu():
@@ -174,7 +177,8 @@ def test_timer_uji_plc_lebih_rapat_dari_diagnostik():
     saat commissioning sambil orang menekan tombol di panel — jeda 5 detik di situ
     terasa seperti sinyalnya tidak sampai."""
     blok = HTML.split("function bukaTabDev(", 1)[1].split("\n}\n", 1)[0]
-    plc = int(re.search(r"plcTimer = setInterval\(segarkanPlc, (\d+)\)", blok).group(1))
+    bagian = HTML.split("function muatBagianSetelan(", 1)[1].split("\n}\n", 1)[0]
+    plc = int(re.search(r"plcTimer = setInterval\(segarkanPlc, (\d+)\)", bagian).group(1))
     diag = int(re.search(r"diagnostikTimer = setInterval\(muatDiagnostik, (\d+)\)", blok).group(1))
     assert plc < diag, f"timer PLC ({plc} ms) tidak lebih rapat dari diagnostik ({diag} ms)"
 

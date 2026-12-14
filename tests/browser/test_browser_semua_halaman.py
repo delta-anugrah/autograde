@@ -3,11 +3,17 @@ request beyond this machine, so opening each tab as support is itself the test."
 
 from __future__ import annotations
 
+import re
+
 import pytest
-from langkah import SUPPORT, buka_status, buka_tab, masuk
+from langkah import SUPPORT, buka_setelan, buka_status, buka_tab, masuk
 from playwright.sync_api import expect
 
-TABS = ("grading", "truk", "timbangan", "rekap", "log", "status", "akun", "line", "setelan")
+TABS = ("grading", "truk", "timbangan", "rekap", "log", "status", "setelan")
+
+# The five screens that were the Line tab until 2026-12-12: (item, tab) in Setelan, and their panel.
+SETELAN_DARI_LINE = (("deteksi", "model", "model-deteksi"), ("kamera", "sumber", "sumber-kamera"),
+                     ("kamera", "setelan-kamera", "setelan-kamera"), ("dev", "plc", "plc"), ("dev", "rekam", "rekam"))
 
 # A KAMUS key looks like code (`err_bukan_plat`, `sukScan`); a sentence never does.
 _KUNCI_TERLIHAT = """() => {
@@ -19,6 +25,13 @@ _KUNCI_TERLIHAT = """() => {
 
 
 _MUAT_TAB = "(tab) => MUAT_TAB[tab] ? MUAT_TAB[tab]() : null"
+
+
+def _plc_tanpa_plc(halaman) -> None:
+    """The fake lines have no PLC, so their answer is a 502 the page guard would flag; the PLC tab
+    is opened here for its layout, not for the PLC."""
+    halaman.route(re.compile(r".*/api/console/dev/plc/line-[0-9]+$"),
+                  lambda route: route.fulfill(json={"enabled": False}))
 
 
 def test_every_tab_opens_for_support(halaman):
@@ -36,10 +49,26 @@ def test_no_raw_key_on_any_tab(halaman, bahasa):
     for tab in TABS:
         buka_tab(halaman, tab)
         assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on tab {tab} ({bahasa})"
+    buka_setelan(halaman, "akun")
+    assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on Setelan/akun ({bahasa})"
+
+
+@pytest.mark.parametrize("bahasa", ["id", "en"])
+def test_former_line_screens_open_in_setelan_without_raw_keys(halaman, bahasa):
+    _plc_tanpa_plc(halaman)
+    masuk(halaman, SUPPORT)
+    if bahasa == "en":
+        halaman.click("#bahasa")
+        expect(halaman.locator("#bahasa")).to_have_text("ID")
+    for item, tab, panel in SETELAN_DARI_LINE:
+        buka_setelan(halaman, item, tab)
+        expect(halaman.locator(f"#sub-{panel}")).to_be_visible()
+        assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on {item}/{tab} ({bahasa})"
 
 
 def test_a_narrow_screen_never_scrolls_sideways(halaman):
     halaman.set_viewport_size({"width": 1024, "height": 768})
+    _plc_tanpa_plc(halaman)
     masuk(halaman, SUPPORT)
     for tab in TABS:
         buka_tab(halaman, tab)
@@ -49,6 +78,10 @@ def test_a_narrow_screen_never_scrolls_sideways(halaman):
         halaman.evaluate(_MUAT_TAB, tab)
         lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
         assert lebar[0] <= lebar[1], f"tab {tab} is {lebar[0]} px wide on a {lebar[1]} px screen"
+    for item, tab, _panel in (*SETELAN_DARI_LINE, ("akun", None, None)):
+        buka_setelan(halaman, item, tab)
+        lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
+        assert lebar[0] <= lebar[1], f"Setelan {item}/{tab} is {lebar[0]} px wide on a {lebar[1]} px screen"
     # Status shows one section at a time since 2026-10-05: each of them is measured too.
     buka_tab(halaman, "status")
     halaman.evaluate(_MUAT_TAB, "status")

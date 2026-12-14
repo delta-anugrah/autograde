@@ -17,18 +17,17 @@ HTML = (REPO_ROOT / "src" / "palmgrade" / "static" / "console.html").read_text(e
 
 
 def test_tab_support_saja():
-    """Sejak 2026-09-28 Model Deteksi adalah pilihan di dalam tab Line, yang support-only."""
-    tombol = re.search(r'<button data-tab="line"[^>]*>', HTML)
-    assert tombol and 'data-dev="1"' in tombol.group(0), "tab Line harus support-only"
-    line = HTML.split('<section id="sec-line"', 1)[1].split("\n</section>", 1)[0]
-    assert re.search(r'<section id="sec-line"[^>]*data-dev="1"', HTML)
-    assert 'data-sub="model-deteksi"' in line and 'id="sub-model-deteksi"' in line
+    """Sejak 2026-12-12 Model Deteksi adalah tab Setelan > Deteksi, yang support-only."""
+    tombol = re.search(r'<button[^>]*data-bagian="model"[^>]*>', HTML)
+    assert tombol and 'data-dev="1"' in tombol.group(0), "tab Model Deteksi harus support-only"
+    assert '<div class="setelan-bagian" data-bagian="model" data-dev="1">' in HTML
+    assert re.search(r'<section id="sec-setelan"[^>]*data-dev="1"', HTML)
+    assert 'id="sub-model-deteksi"' in HTML
 
 
 def test_tab_terdaftar_di_tab_sah_dan_muat_tab():
-    sub_line = re.search(r"const SUB_LINE = \[(.*?)\];", HTML)
-    assert sub_line and '"model-deteksi"' in sub_line.group(1)
-    assert '"model-deteksi": muatModelDeteksi' in HTML
+    assert '"deteksi/model": muatModelDeteksi' in HTML
+    assert '"model-deteksi": ["deteksi", "model"]' in HTML
 
 
 @pytest.mark.parametrize("n", [1, 2, 3])
@@ -163,7 +162,7 @@ def test_sesudah_simpan_layar_menanyai_line_sampai_model_baru_terbaca():
     fungsi = HTML[f_awal : HTML.find("\n}\n", f_awal)]
     assert "setInterval" in fungsi and "clearInterval" in fungsi
     assert "60000" in fungsi, "pemantauan harus punya batas atas"
-    assert 'tab !== "line" || subLine !== "model-deteksi"' in fungsi, "berhenti saat tab ditinggalkan"
+    assert 'kunciBagian() !== "deteksi/model"' in fungsi, "berhenti saat tab ditinggalkan"
 
 
 def test_engine_gpu_lain_tidak_ditulis_siap():

@@ -476,7 +476,7 @@ end of this file.
     Sandi minimal 8 karakter, tanpa aturan jenis karakter (aturan yang memaksa simbol di
     layar sentuh luar ruangan berakhir jadi tulisan di monitor).
     **Akun `lokal` diurus dari DUA jalan, dengan aturan yang sama** (`services/operator_admin.py`):
-    `make operator` di PC itu, dan sejak 2026-09-26 tab **Akun** (support): tambah, ganti sandi,
+    `make operator` di PC itu, dan sejak 2026-09-26 layar **Akun** (sejak 2026-12-13 item Setelan > Akun, support): tambah, ganti sandi,
     matikan/aktifkan, ubah role. Dulu aturannya "tidak ada lane web untuk membuat akun" (akun
     yang bisa dibuat dari layar = akun yang bisa dibuat siapa pun di LAN pabrik); dibalik atas
     permintaan user supaya support tidak perlu AnyDesk + terminal. Pengamannya: `require_support`
@@ -515,24 +515,30 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Sembilan tab sejak 2026-09-28** (dulu 15, "tab kebanyakan"; tab operator kesepuluh **Kartu NFC**
+    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang delapan, lihat di bawah; tab operator **Kartu NFC**
     cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Status** = sub-tab sejak 2026-10-05 (Versi & pembaruan,
     Diagnostik, Antrean line ke konsol, Antrean ERP, Manifest R2, dan Foto training sejak
     2026-10-13; `SUB_STATUS`, diingat
     `subStatus`, satu bagian tampil sekaligus; dulu bertumpuk),
-    **Line** = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video sebagai empat sub-tab
-    bergaris bawah (`SUB_LINE`, diingat di localStorage `subLine`, panel `sub-*`). Nama tab lama yang
-    masih tersimpan dipetakan `tabDariSimpanan`/`TAB_LAMA`, bukan jatuh ke Grading. Timer ikut
-    yang terlihat (`bukaTabDev`): diagnostik 5 s di Status, PLC 1 s dan rekam 3 s cuma di
-    pilihan Line-nya, Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
+    **Line** (sampai 2026-12-12) = Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video; sejak
+    itu tab Line hilang dan kelimanya (dengan Setelan Kamera) jadi tab Setelan: `deteksi/model`,
+    `kamera/sumber`, `kamera/setelan-kamera`, `dev/plc`, `dev/rekam` (`MUAT_BAGIAN`, dimuat saat tabnya
+    dibuka; tombol simpan dan konfirmasinya sendiri, di luar bilah Simpan; `data-dev="1"`). Nama
+    tab dan `subLine` lama yang masih tersimpan dipetakan `LINE_KE_SETELAN`/`TAB_LAMA`, bukan jatuh
+    ke Grading. **Akun** (sampai 2026-12-13 tab utama) sejak itu item Setelan `akun`, tepat sesudah
+    Hari kerja & slip di grup Operasional (`data-dev="1"`; tombolnya aksi langsung di luar bilah
+    Simpan); tab `akun` yang tersimpan membuka Setelan di item itu, akun operator jatuh ke Grading.
+    Tab utama sesudahnya delapan: Grading, Truk, Timbangan, Kartu NFC (kondisional), Rekap, Log,
+    Status, Setelan. Timer ikut yang terlihat (`bukaTabDev`, `muatBagianSetelan`): diagnostik 5 s di Status,
+    PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, dan di gerbang masuk saat sesi habis (`hentikanPollSetelan`), Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
     tanggal di kotak belum diubah (yang sedang diketik tidak boleh tertimpa).
     **`ERP_ALLOWED_ROLES`** (bawaan `support`) membatasi role mana yang boleh datang
     dari AutoERP (`domain/role.py`, `filter_erp_role`): **satu-satunya rem sisi
     pabrik**: kosongkan lalu restart, dan tidak ada akun ERP yang bisa membuka layar
     developer lagi, tanpa perlu menyentuh AutoERP sama sekali. Akun `lokal` (dibuat
-    `make operator` atau tab Akun) tidak lewat penyaring ini.
+    `make operator` atau Setelan > Akun) tidak lewat penyaring ini.
     **`event_log` cuma menyimpan ERROR dan WARNING**, retensi 180 hari
     (`LOG_RETENSI_HARI`). Pesan identik yang datang dalam 60 detik **digabung** jadi satu
     (sejak batch 3.3 "identik" dihitung sesudah uuid, id hex 8+, desimal lepas, dan bilangan
@@ -679,7 +685,7 @@ end of this file.
 
 24. **Alarm PLC: satu pita untuk seluruh layar, bukan per kartu** (2026-09-23).
     Bit yang dibaca dari PLC (M1100–M1111: motor 1–11 fault, E-stop) dulu berhenti
-    di **Uji PLC** (tab Line) yang support-only dan di `/health/detail`, **layar operator
+    di **Uji PLC** (Setelan, Mode dev & alat uji) yang support-only dan di `/health/detail`, **layar operator
     nol**. Sekarang jalurnya `domain/plc_alarm.py` (bit → kode alarm, logika murni)
     → `/internal/status.alarms` → `LineStatusWorker` → `/api/console/state` →
     `gambarPitaAlarm()`.
@@ -1470,7 +1476,7 @@ end of this file.
     Putus dicatat sekali saat mulai dan sekali saat pulih (aturan 33). Aturan murni:
     `domain/timbangan_live.py`; layar polling `GET /api/console/scale/live` tiap detik di semua
     tab (tiap 30 detik selama `tidak_dipakai`).
-    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode dev
+    **Timbangan dummy (2026-10-07):** saklar support di Setelan > Mode dev & alat uji
     (`GET/POST /api/console/dev/timbangan-dummy`, kunci `setelan_timbangan_dummy` di `sync_state`).
     Menyala = scan timbang isi menyimpan **30.000 kg** dan timbang kosong **10.000 kg**, tanpa
     peduli apa yang dibaca timbangan asli (dummy **menang** atas timbangan live, dan atas
@@ -1650,15 +1656,15 @@ end of this file.
     and the next tap of that card closes the trip with a number in the new format.
 
 42. **Developer hub and Demo manual** (2026-12-03). Setelan is a side menu since 2026-12-11 (`#setelan-menu`):
-    **Operasional** (Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja & slip), **Developer** (Mode dev,
+    **Operasional** (Deteksi, Kamera & line, Truk & antrean, Hari kerja & slip, Akun), **Developer** (Mode dev & alat uji,
     Kartu NFC & FTP, Alur truk) and the **Danger Zone** at the bottom in red, always open. An item with
     more than one group shows one tab per group and one group in sight (the pick per item is kept in
     `localStorage` `bagianSetelan`, the item in `subSetelan`; names kept by an older browser map forward in
     `subDariSimpanan` and `bagianDariSimpanan`). Support only (`require_support` on every route, rule 21). Mode
     dev (Mode dev and Timbangan dummy) and **Demo** (only while `/state` says `demo_mode`; the demo console
-    opens on it) are the two tabs of the Mode dev item. Every setting is one full-width row (`.setelan-baris`):
+    opens on it) are the two tabs of the Mode dev & alat uji item. Every setting is one full-width row (`.setelan-baris`):
     label and help on the left, the control on the right; "Line yang dipakai" is a row of check chips. **One
-    Simpan for the whole of Setelan** (Deteksi, Kamera, Mode dev, Kartu NFC & FTP, Alur truk, Penugasan line,
+    Simpan for the whole of Setelan** (Deteksi, Kamera & line, Mode dev & alat uji, Kartu NFC & FTP, Alur truk, Penugasan line,
     Scanner QR, Slip grading and Hari kerja; the per-form Simpan buttons are gone). Its bar (`#set-simpan-bar`)
     shows only when something changed, names the count, and has **Batal** (puts the loaded values back, sends
     nothing) and **Simpan**: each changed part goes to its own endpoint, unchanged ones are not sent
@@ -1672,7 +1678,10 @@ end of this file.
     language switch does not reload Setelan. One toast reports the result. A save that changes the dummy scale,
     the reader or the flow keeps the screen under the loading veil until the new `/state` is drawn. Demo holds no
     setting and hides the Simpan; immediate actions keep their own buttons ("Pakai bawaan PC", "Kirim ulang ke
-    line", the Demo buttons, Reset demo, the Danger Zone). Where a value comes from shows only when it came
+    line", the Demo buttons, Reset demo, the Danger Zone, the account table of the Akun item, and the five
+    former Line screens: Deteksi > Model, Kamera & line > Sumber and Setelan Kamera, Mode dev & alat uji > Uji PLC and Rekam
+    Video, each with its own Simpan or action button and confirmation because it restarts a line or moves
+    hardware; their Uji PLC 1 s and Rekam 3 s polls run only while that tab is in sight). Where a value comes from shows only when it came
     from the screen: a **Diubah** badge and "Pakai bawaan PC" (never a "Sumber" line); a value from `.env`
     shows nothing. The grading number format has "Lihat token" chips that insert a token at the caret. The FTP
     password is write-only: `GET /api/console/dev/nfc-settings` answers `ftp_password_set` only, an empty
@@ -1774,7 +1783,7 @@ pabrik), `opencv` (file video lewat `CAMERA_VIDEO_PATH`, atau webcam), `photo`
 **`docker-compose.override.yml` tidak ada di repo dan tidak wajib**: dia
 `.gitignore`, berkas pribadi per mesin. Compose membacanya otomatis kalau ada dan
 menimpa `docker-compose.yml`. ⚠️ **Bukan lagi cara menyetel sumber per line**, itu
-sekarang layar Line → Sumber Kamera + `media.env`. Sisakan override untuk hal lain yang
+sekarang layar Setelan → Kamera & line → Sumber Kamera + `media.env`. Sisakan override untuk hal lain yang
 memang khas satu mesin.
 
 

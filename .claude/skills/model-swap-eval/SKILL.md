@@ -1,6 +1,6 @@
 ---
 name: model-swap-eval
-description: Evaluasi, ganti, dan rollback model deteksi YOLO di autograde, pilih kandidat dari hasil training, pasang ke models/release/, pilih per line dari layar Support > Line > Model Deteksi, rebuild TensorRT engine, verifikasi. Pakai kalau ada model baru dari tim AI, mau bandingin model, ganti model satu line, ganti MODEL_FILE, deteksi tiba-tiba meleset, atau rebuild engine setelah ganti GPU.
+description: Evaluasi, ganti, dan rollback model deteksi YOLO di autograde, pilih kandidat dari hasil training, pasang ke models/release/, pilih per line dari layar Support > Setelan > Deteksi > Model, rebuild TensorRT engine, verifikasi. Pakai kalau ada model baru dari tim AI, mau bandingin model, ganti model satu line, ganti MODEL_FILE, deteksi tiba-tiba meleset, atau rebuild engine setelah ganti GPU.
 ---
 
 # Ganti & Evaluasi Model
@@ -8,7 +8,7 @@ description: Evaluasi, ganti, dan rollback model deteksi YOLO di autograde, pili
 ## Yang lagi jalan
 
 **Sejak 2026-09-24 model dipilih PER LINE dari konsol**: login support → tab
-**Line → Model Deteksi**. Pilihan disimpan sebagai `LINE_N_MODEL_FILE` di `media.env`;
+**Setelan → Deteksi → Model**. Pilihan disimpan sebagai `LINE_N_MODEL_FILE` di `media.env`;
 kosong = **bawaan PC** = `MODEL_FILE` di `.env` (default `best.pt`). Keduanya
 dibaca `Settings.model_file` → `ripeness_model_path` → **selalu dari
 `models/release/`**, bukan `models/`. Cara pakai, prasyarat PC pabrik (mount
@@ -94,7 +94,7 @@ Tiap run training ninggalin `results.csv` + `confusion_matrix.png`. Urutan bacan
 cp <kandidat>.pt models/release/
 ```
 
-Lalu di konsol, masuk dengan akun support → tab **Line** → **Model Deteksi** → line yang mau dicoba →
+Lalu di konsol, masuk dengan akun support → **Setelan** → **Deteksi** → **Model Deteksi** → line yang mau dicoba →
 Simpan & Restart → konfirmasi di modal. Cuma line itu yang restart.
 
 Cara lama tetap sah untuk mengganti bawaan ketiga line sekaligus:

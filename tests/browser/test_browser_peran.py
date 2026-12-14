@@ -20,5 +20,5 @@ def test_an_operator_sees_no_support_tab_and_is_refused_by_the_server(halaman, k
 def test_support_sees_the_support_tabs(halaman):
     masuk(halaman, SUPPORT)
     expect(halaman.locator("#tabs .rel-pisah")).to_have_count(1)
-    for tab in ("log", "status", "akun", "line", "setelan"):
+    for tab in ("log", "status", "setelan"):
         expect(halaman.locator(f'#tabs [data-tab="{tab}"]')).to_be_visible()
