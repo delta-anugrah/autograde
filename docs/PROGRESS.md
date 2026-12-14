@@ -18,9 +18,9 @@ Next:           ...
 
 ---
 
-## 2026-12-14 · nfc · daily grading file in the Gradis tables tbtrm + tbtrc (PR #TBD)
+## 2026-12-14 · nfc · daily grading file in the Gradis tables tbtrm + tbtrc (PR #297)
 Changed:        `services/ekspor_grading.py` writes `tbtrm` + `tbtrc` (the client's DDL byte for byte, pinned by `tests/fixtures/gradis_skema.sql`) instead of our placeholder table `grading`; the pure mapping is `domain/gradis.py` (rule 41 lists it). File name, one file per day and device code, and the write cycle are unchanged.
-Validated:      see the PR: `pytest tests/unit tests/e2e tests/integration`, `ruff check src/ tests/`; our DDL against the client's `.schema` with `cmp` → identical.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → 6721 passed, 48 skipped; `ruff check src/ tests/` → All checks passed; our DDL against the client's `.schema` with `cmp` → identical.
 Not validated:  RSP reading the file (no RSP here); the browser suite (no screen change).
 Decisions:      Read from the client's sample: `tbtrc.id` is its own row counter as text (`'1'`), not the serial, so we write the row's place in the file, oldest first; `kategori` and `nilai` NULL; unseen counts 0; `mill` = the grading number like the handheld. Date and time are of tap 2. Everything tied to K22 to K27 stays empty (supplier, plate, photo, grader, SPB vs ticket).
 Next:           sawit TODO N5b (single `grading.db` and its cycle) after K23.
