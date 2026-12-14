@@ -85,7 +85,7 @@ def _gabung(lines) -> list:
     """
     skrip = _fungsi("gabungAlarm") + f"\nconsole.log(JSON.stringify(gabungAlarm({json.dumps(lines)})));"
     keluaran = subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip()
     return json.loads(keluaran)
 
@@ -128,7 +128,7 @@ def test_daftar_line_kosong_atau_null_aman():
     assert _gabung([]) == []
     skrip = _fungsi("gabungAlarm") + "\nconsole.log(JSON.stringify(gabungAlarm(null)));"
     keluar = subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip()
     assert json.loads(keluar) == []
 
@@ -223,7 +223,7 @@ def test_nomor_kamera_dari_KODE_LINE_bukan_dihitung_dari_alamat():
         "peranCoil(9,0,'line-1'), peranCoil(0,0,'mesin-aneh')]));"
     )
     hasil = json.loads(subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip())
     assert hasil == [
         "Kamera 1 OK", "Kamera 2 NG", "Kamera 3 Error",
@@ -273,6 +273,6 @@ def test_kelas_warna_mengikuti_offset_bukan_nomor_alamat():
         "kelasCoil(1010,1000)]));"
     )
     hasil = json.loads(subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip())
     assert hasil == ["ok", "", "error", "ok", "", "ok", "", ""]

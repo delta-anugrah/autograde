@@ -52,7 +52,7 @@ def _kamus(bahasa: str) -> str:
 
 
 def _node(kode: str):
-    hasil = subprocess.run([NODE, "-e", kode], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=kode, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 

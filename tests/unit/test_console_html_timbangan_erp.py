@@ -41,7 +41,7 @@ def _kamus(bahasa: str) -> str:
 
 def _tanda(baris: dict) -> str:
     skrip = _STUB + _fungsi("tandaErp") + f"\nconsole.log(JSON.stringify(tandaErp({json.dumps(baris)})));"
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 

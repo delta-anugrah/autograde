@@ -225,7 +225,7 @@ def test_tanda_tergambar_di_baris_timbangan_dengan_kamus_asli(pabrik):
         + HTML[awal : HTML.index("\n}", awal) + 2]
         + f"\nconsole.log(tandaErp({json.dumps(_tiket(operator))}));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
 
     assert hasil.returncode == 0, hasil.stderr[-800:]
     assert 'class="tag no"' in hasil.stdout and "Cek AutoERP" in hasil.stdout

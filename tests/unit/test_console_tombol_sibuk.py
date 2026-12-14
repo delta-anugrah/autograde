@@ -61,7 +61,7 @@ const tombol = { classList: new Kelas(), atribut: {}, disabled: true,
     disabled: tombol.disabled }));
 })();
 """
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-600:]
     assert json.loads(hasil.stdout) == {
         "jalan": 1, "selama": True, "h1": "ok", "h2": None, "sesudah": False,

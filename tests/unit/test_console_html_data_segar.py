@@ -285,7 +285,7 @@ def test_two_pulls_never_run_at_the_same_time():
     import subprocess
 
     skrip = fungsi("kunciAntre") + _KUNCI + "jalan().then((h) => console.log(JSON.stringify(h)));"
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30, env=dict(os.environ))
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30, env=dict(os.environ))
     assert hasil.returncode == 0, hasil.stderr[-800:]
     catatan, sibuk_saat_jalan, sibuk_sesudah = json.loads(hasil.stdout)
     assert catatan == ["mulai a", "selesai a", "mulai b", "selesai b"]
@@ -326,7 +326,7 @@ const detak = sekaliJalan(kerja);
   lepas();
 })();
 """
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30, env=dict(os.environ))
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30, env=dict(os.environ))
     assert hasil.returncode == 0, hasil.stderr[-800:]
     assert json.loads(hasil.stdout) == [1, 2]
 
