@@ -177,7 +177,7 @@ def test_kotak_versi_selebar_bagian_status_lain():
         assert margin_samping(isi) in (None, "0"), (pemilih, isi)
         assert "margin-left" not in isi and "margin-right" not in isi, pemilih
     assert not re.search(r"#versi-daftar\s*\{[^}]*margin", HTML)
-    assert not re.search(r"#sec-status[^{]*\.daftar-definisi\s*\{[^}]*margin", HTML)
+    assert not re.search(r"#sec-sistem[^{]*\.daftar-definisi\s*\{[^}]*margin", HTML)
 
 
 # ── behaviour through node, with the real KAMUS ─────────────────────────

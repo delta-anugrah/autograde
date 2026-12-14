@@ -220,7 +220,7 @@
   .panduan-demo-tombol { display:block; margin-top:2px; color:var(--acc); font-size:.9rem; }
   #info-sistem-daftar { grid-template-columns:1fr; }
   #info-sistem-daftar > div { grid-template-columns:7rem 1fr; }
-  /* Di dalam modal, judul Pembaruan dibaca seperti judul bagian tab Status, bukan judul kedua. */
+  /* Di dalam modal, judul Pembaruan dibaca seperti judul bagian Sistem, Antrean, bukan judul kedua. */
   #pembaruan-isi:empty { display:none; }
   #pembaruan-isi .pembaruan-judul { margin:0 0 8px; font-size:.8rem; font-weight:700;
                                     letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
@@ -1034,7 +1034,7 @@
      menyebar jadi beberapa kolom lewat `auto-fit`, jadi versi + machine id +
      lisensi terbaca sekali pandang, bukan sebagai daftar sempit di pojok. Tanpa
      margin samping (user 2026-10-01): tepinya sejajar kartu Diagnostik dan tabel
-     antrean di tab Status, yang juga berdiri di padding panel. */
+     antrean di Sistem, Antrean, yang juga berdiri di padding panel. */
   .daftar-definisi { background:var(--panel2); border:1px solid var(--line);
                       border-radius:var(--r-md); padding:14px var(--pad); margin:0;
                       display:grid; gap:8px 16px;
@@ -1763,7 +1763,7 @@
                                          box-shadow:inset 0 -2px 0 var(--line-kuat); transform:none; }
   .sub-tab button.aktif, .sub-tab button.aktif:hover:not(:disabled) {
     color:var(--merek); background:none; box-shadow:inset 0 -3px 0 var(--merek); }
-  /* Tab Log (batch 3.2/3.5): asal baris, waktu pertama, traceback, keadaan lapor Discord. */
+  /* Sistem > Log (batch 3.2/3.5): asal baris, waktu pertama, traceback, keadaan lapor Discord. */
   .log-asal { display:inline-block; margin-right:6px; padding:2px 6px; border-radius:var(--r-xs);
               background:var(--zebra); border:1px solid var(--line); font-size:.78rem; font-weight:700; }
   .log-pertama { font-size:.78rem; }
@@ -1773,10 +1773,21 @@
   .log-discord { margin:0 0 10px; font-size:.9rem; }
   .log-discord.peringatan { color:var(--warn); font-weight:600; }
   .log-discord.gagal { color:var(--rej); font-weight:700; }
-  /* Status sub-tabs (user 2026-10-05): one section of the tab at a time. */
-  #status-sub { flex:1 1 100%; grid-template-columns:repeat(6, minmax(0, 1fr)); }
-  @media (max-width:800px) { #status-sub { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-  .status-bagian[hidden] { display:none; }
+  /* Sistem sub-tabs (Status since user 2026-10-05, Log joined 2026-12-13): one section of the tab at a time. */
+  #sistem-sub { flex:1 1 100%; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  @media (max-width:800px) { #sistem-sub { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  .sistem-bagian[hidden] { display:none; }
+  /* Antrean: the four queues as cards, 2 x 2, one column on a narrow screen. */
+  .antrean-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
+  @media (max-width:900px) { .antrean-grid { grid-template-columns:minmax(0, 1fr); } }
+  /* The line queue spans the row (owner 2026-12-14): its Keadaan and Pesan sentences are long. */
+  .antrean-lebar { grid-column:1 / -1; }
+  .antrean-isi { padding:12px 14px; min-width:0; }
+  /* A 2 x 2 card is about 650 px wide: the long text columns wrap and the cells are tighter, so the
+     Keadaan sentence is not cut and the per-line Kirim Ulang stays inside the card. */
+  #antrean-line-baris td:nth-child(4), #antrean-line-baris td:nth-child(5),
+  #antrean-baris td:nth-child(3) { white-space:normal; }
+  .antrean-isi th, .antrean-isi td { padding:12px 4px; font-size:.9rem; }
   /* Wrapper, not the bare table: eight nowrap columns do not fit a narrow
      screen, and without this the page itself scrolls sideways. */
   /* position:relative: an absolute child (`.sr-only` in a header cell) otherwise escapes
@@ -2553,8 +2564,7 @@
   <!-- Rekap = Riwayat sejak 2026-09-28: dibuka di "Hari ini, per truk" seperti Rekap lama. -->
   <button data-tab="rekap"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11"/><path d="M11 20V5"/><path d="M17 20v-6"/><path d="M3 20h18"/></svg><span data-t="judulRekap">Rekap</span></button>
   <span class="rel-pisah" data-dev="1" data-t="relSupport">Support</span>
-  <button data-tab="log" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg><span data-t="judulLog">Log</span></button>
-  <button data-tab="status" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span data-t="judulStatus">Status</span></button>
+  <button data-tab="sistem" data-dev="1"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span data-t="judulSistem">Sistem</span></button>
   <!-- Setelan sengaja PALING KANAN (permintaan operator 2026-09-18): tab yang
        paling jarang dibuka dan yang paling mahal kalau tersenggol, angkanya
        menggeser tonase yang dibayar. -->
@@ -2972,43 +2982,11 @@
   <p class="muted riwayat-catatan" data-t="riwayatCatatanFoto">Tanggal di tab ini tanggal kerja, sama dengan tab Grading.</p>
 </section>
 
-<section id="sec-log" class="panel" hidden data-dev="1">
-  <!--
-    Support-only: read via /api/console/dev/log, guarded server-side by
-    require_support. Identical messages are already merged into one row with
-    a count (LogStore's merge window) - this screen just displays that.
-  -->
-  <p id="log-discord" class="log-discord muted" hidden></p>
-  <div class="tools">
-    <span class="log-level" id="log-level" data-nilai="">
-      <button type="button" class="aktif" data-nilai="" data-t="logSemua">Semua</button>
-      <button type="button" data-nilai="ERROR">ERROR</button>
-      <button type="button" data-nilai="WARNING">WARNING</button>
-    </span>
-    <input id="log-cari" data-t-ph="phCariLog" placeholder="Cari pesan, sumber, atau line" autocomplete="off">
-  </div>
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thWaktu">Waktu</th><th data-t="thLevel">Level</th>
-        <th data-t="thSumber">Sumber</th><th data-t="thPesan">Pesan</th>
-        <th class="num" data-t="thJumlah">×</th></tr></thead>
-      <tbody id="log-baris"></tbody>
-    </table>
-  </div>
-  <div class="halaman">
-    <span id="log-rentang" class="muted"></span>
-    <span class="halaman-tombol">
-      <button type="button" id="log-prev" data-t="halamanSebelum" disabled data-ikon="sebelum">Sebelumnya</button>
-      <button type="button" id="log-next" data-t="halamanBerikut" disabled data-ikon="berikut">Berikutnya</button>
-    </span>
-  </div>
-</section>
-
 <section id="sec-setelan" class="panel" hidden data-dev="1">
   <!--
     Support-only: dua angka yang menentukan janjang dibuang atau lolos.
     Berlaku untuk SEMUA line sekaligus (keputusan operator 2026-09-16) dan
-    langsung dipakai tanpa restart. Tiap perubahan tercatat di tab Log dengan
+    langsung dipakai tanpa restart. Tiap perubahan tercatat di Sistem, Log dengan
     email yang mengubahnya - angka ini menggeser tonase yang dibayar.
 
     Sub-tabs since 2026-10-05 (user: "berantakan banget"): one part at a time, the same
@@ -3860,114 +3838,161 @@
   </div>
 </section>
 
-<section id="sec-status" class="panel" hidden data-dev="1">
+<section id="sec-sistem" class="panel" hidden data-dev="1">
   <!--
-    Support-only. Digabung 2026-09-28 dari tab Versi, Diagnostik, dan Antrean ERP: tiga-tiganya
-    menjawab satu pertanyaan, "sistemnya sehat?". Diagnostik tetap disegarkan tiap 5 detik
-    selama tab ini terbuka (`bukaTabDev`).
-  -->
-  <!--
-    Sub-tabs since 2026-10-05 (user): one section at a time, the Settings component. Every
-    section still loads when the tab opens (`muatStatus`), so a sub-tab switch is instant.
+    Support-only. Log and Status are one tab since 2026-12-13 (owner: "tab kebanyakan"), both answer
+    "sistemnya sehat?": Log, Antrean (the four queues), Diagnostik, Versi. Diagnostik and the line queue refresh
+    every 5 s while this tab is open (`bukaTabDev`); Log has no timer. Every section loads when the tab
+    opens (`muatSistem`), so a sub-tab switch is instant.
   -->
   <div class="line-sub-bar">
-    <div class="sub-tab" id="status-sub" role="group">
-      <button type="button" data-sub="versi" data-t="subStatusVersi">Versi &amp; pembaruan</button>
+    <div class="sub-tab" id="sistem-sub" role="group">
+      <button type="button" data-sub="log" data-t="judulLog">Log</button>
+      <button type="button" data-sub="antrean" data-t="subSistemAntrean">Antrean</button>
       <button type="button" data-sub="diagnostik" data-t="judulDiagnostik">Diagnostik</button>
-      <button type="button" data-sub="antrean-line" data-t="judulAntreanLine">Antrean line ke konsol</button>
-      <button type="button" data-sub="antrean-erp" data-t="judulAntrean">Antrean ERP</button>
-      <button type="button" data-sub="manifest" data-t="judulManifest">Manifest R2</button>
-      <button type="button" data-sub="training" data-t="judulTraining">Foto training</button>
+      <button type="button" data-sub="versi" data-t="subStatusVersi">Versi &amp; pembaruan</button>
     </div>
   </div>
-  <div class="status-bagian" data-status-sub="versi">
-  <!-- Support-only. Version, machine id, licence state - never a secret. -->
-  <dl id="versi-daftar" class="daftar-definisi"></dl>
-  <div id="pembaruan-support"></div>
+  <div class="sistem-bagian" data-sistem-sub="log">
+  <!--
+    Support-only: read via /api/console/dev/log, guarded server-side by
+    require_support. Identical messages are already merged into one row with
+    a count (LogStore's merge window) - this screen just displays that.
+  -->
+  <p id="log-discord" class="log-discord muted" hidden></p>
+  <div class="tools">
+    <span class="log-level" id="log-level" data-nilai="">
+      <button type="button" class="aktif" data-nilai="" data-t="logSemua">Semua</button>
+      <button type="button" data-nilai="ERROR">ERROR</button>
+      <button type="button" data-nilai="WARNING">WARNING</button>
+    </span>
+    <input id="log-cari" data-t-ph="phCariLog" placeholder="Cari pesan, sumber, atau line" autocomplete="off">
   </div>
-  <div class="status-bagian" data-status-sub="diagnostik" hidden>
+  <div class="tabel">
+    <table>
+      <thead><tr><th data-t="thWaktu">Waktu</th><th data-t="thLevel">Level</th>
+        <th data-t="thSumber">Sumber</th><th data-t="thPesan">Pesan</th>
+        <th class="num" data-t="thJumlah">×</th></tr></thead>
+      <tbody id="log-baris"></tbody>
+    </table>
+  </div>
+  <div class="halaman">
+    <span id="log-rentang" class="muted"></span>
+    <span class="halaman-tombol">
+      <button type="button" id="log-prev" data-t="halamanSebelum" disabled data-ikon="sebelum">Sebelumnya</button>
+      <button type="button" id="log-next" data-t="halamanBerikut" disabled data-ikon="berikut">Berikutnya</button>
+    </span>
+  </div>
+  </div>
+  <div class="sistem-bagian" data-sistem-sub="antrean" hidden>
+  <!--
+    Four queues as four cards in a 2 x 2 grid (one column under 900 px), 2026-12-13: line to console,
+    AutoERP, R2 manifest, nexio training photos. Each card keeps its ids and loaders; a queue that is not
+    set (R2, training bucket) says so in words, never as zeros.
+  -->
+  <div class="antrean-grid">
+    <div class="card antrean-kartu antrean-lebar">
+      <h2 data-t="judulAntreanLine">Antrean line ke konsol</h2>
+      <div class="antrean-isi">
+      <!--
+        Support-only (batch 2.4, 2026-09-28): janjang yang belum sampai dari tiap line ke
+        konsol. Antrean ini tidak pernah menyerah lagi, jadi yang perlu dilihat: berapa,
+        sejak kapan, dan kenapa. Kirim Ulang per line menyuruh line itu mengirim semuanya
+        sekarang tanpa menunggu jadwal mundurnya. Disegarkan tiap 5 detik bersama Diagnostik.
+      -->
+      <div class="tabel">
+        <table>
+          <thead><tr><th data-t="thLine">Line</th><th class="num" data-t="thMenunggu">Menunggu</th>
+            <th data-t="thTertua">Tertua</th><th data-t="thKeadaan">Keadaan</th>
+            <th data-t="thPesan">Pesan</th><th></th></tr></thead>
+          <tbody id="antrean-line-baris"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+    <div class="card antrean-kartu">
+      <h2 data-t="judulAntrean">Antrean ERP</h2>
+      <div class="antrean-isi">
+      <!--
+        Support-only: what is stuck in the ERP outbox, why, and one button to
+        move it all back to pending so the next tick tries again.
+      -->
+      <div class="tools">
+        <span id="antrean-ringkas" class="muted"></span>
+        <button type="button" id="antrean-kirim-ulang" data-t="btnKirimUlang" data-ikon="kirim">Kirim Ulang</button>
+      </div>
+      <div class="tabel">
+        <table>
+          <thead><tr><th data-t="thJenis">Jenis</th><th data-t="thKunci">Kunci</th>
+            <th data-t="thPesan">Pesan</th><th class="num" data-t="thPercobaan">Percobaan</th>
+            <th data-t="thBerikutnya">Percobaan berikutnya</th></tr></thead>
+          <tbody id="antrean-baris"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+    <div class="card antrean-kartu">
+      <h2 data-t="judulManifest">Manifest R2</h2>
+      <div class="antrean-isi">
+      <!--
+        Its own sub-tab: the R2 manifest queue (VisitManifestWorker's own
+        ErpOutboxStore, a different file). Manifest not configured (no R2) reads
+        as its own explicit message, never as zeros - 0 pending/0 failed looks
+        identical to a healthy idle queue, and that is exactly the outage this
+        card exists to catch.
+      -->
+      <!-- Pesan nonaktif di ATAS kepala tabel: di antara keduanya ia memutus
+           `.tools + .tabel` dan kepala tabelnya menggantung. -->
+      <p id="manifest-nonaktif" hidden class="muted" data-t="manifestNonaktif">R2 belum disetel.</p>
+      <div class="tools">
+        <span id="manifest-ringkas" class="muted"></span>
+      </div>
+      <div class="tabel">
+        <table>
+          <thead><tr><th data-t="thJenis">Jenis</th><th data-t="thKunci">Kunci</th>
+            <th data-t="thPesan">Pesan</th><th class="num" data-t="thPercobaan">Percobaan</th>
+            <th data-t="thBerikutnya">Percobaan berikutnya</th></tr></thead>
+          <tbody id="manifest-baris"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+    <div class="card antrean-kartu">
+      <h2 data-t="judulTraining">Foto training</h2>
+      <div class="antrean-isi">
+      <!--
+        Its own sub-tab (2026-10-13): clean grading photos waiting for the nexio training inbox
+        (TrainingUploadWorker, training_outbox.db). Same table as the manifest queue; the feature
+        switched off reads as its own sentence, never as zeros. Support only: Last Sync keeps its
+        two rows (rule 27).
+      -->
+      <p id="training-nonaktif" hidden class="muted" data-t="trainingNonaktif">Kiriman foto training ke nexio belum disetel.</p>
+      <div class="tools">
+        <span id="training-ringkas" class="muted"></span>
+      </div>
+      <div class="tabel">
+        <table>
+          <thead><tr><th data-t="thJenis">Jenis</th><th data-t="thKunci">Kunci</th>
+            <th data-t="thPesan">Pesan</th><th class="num" data-t="thPercobaan">Percobaan</th>
+            <th data-t="thBerikutnya">Percobaan berikutnya</th></tr></thead>
+          <tbody id="training-baris"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="sistem-bagian" data-sistem-sub="diagnostik" hidden>
   <!--
     Support-only: /health/detail from each line, gathered concurrently server-side.
     An unreachable line still gets a card - that is the one worth seeing.
   -->
   <div id="diagnostik-kartu" class="kartu-grid"></div>
   </div>
-  <div class="status-bagian" data-status-sub="antrean-line" hidden>
-  <!--
-    Support-only (batch 2.4, 2026-09-28): janjang yang belum sampai dari tiap line ke
-    konsol. Antrean ini tidak pernah menyerah lagi, jadi yang perlu dilihat: berapa,
-    sejak kapan, dan kenapa. Kirim Ulang per line menyuruh line itu mengirim semuanya
-    sekarang tanpa menunggu jadwal mundurnya. Disegarkan tiap 5 detik bersama Diagnostik.
-  -->
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thLine">Line</th><th class="num" data-t="thMenunggu">Menunggu</th>
-        <th data-t="thTertua">Tertua</th><th data-t="thKeadaan">Keadaan</th>
-        <th data-t="thPesan">Pesan</th><th></th></tr></thead>
-      <tbody id="antrean-line-baris"></tbody>
-    </table>
-  </div>
-  </div>
-  <div class="status-bagian" data-status-sub="antrean-erp" hidden>
-  <!--
-    Support-only: what is stuck in the ERP outbox, why, and one button to
-    move it all back to pending so the next tick tries again.
-  -->
-  <div class="tools">
-    <span id="antrean-ringkas" class="muted"></span>
-    <button type="button" id="antrean-kirim-ulang" data-t="btnKirimUlang" data-ikon="kirim">Kirim Ulang</button>
-  </div>
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thJenis">Jenis</th><th data-t="thKunci">Kunci</th>
-        <th data-t="thPesan">Pesan</th><th class="num" data-t="thPercobaan">Percobaan</th>
-        <th data-t="thBerikutnya">Percobaan berikutnya</th></tr></thead>
-      <tbody id="antrean-baris"></tbody>
-    </table>
-  </div>
-  </div>
-  <!--
-    Its own sub-tab: the R2 manifest queue (VisitManifestWorker's own
-    ErpOutboxStore, a different file). Manifest not configured (no R2) reads
-    as its own explicit message, never as zeros - 0 pending/0 failed looks
-    identical to a healthy idle queue, and that is exactly the outage this
-    card exists to catch.
-  -->
-  <!-- Pesan nonaktif di ATAS kepala tabel: di antara keduanya ia memutus
-       `.tools + .tabel` dan kepala tabelnya menggantung. -->
-  <div class="status-bagian" data-status-sub="manifest" hidden>
-  <p id="manifest-nonaktif" hidden class="muted" data-t="manifestNonaktif">R2 belum disetel.</p>
-  <div class="tools">
-    <span id="manifest-ringkas" class="muted"></span>
-  </div>
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thJenis">Jenis</th><th data-t="thKunci">Kunci</th>
-        <th data-t="thPesan">Pesan</th><th class="num" data-t="thPercobaan">Percobaan</th>
-        <th data-t="thBerikutnya">Percobaan berikutnya</th></tr></thead>
-      <tbody id="manifest-baris"></tbody>
-    </table>
-  </div>
-  </div>
-  <!--
-    Its own sub-tab (2026-10-13): clean grading photos waiting for the nexio training inbox
-    (TrainingUploadWorker, training_outbox.db). Same table as the manifest queue; the feature
-    switched off reads as its own sentence, never as zeros. Support only: Last Sync keeps its
-    two rows (rule 27).
-  -->
-  <div class="status-bagian" data-status-sub="training" hidden>
-  <p id="training-nonaktif" hidden class="muted" data-t="trainingNonaktif">Kiriman foto training ke nexio belum disetel.</p>
-  <div class="tools">
-    <span id="training-ringkas" class="muted"></span>
-  </div>
-  <div class="tabel">
-    <table>
-      <thead><tr><th data-t="thJenis">Jenis</th><th data-t="thKunci">Kunci</th>
-        <th data-t="thPesan">Pesan</th><th class="num" data-t="thPercobaan">Percobaan</th>
-        <th data-t="thBerikutnya">Percobaan berikutnya</th></tr></thead>
-      <tbody id="training-baris"></tbody>
-    </table>
-  </div>
+  <div class="sistem-bagian" data-sistem-sub="versi" hidden>
+  <!-- Support-only. Version, machine id, licence state - never a secret. -->
+  <dl id="versi-daftar" class="daftar-definisi"></dl>
+  <div id="pembaruan-support"></div>
   </div>
 </section>
 
@@ -4217,7 +4242,7 @@ const KAMUS = {
     trukDiLineGalat:"Line bermasalah, lihat kartunya",
     trukDiLineSaranAutoerp:"Tugaskan truk ke line ini", trukDiLineSaranNfc:"Tempelkan kartu NFC (tap 1)",
     trukDiLineDi:"di {line}", sukLepasTruk:"{truk} dilepas dari {line}", antreanBongkarKosong:"Tidak ada truk menunggu",
-    riwayatHariIni:"Hari ini", judulStatus:"Status",
+    riwayatHariIni:"Hari ini", judulSistem:"Sistem",
     riwayatDari:"Dari", riwayatSampai:"Sampai",
     riwayatKemarin:"Kemarin", riwayat7Hari:"7 hari", riwayatBulanIni:"Bulan ini", riwayatBulanLalu:"Bulan lalu",
     riwayatSemuaLine:"Semua line", riwayatPlat:"Plat", riwayatPlatPh:"Semua truk",
@@ -4256,7 +4281,7 @@ const KAMUS = {
     imporSalah_jenis_tidak_sah:"Jenis {nilai} harus otomatis atau manual",
     imporSalah_foto_tidak_sah:"Alamat foto {nilai} tidak sah", imporSalah_plat_tidak_sah:"Plat {nilai} tidak sah",
     riwayatCatatanFoto:"Foto disimpan di PC ini selama masa simpannya (180 hari di Lampung). Foto yang lebih tua sudah terhapus dari PC; barisnya tetap ada. CSV berisi semua baris filter ini, bukan cuma halaman yang tampil.",
-    judulLog:"Log", judulDiagnostik:"Diagnostik", judulAntrean:"Antrean ERP", judulVersi:"Versi", subStatusVersi:"Versi & pembaruan", judulPlc:"Uji PLC",
+    judulLog:"Log", judulDiagnostik:"Diagnostik", judulAntrean:"Antrean ERP", judulVersi:"Versi", subStatusVersi:"Versi & pembaruan", subSistemAntrean:"Antrean", judulPlc:"Uji PLC",
     judulSetelan:"Setelan", labelConf:"Ambang keyakinan (0-1)", labelMinSize:"Ukuran minimum (piksel)",
     menuSetelanAria:"Bagian setelan", menuOperasional:"Operasional", menuDeveloper:"Developer",
     menuDeteksi:"Deteksi", menuKamera:"Kamera & line", menuTruk:"Truk & antrean",
@@ -4338,9 +4363,9 @@ const KAMUS = {
     hambatan_tanpa_line:"Konsol tidak mengenal satu line pun.",
     hambatan_line_mati:"{line} tidak menjawab. Nyalakan dulu.",
     hambatan_truk_terpasang:"{line} masih punya truk yang ditugaskan. Lepas dulu truknya.",
-    hambatan_outbox_lama:"{line}: antrean janjang lama gagal dipindah ke tempat barunya saat line menyala. Isinya belum sampai ke konsol dan tidak ikut terhitung. Restart line itu supaya dicoba lagi; kalau masih muncul, buka tab Log dan panggil teknisi.",
+    hambatan_outbox_lama:"{line}: antrean janjang lama gagal dipindah ke tempat barunya saat line menyala. Isinya belum sampai ke konsol dan tidak ikut terhitung. Restart line itu supaya dicoba lagi; kalau masih muncul, buka Sistem, Log dan panggil teknisi.",
     hambatan_antrean_line:"{line} masih punya {jumlah} janjang yang belum sampai ke konsol. Tunggu sebentar.",
-    hambatan_antrean_erp:"{jumlah} kiriman belum sampai ke AutoERP. Tunggu sampai antreannya kosong (tab Antrean ERP).",
+    hambatan_antrean_erp:"{jumlah} kiriman belum sampai ke AutoERP. Tunggu sampai antreannya kosong (Sistem, Antrean).",
     hambatan_tiket_terbuka:"{jumlah} truk sudah timbang isi tapi belum timbang kosong. Tunggu sampai tiketnya lengkap.",
     hambatan_tanpa_sumber_akun:"Akun support dari pemasangan PC ini tidak terbaca dan AutoERP tidak disetel, jadi sesudah ini tidak ada yang bisa membuka menu support. Panggil teknisi dulu.",
     peringatan_foto_belum_r2:"Foto yang belum naik ke R2 ikut hilang.",
@@ -4404,7 +4429,7 @@ const KAMUS = {
     ftpSandiTerisi:"Sandi tersimpan. Kosongkan kotak ini untuk tetap memakainya.",
     ftpSandiKosong:"Belum ada sandi: FTP tidak menyala sampai sandi diisi.",
     bantuFtpPasang:"Port pasif dan alamat jaringan tetap dari pemasangan PC.",
-    nfcBelumBerlaku:"Tersimpan, tetapi FTP untuk RSP belum jalan. Lihat tab Kartu NFC dan tab Log",
+    nfcBelumBerlaku:"Tersimpan, tetapi FTP untuk RSP belum jalan. Lihat tab Kartu NFC dan Sistem, Log",
     btnPakaiEnv:"Pakai bawaan PC", nfcPakaiEnv:"Kolom ini kembali memakai bawaan pemasangan PC",
     bagianAlur:"Alur truk", labelAlur:"Alur truk di layar", alurAutoerp:"AutoERP (timbangan dan scan QR)",
     alurNfc:"Kartu NFC",
@@ -4506,7 +4531,7 @@ const KAMUS = {
     restartJudul:"{line} sedang dinyalakan ulang", restartDetik:"{n} detik", restartMenit:"{n} menit",
     restartHapusJudul:"{line} sedang menghapus data lalu dinyalakan ulang",
     restartLamaJudul:"{line} belum kembali",
-    restartLamaRinci:"Restart diminta pukul {jam}. Sudah lewat {batas}, line ini belum mengirim gambar lagi. Cek tab Log dan terminal line itu.",
+    restartLamaRinci:"Restart diminta pukul {jam}. Sudah lewat {batas}, line ini belum mengirim gambar lagi. Cek Sistem, Log dan terminal line itu.",
     toastTutup:"Tutup",
     sukTugaskan:"Truk ditugaskan di {line}", pelepasanOtomatis:"{line} dilepas otomatis karena {truk} sudah timbang kosong. Tugaskan lagi kalau bongkarnya belum selesai.", sukLepas:"Truk dilepas dari {line}",
     sukReject:"Reject manual tercatat di {line}", sukDaftar:"Truk terdaftar",
@@ -4528,14 +4553,14 @@ const KAMUS = {
     err_bukan_antrean:"Truk ini sudah tidak ada di antrean bongkar",
     err_line_semua_terpakai:"Semua line masih dipakai. Lepas dulu truk yang sedang di line",
     err_line_tidak_menjawab:"{line} tidak menjawab. Pastikan layanan kameranya menyala",
-    err_line_menolak:"{line} menolak perintah. Panggil teknisi; rinciannya di tab Log",
+    err_line_menolak:"{line} menolak perintah. Panggil teknisi; rinciannya di Sistem, Log",
     err_kamera_tanpa_sambung_ulang:"{line} memakai berkas video atau foto, bukan kamera. Tidak ada kamera yang bisa disambung ulang",
     // Kalimat umum untuk kode yang tidak dikenal atau tidak ada (alasan()), dan untuk konsol
     // yang tidak menjawab sama sekali (api(), fetch ditolak). Tidak pernah teks server/browser.
-    err_umum:"Coba sekali lagi. Kalau tetap gagal, panggil teknisi; rinciannya ada di tab Log",
+    err_umum:"Coba sekali lagi. Kalau tetap gagal, panggil teknisi; rinciannya ada di Sistem, Log",
     err_konsol_putus:"Konsol tidak menjawab. Tunggu sebentar lalu coba lagi; kalau tetap begitu, panggil teknisi",
     gagalUmum:"Gagal",
-    err_ditolak:"Nilai yang dikirim ditolak. Periksa isian yang ditandai atau angka yang dimasukkan; rinciannya ada di tab Log",
+    err_ditolak:"Nilai yang dikirim ditolak. Periksa isian yang ditandai atau angka yang dimasukkan; rinciannya ada di Sistem, Log",
     gagalSetelan:"Gagal menyimpan setelan", gagalSetelanMuat:"Gagal memuat setelan",
     gagalRekamSetelan:"Gagal menyimpan setelan rekaman", gagalRekamPerintah:"Perintah rekam gagal",
     kartuKunciDitolak:"Kunci ditolak. Line ini hidup dan mungkin masih menggrading, tapi kuncinya beda dari konsol. Panggil teknisi untuk menyamakan kunci konsol dan line ini.",
@@ -4634,10 +4659,10 @@ const KAMUS = {
     // Kenapa konsol tidak bisa membaca satu line: `sebab_kode` dari backend
     // (domain/line_tak_terbaca.py), dipakai kartu Diagnostik dan tabel Antrean line.
     lineSebab_tak_terjangkau:"Line tidak menjawab sama sekali: mati atau sedang restart.",
-    lineSebab_bukan_line:"Yang menjawab di alamat line ini bukan line AutoGrade, atau versi line-nya terlalu lama. Panggil teknisi; rinciannya di tab Log.",
+    lineSebab_bukan_line:"Yang menjawab di alamat line ini bukan line AutoGrade, atau versi line-nya terlalu lama. Panggil teknisi; rinciannya di Sistem, Log.",
     lineSebab_kunci_ditolak:"Line hidup tapi menolak kunci konsol, jadi datanya tidak terbaca. Panggil teknisi untuk menyamakan kunci konsol dan line itu.",
-    lineSebab_line_galat:"Line menjawab tapi sedang galat. Restart line lewat Setelan, Danger Zone; kalau masih muncul, panggil teknisi. Rinciannya di tab Log.",
-    lineSebab_lain:"Konsol tidak bisa membaca line ini. Rinciannya di tab Log.",
+    lineSebab_line_galat:"Line menjawab tapi sedang galat. Restart line lewat Setelan, Danger Zone; kalau masih muncul, panggil teknisi. Rinciannya di Sistem, Log.",
+    lineSebab_lain:"Konsol tidak bisa membaca line ini. Rinciannya di Sistem, Log.",
     thFps:"FPS kamera / deteksi", thSuhuKamera:"Suhu kamera", thFrameTerakhir:"Gambar terakhir", thDisk:"Disk",
     thFrameHilang:"Frame hilang (10 mnt)", thPutusKamera:"Putus-nyambung (24 jam)",
     diagSuhuTidakDidukung:"tidak didukung kamera", diagKameraPerluDicek:"perlu dicek",
@@ -4672,13 +4697,13 @@ const KAMUS = {
     btnKirimUlang:"Kirim Ulang", ringkasAntrean:"{pending} menunggu · {gagal} gagal",
     kosongAntrean:"Antrean ERP kosong", gagalAntrean:"Gagal memuat antrean",
     // Kenapa satu kiriman belum sampai: `error_kind` yang dicatat worker-nya. {tujuan} =
-    // AutoERP atau R2. Teks galat mentahnya (last_error) cuma untuk tab Log.
+    // AutoERP atau R2. Teks galat mentahnya (last_error) cuma untuk Sistem, Log.
     antreanSebab_tak_terjangkau:"{tujuan} tidak terjangkau. Kiriman ini menunggu dan terkirim sendiri begitu sambungan pulih.",
     antreanSebab_kunci_ditolak:"{tujuan} menolak kunci PC ini, jadi tidak ada kiriman yang sampai. Panggil teknisi untuk memeriksa kuncinya.",
-    antreanSebab_ditolak:"{tujuan} menolak isi kiriman ini. Minta backoffice memeriksanya; rinciannya di tab Log.",
-    antreanSebab_galat_tujuan:"{tujuan} galat saat memproses kiriman ini; dicoba lagi sendiri. Kalau berulang, panggil teknisi; rinciannya di tab Log.",
-    antreanSebab_galat_konsol:"Konsol gagal menyiapkan atau mencatat kiriman ini. Panggil teknisi; rinciannya di tab Log.",
-    antreanSebab_lain:"Belum terkirim. Rinciannya di tab Log.",
+    antreanSebab_ditolak:"{tujuan} menolak isi kiriman ini. Minta backoffice memeriksanya; rinciannya di Sistem, Log.",
+    antreanSebab_galat_tujuan:"{tujuan} galat saat memproses kiriman ini; dicoba lagi sendiri. Kalau berulang, panggil teknisi; rinciannya di Sistem, Log.",
+    antreanSebab_galat_konsol:"Konsol gagal menyiapkan atau mencatat kiriman ini. Panggil teknisi; rinciannya di Sistem, Log.",
+    antreanSebab_lain:"Belum terkirim. Rinciannya di Sistem, Log.",
     judulManifest:"Manifest R2", ringkasManifest:"{pending} menunggu · {gagal} gagal",
     kosongManifest:"Antrean manifest kosong", gagalManifest:"Gagal memuat antrean manifest",
     manifestNonaktif:"R2 belum disetel, jadi halaman detail truk tidak jalan di PKS ini.",
@@ -4687,24 +4712,24 @@ const KAMUS = {
     kosongTraining:"Tidak ada foto yang tertahan.", gagalTraining:"Antrean foto training tidak terbaca.",
     judulAntreanLine:"Antrean line ke konsol", thMenunggu:"Menunggu", thTertua:"Tertua", thKeadaan:"Keadaan",
     kosongAntreanLine:"Belum ada line yang dikenal konsol",
-    gagalAntreanLine:"Gagal memuat antrean line. Buka tab Log untuk rinciannya.",
+    gagalAntreanLine:"Gagal memuat antrean line. Buka Sistem, Log untuk rinciannya.",
     antreanLineKosong:"Kosong, semua janjang sudah sampai ke konsol",
     antreanLineMengirim:"Sedang dikirim ke konsol",
     antreanLineNonaktif:"Pengiriman ke konsol dimatikan di setelan line ini. Janjang tetap disimpan dan baru terkirim sesudah teknisi menyalakannya lagi lalu line itu direstart.",
-    antreanLineLamaTertinggal:"Antrean lama belum terserap, jadi jumlahnya belum lengkap. Restart line itu; kalau masih muncul, buka tab Log dan panggil teknisi.",
+    antreanLineLamaTertinggal:"Antrean lama belum terserap, jadi jumlahnya belum lengkap. Restart line itu; kalau masih muncul, buka Sistem, Log dan panggil teknisi.",
     antreanLinePutus_tak_terjangkau:"Konsol tidak terjangkau dari line ini sejak {sejak}. Line mencoba lagi sendiri tiap 30 detik dan tidak membuang janjang. Kalau berlangsung lama, panggil teknisi untuk memeriksa alamat konsol di setelan line itu.",
     antreanLinePutus_kunci_ditolak:"Konsol menolak kunci line ini sejak {sejak}: kunci pengiriman line dan konsol beda. Panggil teknisi untuk menyamakannya, lalu restart line itu.",
     antreanLinePutus_alamat_salah:"Alamat konsol di setelan line ini salah sejak {sejak}. Panggil teknisi untuk mengarahkannya ke konsol, lalu restart line itu.",
-    antreanLinePutus_konsol_galat:"Konsol galat saat menerima janjang sejak {sejak}. Line terus mencoba; buka tab Log untuk sebabnya.",
-    antreanLineGalatTerakhir:"Pengiriman terakhir gagal pukul {jam}. Rinciannya di tab Log.",
-    antreanLineDitolak:"{jumlah} janjang DITOLAK konsol, terakhir pukul {jam}. Tidak dibuang dan dicoba lagi tiap 10 menit, tapi tidak akan sampai sendiri, dan selama masih ada, Danger Zone dan autograde reset-data menolak menghapus data. Buka tab Log untuk sebabnya, lalu panggil teknisi (MANUAL §7).",
+    antreanLinePutus_konsol_galat:"Konsol galat saat menerima janjang sejak {sejak}. Line terus mencoba; buka Sistem, Log untuk sebabnya.",
+    antreanLineGalatTerakhir:"Pengiriman terakhir gagal pukul {jam}. Rinciannya di Sistem, Log.",
+    antreanLineDitolak:"{jumlah} janjang DITOLAK konsol, terakhir pukul {jam}. Tidak dibuang dan dicoba lagi tiap 10 menit, tapi tidak akan sampai sendiri, dan selama masih ada, Danger Zone dan autograde reset-data menolak menghapus data. Buka Sistem, Log untuk sebabnya, lalu panggil teknisi (MANUAL §7).",
     antreanLineDikirimUlang:"{line}: {jumlah} janjang dijadwalkan kirim sekarang",
     antreanDikirimUlang:"{n} pesan ke AutoERP dijadwalkan kirim ulang sekarang",
     antreanLineGagalKirimUlang:"Kirim Ulang {line} gagal pukul {jam}: {alasan}. {saran}",
     saranKunciLine:"Kunci konsol dan line itu perlu disamakan, lalu line itu direstart.",
     saranLineMati:"Periksa line itu di Diagnostik dan nyalakan lagi kalau mati.",
     saranMuatUlang:"Muat ulang halaman ini.",
-    saranBukaLog:"Buka tab Log untuk rinciannya.",
+    saranBukaLog:"Buka Sistem, Log untuk rinciannya.",
     labelVersi:"Versi", labelMachineId:"Machine ID", labelEnvironment:"Environment",
     labelLisensi:"Lisensi", gagalVersi:"Gagal memuat versi",
     judulInfoSistem:"Versi & lisensi", infoLisensiSampai:"Lisensi s/d {tanggal}",
@@ -4914,7 +4939,7 @@ const KAMUS = {
     trukDiLineGalat:"Line fault, see its card",
     trukDiLineSaranAutoerp:"Assign a truck to this line", trukDiLineSaranNfc:"Tap the NFC card (tap 1)",
     trukDiLineDi:"on {line}", sukLepasTruk:"{truk} released from {line}", antreanBongkarKosong:"No truck waiting",
-    riwayatHariIni:"Today", judulStatus:"Status",
+    riwayatHariIni:"Today", judulSistem:"System",
     riwayatDari:"From", riwayatSampai:"To",
     riwayatKemarin:"Yesterday", riwayat7Hari:"7 days", riwayatBulanIni:"This month", riwayatBulanLalu:"Last month",
     riwayatSemuaLine:"All lines", riwayatPlat:"Plate", riwayatPlatPh:"All trucks",
@@ -4953,7 +4978,7 @@ const KAMUS = {
     imporSalah_jenis_tidak_sah:"Capture {nilai} must be auto or manual",
     imporSalah_foto_tidak_sah:"Photo address {nilai} is not valid", imporSalah_plat_tidak_sah:"Plate {nilai} is not valid",
     riwayatCatatanFoto:"Photos stay on this PC for its retention period (180 days in Lampung). Older photos are already deleted from the PC; their rows stay. The CSV holds every row of this filter, not only the page on screen.",
-    judulLog:"Log", judulDiagnostik:"Diagnostics", judulAntrean:"ERP Queue", judulVersi:"Version", subStatusVersi:"Version & update", judulPlc:"PLC Test",
+    judulLog:"Log", judulDiagnostik:"Diagnostics", judulAntrean:"ERP Queue", judulVersi:"Version", subStatusVersi:"Version & update", subSistemAntrean:"Queues", judulPlc:"PLC Test",
     judulSetelan:"Settings", labelConf:"Confidence threshold (0-1)", labelMinSize:"Minimum size (pixels)",
     menuSetelanAria:"Settings sections", menuOperasional:"Operations", menuDeveloper:"Developer",
     menuDeteksi:"Detection", menuKamera:"Camera & line", menuTruk:"Trucks & queue",
@@ -5035,9 +5060,9 @@ const KAMUS = {
     hambatan_tanpa_line:"The console does not know any line.",
     hambatan_line_mati:"{line} is not answering. Start it first.",
     hambatan_truk_terpasang:"{line} still has a truck assigned. Release the truck first.",
-    hambatan_outbox_lama:"{line}: the old bunch queue failed to move to its new place when the line started. It has not reached the console and is not counted. Restart that line to retry; if it still shows, open the Log tab and call a technician.",
+    hambatan_outbox_lama:"{line}: the old bunch queue failed to move to its new place when the line started. It has not reached the console and is not counted. Restart that line to retry; if it still shows, open System, Log and call a technician.",
     hambatan_antrean_line:"{line} still has {jumlah} bunches that have not reached the console. Wait a moment.",
-    hambatan_antrean_erp:"{jumlah} messages have not reached AutoERP yet. Wait until the queue is empty (ERP Queue tab).",
+    hambatan_antrean_erp:"{jumlah} messages have not reached AutoERP yet. Wait until the queue is empty (System, Queues).",
     hambatan_tiket_terbuka:"{jumlah} trucks weighed in but have not weighed out yet. Wait until their tickets are complete.",
     hambatan_tanpa_sumber_akun:"The support account set up with this PC cannot be read and AutoERP is not configured, so afterwards nobody could open the support menu. Call a technician first.",
     peringatan_foto_belum_r2:"Photos not yet uploaded to R2 are lost too.",
@@ -5101,7 +5126,7 @@ const KAMUS = {
     ftpSandiTerisi:"A password is stored. Leave this box empty to keep it.",
     ftpSandiKosong:"No password yet: FTP stays off until one is set.",
     bantuFtpPasang:"Passive ports and network addresses stay as the PC was installed.",
-    nfcBelumBerlaku:"Saved, but FTP for RSP is not running. See the NFC card tab and the Log tab",
+    nfcBelumBerlaku:"Saved, but FTP for RSP is not running. See the NFC card tab and System, Log",
     btnPakaiEnv:"Use PC default", nfcPakaiEnv:"This field uses the PC's installation default again",
     bagianAlur:"Truck flow", labelAlur:"Truck flow on screen", alurAutoerp:"AutoERP (weighbridge and QR scan)",
     alurNfc:"NFC card",
@@ -5201,7 +5226,7 @@ const KAMUS = {
     restartJudul:"{line} is restarting", restartDetik:"{n} s", restartMenit:"{n} min",
     restartHapusJudul:"{line} is deleting its data, then restarting",
     restartLamaJudul:"{line} has not come back",
-    restartLamaRinci:"Restart requested at {jam}. After {batas} this line has still not sent a picture. Check the Log tab and that line's terminal.",
+    restartLamaRinci:"Restart requested at {jam}. After {batas} this line has still not sent a picture. Check System, Log and that line's terminal.",
     toastTutup:"Dismiss",
     sukTugaskan:"Truck assigned on {line}", pelepasanOtomatis:"{line} was released automatically because {truk} has weighed out. Assign it again if unloading is not finished.", sukLepas:"Truck released from {line}",
     sukReject:"Manual reject recorded on {line}", sukDaftar:"Truck registered",
@@ -5223,12 +5248,12 @@ const KAMUS = {
     err_bukan_antrean:"This truck is no longer in the unloading queue",
     err_line_semua_terpakai:"Every line is still in use. Release the truck on the lines first",
     err_line_tidak_menjawab:"{line} is not responding. Check that its camera service is running",
-    err_line_menolak:"{line} refused the command. Call a technician; the details are in the Log tab",
+    err_line_menolak:"{line} refused the command. Call a technician; the details are in System, Log",
     err_kamera_tanpa_sambung_ulang:"{line} plays a video or photo file, not a camera. There is no camera to reconnect",
-    err_umum:"Try once more. If it keeps failing, call a technician; the details are in the Log tab",
+    err_umum:"Try once more. If it keeps failing, call a technician; the details are in System, Log",
     err_konsol_putus:"The console is not answering. Wait a moment and try again; if it stays that way, call a technician",
     gagalUmum:"Failed",
-    err_ditolak:"The value sent was refused. Check the highlighted field or the numbers entered; the details are in the Log tab",
+    err_ditolak:"The value sent was refused. Check the highlighted field or the numbers entered; the details are in System, Log",
     gagalSetelan:"Failed to save the settings", gagalSetelanMuat:"Failed to load the settings",
     gagalRekamSetelan:"Failed to save the recording settings", gagalRekamPerintah:"The recording command failed",
     kartuKunciDitolak:"Key refused. This line is alive and may still be grading, but its key differs from the console. Call a technician to make the console and line keys match.",
@@ -5319,10 +5344,10 @@ const KAMUS = {
     thSebab:"Reason", thKamera:"Camera", thGpu:"GPU", thPlc:"PLC", thWorkers:"Workers",
     thAntreanLokal:"Local queue", lineTidakTerjangkau:"Unreachable",
     lineSebab_tak_terjangkau:"The line does not answer at all: it is down or restarting.",
-    lineSebab_bukan_line:"Something other than an AutoGrade line answers at this line's address, or the line version is too old. Call a technician; the details are in the Log tab.",
+    lineSebab_bukan_line:"Something other than an AutoGrade line answers at this line's address, or the line version is too old. Call a technician; the details are in System, Log.",
     lineSebab_kunci_ditolak:"The line is alive but refuses the console key, so its data cannot be read. Call a technician to make the console and line keys match.",
-    lineSebab_line_galat:"The line answers but reports an error. Restart the lines under Settings, Danger Zone; if it stays, call a technician. The details are in the Log tab.",
-    lineSebab_lain:"The console cannot read this line. The details are in the Log tab.",
+    lineSebab_line_galat:"The line answers but reports an error. Restart the lines under Settings, Danger Zone; if it stays, call a technician. The details are in System, Log.",
+    lineSebab_lain:"The console cannot read this line. The details are in System, Log.",
     thFps:"Camera / detection FPS", thSuhuKamera:"Camera temperature", thFrameTerakhir:"Last image", thDisk:"Disk",
     thFrameHilang:"Lost frames (10 min)", thPutusKamera:"Disconnects (24 h)",
     diagSuhuTidakDidukung:"not supported by the camera", diagKameraPerluDicek:"needs a look",
@@ -5358,10 +5383,10 @@ const KAMUS = {
     kosongAntrean:"ERP queue is empty", gagalAntrean:"Failed to load the queue",
     antreanSebab_tak_terjangkau:"{tujuan} cannot be reached. This message waits and goes out by itself once the connection is back.",
     antreanSebab_kunci_ditolak:"{tujuan} refuses this PC's key, so no message gets through. Call a technician to check the key.",
-    antreanSebab_ditolak:"{tujuan} refused the content of this message. Ask the back office to check it; the details are in the Log tab.",
-    antreanSebab_galat_tujuan:"{tujuan} failed while processing this message; it is retried on its own. If it keeps happening, call a technician; the details are in the Log tab.",
-    antreanSebab_galat_konsol:"The console failed to prepare or record this message. Call a technician; the details are in the Log tab.",
-    antreanSebab_lain:"Not sent yet. The details are in the Log tab.",
+    antreanSebab_ditolak:"{tujuan} refused the content of this message. Ask the back office to check it; the details are in System, Log.",
+    antreanSebab_galat_tujuan:"{tujuan} failed while processing this message; it is retried on its own. If it keeps happening, call a technician; the details are in System, Log.",
+    antreanSebab_galat_konsol:"The console failed to prepare or record this message. Call a technician; the details are in System, Log.",
+    antreanSebab_lain:"Not sent yet. The details are in System, Log.",
     judulManifest:"R2 manifest", ringkasManifest:"{pending} pending · {gagal} failed",
     kosongManifest:"Manifest queue is empty", gagalManifest:"Failed to load the manifest queue",
     manifestNonaktif:"R2 is not configured, so the truck detail page does not work at this mill.",
@@ -5370,24 +5395,24 @@ const KAMUS = {
     kosongTraining:"No photo is held.", gagalTraining:"The training photo queue could not be read.",
     judulAntreanLine:"Line queue to console", thMenunggu:"Waiting", thTertua:"Oldest", thKeadaan:"State",
     kosongAntreanLine:"The console knows no lines yet",
-    gagalAntreanLine:"Failed to load the line queue. Open the Log tab for details.",
+    gagalAntreanLine:"Failed to load the line queue. Open System, Log for details.",
     antreanLineKosong:"Empty, every bunch has reached the console",
     antreanLineMengirim:"Sending to the console",
     antreanLineNonaktif:"Sending to the console is switched off in this line's settings. Bunches are kept and only sent after a technician switches it back on and restarts that line.",
-    antreanLineLamaTertinggal:"The old queue was not absorbed, so this count is incomplete. Restart that line; if it stays, open the Log tab and call a technician.",
+    antreanLineLamaTertinggal:"The old queue was not absorbed, so this count is incomplete. Restart that line; if it stays, open System, Log and call a technician.",
     antreanLinePutus_tak_terjangkau:"The console has been unreachable from this line since {sejak}. The line retries on its own every 30 seconds and drops nothing. If it lasts, call a technician to check the console address in that line's settings.",
     antreanLinePutus_kunci_ditolak:"The console has refused this line's key since {sejak}: the line's and the console's sending keys differ. Call a technician to make them match, then restart that line.",
     antreanLinePutus_alamat_salah:"The console address in this line's settings has been wrong since {sejak}. Call a technician to point it at the console, then restart that line.",
-    antreanLinePutus_konsol_galat:"The console has been failing to take bunches since {sejak}. The line keeps retrying; open the Log tab for the cause.",
-    antreanLineGalatTerakhir:"The last send failed at {jam}. The details are in the Log tab.",
-    antreanLineDitolak:"{jumlah} bunches REFUSED by the console, last at {jam}. Not dropped and retried every 10 minutes, but they will never arrive on their own, and while they remain, Danger Zone and autograde reset-data refuse to delete data. Open the Log tab for the cause, then call a technician (MANUAL §7).",
+    antreanLinePutus_konsol_galat:"The console has been failing to take bunches since {sejak}. The line keeps retrying; open System, Log for the cause.",
+    antreanLineGalatTerakhir:"The last send failed at {jam}. The details are in System, Log.",
+    antreanLineDitolak:"{jumlah} bunches REFUSED by the console, last at {jam}. Not dropped and retried every 10 minutes, but they will never arrive on their own, and while they remain, Danger Zone and autograde reset-data refuse to delete data. Open System, Log for the cause, then call a technician (MANUAL §7).",
     antreanLineDikirimUlang:"{line}: {jumlah} bunches scheduled to send now",
     antreanDikirimUlang:"{n} messages to AutoERP scheduled to resend now",
     antreanLineGagalKirimUlang:"Resend {line} failed at {jam}: {alasan}. {saran}",
     saranKunciLine:"The console and line keys need to match, then that line restarted.",
     saranLineMati:"Check that line under Diagnostics and start it again if it is down.",
     saranMuatUlang:"Reload this page.",
-    saranBukaLog:"Open the Log tab for details.",
+    saranBukaLog:"Open System, Log for details.",
     labelVersi:"Version", labelMachineId:"Machine ID", labelEnvironment:"Environment",
     labelLisensi:"Licence", gagalVersi:"Failed to load version",
     judulInfoSistem:"Version & licence", infoLisensiSampai:"Licence until {tanggal}",
@@ -5899,7 +5924,7 @@ document.addEventListener("focusout", (ev) => {
 // ── truck / weighbridge tabs ───────────────────────────────────────────
 // Delapan tab sejak 2026-12-12 (Akun dan Line pindah ke Setelan; 2026-09-28 dulu 15): Rekap = Rekap + Riwayat, Status =
 // Versi + Diagnostik + Antrean ERP.
-const TAB_SAH = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "setelan"];
+const TAB_SAH = ["grading", "truk", "timbangan", "kartu", "rekap", "sistem", "setelan"];
 // The Line tab is gone (2026-12-12): its five screens are Setelan tabs. A name a browser still
 // remembers (the tab or its `subLine`) opens the item and tab that hold the screen now.
 const LINE_KE_SETELAN = {
@@ -5908,17 +5933,28 @@ const LINE_KE_SETELAN = {
   akun: ["akun", null],
 };
 // Tab lama yang masih tersimpan di browser dibuka di tempat barunya, bukan jatuh ke Grading.
-const TAB_LAMA = { riwayat: "rekap", diagnostik: "status", antrean: "status", versi: "status", line: "setelan", akun: "setelan" };
+const TAB_LAMA = { riwayat: "rekap", log: "sistem", status: "sistem", diagnostik: "sistem", antrean: "sistem", versi: "sistem", line: "setelan", akun: "setelan" };
+// Log and Status are Sistem since 2026-12-13: the old tab names, and the Status sub-tab a browser
+// remembered (`subStatus`), open the Sistem sub-tab that holds the same screen.
+const SUB_SISTEM_LAMA = { log: "log", diagnostik: "diagnostik", antrean: "antrean", versi: "versi" };
+const SUB_STATUS_LAMA = {
+  versi: "versi", diagnostik: "diagnostik", "antrean-line": "antrean", "antrean-erp": "antrean",
+  manifest: "antrean", training: "antrean",
+};
 
 function tabDariSimpanan(nama) {
   // `sub` = the old Line screen to open inside Setelan (null: nothing to map).
   if (LINE_KE_SETELAN[nama]) return { tab: "setelan", sub: nama };
+  if (nama === "status") return { tab: "sistem", sub: SUB_STATUS_LAMA[baca("subStatus", "versi")] || "versi" };
+  if (SUB_SISTEM_LAMA[nama]) return { tab: "sistem", sub: SUB_SISTEM_LAMA[nama] };
   const baru = TAB_LAMA[nama] || nama;
   return { tab: TAB_SAH.includes(baru) ? baru : "grading", sub: nama === "line" ? baca("subLine", "sumber-kamera") : null };
 }
 
 const tabAwal = tabDariSimpanan(baca("tab", "grading"));
 let tab = tabAwal.tab;
+// A browser that last had Log or Status open keeps its Sistem sub-tab, then forgets the old names.
+if (tab === "sistem" && tabAwal.sub) { simpan("tab", "sistem"); simpan("subSistem", tabAwal.sub); }
 
 function terapkanTab() {
   document.querySelectorAll("#tabs button[data-tab]").forEach((b) => {
@@ -5939,7 +5975,7 @@ function terapkanTab() {
 // tab stays open (a line coming back or dying should show up unattended);
 // the timer is started/stopped in `bukaTabDev` below, never left running
 // behind a tab nobody is looking at.
-const MUAT_TAB = { kartu: muatKartu, rekap: muatRiwayat, log: muatLog, status: muatStatus, setelan: muatSetelan };
+const MUAT_TAB = { kartu: muatKartu, rekap: muatRiwayat, sistem: muatSistem, setelan: muatSetelan };
 // The five screens that came from the Line tab load when their Setelan tab opens (`muatBagianSetelan`).
 const MUAT_BAGIAN = {
   "deteksi/model": muatModelDeteksi, "kamera/sumber": muatSumberKamera, "kamera/setelan-kamera": muatSetelanKamera,
@@ -5950,7 +5986,13 @@ function muatStatus() {
   return Promise.all([muatVersi(), muatDiagnostik(), muatAntreanLine(), muatAntrean()]);
 }
 
-function bukaTabDev(namaTab) {
+// Sistem = the old Log and Status tabs; every sub-tab loads when the tab opens, so a switch is instant.
+function muatSistem() {
+  return Promise.all([muatLog(), muatStatus()]);
+}
+
+// Every timer that belongs to one tab, stopped together: a tab switch and the sign-in gate both call it.
+function hentikanPollTab() {
   clearInterval(diagnostikTimer);
   diagnostikTimer = null;
   clearInterval(antreanLineTimer);
@@ -5962,13 +6004,17 @@ function bukaTabDev(namaTab) {
   rekapTimer = null;
   clearInterval(kartuTimer);
   kartuTimer = null;
+}
+
+function bukaTabDev(namaTab) {
+  hentikanPollTab();
   const muat = MUAT_TAB[namaTab] ? MUAT_TAB[namaTab]() : Promise.resolve();
   // Setelan: the open tab may be one of the five Line screens; it loads and starts its timer.
   if (namaTab === "setelan") muatBagianSetelan();
   // Kartu NFC: the counts climb while the fruit runs through, so the table follows (3 s).
   if (namaTab === "kartu") kartuTimer = setInterval(muatKartu, 3000);
-  if (namaTab === "status") diagnostikTimer = setInterval(muatDiagnostik, 5000);
-  if (namaTab === "status") antreanLineTimer = setInterval(muatAntreanLine, 5000);
+  if (namaTab === "sistem") diagnostikTimer = setInterval(muatDiagnostik, 5000);
+  if (namaTab === "sistem") antreanLineTimer = setInterval(muatAntreanLine, 5000);
   // Rekap hari ini segar sendiri seperti tab Rekap lama (15 s); segarkanRekap yang
   // memutuskan apakah rentangnya memang memuat hari ini.
   if (namaTab === "rekap") rekapTimer = setInterval(segarkanRekap, 15000);
@@ -6263,29 +6309,31 @@ document.querySelectorAll("#sec-setelan [data-bagian-sub]").forEach((bar) => bar
   muatBagianSetelan();
 }));
 
-// Status sub-tabs (user 2026-10-05): one section at a time, remembered like Settings. All of
-// them keep loading together when the tab opens, so switching never waits on the network.
-const SUB_STATUS = ["versi", "diagnostik", "antrean-line", "antrean-erp", "manifest", "training"];
-let subStatus = SUB_STATUS.includes(baca("subStatus", "versi")) ? baca("subStatus", "versi") : "versi";
+// Sistem sub-tabs (Status since user 2026-10-05, Log joined 2026-12-13): one section at a time,
+// remembered like Settings. All of them keep loading together when the tab opens, so switching
+// never waits on the network. A name an older browser remembered is mapped in `tabDariSimpanan`.
+const SUB_SISTEM = ["log", "antrean", "diagnostik", "versi"];
+let subSistem = SUB_SISTEM.includes(tabAwal.sub) ? tabAwal.sub
+  : SUB_SISTEM.includes(baca("subSistem", "log")) ? baca("subSistem", "log") : "log";
 
-function terapkanSubStatus() {
-  document.querySelectorAll("#status-sub button[data-sub]").forEach((b) => {
-    const aktif = b.dataset.sub === subStatus;
+function terapkanSubSistem() {
+  document.querySelectorAll("#sistem-sub button[data-sub]").forEach((b) => {
+    const aktif = b.dataset.sub === subSistem;
     b.classList.toggle("aktif", aktif);
     b.setAttribute("aria-pressed", String(aktif));
   });
-  document.querySelectorAll("#sec-status [data-status-sub]").forEach((g) => {
-    g.hidden = g.dataset.statusSub !== subStatus;
+  document.querySelectorAll("#sec-sistem [data-sistem-sub]").forEach((g) => {
+    g.hidden = g.dataset.sistemSub !== subSistem;
   });
 }
 
-terapkanSubStatus();
-$("status-sub").addEventListener("click", (ev) => {
+terapkanSubSistem();
+$("sistem-sub").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-sub]");
-  if (!b || b.dataset.sub === subStatus) return;
-  subStatus = b.dataset.sub;
-  simpan("subStatus", subStatus);
-  terapkanSubStatus();
+  if (!b || b.dataset.sub === subSistem) return;
+  subSistem = b.dataset.sub;
+  simpan("subSistem", subSistem);
+  terapkanSubSistem();
 });
 
 // ── camera layout ──────────────────────────────────────────────────────
@@ -6629,7 +6677,7 @@ async function api(path, opts) {
 
 // The sentence is built here from the code, so an error reads in one language.
 // Never the server's or the browser's own text (user decision 2026-10-01: outside the
-// Log tab no system error text): an unknown code, or none, gets the generic advice,
+// Sistem Log no system error text): an unknown code, or none, gets the generic advice,
 // headed by what failed when the caller names it (`gagal`, a KAMUS key).
 function kodeDikenal(e) {
   return Boolean(e && e.kode && KAMUS[bahasa]["err_" + e.kode]);
@@ -7056,7 +7104,7 @@ function pitaPiston(l) {
 function pitaKunciDitolak(l) {
   const p = l.plc || {};
   if (p.kode !== "line_menolak") return "";
-  // Tanpa kode HTTP dan tanpa nama env (keputusan user 2026-10-01): WARNING-nya di tab Log.
+  // Tanpa kode HTTP dan tanpa nama env (keputusan user 2026-10-01): WARNING-nya di Sistem, Log.
   return `<div class="pita-kunci">${esc(t("kartuKunciDitolak"))}</div>`;
 }
 
@@ -7085,8 +7133,8 @@ function pitaAi(l, sekarang = Date.now() / 1000) {
   const ai = l.plc.ai;
   const frame = ai.keadaan === "frame_berhenti";
   const judul = t(frame ? "frameBerhentiJudul" : "aiMatiJudul").replace("{line}", l.name || l.line_code);
-  // Line, jam mulai, dan tindakan; kodenya (AI_MATI, FRAME_BERHENTI) cuma di tab Log
-  // (keputusan user 2026-10-01: di luar tab Log tidak ada kode galat).
+  // Line, jam mulai, dan tindakan; kodenya (AI_MATI, FRAME_BERHENTI) cuma di Sistem, Log
+  // (keputusan user 2026-10-01: di luar Sistem, Log tidak ada kode galat).
   const rinci = t(frame ? "frameBerhentiRinci" : "aiMatiRinci")
     .replace("{jam}", jamSinkron(ai.sejak, sekarang) || KOSONG);
   return `<div class="pita-ai" role="alert"><b>${esc(judul)}</b><span>${esc(rinci)}</span></div>`;
@@ -7522,7 +7570,7 @@ function gambarLencanaAntre(daftar) {
 // Jawaban AutoERP yang butuh orang (batch 2.3). Server yang menggolongkan
 // (`erp_perlu_dicek`, domain/jawaban_kunjungan.py); layar cuma memberi kata. Tiket
 // final tidak pernah ditulis ulang AutoERP, jadi janjang yang datang sesudahnya
-// hanya bisa ditandai di sini. Rinciannya untuk support ada di tab Log.
+// hanya bisa ditandai di sini. Rinciannya untuk support ada di Sistem, Log.
 function tandaErp(w) {
   const kunci = {
     tiket_final_berbeda: ["erpFinalBeda", "erpFinalBedaJudul"],
@@ -9461,8 +9509,8 @@ async function bukaGerbang() {
   $("gerbang").hidden = false;
   // The marker survives: the first poll after login brings the curtain back.
   tutupTirai();
-  // Session gone while on Uji PLC or Rekam: their polls would 403 all shift behind the gate.
-  hentikanPollSetelan();
+  // Session gone while on a polling tab (Sistem, Uji PLC, Rekam, Rekap, Kartu NFC): the polls would 403 all shift behind the gate.
+  hentikanPollTab();
   aturSisaSesi(null);
   $("operator-aktif").hidden = true;
   $("operator-inisial").textContent = "";
@@ -9776,7 +9824,7 @@ function umumkanPelepasanOtomatis(daftar, otomatis) {
 
 // ── antrean bongkar + penugasan otomatis (2026-10-01) ──────────────────
 // Antrean bongkar = truk yang sudah timbang isi tapi belum di line. Bukan "antrean line"
-// di tab Status (kiriman line ke konsol). Cuma tampil saat saklar nyala: saklar mati
+// di Sistem, Antrean (kiriman line ke konsol). Cuma tampil saat saklar nyala: saklar mati
 // berarti layar sama seperti sebelum fitur ini (D13), dan dropdown per line tetap cara
 // manualnya. Jalur Tugaskan sekarang / Lewati tetap ada di server.
 // Since 2026-10-07 the right half of the truck card (spec §5.2): a head with the count, then
@@ -11481,7 +11529,7 @@ function diagNol(n) {
 
 // Kenapa konsol tidak bisa membaca line itu: kodenya dipilih BACKEND (`sebab_kode`,
 // domain/line_tak_terbaca.py), layar cuma menerjemahkan. Alasan mentahnya (httpx, HTTP
-// 404, alamat) tidak pernah ke layar, cuma ke tab Log (LineStatusWorker, satu WARNING
+// 404, alamat) tidak pernah ke layar, cuma ke Sistem, Log (LineStatusWorker, satu WARNING
 // per kejadian; keputusan user 2026-10-01). Kode asing atau tidak ada: kalimat umum.
 function kunciSebabTakTerbaca(d) {
   const kunci = "lineSebab_" + (d.sebab_kode || "lain");
@@ -11573,7 +11621,8 @@ async function muatDiagnostik() {
       if (diagTerbuka.has(el.dataset.grup)) el.open = true;
     });
   } catch (e) {
-    if (e.kode !== "belum_masuk") $("diagnostik-kartu").innerHTML = `<p class="muted">${esc(t("gagalDiagnostik"))}</p>`;
+    const kartu = $("diagnostik-kartu");
+    if (kartu && e.kode !== "belum_masuk") kartu.innerHTML = `<p class="muted">${esc(t("gagalDiagnostik"))}</p>`;
   }
 }
 
@@ -11588,7 +11637,7 @@ function jadwalAntrean(nextAttemptAt) {
 
 // Kenapa kiriman ini belum sampai: jenisnya dicatat worker saat gagal (`error_kind`) dan
 // cuma diterjemahkan di sini, `tujuan` = AutoERP atau R2. Teks galat mentahnya (jawaban
-// AutoERP/R2, exception) tidak pernah ke layar, tab Log sudah mencatatnya (keputusan user
+// AutoERP/R2, exception) tidak pernah ke layar, Sistem, Log sudah mencatatnya (keputusan user
 // 2026-10-01). Baris dari versi lama tanpa jenis: kalimat umum.
 function sebabAntrean(r, tujuan) {
   const kunci = "antreanSebab_" + (r.error_kind || "lain");
@@ -11652,7 +11701,7 @@ async function muatManifest() {
 
 // Third queue, its own sub-tab: clean grading photos on their way to the nexio training inbox
 // (an R2 bucket of its own). Rows have the same shape as the two queues above, so
-// barisAntrean() words them from `error_kind`, naming R2; the raw error stays in the Log tab.
+// barisAntrean() words them from `error_kind`, naming R2; the raw error stays in the Sistem Log.
 // `aktif: false` is its own branch for the same reason as the manifest card. A failed read
 // also clears the summary: old counts next to "could not be read" would look current.
 async function muatTraining() {
@@ -11728,7 +11777,7 @@ function barisAntreanLine(kode, d, sekarangMs) {
     .replace("{jumlah}", d.ditolak ?? KOSONG)
     .replace("{jam}", d.ditolak_at ? waktu(d.ditolak_at * 1000) : KOSONG);
   // Galat terakhir worker line: jamnya saja, teksnya (galat mentah, alasan penolakan) milik
-  // tab Log (keputusan user 2026-10-01). Tidak pernah dikosongkan saat konsol pulih, jadi
+  // Sistem, Log (keputusan user 2026-10-01). Tidak pernah dikosongkan saat konsol pulih, jadi
   // jamnya yang membuat galat lama tidak terbaca seperti masalah sekarang. Tidak ditulis
   // saat antrean kosong (tidak ada yang tertahan olehnya) atau saat line tidak terbaca
   // (kolom Keadaan sudah bilang kenapa).
@@ -11758,7 +11807,7 @@ const SARAN_KIRIM_ULANG = { line_menolak: "saranKunciLine", line_tidak_dikenal: 
 
 function pesanGagalKirimUlang(e, kode, saat) {
   const status = e.params && e.params.status;
-  // Kode asing: kalimat umumnya sudah menyebut apa yang harus dilakukan (dan tab Log).
+  // Kode asing: kalimat umumnya sudah menyebut apa yang harus dilakukan (dan Sistem, Log).
   let saran = "";
   if (kodeDikenal(e)) {
     saran = e.kode === "line_tidak_menjawab" && status == null
@@ -11855,7 +11904,7 @@ function ringkasLisensi(l) {
   return t("lisensiSisaHari").replace("{hari}", l.sisa_hari);
 }
 
-// Baris lisensi, dipakai tab Versi dan kotak detail di header.
+// Baris lisensi, dipakai Sistem, Versi dan kotak detail di header.
 function barisLisensi(l) {
   const baris = [barisVersi(t("labelLisensi"), ringkasLisensi(l))];
   // Tanggal cuma ditampilkan kalau memang ada tokennya. Baris "-" berjejer
@@ -11908,7 +11957,7 @@ function teksInfoSistem(versi, l) {
   return { teks: bagian.join(" · "), tingkat };
 }
 
-// Isi kotak detail: baris yang sama dengan tab Versi, tanpa environment. Tidak ada nomor
+// Isi kotak detail: baris yang sama dengan Sistem, Versi, tanpa environment. Tidak ada nomor
 // token: yang ikut ke operator cuma tanggal, tingkat, dan nama perusahaan.
 function barisInfoSistem(versi, l) {
   const baris = [];
@@ -11999,7 +12048,7 @@ function teksHasilPembaruan(h) {
   return t(kunci).replace("{versi}", h.target || "").replace("{lama}", h.installed || t("pembaruanVersiLama"));
 }
 
-// Tombol Pasang sekarang sendiri: di tab Status ia ikut di bawah kalimatnya, di kotak Versi &
+// Tombol Pasang sekarang sendiri: di Sistem, Versi ia ikut di bawah kalimatnya, di kotak Versi &
 // lisensi ia duduk di baris tombol modal, sebelah Tutup.
 function tombolPasang(p) {
   if (!p || !p.terpasang || p.berjalan || !p.siap) return "";
@@ -12053,8 +12102,8 @@ function gambarPembaruan(p) {
   pembaruanTerakhir = p || null;
   gambarPitaPembaruan(p);
   if ($("info-sistem-modal").open) gambarPembaruanModal(p);
-  // Support-only: tab Status tidak ada di DOM untuk akun operator.
-  const status = $("sec-status");
+  // Support-only: tab Sistem tidak ada di DOM untuk akun operator.
+  const status = $("sec-sistem");
   if (status && !status.hidden) tulisKalauBeda($("pembaruan-support"), htmlPembaruan(p, true));
 }
 

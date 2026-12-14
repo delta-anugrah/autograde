@@ -11,7 +11,7 @@ import re
 import pytest
 from konsol_js import HTML, NODE, fungsi, jalankan
 
-SETELAN = HTML.split('<section id="sec-setelan"', 1)[1].split('<section id="sec-status"', 1)[0]
+SETELAN = HTML.split('<section id="sec-setelan"', 1)[1].split('<section id="sec-sistem"', 1)[0]
 HARAPAN = {
     "deteksi": ["ambang", "garis", "model"],
     "kamera": ["sumber", "setelan-kamera", "tampilan"],

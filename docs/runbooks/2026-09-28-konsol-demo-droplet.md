@@ -204,7 +204,7 @@ Yang perlu diketahui:
   berganti foto tiap 2,6 detik, bergiliran). Baris janjang dari Kirim 10 janjang memakai foto demo
   kelasnya di kolom Foto: server memetakan baris `capture_type` `demo` tanpa `image_path` ke
   `/demo/frame-N.webp`, hanya selama `DEMO_MODE` nyala (sejak 2026-12-05).
-- Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di tab Log): pengganti
+- Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di Sistem → Log): pengganti
   hanya menerima truk SPB.
 - Compose demo tidak perlu diubah: `DEMO_MODE` sudah diteruskan, dan pembaca kartu selalu dummy
   selama demo, jadi tab **Kartu NFC** tampil di demo.
@@ -236,7 +236,7 @@ Yang perlu diketahui:
 (`REA KALTIM PLANTATIONS (Demo)`, terukur 2026-09-29). Kosong = AutoERP membukukan ke
 Company default itu, cost center-nya milik Company lain, dan **setiap** kunjungan ditolak
 `HTTP 417: Cost Center Main - SRL does not belong to the Company ...`. Layar operator tidak
-menunjukkan apa pun; gagalnya hanya terlihat di tab Status, bagian Antrean ERP. Di PC pabrik
+menunjukkan apa pun; gagalnya hanya terlihat di Sistem → Antrean, kartu Antrean ERP. Di PC pabrik
 kosong itu benar, karena site-nya cuma punya satu Company.
 
 ⚠️ **Baris antrean yang sudah mentok percobaan tidak ikut terkirim sesudah `.env`

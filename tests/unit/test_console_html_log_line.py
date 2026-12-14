@@ -36,7 +36,7 @@ def test_kunci_baru_ada_di_dua_bahasa(bahasa):
 
 
 def test_markup_keadaan_discord_di_atas_tabel_log():
-    sec = HTML.split('<section id="sec-log"', 1)[1].split("</section>", 1)[0]
+    sec = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
     assert sec.index('id="log-discord"') < sec.index('id="log-baris"')
 
 

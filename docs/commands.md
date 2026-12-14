@@ -74,7 +74,7 @@ All via **`make`** (Docker only). From `autograde/`:
   yang versi lama pernah menyerah dan sekarang dicoba lagi (aturan 31). `outbox_failed` tetap ada
   di bentuk jawaban tapi **selalu 0 sejak batch 2.4**: antrean ini tidak punya batas nyerah lagi.
   Angka `outbox_pending` naik terus = konsol tidak menjawab (cek `BACKEND_URL`); rinciannya
-  (per line: menunggu, umur tertua, keadaan sambungan) ada di tab **Status → Antrean line**, bukan
+  (per line: menunggu, umur tertua, keadaan sambungan) ada di Sistem → Antrean (kartu Antrean line), bukan
   di sini. Angka itu **tidak** mengatakan apa-apa soal batch upload ke cloud, untuk itu baca log
   `Batch tick: N item eligible` dari `BatchUploadWorker` atau query `state/upload_manifest.db`
   langsung.

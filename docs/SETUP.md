@@ -320,7 +320,7 @@ Yang harus terlihat: `camera_connected: true`, `gpu_available: true`, `model_bac
 Arti tiap field: [backend-overview.md](backend-overview.md) §`GET /health/detail`.
 
 Stream langsung: `http://localhost:8001/api/video_feed`. Ringkasan ketiga line ada di konsol
-(`http://localhost:8100/console`, akun support) tab **Status**, bagian Diagnostik.
+(`http://localhost:8100/console`, akun support) Sistem → Diagnostik.
 
 ---
 

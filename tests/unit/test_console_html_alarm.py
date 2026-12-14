@@ -147,7 +147,8 @@ def test_tab_uji_plc_punya_timer_muat_ulang():
     assert "plcTimer = setInterval(segarkanPlc" in blok, "tab PLC tidak punya timer"
     assert "clearInterval(plcTimer)" in HTML.split("function hentikanPollSetelan(", 1)[1].split("\n}\n", 1)[0]
     assert "hentikanPollSetelan()" in blok, "timer PLC tidak dihentikan saat pindah tab"
-    assert "hentikanPollSetelan()" in HTML.split("function bukaTabDev(", 1)[1].split("\n}\n", 1)[0]
+    assert "hentikanPollSetelan()" in HTML.split("function hentikanPollTab(", 1)[1].split("\n}\n", 1)[0]
+    assert "hentikanPollTab()" in HTML.split("function bukaTabDev(", 1)[1].split("\n}\n", 1)[0]
 
 
 def test_timer_uji_plc_tidak_membangun_ulang_kartu():

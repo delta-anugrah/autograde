@@ -3,7 +3,8 @@
 - Rekap + Riwayat -> **Rekap** (semua operator): dibuka di "Hari ini, per truk", persis
   tab Rekap lama; ganti tanggal = Riwayat. Satu hari di Riwayat sudah dijaga sama
   dengan Rekap (`test_satu_hari_di_riwayat_sama_dengan_tab_rekap`).
-- Diagnostik + Antrean ERP + Versi -> **Status** (support): satu layar "sistemnya sehat?".
+- Diagnostik + Antrean ERP + Versi -> **Status** (support): satu layar "sistemnya sehat?";
+  sejak 2026-12-13 digabung dengan Log jadi **Sistem** (Log, Antrean, Diagnostik, Versi).
 - Sumber Kamera + Model Deteksi + Uji PLC + Rekam Video -> **Line** (support); sejak 2026-12-12
   tab Line hilang: kelima layarnya jadi tab di dalam Setelan (`LINE_KE_SETELAN`).
 
@@ -24,7 +25,7 @@ NODE = shutil.which("node")
 butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada (image CI)")
 
 # `kartu` (Kartu NFC, rule 41) is an operator tab its console hides while NFC_READER is off.
-TAB_BARU = ["grading", "truk", "timbangan", "kartu", "rekap", "log", "status", "setelan"]
+TAB_BARU = ["grading", "truk", "timbangan", "kartu", "rekap", "sistem", "setelan"]
 # Layar bekas tab Line: nama lama -> (item Setelan, tab di dalamnya, id panel).
 SUB_LINE = ["sumber-kamera", "setelan-kamera", "model-deteksi", "plc", "rekam"]
 KE_SETELAN = {"sumber-kamera": ("kamera", "sumber"), "setelan-kamera": ("kamera", "setelan-kamera"),
@@ -90,15 +91,85 @@ def test_rekap_lama_dibuang():
     assert "setInterval(muatRekap" not in HTML
 
 
-def test_status_memuat_versi_diagnostik_dan_antrean_berurutan():
-    assert re.search(r'<section id="sec-status"[^>]*data-dev="1"', HTML)
-    panel = _panel("status")
-    posisi = [panel.index(f'id="{i}"') for i in ("versi-daftar", "diagnostik-kartu",
-                                                 "antrean-baris", "manifest-baris")]
+def test_sistem_replaces_log_and_status():
+    """Log and Status are one support tab, Sistem, with four sub-tabs: Log, Antrean, Diagnostik, Versi."""
+    for lama in ("log", "status"):
+        assert f'data-tab="{lama}"' not in HTML
+        assert f'id="sec-{lama}"' not in HTML
+    assert re.search(r'<button data-tab="sistem" data-dev="1">', HTML)
+    assert re.search(r'<section id="sec-sistem"[^>]*data-dev="1"', HTML)
+    assert 'id="status-sub"' not in HTML and 'id="sistem-sub"' in HTML
+    bar = re.search(r'<div class="sub-tab" id="sistem-sub" role="group">(.*?)</div>', HTML, re.S).group(1)
+    assert re.findall(r'data-sub="([\w-]+)"', bar) == ["log", "antrean", "diagnostik", "versi"]
+    assert re.search(r'const SUB_SISTEM = \["log", "antrean", "diagnostik", "versi"\];', HTML)
+    panel = _panel("sistem")
+    posisi = [panel.index(f'id="{i}"') for i in ("log-baris", "antrean-baris", "diagnostik-kartu", "versi-daftar")]
     assert posisi == sorted(posisi)
-    muat = _fungsi("muatStatus")
-    for f in ("muatVersi()", "muatDiagnostik()", "muatAntrean()"):
-        assert f in muat, f
+    assert panel.index('id="log-discord"') < panel.index('id="log-baris"')
+    assert "log-level" in panel and "log-prev" in panel
+    muat = re.search(r"const MUAT_TAB = \{(.*?)\};", HTML).group(1)
+    assert "sistem: muatSistem" in muat and "log:" not in muat and "status:" not in muat
+    corpus = _fungsi("muatSistem")
+    for f in ("muatLog()", "muatStatus()"):
+        assert f in corpus, f
+    muat_status = _fungsi("muatStatus")
+    for f in ("muatVersi()", "muatDiagnostik()", "muatAntreanLine()", "muatAntrean()"):
+        assert f in muat_status, f
+    for kunci in ("judulSistem", "subSistemAntrean"):
+        assert HTML.count(f"{kunci}:") == 2, kunci
+    assert 'judulSistem:"System"' in HTML and 'judulSistem:"Sistem"' in HTML
+
+
+@butuh_node
+def test_old_log_and_status_names_map_to_sistem():
+    kode = (
+        f"const TAB_SAH = {json.dumps(TAB_BARU)};\n"
+        + re.search(r"const LINE_KE_SETELAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
+        + re.search(r"const TAB_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_SISTEM_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_STATUS_LAMA = \{.*?\};", HTML, re.S).group(0) + "\n"
+        "let simpanan = 'versi'; const baca = (k, d) => (k === 'subStatus' ? simpanan : d);\n"
+        + _fungsi("tabDariSimpanan") + "\n"
+        "const hasil = {};\n"
+        "for (const n of ['log', 'diagnostik', 'antrean', 'versi', 'sistem', 'grading']) hasil[n] = tabDariSimpanan(n);\n"
+        "for (const s of ['versi', 'diagnostik', 'antrean-line', 'antrean-erp', 'manifest', 'training', 'ngawur']) {\n"
+        "  simpanan = s; hasil['status/' + s] = tabDariSimpanan('status'); }\n"
+        "console.log(JSON.stringify(hasil));"
+    )
+    hasil = _node(kode)
+    assert hasil["log"] == {"tab": "sistem", "sub": "log"}
+    assert hasil["diagnostik"] == {"tab": "sistem", "sub": "diagnostik"}
+    assert hasil["antrean"] == {"tab": "sistem", "sub": "antrean"}
+    assert hasil["versi"] == {"tab": "sistem", "sub": "versi"}
+    assert hasil["sistem"] == {"tab": "sistem", "sub": None}
+    assert hasil["grading"] == {"tab": "grading", "sub": None}
+    for lama, baru in (("versi", "versi"), ("diagnostik", "diagnostik"), ("antrean-line", "antrean"),
+                       ("antrean-erp", "antrean"), ("manifest", "antrean"), ("training", "antrean"),
+                       ("ngawur", "versi")):
+        assert hasil[f"status/{lama}"] == {"tab": "sistem", "sub": baru}, lama
+
+
+def test_antrean_holds_four_cards():
+    """Antrean = the four queues as cards in a 2-column grid (one column under 900 px), the line queue
+    spanning the row (owner 2026-12-14), each card keeping its inner ids; the R2 queues still say in
+    words when they are not set."""
+    panel = _panel("sistem")
+    antrean = panel.split('data-sistem-sub="antrean"', 1)[1].split('data-sistem-sub="diagnostik"', 1)[0]
+    assert 'class="antrean-grid"' in antrean
+    kartu = re.findall(r'<div class="card antrean-kartu[^"]*"[^>]*>', antrean)
+    assert len(kartu) == 4
+    potong = re.split(r'<div class="card antrean-kartu[^"]*"', antrean)[1:]
+    for isi, (judul, ids) in zip(potong, (
+            ("judulAntreanLine", ("antrean-line-baris",)), ("judulAntrean", ("antrean-ringkas", "antrean-kirim-ulang", "antrean-baris")),
+            ("judulManifest", ("manifest-nonaktif", "manifest-ringkas", "manifest-baris")),
+            ("judulTraining", ("training-nonaktif", "training-ringkas", "training-baris"))), strict=True):
+        assert f'data-t="{judul}"' in isi.split("</h2>", 1)[0], judul
+        for el in ids:
+            assert f'id="{el}"' in isi, (judul, el)
+    assert re.search(r"\.antrean-grid \{[^}]*grid-template-columns:repeat\(2, minmax\(0, 1fr\)\)", HTML)
+    assert re.search(r"@media \(max-width:900px\) \{ \.antrean-grid \{ grid-template-columns:minmax\(0, 1fr\)", HTML)
+    assert "antrean-lebar" in kartu[0] and not any("antrean-lebar" in k for k in kartu[1:])
+    assert re.search(r"\.antrean-lebar \{ grid-column:1 / -1; \}", HTML)
 
 
 def test_line_tab_gone():
@@ -130,7 +201,7 @@ def test_muat_tab_dan_tab_sah_memakai_nama_baru():
     tab_sah = re.search(r"const TAB_SAH = \[(.*?)\];", HTML).group(1)
     assert re.findall(r'"([^"]+)"', tab_sah) == TAB_BARU
     muat = re.search(r"const MUAT_TAB = \{(.*?)\};", HTML).group(1)
-    for pasangan in ("rekap: muatRiwayat", "status: muatStatus", "setelan: muatSetelan"):
+    for pasangan in ("rekap: muatRiwayat", "sistem: muatSistem", "setelan: muatSetelan"):
         assert pasangan in muat, pasangan
     assert "line:" not in muat
     bagian = re.search(r"const MUAT_BAGIAN = \{(.*?)\};", HTML, re.S).group(1)
@@ -146,6 +217,8 @@ def test_old_line_names_map_into_setelan():
         f"const TAB_SAH = {json.dumps(TAB_BARU)};\n"
         + re.search(r"const LINE_KE_SETELAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
         + re.search(r"const TAB_LAMA = \{.*?\};", HTML, re.S).group(0) + "\n"
+        + re.search(r"const SUB_SISTEM_LAMA = \{.*?\};", HTML).group(0) + "\n"
+        + re.search(r"const SUB_STATUS_LAMA = \{.*?\};", HTML, re.S).group(0) + "\n"
         "const baca = (k, d) => (k === 'subLine' ? 'plc' : d);\n"
         + _fungsi("tabDariSimpanan")
         + "\nconst lama = ['riwayat','diagnostik','antrean','versi','line','plc','sumber-kamera',"
@@ -154,8 +227,8 @@ def test_old_line_names_map_into_setelan():
     )
     lama, peta = _node(kode)
     assert lama == [
-        {"tab": "rekap", "sub": None}, {"tab": "status", "sub": None},
-        {"tab": "status", "sub": None}, {"tab": "status", "sub": None},
+        {"tab": "rekap", "sub": None}, {"tab": "sistem", "sub": "diagnostik"},
+        {"tab": "sistem", "sub": "antrean"}, {"tab": "sistem", "sub": "versi"},
         {"tab": "setelan", "sub": "plc"},  # the old `line` tab remembered `subLine` = plc
         {"tab": "setelan", "sub": "plc"}, {"tab": "setelan", "sub": "sumber-kamera"},
         {"tab": "setelan", "sub": "model-deteksi"}, {"tab": "setelan", "sub": "rekam"},
@@ -181,7 +254,7 @@ def test_plc_timer_runs_only_on_its_tab():
         "  muatRekam = () => {}, segarkanPlc = () => {}, muatPlc = () => {}, muatSumberKamera = () => {}, muatAkun = () => {};\n"
         "const muatModelDeteksi = () => {}, muatSetelanKamera = () => {};\n"
         + re.search(r"const MUAT_BAGIAN = \{.*?\n\};", HTML, re.S).group(0) + "\n"
-        + _fungsi("kunciBagian") + _fungsi("hentikanPollSetelan") + _fungsi("muatBagianSetelan")
+        + _fungsi("kunciBagian") + _fungsi("hentikanPollSetelan") + _fungsi("hentikanPollTab") + _fungsi("muatBagianSetelan")
         + _fungsi("bukaTabDev")
         + "\nconst hasil = [];\n"
         "function langkah(t, item, bagian, lewat) { tab = t; subSetelan = item; dipilih[item] = bagian;\n"
@@ -202,24 +275,32 @@ def test_plc_timer_runs_only_on_its_tab():
 
 
 @butuh_node
-def test_gate_stops_plc_and_rekam_polls():
-    """A session that expires on Uji PLC or Rekam must not leave the 1 s / 3 s polls running behind
-    the sign-in gate: `bukaGerbang` calls the helper that clears both."""
-    assert "hentikanPollSetelan();" in _fungsi("bukaGerbang").replace("async function", "function")
+def test_gate_stops_every_tab_poll():
+    """A session that expires on Uji PLC, Rekam, Sistem, Rekap or Kartu NFC must not leave any tab poll
+    running behind the sign-in gate: `bukaGerbang` calls the one helper `bukaTabDev` also uses."""
+    assert "hentikanPollTab();" in _fungsi("bukaGerbang").replace("async function", "function")
+    assert "hentikanPollTab();" in _fungsi("bukaTabDev")
     kode = (
         "const aktif = new Set(); let n = 0;\n"
         "globalThis.clearInterval = (id) => { aktif.delete(id); };\n"
-        "let rekamTimer = ++n, plcTimer = ++n; aktif.add(rekamTimer); aktif.add(plcTimer);\n"
-        + _fungsi("hentikanPollSetelan")
-        + "\nhentikanPollSetelan();\n"
-        "console.log(JSON.stringify([aktif.size, rekamTimer, plcTimer]));"
+        "let diagnostikTimer = ++n, antreanLineTimer = ++n, rekamTimer = ++n, plcTimer = ++n,"
+        " rekapTimer = ++n, kartuTimer = ++n;\n"
+        "for (let i = 1; i <= n; i++) aktif.add(i);\n"
+        + _fungsi("hentikanPollSetelan") + _fungsi("hentikanPollTab")
+        + "\nhentikanPollTab();\n"
+        "console.log(JSON.stringify([aktif.size, diagnostikTimer, antreanLineTimer, rekamTimer, plcTimer, rekapTimer, kartuTimer]));"
     )
-    assert _node(kode) == [0, None, None]
+    assert _node(kode) == [0, None, None, None, None, None, None]
+
+
+def test_diagnostik_catch_tolerates_missing_card():
+    """After the gate closes the poll, a late answer must not throw on a card that is not there."""
+    assert 'if (kartu && e.kode !== "belum_masuk")' in _fungsi("muatDiagnostik")
 
 
 @butuh_node
 def test_timer_ikut_tab_utama():
-    """Diagnostik in Status, Rekap every 15 s, Kartu NFC every 3 s; no other tab runs a timer."""
+    """Diagnostik and the line queue in Sistem, Rekap every 15 s, Kartu NFC every 3 s; no other tab runs a timer."""
     kode = (
         "const jalan = []; let n = 0;\n"
         "globalThis.setInterval = (f, ms) => { jalan.push(f.name + ':' + ms); return ++n; };\n"
@@ -227,14 +308,14 @@ def test_timer_ikut_tab_utama():
         "let diagnostikTimer, antreanLineTimer, rekamTimer, plcTimer, rekapTimer, kartuTimer;\n"
         "const MUAT_TAB = {}; const muatDiagnostik = () => {}, muatAntreanLine = () => {},"
         " segarkanRekap = () => {}, muatKartu = () => {}, muatBagianSetelan = () => {};\n"
-        + _fungsi("hentikanPollSetelan") + _fungsi("bukaTabDev")
+        + _fungsi("hentikanPollSetelan") + _fungsi("hentikanPollTab") + _fungsi("bukaTabDev")
         + "\nconst hasil = {};\n"
-        "for (const t of ['status', 'rekap', 'kartu', 'grading']) {\n"
+        "for (const t of ['sistem', 'rekap', 'kartu', 'grading']) {\n"
         "  jalan.length = 0; bukaTabDev(t); hasil[t] = [...jalan]; }\n"
         "console.log(JSON.stringify(hasil));"
     )
     assert _node(kode) == {
-        "status": ["muatDiagnostik:5000", "muatAntreanLine:5000"],
+        "sistem": ["muatDiagnostik:5000", "muatAntreanLine:5000"],
         "rekap": ["segarkanRekap:15000"], "kartu": ["muatKartu:3000"], "grading": [],
     }
 
@@ -306,7 +387,7 @@ def test_rekap_hari_ini_segar_sendiri_tanpa_mengganggu_isian():
 def test_kamus_tab_baru_dua_bahasa():
     for bahasa in ("id", "en"):
         isi = _kamus(bahasa)
-        for kunci in ("judulStatus", "riwayatHariIni", "tabTampilan"):
+        for kunci in ("judulSistem", "riwayatHariIni", "tabTampilan"):
             assert f"{kunci}:" in isi, f"KAMUS.{bahasa} belum punya {kunci}"
 
 

@@ -6,10 +6,10 @@ from __future__ import annotations
 import re
 
 import pytest
-from langkah import SUPPORT, buka_setelan, buka_status, buka_tab, masuk
+from langkah import SUPPORT, buka_setelan, buka_sistem, buka_tab, masuk
 from playwright.sync_api import expect
 
-TABS = ("grading", "truk", "timbangan", "rekap", "log", "status", "setelan")
+TABS = ("grading", "truk", "timbangan", "rekap", "sistem", "setelan")
 
 # The five screens that were the Line tab until 2026-12-12: (item, tab) in Setelan, and their panel.
 SETELAN_DARI_LINE = (("deteksi", "model", "model-deteksi"), ("kamera", "sumber", "sumber-kamera"),
@@ -82,10 +82,10 @@ def test_a_narrow_screen_never_scrolls_sideways(halaman):
         buka_setelan(halaman, item, tab)
         lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
         assert lebar[0] <= lebar[1], f"Setelan {item}/{tab} is {lebar[0]} px wide on a {lebar[1]} px screen"
-    # Status shows one section at a time since 2026-10-05: each of them is measured too.
-    buka_tab(halaman, "status")
-    halaman.evaluate(_MUAT_TAB, "status")
-    for sub in ("versi", "diagnostik", "antrean-line", "antrean-erp", "manifest", "training"):
-        buka_status(halaman, sub)
+    # Sistem shows one section at a time (since 2026-10-05 as Status): each of them is measured too.
+    buka_tab(halaman, "sistem")
+    halaman.evaluate(_MUAT_TAB, "sistem")
+    for sub in ("log", "antrean", "diagnostik", "versi"):
+        buka_sistem(halaman, sub)
         lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
-        assert lebar[0] <= lebar[1], f"Status {sub} is {lebar[0]} px wide on a {lebar[1]} px screen"
+        assert lebar[0] <= lebar[1], f"Sistem {sub} is {lebar[0]} px wide on a {lebar[1]} px screen"

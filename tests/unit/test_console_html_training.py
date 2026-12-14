@@ -1,7 +1,7 @@
-"""Status tab: support sees the training photo queue, worded, never raw errors.
+"""Sistem > Antrean (was the Status tab): support sees the training photo queue, worded, never raw errors.
 
 The queue of clean grading photos waiting for the nexio inbox (R2 bucket `autograde-training`) gets
-its own Status sub-tab `training` (ruling D2). Last Sync keeps its two rows; this queue is
+its own card on Sistem > Antrean (was sub-tab `training`, ruling D2). Last Sync keeps its two rows; this queue is
 support-only. Two layers, like `test_console_html_teks_ramah.py`: text invariants, and the
 real `muatTraining()` run through node with the real KAMUS and the real row helpers.
 """
@@ -22,8 +22,8 @@ butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada (image CI)"
 
 
 def _panel() -> str:
-    status = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
-    return status.split('<div class="status-bagian" data-status-sub="training"', 1)[1]
+    status = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
+    return status.split('<h2 data-t="judulTraining"', 1)[1]
 
 
 def _kamus(bahasa: str) -> dict[str, str]:

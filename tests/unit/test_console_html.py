@@ -853,14 +853,14 @@ def test_konsol_tetap_tanpa_referensi_https():
 
 
 # ── antrean manifest R2: second row on the same Antrean screen (task B7) ───
-# Pattern: the Antrean ERP part of `sec-status` (tab Status since 2026-09-28) shows erp_outbox (pending/gagal/gagal
+# Pattern: the Antrean ERP part of `sec-sistem` (tab Status since 2026-09-28, Sistem > Antrean since 2026-12-13) shows erp_outbox (pending/gagal/gagal
 # terakhir). This adds the manifest queue's own numbers alongside it, on the
 # SAME screen — not a new tab, not a new nav button — because it is the same
 # kind of data (an ErpOutboxStore) about a different queue.
 
 
 def test_antrean_punya_baris_manifest_r2():
-    blok = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
+    blok = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
     assert 'id="manifest-ringkas"' in blok, "belum ada ringkasan antrean manifest"
     assert 'id="manifest-baris"' in blok, "belum ada tabel gagal antrean manifest"
 
@@ -868,7 +868,7 @@ def test_antrean_punya_baris_manifest_r2():
 def test_manifest_tidak_aktif_punya_pesan_tersendiri():
     """R2 belum disetel harus terbaca beda dari antrean kosong (0 pending, 0
     gagal) — dua keadaan itu SAMA angkanya, jadi harus beda elemen/pesan."""
-    blok = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
+    blok = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
     assert 'id="manifest-nonaktif"' in blok
     assert 'id="manifest-nonaktif" hidden' in blok, "pesan nonaktif harus mulai tersembunyi"
 
@@ -888,8 +888,8 @@ def test_muat_manifest_membedakan_nonaktif_dari_kosong():
 
 def test_manifest_dipanggil_saat_tab_antrean_dibuka():
     """Sama seperti muatAntrean() - bagian Antrean ERP memuat dua sumber, jadi
-    keduanya harus dipanggil saat tab Status dibuka."""
-    assert "status: muatStatus" in HTML, "MUAT_TAB tidak lagi memetakan tab Status"
+    keduanya harus dipanggil saat tab Sistem dibuka."""
+    assert "sistem: muatSistem" in HTML, "MUAT_TAB tidak lagi memetakan tab Sistem"
     assert "muatAntrean()" in _fungsi("muatStatus")
     assert "muatManifest(" in _fungsi("muatAntrean"), (
         "muatManifest() tidak dipanggil dari pemuat antrean"
@@ -927,7 +927,7 @@ def test_setiap_tab_berpanel_punya_id_yang_cocok():
     # The tabs wired to a working panel today - kept here, not derived from
     # TAB_SAH in the script, so a JS-side typo cannot make this test agree
     # with the very bug it exists to catch.
-    tab_dengan_panel = {"grading", "truk", "timbangan", "rekap", "log", "status", "setelan"}
+    tab_dengan_panel = {"grading", "truk", "timbangan", "rekap", "sistem", "setelan"}
 
     data_tab = set(re.findall(r'data-tab="(\w+)"', HTML))
     id_panel = set(re.findall(r'<section id="sec-(\w+)"', HTML))

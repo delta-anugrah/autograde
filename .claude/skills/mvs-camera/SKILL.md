@@ -41,7 +41,7 @@ ke XML). Load balik = **Load Feature**.
 | Chunk Data, Event Control, CCM, Embedded Info | **Advanced Features** |
 | Simpan setting ke firmware | **User Set Control** |
 
-Suhu kamera tanpa MVS (line tetap jalan): konsol tab **Status**, kartu Diagnostik, baris
+Suhu kamera tanpa MVS (line tetap jalan): konsol Sistem → Diagnostik, baris
 "Suhu kamera"; rinciannya `docs/camera-spec.md` §6.4.
 
 Shortcut MVS: panel **Common Features** (Basic / ISP / Transport) isinya node yang sama,
