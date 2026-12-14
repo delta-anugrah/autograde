@@ -24,6 +24,9 @@ Changed:        Every main tab opens with one `.kepala-hal` header (title, one l
                 chips are `.chip[aria-pressed]` (Rekap ranges, Log level); empty states are `barisKosong` / `p.kosong`.
                 Rekap Unduh and Impor CSV moved to the tab header. No backend change. Docs: skill `konsol-autograde`,
                 `docs/coding-standard.md` (F11 line, new F13), `docs/MANUAL.md` v2.43 and `docs/MANUAL.pdf`.
+                Review fixes: neutral Setelan subtitle, Sistem header badges not uppercase, unused `.card > header/.isi`
+                removed; `tests/integration/test_antrean_line_layar_integrasi.py` feeds node through stdin (the full
+                KAMUS is ~126 KB and Linux caps one argument at 128 KB, which failed CI run 1).
 Validated:      `.venv/bin/pytest tests/unit tests/e2e tests/integration -q` → exit 0, no FAILED/ERROR lines;
                 `pytest tests/browser --browser chromium` (full suite) → exit 0, all passed; `ruff check src/ tests/` → clean;
                 `tests/cek_skrip_konsol.py` → OK. Task reviews + opus whole-branch review + rule-reviewer: ready after fixes, fixed.
