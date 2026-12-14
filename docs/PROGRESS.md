@@ -18,6 +18,18 @@ Next:           ...
 
 ---
 
+## 2026-12-14 · console · one page style (PR #TBD)
+Changed:        Every main tab opens with one `.kepala-hal` header (title, one line, `.kepala-aksi`); long help sits behind
+                `button.info` in `.info-isi` (open state in localStorage `infoTerbuka`); one `.card` base; filter
+                chips are `.chip[aria-pressed]` (Rekap ranges, Log level); empty states are `barisKosong` / `p.kosong`.
+                Rekap Unduh and Impor CSV moved to the tab header. No backend change. Docs: skill `konsol-autograde`,
+                `docs/coding-standard.md` (F11 line, new F13), `docs/MANUAL.md` v2.43 and `docs/MANUAL.pdf`.
+Validated:      see PR.
+Not validated:  Firefox browser run on this Mac (cannot launch; CI covers it); factory PC (PC Sawit is in Kalimantan).
+Next:           Merge after PR #292; cut the next tag from main.
+
+---
+
 ## 2026-12-14 · logging · Discord digest and line-log messages name Sistem → Log (PR #292)
 Changed:        Text a person reads outside the screen now points at Sistem → Log instead of the gone "tab Log":
                 the Discord digest footer (`domain/digest_galat.py`), the line-log pull warnings
