@@ -65,8 +65,7 @@ def test_old_remembered_tab_opens_its_setelan_screen(halaman, tab, sub_line, ite
 
 def test_akun_info_shows_the_password_note_and_hides_it_again(halaman):
     """PR 5: the long password note sits behind Info, and Info exists on the Akun item only.
-    (Kartu NFC's Info is not browser-tested: that tab needs a console with NFC_READER, and the
-    toggle is the same code; the unit test covers its markup.)"""
+    (Kartu NFC's Info is covered in test_browser_kartu_nfc.py.)"""
     masuk(halaman, SUPPORT)
     buka_setelan(halaman, "deteksi")
     expect(halaman.locator("#info-akun-tombol")).to_be_hidden()

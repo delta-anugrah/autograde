@@ -26,7 +26,7 @@ Changed:        Every main tab opens with one `.kepala-hal` header (title, one l
                 `docs/coding-standard.md` (F11 line, new F13), `docs/MANUAL.md` v2.43 and `docs/MANUAL.pdf`.
 Validated:      see PR.
 Not validated:  Firefox browser run on this Mac (cannot launch; CI covers it); factory PC (PC Sawit is in Kalimantan).
-Next:           Merge after PR #292; cut the next tag from main.
+Next:           Eyeball at 1024/1280/1920 both themes; release with the next tag.
 
 ---
 

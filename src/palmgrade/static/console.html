@@ -914,9 +914,6 @@
   .card { background:var(--card); border:1px solid var(--line);
           border-radius:var(--r-kartu); box-shadow:var(--bayang-kartu);
           display:flex; flex-direction:column; }
-  /* Optional card parts: a head and a body, for cards that are not a line card. */
-  .card > header { padding:8px 14px; border-bottom:1px solid var(--line); font-weight:700; }
-  .card > .isi { padding:12px 14px; }
   .card h2 { font-size:.95rem; font-weight:700; margin:0; padding:8px 14px;
              border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
   .card h2 .nama { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -2259,9 +2256,9 @@
   .kepala-hal .muted { font-size:.82rem; }
   .kepala-aksi { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
   /* One button size (F11): these buttons used to live in rows that set it (`.riwayat-aksi`). */
+  /* Info is a toggle (F5/F11): it takes the height but not --lebar-tombol. */
   .kepala-aksi :is(button[data-ikon], button.info) { min-height:var(--tinggi-tombol); }
-  .kepala-aksi button[data-ikon] { min-width:var(--lebar-tombol); }
-  @media (min-width:1100px) { .kepala-hal .grading-saring { flex-wrap:nowrap; } }
+  .kepala-aksi button[data-ikon] { min-width:var(--lebar-tombol); }  @media (min-width:1100px) { .kepala-hal .grading-saring { flex-wrap:nowrap; } }
   /* Info toggle: long help text stays closed until asked for (a toggle, so no icon, F11). */
   button.info[aria-expanded="true"] { background:var(--merek-tint); color:var(--merek); border-color:var(--merek); }
   .info-isi { margin:0 0 12px; padding:12px 16px; background:var(--panel2); border:1px solid var(--line);
@@ -2327,6 +2324,8 @@
   /* TANPA SCAN 1 (user 2026-10-02): kuning peringatan, bukan abu-abu yang terbaca seperti
      teks biasa. Katanya tetap tertulis, jadi warnanya bukan satu-satunya tanda. */
   .tag.peringatan { color:var(--warn); background:var(--warn-bg); border-color:var(--warn); }
+  /* Header badges (version, licence) are sentences, not result codes: no capitals, no wide spacing. */
+  .kepala-aksi .tag { text-transform:none; letter-spacing:normal; }
   /* Tahap kunjungan (user 2026-10-02): lencana di kolom Status dan judul empat langkah di
      atasnya memakai warna yang sama, jadi operator menyambungkan baris dengan langkahnya
      sekali lihat. Warnanya tanda kedua: katanya selalu tertulis. Datang abu-abu, Bongkar
@@ -3047,7 +3046,7 @@
   <!-- The title names the open menu item (`terapkanSubSetelan`); Info exists for Akun only. -->
   <header class="kepala-hal">
     <div><h2 id="kepala-setelan-judul" data-t="menuDeteksi">Deteksi</h2>
-      <p class="muted" data-t="kepalaSetelanKet">Setelan ini berlaku untuk semua line</p></div>
+      <p class="muted" data-t="kepalaSetelanKet">Setelan PC ini, dikelompokkan di menu kiri</p></div>
     <div class="kepala-aksi">
       <button type="button" class="info" id="info-akun-tombol" aria-expanded="false" aria-controls="info-akun" data-tab-info="setelan" data-t="infoTombol" hidden>Info</button>
     </div>
@@ -4249,7 +4248,7 @@ const KAMUS = {
     judulGrading:"Grading", judulTruk:"Truk", judulTimbangan:"Timbangan", judulRekap:"Rekap",
     judulKartu:"Kartu NFC",
     kepalaKartuKet:"Tap kartu truk di pembaca", kepalaRekapKet:"Grading hari-hari sebelumnya, per hari, per truk, atau per janjang",
-    kepalaSistemKet:"Apakah sistemnya sehat: log, antrean, diagnostik, versi", kepalaSetelanKet:"Setelan ini berlaku untuk semua line",
+    kepalaSistemKet:"Apakah sistemnya sehat: log, antrean, diagnostik, versi", kepalaSetelanKet:"Setelan PC ini, dikelompokkan di menu kiri",
     infoTombol:"Info",
     kartuPetunjuk:"Tap 1 membaca No SPB dan menugaskan truk ke line. Tap 2 melepas line dan menulis No Grading ke kartu yang sama.",
     kartuPhSpb:"No SPB di kartu", kartuTombolTap:"Tap kartu", kartuJudulHari:"Grading hari ini", kartuJudulIsi:"Isi kartu (dummy)",
@@ -4949,7 +4948,7 @@ const KAMUS = {
     judulGrading:"Grading", judulTruk:"Trucks", judulTimbangan:"Weighbridge", judulRekap:"Recap",
     judulKartu:"NFC card",
     kepalaKartuKet:"Tap the truck's card on the reader", kepalaRekapKet:"Grading of earlier days, per day, per truck or per bunch",
-    kepalaSistemKet:"Is the system healthy: log, queues, diagnostics, version", kepalaSetelanKet:"These settings apply to every line",
+    kepalaSistemKet:"Is the system healthy: log, queues, diagnostics, version", kepalaSetelanKet:"Settings for this PC, grouped in the left menu",
     infoTombol:"Info",
     kartuPetunjuk:"Tap 1 reads the SPB number and puts the truck on the lines. Tap 2 releases the lines and writes the grading number to the same card.",
     kartuPhSpb:"SPB number on the card", kartuTombolTap:"Tap card", kartuJudulHari:"Today's gradings", kartuJudulIsi:"Card content (dummy)",
