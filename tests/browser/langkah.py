@@ -54,7 +54,19 @@ def keluar(page: Page) -> None:
     expect(page.locator("#gerbang")).to_be_visible()
 
 
+def buka_timbangan(page: Page, sub: str) -> None:
+    """The Timbangan tab, then one of its sub-tabs (`tiket`, `truk`; Truk joined it 2026-12-13), like
+    `buka_sistem`: only the chosen part is visible; the tab itself always opens on Tiket."""
+    page.click('#tabs [data-tab="timbangan"]')
+    expect(page.locator("#sec-timbangan")).to_be_visible()
+    page.click(f'#timbangan-sub button[data-sub="{sub}"]')
+    expect(page.locator(f'#timbangan-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(f'#sec-timbangan [data-timbang-sub="{sub}"]')).to_be_visible()
+
+
 def buka_tab(page: Page, nama: str) -> None:
+    if nama in ("truk", "timbangan"):  # Truk is a Timbangan sub-tab since 2026-12-13; the tab itself means Tiket
+        return buka_timbangan(page, "truk" if nama == "truk" else "tiket")
     page.click(f'#tabs [data-tab="{nama}"]')
     expect(page.locator(f"#sec-{nama}")).to_be_visible()
 

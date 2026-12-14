@@ -515,8 +515,8 @@ end of this file.
     yang sama (`aturTabDeveloper`); tab yang diingat tapi sudah dibuang jatuh ke Grading
     (`pastikanTabTersedia`). Dulu cuma dibuang: operator yang mewarisi tab Setelan dapat
     layar kosong, dan support sesudahnya harus memuat ulang halaman (tes staging 2026-09-28).
-    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang tujuh, lihat di bawah; tab operator **Kartu NFC**
-    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk
+    **Digabung dari 15 tab pada 2026-09-28** ("tab kebanyakan"; jumlahnya sekarang enam, lihat di bawah; tab operator **Kartu NFC**
+    cuma muncul selama pembaca yang berlaku hidup, dari `NFC_READER` atau dari hub developer, aturan 41; Timbangan, dengan Truk di dalamnya, disembunyikan selama Alur truk
     `nfc`, aturan 43): **Rekap** = Rekap + Riwayat
     (dibuka di Hari ini, Per truk), **Sistem** (sejak 2026-12-13 gabungan tab Log dan Status; Status
     sendiri bersub-tab sejak 2026-10-05) = empat sub-tab `SUB_SISTEM`: **Log**, **Antrean** (empat kartu dua kolom, Antrean line selebar baris, satu
@@ -533,7 +533,7 @@ end of this file.
     ke Grading. **Akun** (sampai 2026-12-13 tab utama) sejak itu item Setelan `akun`, tepat sesudah
     Hari kerja & slip di grup Operasional (`data-dev="1"`; tombolnya aksi langsung di luar bilah
     Simpan); tab `akun` yang tersimpan membuka Setelan di item itu, akun operator jatuh ke Grading.
-    Tab utama sesudahnya tujuh: Grading, Truk, Timbangan, Kartu NFC (kondisional), Rekap, Sistem
+    Tab utama sesudahnya enam: Grading, Timbangan, Kartu NFC (kondisional), Rekap, Sistem
     (`data-dev="1"`), Setelan. Timer ikut yang terlihat (`bukaTabDev`, `muatBagianSetelan`): diagnostik dan antrean line 5 s di Sistem (Log tanpa timer),
     PLC 1 s dan rekam 3 s cuma di tab Setelan-nya dan berhenti pada tiap pindah item, tab, atau tab utama, dan di gerbang masuk saat sesi habis (`hentikanPollTab`, juga untuk diagnostik, antrean line, Rekap dan Kartu NFC), Rekap 15 s (`segarkanRekap`) hanya kalau rentangnya memuat hari ini dan
     tanggal di kotak belum diubah (yang sedang diketik tidak boleh tertimpa).
@@ -1750,12 +1750,12 @@ end of this file.
     Support only: `GET/POST /api/console/dev/truck-flow` and `POST /api/console/dev/truck-flow/use-default`
     ("Pakai bawaan PC"), 403 for anyone else (rule 21), each change one WARNING with the account and old and new
     value, on Setelan > Alur truk (Developer), saved by the one Simpan (rule 42). `nfc` only **hides**
-    (`body[data-alur="nfc"]` in CSS, never removed, F3): the Truk and Timbangan tabs, the Timbangan sekarang
+    (`body[data-alur="nfc"]` in CSS, never removed, F3): the Timbangan tab (Truk is a sub-tab of it since 2026-12-13), the Timbangan sekarang
     card, the unloading queue, the QR scan field (the screen also stops listening for scans), the truck picker
     and Tugaskan in the line card menu (Lepas, Lepas paksa and card order stay), and since 2026-12-07 the
     AutoERP sync status at the top, the dummy-scale band and, since 2026-12-11, the Setelan menu item
     **Truk & antrean** (it holds Penugasan line and Scanner QR);
-    an open Truk or Timbangan tab falls back to Grading, a remembered Truk & antrean item to Deteksi. A line card with no truck (yellow border) says why under its camera, worded for the flow:
+    an open Timbangan tab falls back to Grading (a remembered `truk` opens Timbangan and so lands there too), a remembered Truk & antrean item to Deteksi. A line card with no truck (yellow border) says why under its camera, worded for the flow:
     "Tugaskan truk ke line ini dulu" (`autoerp`) or "Tempelkan kartu NFC (tap 1) sebelum buah dituang"
     (`nfc`); the strip goes once a truck is on the line, and a red card keeps its own message. The "Di line
     sekarang" card on Grading has one column per line since 2026-12-07 (`htmlKolomLine`): green with the

@@ -2,7 +2,7 @@
 judul: Manual AutoGrade
 subjudul: Cara pakai, daftar fitur, pemasangan dari nol, operasional harian, dan penanganan masalah, untuk orang yang ikut memegang AutoGrade.
 label: Internal · Tim Engineering
-versi: "2.41"
+versi: "2.42"
 tanggal: 13 Desember 2026
 klasifikasi: Internal, tidak untuk dibagikan ke pihak luar
 pemilik: Tim Engineering AutoGrade
@@ -129,12 +129,12 @@ Dua akun bawaan ada di tiap PC: `operator@autograde.local` (pabrik) dan `support
 (kita, lewat AnyDesk). Sandinya beda tiap PKS, dibuat saat pasang PC (§5.5). Login tetap jalan
 tanpa internet karena hash sandi tersimpan lokal.
 
-Dua peran: **operator** (4 tab) dan **support** (6 tab: empat tab operator + dua tab support: Sistem dan Setelan, lihat §3.5). Di PC yang memakai kartu NFC (pembaca hidup, dari `.env` atau dari Setelan > Kartu NFC & FTP, uji coba klien) ada satu tab operator lagi, **Kartu NFC** (§3.4). Yang menjaga adalah backend:
+Dua peran: **operator** (3 tab: Grading, Timbangan, Rekap) dan **support** (5 tab: tiga tab operator + dua tab support: Sistem dan Setelan, lihat §3.5). Di PC yang memakai kartu NFC (pembaca hidup, dari `.env` atau dari Setelan > Kartu NFC & FTP, uji coba klien) ada satu tab operator lagi, **Kartu NFC** (§3.4). Yang menjaga adalah backend:
 endpoint support dijawab 403 untuk operator, dan 401 untuk yang belum masuk.
 
 ### 3.2 Layar utama
 
-- **Susunan layar** (sejak 7 Oktober 2026): **menu di kiri** (Grading, Truk, Timbangan, Rekap, dan Kartu NFC kalau dipakai;
+- **Susunan layar** (sejak 7 Oktober 2026): **menu di kiri** (Grading, Timbangan (berisi Tiket dan Truk), Rekap, dan Kartu NFC kalau dipakai;
   akun support juga Sistem, Setelan (berisi Akun dan layar kamera) di bawah garis **Support**). Tombol
   berikon panel di kiri atas **menyembunyikan menu** supaya kamera dapat ruang lebih; ketuk lagi
   untuk memunculkannya. Pilihannya diingat browser itu. Di kepala layar: tulisan **AutoGrade**
@@ -290,7 +290,7 @@ endpoint support dijawab 403 untuk operator, dan 401 untuk yang belum masuk.
   atau membuang sesuatu.
 - Sumber TBS **Internal** ditandai "REJ tidak dibuang": buah kebun sendiri tetap dinilai, tapi
   piston tidak membuangnya.
-- Di atas tab Timbangan ada dua form yang sama lebar: **1. Datang** (pilih truk, **Catat datang**;
+- Tab Timbangan punya dua bagian (sejak 13 Desember 2026, dulu Truk tab sendiri): **Tiket** (layar timbangan) dan **Truk** (daftar truk, **Daftar truk manual**, **Cetak QR truk**). Tab Timbangan selalu dibuka di bagian Tiket. Di atas bagian Tiket ada dua form yang sama lebar: **1. Datang** (pilih truk, **Catat datang**;
   lencana **Menunggu n** di judulnya = truk yang sudah datang tapi belum timbang isi) dan
   **2. Timbang isi** (pilih truk, **Bruto**, **Timbang isi**), lalu satu baris kecil untuk
   pesan scan dan petunjuk desimal. Langkah 3 dan 4 tidak punya form: tombolnya ada di kartu
@@ -337,11 +337,11 @@ bertanya dulu: biasanya itu QR yang terbaca dua kali, jadi pilih **Batal** (atau
 memang mau dicatat, **scan QR truk itu sekali lagi** (tunggu sekitar 2 detik sesudah
 pertanyaannya muncul), tidak perlu mouse. Scan QR truk lain juga membatalkan. Scan pertama selalu **Datang**; untuk menimbang, scan sekali lagi. Truk dengan dua
 tiket terbuka tidak ditebak: pilih di tabel. Truk yang belum terdaftar boleh dicatat datang,
-tapi harus didaftarkan di tab Truk sebelum ditimbang.
+tapi harus didaftarkan di Timbangan, bagian Truk, sebelum ditimbang.
 
 | # | Kejadian | Yang dilakukan di konsol | Yang dikirim ke AutoERP |
 |---|---|---|---|
-| 1 | Truk tiba | Scan QR truk (boleh terlewat; tanpa scanner pilih truknya lalu tekan **Catat datang**). Truk belum dikenal → **Daftar truk manual** di tab Truk (cukup plat) | truk baru (`upsert_truck`); jam datang tidak dikirim |
+| 1 | Truk tiba | Scan QR truk (boleh terlewat; tanpa scanner pilih truknya lalu tekan **Catat datang**). Truk belum dikenal → **Daftar truk manual** di Timbangan, bagian Truk (cukup plat) | truk baru (`upsert_truck`); jam datang tidak dikirim |
 | 2 | Timbang isi | Di timbangan scan QR truk lagi, atau pilih plat dan isi bruto (kg). Berat di bawah 1.000 kg ditolak | tahap `gate`: bruto + jam masuk |
 | 3 | Bongkar | Kartu line → **Tugaskan** → pilih truk. Janjang berikutnya dicatat atas nama truk itu. Kalau penugasan otomatis dinyalakan support, langkah ini jalan sendiri (lihat di bawah tabel) | - |
 | 4 | Selesai bongkar | **Lepas** di kartu line | tahap `grading`: total, ACC, REJ, persen |
@@ -362,7 +362,7 @@ Tanda "tanpa scan 1" berwarna kuning peringatan. Dropdown plat di **2. Timbang i
 truk terdaftar yang sedang menunggu di bagian **Menunggu timbang** paling atas (yang datang
 paling dulu di atas, dengan menit tunggunya), lalu truk lain di bagian **Truk lain**; truk yang
 belum terdaftar tetap tampil di tabel sebagai **Datang** dan baru bisa dipilih setelah
-didaftarkan di tab Truk; kalau tidak ada yang
+didaftarkan di Timbangan, bagian Truk; kalau tidak ada yang
 menunggu, daftarnya seperti biasa. Daftar itu diperbarui tiap 15 detik tanpa mengubah plat yang
 sudah dipilih, dan tidak dibangun ulang selama sedang dibuka. Pilih truk, Bruto dan tombol **Timbang isi** berada
 satu baris; petunjuk desimal ada di bawah form itu dan juga muncul kalau kursor diam di kolom
@@ -458,8 +458,8 @@ Aturan angka yang dijaga konsol:
 | Tab | Isi | Yang bisa dilakukan |
 |---|---|---|
 | **Grading** | riwayat janjang: waktu, line, truk, sumber, hasil, kelas, confidence, foto | saringan **Line** dan **Truk** di atas tabel (ikut polling, kembali ke halaman 1 tiap ganti), pagination; tabel memuat foto kecil (400 px), klik foto → foto penuh |
-| **Truk** | master truk + supplier + asal data (ERP / manual) | **Daftar truk manual**, **Cetak QR truk** (kartu QR berisi plat, dibuat di server) |
-| **Timbangan** | di atas: **Neto hari ini** dan **Tiket hari ini** (jumlah tiket dan yang menunggu tara) sebagai dua kotak di samping judul; di bawah form ada **papan truk** empat kolom (Datang, Bongkar, Timbang kosong, Selesai): tiap truk satu kartu dengan plat, pemasok, jam, neto dan nomor tiket AutoERP, di kolom Bongkar juga "Di Line ..." atau "Antrean bongkar N"; tombol kartu sama dengan tombol tabel (**Timbang isi** memilih truknya di form Timbang isi lalu menunggu Bruto, **Timbang kosong** membuka bar tara, **Keluar**); kolom Selesai menampilkan 4 terbaru, sisanya di Rekap. Di bawahnya tabel **Semua tiket**: plus truk dari hari kerja lain yang belum selesai (belum timbang kosong: 12 jam; sudah timbang kosong tapi belum Keluar: 24 jam): status, jam timbang isi, jam timbang kosong, antre, lama, total, bruto, tara, neto; di bawahnya panel **Kedatangan dibatalkan** | **Catat datang**, **Timbang isi**, lalu **Timbang kosong** dan **Keluar** di baris tiket; **Batal datang** di baris Datang |
+| **Timbangan > Truk** (bagian kedua tab Timbangan sejak 13 Desember 2026) | master truk + supplier + asal data (ERP / manual) | **Daftar truk manual**, **Cetak QR truk** (kartu QR berisi plat, dibuat di server) |
+| **Timbangan > Tiket** | di atas: **Neto hari ini** dan **Tiket hari ini** (jumlah tiket dan yang menunggu tara) sebagai dua kotak di samping judul; di bawah form ada **papan truk** empat kolom (Datang, Bongkar, Timbang kosong, Selesai): tiap truk satu kartu dengan plat, pemasok, jam, neto dan nomor tiket AutoERP, di kolom Bongkar juga "Di Line ..." atau "Antrean bongkar N"; tombol kartu sama dengan tombol tabel (**Timbang isi** memilih truknya di form Timbang isi lalu menunggu Bruto, **Timbang kosong** membuka bar tara, **Keluar**); kolom Selesai menampilkan 4 terbaru, sisanya di Rekap. Di bawahnya tabel **Semua tiket**: plus truk dari hari kerja lain yang belum selesai (belum timbang kosong: 12 jam; sudah timbang kosong tapi belum Keluar: 24 jam): status, jam timbang isi, jam timbang kosong, antre, lama, total, bruto, tara, neto; di bawahnya panel **Kedatangan dibatalkan** | **Catat datang**, **Timbang isi**, lalu **Timbang kosong** dan **Keluar** di baris tiket; **Batal datang** di baris Datang |
 | **Kartu NFC** (hanya di PC uji coba klien, pembaca hidup dari `.env` atau dari Setelan > Kartu NFC & FTP; juga di konsol demo) | No SPB, No Grading, jam mulai dan selesai, line, hitungan Ripe/Unripe/JK/TP per trip hari ini (satu SPB bisa muncul dua kali kalau datang lagi); isi tiap kartu (mode dummy); nama berkas harian untuk RSP dan keadaan FTP | **Tap 1**: kartu truk ditempel, truk masuk line. **Tap 2** sesudah buahnya habis: line dilepas, No Grading ditulis ke kartu yang sama, tanpa tiket cetak. Kartu yang ditempel lagi kurang dari 5 detik ditolak. Isi kartu yang menentukan: kartu yang masih berisi No Grading dari kita dijawab **sudah selesai**; kartu yang No Grading-nya kosong (dikosongkan timbangan 1 untuk trip baru) digrading lagi walau No SPB-nya sama. Grading yang selesai lewat jam ganti hari ikut hari selesainya: nomornya bertanggal hari itu dan masuk berkas hari itu. Mode dummy: tombol **Trip baru** di tabel isi kartu menggantikan timbangan 1 (mengosongkan No Grading kartu itu). Kalau tulisan **BELUM tertulis di kartu** muncul, tempel lagi kartunya dalam 2 jam (yang ditulis ulang cuma nomornya, buah tidak digrading ulang); lewat 2 jam kartu kosong dianggap trip baru dan digrading lagi, jadi hubungi support. Mode dummy: ketik No SPB lalu Enter sama dengan menempelkan kartu. Selama SPB di line, kartu line menulis No SPB di tempat plat (begitu juga di Rekap dan Riwayat, dan No SPB bisa diketik di kolom cari plat), dan truk timbangan yang antre tidak ikut masuk line sampai tap 2. SPB yang mulai sebelum ganti hari tetap tampil di tabel sampai selesai. Tabel yang memudar berarti layar gagal memuat data terbaru (alasannya tertulis di bawah). Tulisan oranye **FTP untuk RSP berhenti**, **belum diberi sandi**, atau **berkas GAGAL diperbarui**: berkas hari ini tidak bisa diambil RSP atau isinya bisa sudah lama, hubungi support. Truk timbangan yang menunggu di antrean bongkar langsung masuk line sesudah tap 2 |
 | **Rekap** | grading per truk dan per hari, untuk hari ini atau hari-hari sebelumnya (paling panjang 31 hari). Dibuka di **Hari ini, Per truk**: satu baris per truk, ini yang diserahkan ke supplier | ganti tanggal untuk hari sebelumnya, **Unduh CSV**, **Impor CSV** untuk akun support; tombol **Cetak** di tiap baris truk kalau support menyalakan slip grading (satu lembar per truk per hari kerja: plat, supplier, sumber, jam grading, hitungan tiap kelas, rasio Ripe, neto, tiket timbang, tanda tangan Operator dan Supir); rinciannya di bawah |
 
@@ -471,7 +471,7 @@ Aturan angka yang dijaga konsol:
 sama seperti tab Rekap dulu, dan menyegarkan diri tiap 15 detik selama rentangnya memuat hari ini.
 Ganti tanggal untuk melihat hari-hari sebelumnya. Rekap menyandingkan dua sumber terpisah (grading
 dan timbangan): neto dijumlah per truk, dan satu truk boleh punya lebih dari satu tiket sehari.
-Baris **Tanpa truk** = janjang ter-grading sebelum truk ditugaskan. Plat di tabel Truk, Timbangan,
+Baris **Tanpa truk** = janjang ter-grading sebelum truk ditugaskan. Plat di tabel Truk (Timbangan), Tiket,
 dan Rekap tampil seperti pelat nomor (kotak hitam, huruf putih); angka JK di ringkasan Rekap ungu,
 sama dengan layar Grading.
 
@@ -558,7 +558,7 @@ atau "Tempelkan kartu NFC (tap 1)" (Kartu NFC). **Merah** = kartu line-nya juga 
 berhenti mengirim gambar); lihat kartu line-nya. Antrean bongkar sekarang ada di bawah kolom-kolom itu.
 
 **Alur truk** (sejak 5 Desember 2026, aturan 43, support): Setelan > Alur truk (menu Developer),
-pilih **AutoERP** atau **Kartu NFC**, lalu **Simpan** di bilah bawah. Kartu NFC menyembunyikan tab Truk dan Timbangan, kartu
+pilih **AutoERP** atau **Kartu NFC**, lalu **Simpan** di bilah bawah. Kartu NFC menyembunyikan tab Timbangan (dan Truk di dalamnya), kartu
 Timbangan sekarang, Antrean bongkar, kolom scan QR, pilihan truk + Tugaskan, dan sejak 7 Desember
 2026 juga status AutoERP di atas serta item menu Setelan **Truk & antrean** (isinya Penugasan line dan Scanner QR); tidak ada data
 yang dihapus. Bawaan: Kartu NFC kalau pembaca kartu hidup, selain itu AutoERP.
@@ -845,7 +845,7 @@ Kalau kuncinya sudah pernah dibuat, minta nilainya ke pemegang server; di bench 
 `make key-show` di repo `autoerp`. Isi `ERP_URL`, `ERP_API_KEY`, `ERP_API_SECRET`, `ERP_COMPANY`
 (kosong = company bawaan site) di `.env`, lalu `make up-console` (bukan `restart`: `docker
 compose restart` tidak membaca ulang `.env`, `up -d` membuat ulang container yang setelannya
-berubah). Tunggu satu siklus tarikan (`CONSOLE_SYNC_INTERVAL_S`, 5 menit): tab Truk terisi truk
+berubah). Tunggu satu siklus tarikan (`CONSOLE_SYNC_INTERVAL_S`, 5 menit): Timbangan, bagian Truk, terisi truk
 dan supplier dari ERP, Antrean ERP di Sistem → Antrean kosong.
 
 Konsol yang memanggil AutoERP, tidak pernah sebaliknya. PC pabrik nol inbound. Akun dari ERP
@@ -981,7 +981,7 @@ Angka kapasitas terukur (±178 KB per gambar, tiga line satu disk): skill `spek-
 | Antrean ERP (Sistem → Antrean) menumpuk, sebab jaringan/5xx | ERP **tidak terjangkau**; backoff 30 dtk → 1 jam | tunggu, atau Kirim Ulang setelah ERP pulih |
 | Last Sync: **AutoERP** kuning (terputus) | internet PC pabrik putus, AutoERP sedang mati, atau `ERP_URL` / kunci salah | Sistem → Log, baris "AutoERP terputus: …" menyebut alasannya; data menunggu di Antrean ERP di Sistem → Antrean dan terkirim sendiri saat pulih |
 | Last Sync: **Cloud Photo** kuning (terputus) | internet putus, kredensial `R2_*` salah, atau `UPLOAD_API_URL` masih menunjuk api lama yang mati | arahkan kursor ke baris untuk melihat line mana; Sistem → Log "Cloud Photo line-N terputus: …"; kosongkan `UPLOAD_API_URL` lalu `make start` (PC pabrik: `autograde restart`) |
-| Plat yang sama muncul dua baris di tab Truk | `ERP_URL` diisi sebelum OPS-2 | jalankan checklist OPS-2 (§5.8) |
+| Plat yang sama muncul dua baris di Timbangan, bagian Truk | `ERP_URL` diisi sebelum OPS-2 | jalankan checklist OPS-2 (§5.8) |
 | Unggah ke R2 berhenti tanpa error | `R2_BUCKET` kosong, atau JSON sidecar dipindah ke subfolder | isi R2; JSON wajib datar di folder tanggal |
 | Impor CSV ditolak "bukan CSV Per janjang" | berkas ringkasan (Per hari / Per truk), atau disimpan ulang dari Excel | di tab Rekap pilih **Per janjang**, **Unduh CSV**, impor berkas itu tanpa dibuka di Excel |
 | Disk penuh, grading berhenti tersimpan | penjaga disk mati (`UPLOAD_DISK_MIN_FREE_GB=0`) atau Docker menumpuk image lama | `docker system prune`; kembalikan penjaga ke 20 |
@@ -1143,6 +1143,7 @@ Yang membingungkan atau tampak keliru: **catat sebagai temuan**, jangan dianggap
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 2.42 | 13 Desember 2026 | §1, §3.2, §3.3, §3.5, §5, §6: tab **Truk** hilang, isinya jadi bagian **Truk** di dalam tab **Timbangan** (bagian lainnya **Tiket**, layar timbangan seperti biasa). Daftar truk, **Daftar truk manual** dan **Cetak QR truk** sama seperti dulu. Tab Timbangan selalu dibuka di bagian Tiket. Tab Truk yang masih diingat browser dibuka di bagian itu. Scan QR tetap jalan dari bagian mana pun. Alur truk Kartu NFC menyembunyikan tab Timbangan beserta bagian Truk. |
 | 2.41 | 13 Desember 2026 | §3.5, §1: tab **Log** dan tab **Status** digabung jadi satu tab **Sistem** (support) dengan empat sub-tab: Log, Antrean (empat kartu 2 x 2: Antrean line ke konsol, Antrean ERP, Manifest R2, Foto training), Diagnostik, Versi & pembaruan. Tab Log atau Status yang masih diingat browser dibuka di sub-tab yang sama. Kalimat di layar yang menyebut "tab Log" kini menyebut Sistem, Log. |
 | 2.40 | 13 Desember 2026 | §3.5, §1, §6: tab **Line** dan tab **Akun** hilang. Model Deteksi ada di Setelan > Deteksi > Model; Sumber Kamera, Setelan Kamera dan Tampilan di Setelan > Kamera & line (item Kamera dibuka di Sumber); Uji PLC dan Rekam Video di Setelan > Mode dev & alat uji; **Akun** jadi item Setelan tepat sesudah Hari kerja & slip. Kelima layar bekas Line tetap punya tombol Simpan dan konfirmasi sendiri (di luar bilah Simpan); tombol tabel Akun langsung bekerja. Tab Line atau Akun yang diingat browser membuka Setelan di tempat barunya |
 | 2.39 | 11 Desember 2026 | §3.5: Setelan jadi menu samping (Operasional, Developer, Danger Zone) dengan satu tab per kelompok; tiap setelan satu baris; satu bilah Simpan untuk semua Setelan yang hanya muncul saat ada perubahan, dengan Batal dan titik kuning/merah; lencana **Diubah** menggantikan baris "Sumber"; tombol **Kirim ulang ke line**; chip **Lihat token** di format No Grading; contoh format No Grading yang ditolak ditulis merah dengan awalan "Tidak bisa disimpan:", kolom yang salah bergaris merah |

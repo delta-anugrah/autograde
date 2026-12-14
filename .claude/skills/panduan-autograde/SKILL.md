@@ -5,7 +5,7 @@ description: Use when working on or operating AutoGrade (repo autograde) as some
 
 # Panduan AutoGrade: peta untuk pemegang baru
 
-Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.41; PDF 47 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
+Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.42; PDF 47 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
 Baca bagian yang relevan dari situ dulu, bukan menyusun ulang dari kode. Skill ini
 cuma peta: ke mana melihat, apa yang tidak boleh, dan jawaban cepat yang paling sering
 ditanya.
@@ -47,7 +47,7 @@ ditanya.
   **tidak naik ke AutoERP**; arah akun cuma AutoERP → PC.
   Akun dari AutoERP direset di AutoERP. Bawaan: `operator@autograde.local`,
   `support@autograde.local`, sandi beda per PKS (`make hash-sandi`, tulis `$$`).
-- **Menu kiri** (sejak 2026-10-07; bisa disembunyikan, diingat browser). **Tab operator** (Grading, Truk, Timbangan, Rekap; plus Kartu NFC selama pembaca yang berlaku hidup, aturan 41; Truk dan Timbangan disembunyikan selama Alur truk `nfc`, aturan 43). Support mengatur pembaca, kode alat, format No Grading, dan FTP di Setelan > Kartu NFC & FTP (tab Kartu NFC dan FTP untuk RSP) (nilai layar menang atas `.env`, aturan 42). **Rekap** = Rekap + Riwayat sejak
+- **Menu kiri** (sejak 2026-10-07; bisa disembunyikan, diingat browser). **Tab operator** (Grading, Timbangan dengan sub-tab Tiket dan Truk sejak 2026-12-13, Rekap; plus Kartu NFC selama pembaca yang berlaku hidup, aturan 41; Timbangan (dengan Truk) disembunyikan selama Alur truk `nfc`, aturan 43). Support mengatur pembaca, kode alat, format No Grading, dan FTP di Setelan > Kartu NFC & FTP (tab Kartu NFC dan FTP untuk RSP) (nilai layar menang atas `.env`, aturan 42). **Rekap** = Rekap + Riwayat sejak
   2026-09-28: dibuka di Hari ini, Per truk (segar tiap 15 dtk), ganti tanggal untuk hari
   sebelumnya (maks 31 hari per tampilan), per hari / per truk / per janjang + CSV. Query-nya
   koneksi SQLite baca-saja sendiri (aturan 26).

@@ -6,10 +6,10 @@ from __future__ import annotations
 import re
 
 import pytest
-from langkah import SUPPORT, buka_setelan, buka_sistem, buka_tab, masuk
+from langkah import SUPPORT, buka_setelan, buka_sistem, buka_tab, buka_timbangan, masuk
 from playwright.sync_api import expect
 
-TABS = ("grading", "truk", "timbangan", "rekap", "sistem", "setelan")
+TABS = ("grading", "timbangan", "rekap", "sistem", "setelan")
 
 # The five screens that were the Line tab until 2026-12-12: (item, tab) in Setelan, and their panel.
 SETELAN_DARI_LINE = (("deteksi", "model", "model-deteksi"), ("kamera", "sumber", "sumber-kamera"),
@@ -38,6 +38,8 @@ def test_every_tab_opens_for_support(halaman):
     masuk(halaman, SUPPORT)
     for tab in TABS:
         buka_tab(halaman, tab)
+    for sub in ("truk", "tiket"):
+        buka_timbangan(halaman, sub)
 
 
 @pytest.mark.parametrize("bahasa", ["id", "en"])
@@ -49,6 +51,8 @@ def test_no_raw_key_on_any_tab(halaman, bahasa):
     for tab in TABS:
         buka_tab(halaman, tab)
         assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on tab {tab} ({bahasa})"
+    buka_timbangan(halaman, "truk")
+    assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on Timbangan/truk ({bahasa})"
     buka_setelan(halaman, "akun")
     assert halaman.evaluate(_KUNCI_TERLIHAT) == [], f"raw KAMUS key on Setelan/akun ({bahasa})"
 
@@ -82,6 +86,9 @@ def test_a_narrow_screen_never_scrolls_sideways(halaman):
         buka_setelan(halaman, item, tab)
         lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
         assert lebar[0] <= lebar[1], f"Setelan {item}/{tab} is {lebar[0]} px wide on a {lebar[1]} px screen"
+    buka_timbangan(halaman, "truk")
+    lebar = halaman.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
+    assert lebar[0] <= lebar[1], f"Timbangan truk is {lebar[0]} px wide on a {lebar[1]} px screen"
     # Sistem shows one section at a time (since 2026-10-05 as Status): each of them is measured too.
     buka_tab(halaman, "sistem")
     halaman.evaluate(_MUAT_TAB, "sistem")
