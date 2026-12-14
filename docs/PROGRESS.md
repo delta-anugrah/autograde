@@ -24,8 +24,13 @@ Changed:        Every main tab opens with one `.kepala-hal` header (title, one l
                 chips are `.chip[aria-pressed]` (Rekap ranges, Log level); empty states are `barisKosong` / `p.kosong`.
                 Rekap Unduh and Impor CSV moved to the tab header. No backend change. Docs: skill `konsol-autograde`,
                 `docs/coding-standard.md` (F11 line, new F13), `docs/MANUAL.md` v2.43 and `docs/MANUAL.pdf`.
-Validated:      see PR.
-Not validated:  Firefox browser run on this Mac (cannot launch; CI covers it); factory PC (PC Sawit is in Kalimantan).
+Validated:      `.venv/bin/pytest tests/unit tests/e2e tests/integration -q` → exit 0, no FAILED/ERROR lines;
+                `pytest tests/browser --browser chromium` (full suite) → exit 0, all passed; `ruff check src/ tests/` → clean;
+                `tests/cek_skrip_konsol.py` → OK. Task reviews + opus whole-branch review + rule-reviewer: ready after fixes, fixed.
+Not validated:  Firefox browser run on this Mac (cannot launch; CI covers it); factory PC (PC Sawit is in Kalimantan);
+                eyeball at 1024/1280/1920 in both themes.
+Decisions:      Main menu stays a top tab bar, no left rail (owner 2026-12-14). Kartu NFC tap hint sits behind Info like
+                the other long help (approved mockup). View tabs keep `.aktif`; only filters are chips.
 Next:           Eyeball at 1024/1280/1920 both themes; release with the next tag.
 
 ---
