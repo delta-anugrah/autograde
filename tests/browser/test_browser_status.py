@@ -4,8 +4,6 @@ answer shows no number for them. Also the shared sub-tab width and the Log filte
 
 from __future__ import annotations
 
-import re
-
 import pytest
 from langkah import SUPPORT, buka_sistem, kamus, masuk
 from playwright.sync_api import expect
@@ -168,7 +166,7 @@ def test_log_filters_are_outlined_in_their_colour_when_chosen(halaman):
       return {"": v('--fg'), WARNING: v('--warn'), ERROR: v('--rej')}; }""")
     for dipilih in ("WARNING", "ERROR", ""):
         halaman.click(f'#log-level button[data-nilai="{dipilih}"]')
-        expect(halaman.locator(f'#log-level button[data-nilai="{dipilih}"]')).to_have_class(re.compile(r"\baktif\b"))
+        expect(halaman.locator(f'#log-level button[data-nilai="{dipilih}"]')).to_have_attribute("aria-pressed", "true")
         for nilai, rgb in warna.items():
             tombol = halaman.locator(f'#log-level button[data-nilai="{nilai}"]')
             expect(tombol).to_have_css("background-color", "rgba(0, 0, 0, 0)")

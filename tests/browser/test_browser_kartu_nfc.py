@@ -57,7 +57,7 @@ class TestKartuNfc:
         # line-3 is offline: started on the two that answered, and said so.
         expect(hasil).to_contain_text(spb)
         expect(hasil).to_contain_text("line-1, line-2")
-        expect(hasil).to_have_class("kartu-hasil peringatan")
+        expect(hasil).to_have_class("card kartu-hasil peringatan")
         expect(halaman.locator("#kartu-baris tr", has_text=spb)).to_contain_text(kamus(halaman, "kartuSedangBerjalan"))
 
         _tap(halaman, spb)
@@ -65,7 +65,7 @@ class TestKartuNfc:
 
         halaman.wait_for_timeout(JEDA_TAP_MS)
         _tap(halaman, spb)
-        expect(hasil).to_have_class("kartu-hasil ok")
+        expect(hasil).to_have_class("card kartu-hasil ok")
         expect(hasil).to_contain_text("AG01-")
         nomor = hasil.text_content().split("AG01-", 1)[1].split(" ", 1)[0]
         isi = halaman.locator("#kartu-isi tr", has_text=spb)
@@ -84,7 +84,7 @@ class TestKartuNfc:
         # Finished again, so the lines are free for the next browser's run.
         halaman.wait_for_timeout(JEDA_TAP_MS)
         _tap(halaman, spb)
-        expect(hasil).to_have_class("kartu-hasil ok")
+        expect(hasil).to_have_class("card kartu-hasil ok")
         expect(hasil).not_to_contain_text("AG01-" + nomor)
 
 
@@ -113,7 +113,7 @@ class TestNomorBentukGradis:
         expect(hasil).to_contain_text("line-1, line-2")
         halaman.wait_for_timeout(JEDA_TAP_MS)
         _tap(halaman, spb)
-        expect(hasil).to_have_class("kartu-hasil ok")
+        expect(hasil).to_have_class("card kartu-hasil ok")
         nomor = re.search(r"22\d{2}02\d{6}", hasil.text_content() or "")
         assert nomor, hasil.text_content()
         return nomor.group(0)

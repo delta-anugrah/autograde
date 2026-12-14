@@ -518,9 +518,6 @@
   .riwayat-isian .pilih { width:11rem; }
   .riwayat-isian .pilih-tombol { min-height:var(--tinggi-tombol); }
   .riwayat-cepat { display:flex; flex-wrap:wrap; gap:6px; }
-  .riwayat-cepat button { min-height:var(--tinggi-tombol); padding:8px 16px; font-size:.9rem; border-radius:var(--r-pill); }
-  /* Rentang yang sedang dipakai: filter chip (spec §4), biru merek seperti sub-tab yang terpilih. */
-  .riwayat-cepat button.aktif { background:var(--merek-tint); color:var(--merek); border-color:var(--merek); }
   .riwayat-aksi { display:flex; flex-wrap:wrap; gap:10px; margin-left:auto; }
   .riwayat-aksi button { min-height:var(--tinggi-tombol); min-width:var(--lebar-tombol); }
   .riwayat-pesan { margin:0; padding:8px 10px; border-radius:var(--r-sm);
@@ -676,8 +673,7 @@
   .papan-jumlah { min-width:32px; padding:2px 9px; border-radius:var(--r-pill); background:var(--panel2);
                   border:1px solid var(--line); text-align:center; font:600 1.1rem var(--angka); }
   .papan-isi { display:flex; flex-direction:column; gap:10px; }
-  .papan-kartu { display:flex; flex-direction:column; gap:8px; padding:12px 14px 14px; background:var(--panel2);
-                 border:1px solid var(--line); border-radius:var(--r-md); }
+  .papan-kartu { gap:8px; padding:12px 14px 14px; background:var(--panel2); }
   .papan-atas { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
   .papan-atas .plat { font-size:1.15rem; }
   .papan-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:var(--r-pill);
@@ -696,8 +692,6 @@
   .papan-erp { align-self:flex-start; padding:3px 9px; border-radius:var(--r-pill); background:var(--acc-bg);
                color:var(--acc); font-size:.75rem; font-weight:800; }
   .papan-kartu button { min-height:var(--tinggi-tombol); margin-top:2px; }
-  .papan-kosong { margin:0; padding:18px 10px; border:1px dashed var(--line-kuat); border-radius:var(--r-md);
-                  color:var(--muted2); font-size:.85rem; text-align:center; }
   .papan-lain { min-height:44px; background:none; border:0; color:var(--merek); font-weight:800; }
   .timbang-tabel-judul { margin:0 0 10px; font-size:1.05rem; }
   @media (prefers-reduced-motion:no-preference) { .papan-kartu { transition:background .2s; } }
@@ -918,6 +912,9 @@
   .card { background:var(--card); border:1px solid var(--line);
           border-radius:var(--r-kartu); box-shadow:var(--bayang-kartu);
           display:flex; flex-direction:column; }
+  /* Optional card parts: a head and a body, for cards that are not a line card. */
+  .card > header { padding:8px 14px; border-bottom:1px solid var(--line); font-weight:700; }
+  .card > .isi { padding:12px 14px; }
   .card h2 { font-size:.95rem; font-weight:700; margin:0; padding:8px 14px;
              border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
   .card h2 .nama { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -1535,7 +1532,6 @@
   .antrean-jumlah { min-width:26px; padding:0 8px; border-radius:999px; background:var(--line);
                     text-align:center; font:700 .95rem/1.5 var(--angka); }
   .antrean-bongkar ol { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
-  .antrean-kosong { margin:0; font-size:.85rem; }
   .antrean-truk { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
   .antrean-no { flex:none; display:grid; place-items:center; width:24px; height:24px; border-radius:50%;
                 background:var(--card); border:1px solid var(--line-kuat); font:700 .85rem var(--angka); }
@@ -1708,8 +1704,7 @@
   /* Kartu NFC tab (client trial 2026-12-02): hidden while NFC_READER is off. `display` on the
      tab buttons beats the browser's `[hidden]`, as elsewhere in this file. */
   #tabs button[hidden], .kartu-hasil[hidden] { display:none; }
-  .kartu-hasil { margin:12px 0; padding:14px 16px; border-radius:var(--r-md); border:1px solid var(--line);
-                 font-size:1.35rem; font-weight:700; line-height:1.35; }
+  .kartu-hasil { margin:12px 0; padding:14px 16px; font-size:1.35rem; font-weight:700; line-height:1.35; }
   .kartu-hasil.ok { background:var(--acc-bg); color:var(--acc); }
   .kartu-hasil.peringatan { background:var(--warn-bg); color:var(--warn); }
   #kartu-berkas.peringatan { color:var(--warn); font-weight:700; }
@@ -1726,24 +1721,21 @@
   /* Level filter: three fixed choices read faster as buttons than a dropdown
      on a touchscreen read from a few metres away. */
   .log-level { display:flex; gap:4px; flex:0 0 auto; }
-  .log-level button { flex:0 0 auto; min-width:5rem; background:var(--zebra);
-                       color:var(--muted); border:1px solid var(--line); }
-  .log-level button.aktif { background:var(--acc); color:var(--on-acc); border-color:var(--acc); }
   /* Log filter (user 2026-10-05): outlined, never filled, each level in its own colour chosen
      or not (All = the text colour, white in the dark theme; WARNING yellow; ERROR red). The
      chosen one is fully opaque with a doubled outline; the others are dimmed. No tick. */
-  #log-level button { min-width:7rem; border-width:2px; background:transparent; opacity:.6; }
-  #log-level button[data-nilai=""] { color:var(--fg); border-color:var(--fg); }
+  #log-level .chip { min-width:7rem; justify-content:center; border-width:2px; background:transparent; opacity:.6; }
+  #log-level .chip[data-nilai=""] { color:var(--fg); border-color:var(--fg); }
   /* Level in the table (Lampung 2026-10-08): ERROR red, WARNING yellow, the same colours as the
      filter buttons above it, as a chip so the word still reads without the colour. */
   .log-tingkat { display:inline-block; padding:2px 10px; border-radius:var(--r-pill); border:1px solid;
                  font-family:var(--font); font-size:.8rem; font-weight:800; letter-spacing:.02em; }
   .log-tingkat[data-level="ERROR"], .log-tingkat[data-level="CRITICAL"] { color:var(--rej); background:var(--rej-bg); border-color:var(--rej); }
   .log-tingkat[data-level="WARNING"] { color:var(--warn); background:var(--warn-bg); border-color:var(--warn); }
-  #log-level button[data-nilai="WARNING"] { color:var(--warn); border-color:var(--warn); }
-  #log-level button[data-nilai="ERROR"] { color:var(--rej); border-color:var(--rej); }
-  #log-level button:hover:not(:disabled) { opacity:1; box-shadow:none; }
-  #log-level button.aktif, #log-level button.aktif:hover:not(:disabled) {
+  #log-level .chip[data-nilai="WARNING"] { color:var(--warn); border-color:var(--warn); }
+  #log-level .chip[data-nilai="ERROR"] { color:var(--rej); border-color:var(--rej); }
+  #log-level .chip:hover:not(:disabled) { opacity:1; box-shadow:none; }
+  #log-level .chip[aria-pressed="true"], #log-level .chip[aria-pressed="true"]:hover:not(:disabled) {
     opacity:1; box-shadow:0 0 0 2px currentColor; }
 
   /* Sub-tabs (user 2026-10-05): the bar under a main tab is as wide as the main tab bar (the
@@ -1962,7 +1954,9 @@
   #sec-setelan .setelan-baris > details.token { grid-column:2; grid-row:7; margin-top:6px; }
   details.token > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--merek); }
   details.token .token-isi { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0; }
-  details.token button.chip::before { content:none; }
+  details.token button.chip::before, button.chip.saring::before,
+  button.chip.saring[aria-pressed="true"]::before { content:none; }
+  /* Filter chips (Rekap ranges, Log level) are toggles with no tick box: the brand colour says "chosen". */
   @media (max-width:700px) {
     #sec-setelan .setelan-baris > details.token { grid-column:1; grid-row:auto; }
     #sec-setelan .setelan-baris { grid-template-columns:minmax(0, 1fr); row-gap:8px; }
@@ -2248,7 +2242,7 @@
   #rekap td.tp { color:var(--warn); font-weight:700; }
   #rekap td.acc { color:var(--acc); font-weight:700; }
   #rekap td.rej { color:var(--rej); font-weight:700; }
-  td.kosong { text-align:center; color:var(--muted); padding:26px 16px; }
+  td.kosong, p.kosong { text-align:center; color:var(--muted); padding:26px 16px; margin:0; }
   td img { height:52px; border-radius:var(--r-xs); border:1px solid var(--line-kuat); display:block; }
   /* Grading table photos keep the picture's own ratio (spec §6.3). */
   #recent button.foto { width:62px; aspect-ratio:6/5; border-radius:9px; overflow:hidden; background:var(--inset); }
@@ -2894,7 +2888,7 @@
     <button id="kartu-tap" type="submit" class="utama" data-t="kartuTombolTap">Tap kartu</button>
     <span id="kartu-pembaca" class="petunjuk"></span>
   </form>
-  <div id="kartu-hasil" class="kartu-hasil" role="status" hidden></div>
+  <div id="kartu-hasil" class="card kartu-hasil" role="status" hidden></div>
   <h3 data-t="kartuJudulHari">Grading hari ini</h3>
   <div class="tabel">
     <table>
@@ -2947,11 +2941,11 @@
     <label class="riwayat-isian"><span class="lb" data-t="riwayatSampai">Sampai</span>
       <input type="date" id="riwayat-sampai"></label>
     <div class="riwayat-cepat">
-      <button type="button" data-cepat="hariini" data-t="riwayatHariIni">Hari ini</button>
-      <button type="button" data-cepat="kemarin" data-t="riwayatKemarin">Kemarin</button>
-      <button type="button" data-cepat="7hari" data-t="riwayat7Hari">7 hari</button>
-      <button type="button" data-cepat="bulanini" data-t="riwayatBulanIni">Bulan ini</button>
-      <button type="button" data-cepat="bulanlalu" data-t="riwayatBulanLalu">Bulan lalu</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-cepat="hariini" data-t="riwayatHariIni">Hari ini</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-cepat="kemarin" data-t="riwayatKemarin">Kemarin</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-cepat="7hari" data-t="riwayat7Hari">7 hari</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-cepat="bulanini" data-t="riwayatBulanIni">Bulan ini</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-cepat="bulanlalu" data-t="riwayatBulanLalu">Bulan lalu</button>
     </div>
     </div>
     <div class="riwayat-baris">
@@ -3924,9 +3918,9 @@
   <p id="log-discord" class="log-discord muted" hidden></p>
   <div class="tools">
     <span class="log-level" id="log-level" data-nilai="">
-      <button type="button" class="aktif" data-nilai="" data-t="logSemua">Semua</button>
-      <button type="button" data-nilai="ERROR">ERROR</button>
-      <button type="button" data-nilai="WARNING">WARNING</button>
+      <button type="button" class="chip saring" aria-pressed="true" data-nilai="" data-t="logSemua">Semua</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-nilai="ERROR">ERROR</button>
+      <button type="button" class="chip saring" aria-pressed="false" data-nilai="WARNING">WARNING</button>
     </span>
     <input id="log-cari" data-t-ph="phCariLog" placeholder="Cari pesan, sumber, atau line" autocomplete="off">
   </div>
@@ -9963,7 +9957,7 @@ function htmlAntreanBongkar(daftar, aktif) {
   const isi = daftar || [];
   const kepala = `<div class="antrean-kepala"><span class="lb">${esc(t("antreanBongkarOtomatis"))}</span>`
     + `<b class="antrean-jumlah">${isi.length}</b></div>`;
-  if (!isi.length) return kepala + `<p class="muted antrean-kosong">${esc(t("antreanBongkarKosong"))}</p>`;
+  if (!isi.length) return kepala + `<p class="kosong">${esc(t("antreanBongkarKosong"))}</p>`;
   return kepala + "<ol>" + isi.map((a, i) =>
     `<li class="antrean-truk" data-id="${esc(a.weighing_id)}" data-plat="${esc(a.plate_number)}">
        <b class="antrean-no">${i + 1}</b>
@@ -10543,7 +10537,7 @@ function kartuPapan(jenis, w) {
   } else {
     isi = `<span class="papan-meta">${esc(t("papanMetaSelesai").replace("{jam}", jamMenit(w.left_at)))}</span>${neto}${erp}`;
   }
-  return `<article class="papan-kartu" data-plat="${esc(w.plate_number)}">${atas}${isi}</article>`;
+  return `<article class="card papan-kartu" data-plat="${esc(w.plate_number)}">${atas}${isi}</article>`;
 }
 
 function gambarPapan() {
@@ -10554,7 +10548,7 @@ function gambarPapan() {
     $(`papan-jumlah-${kolom}`).textContent = daftar.length;
     const tampil = kolom === "selesai" ? daftar.slice(0, PAPAN_SELESAI_MAKS) : daftar;
     let html = tampil.map((w) => kartuPapan(kolom, w)).join("")
-      || `<p class="papan-kosong">${esc(t("papanKosong"))}</p>`;
+      || `<p class="kosong">${esc(t("papanKosong"))}</p>`;
     const sisa = daftar.length - tampil.length;
     if (sisa > 0) html += `<button type="button" class="papan-lain" data-ikon="berikut" data-papan="rekap">${esc(t("papanLain").replace("{n}", sisa))}</button>`;
     tulisKalauBeda($(`papan-isi-${kolom}`), html);
@@ -10668,7 +10662,6 @@ function tandaiCepat() {
   const hariIni = riwayatHariIni || new Date().toLocaleDateString("sv-SE");
   const aktif = cepatAktif($("riwayat-dari").value, $("riwayat-sampai").value, hariIni, riwayatCepat);
   document.querySelectorAll(".riwayat-cepat button[data-cepat]").forEach((b) => {
-    b.classList.toggle("aktif", b.dataset.cepat === aktif);
     b.setAttribute("aria-pressed", String(b.dataset.cepat === aktif));
   });
 }
@@ -11524,7 +11517,7 @@ $("log-level").addEventListener("click", (ev) => {
   if (!b) return;
   logLevel = b.dataset.nilai;
   logOffset = 0;
-  $("log-level").querySelectorAll("button").forEach((x) => x.classList.toggle("aktif", x === b));
+  $("log-level").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   muatLog();
 });
 
@@ -11751,7 +11744,7 @@ async function muatDiagnostik() {
     });
   } catch (e) {
     const kartu = $("diagnostik-kartu");
-    if (kartu && e.kode !== "belum_masuk") kartu.innerHTML = `<p class="muted">${esc(t("gagalDiagnostik"))}</p>`;
+    if (kartu && e.kode !== "belum_masuk") kartu.innerHTML = `<p class="kosong">${esc(t("gagalDiagnostik"))}</p>`;
   }
 }
 
@@ -14239,7 +14232,7 @@ async function muatPlc() {
     $("plc-kartu").innerHTML = kodeLine.map((kode) => kartuPlc(kode, lineSibukPlc(diag, kode))).join("");
     await Promise.all(kodeLine.map((kode) => muatPlcSatuLine(kode)));
   } catch (e) {
-    if (e.kode !== "belum_masuk") $("plc-kartu").innerHTML = `<p class="muted">${esc(t("gagalPlc"))}</p>`;
+    if (e.kode !== "belum_masuk") $("plc-kartu").innerHTML = `<p class="kosong">${esc(t("gagalPlc"))}</p>`;
   }
 }
 
@@ -14441,7 +14434,7 @@ function tampilkanHasilKartu(h) {
   }
   const el = $("kartu-hasil");
   el.textContent = teks;
-  el.className = "kartu-hasil " + (baik ? "ok" : "peringatan");
+  el.className = "card kartu-hasil " + (baik ? "ok" : "peringatan");
   el.hidden = false;
   (baik ? toastSukses : toastPeringatan)(teks);
 }
