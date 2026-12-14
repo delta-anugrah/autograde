@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-14 · console · one page style (PR #TBD)
+## 2026-12-14 · console · one page style (PR #294)
 Changed:        Every main tab opens with one `.kepala-hal` header (title, one line, `.kepala-aksi`); long help sits behind
                 `button.info` in `.info-isi` (open state in localStorage `infoTerbuka`); one `.card` base; filter
                 chips are `.chip[aria-pressed]` (Rekap ranges, Log level); empty states are `barisKosong` / `p.kosong`.
