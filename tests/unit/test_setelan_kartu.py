@@ -216,7 +216,8 @@ def test_the_reader_switched_off_from_the_screen_hides_the_tab_and_stops_ftp(gk)
 
 def _isi_berkas(berkas) -> list[tuple]:
     with closing(sqlite3.connect(berkas)) as db:
-        return db.execute("SELECT grading_no, device FROM grading ORDER BY grading_no").fetchall()
+        # Each file holds one device code (its name); the rows carry the grading number only.
+        return [r[0] for r in db.execute("SELECT nogradis FROM tbtrm ORDER BY nogradis")]
 
 
 def test_a_device_code_change_waits_for_open_trips_and_applies_to_new_trips_only(gk):
@@ -231,7 +232,7 @@ def test_a_device_code_change_waits_for_open_trips_and_applies_to_new_trips_only
     isi_lama = _isi_berkas(lama)
     asyncio.run(gk.simpan_setelan({"device_code": "AG02"}, oleh="sup@x"))
     # RSP may already have pulled the old file: it keeps its name, its rows and their code.
-    assert lama.exists() and _isi_berkas(lama) == isi_lama == [(hasil["grading_no"], "AG01")]
+    assert lama.exists() and _isi_berkas(lama) == isi_lama == [hasil["grading_no"]]
     gk._jam = lambda: 9_999_999_000.0
     asyncio.run(gk.tap("SPB-2"))
     gk._jam = lambda: 9_999_999_999.0
@@ -239,7 +240,7 @@ def test_a_device_code_change_waits_for_open_trips_and_applies_to_new_trips_only
     asyncio.run(asyncio.to_thread(gk.ekspor.tulis, gk.console.today()))
     berkas_baru = gk.ekspor.berkas(gk.console.today())
     assert berkas_baru.name.startswith("grading_AG02_")
-    assert _isi_berkas(berkas_baru) == [(baru, "AG02")]
+    assert _isi_berkas(berkas_baru) == [baru]
     assert _isi_berkas(lama) == isi_lama
 
 
