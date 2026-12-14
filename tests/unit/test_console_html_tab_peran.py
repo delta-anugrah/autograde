@@ -63,7 +63,7 @@ def _pembuka_let(nama: str) -> str:
 
 
 def _node(isi: str):
-    hasil = subprocess.run([NODE, "-e", _DOM + isi], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=_DOM + isi, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 

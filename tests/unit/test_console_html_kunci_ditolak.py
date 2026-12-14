@@ -67,7 +67,7 @@ def _jalankan(kartu: dict) -> str:
         + f"\nconsole.log(pitaKunciDitolak({json.dumps(kartu)}));"
     )
     return subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip()
 
 

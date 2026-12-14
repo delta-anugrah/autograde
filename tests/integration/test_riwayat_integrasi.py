@@ -107,7 +107,7 @@ def test_baris_dari_jawaban_sungguhan_tergambar_di_layar(pabrik):
         + f"\nconsole.log(JSON.stringify([{json.dumps(per_truk)}.map(barisRiwayatTruk),"
         + f" {json.dumps(per_janjang)}.map(barisRiwayatJanjang)]));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     truk_html, janjang_html = json.loads(hasil.stdout)
 

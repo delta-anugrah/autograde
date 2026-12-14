@@ -47,7 +47,7 @@ def _fungsi(nama: str) -> str:
 
 def _jalankan(skrip: str):
     keluaran = subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip()
     return json.loads(keluaran)
 

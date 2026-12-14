@@ -7,8 +7,10 @@ picks up bunches that reached the console after their truck was released. Built 
 temporary name outside the FTP folder and renamed into it, so a download in progress gets
 the old file or the new one, never half of one.
 
-shortcut: table `grading` and its columns are ours; the client sends its predefined Gradis
-format later (sawit PERTANYAAN-TERBUKA K5). Swap `_KOLOM` and `_baris` once it arrives.
+Tables `tbtrm` + `tbtrc` in the client's Gradis shape (sawit TODO N5a), created with the
+client's DDL word for word; the row mapping is `domain/gradis.py`.
+shortcut: file name and cycle stay ours (one file per working day and device code); the single
+`grading.db` RSP pulls, and whether it removes rows, waits for K23 (sawit TODO N5b).
 """
 from __future__ import annotations
 
@@ -21,26 +23,28 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from ..domain.gradis import KOLOM_HITUNG, KOLOM_TBTRC, KOLOM_TBTRM, baris_gradis
 from ..repositories.console_repository import ConsoleStore
 
-NAMA_TABEL = "grading"
 #: Days whose last-written rows are kept in memory: today, yesterday, and a spare.
 _HARI_DIINGAT = 3
-_KOLOM = (
-    ("grading_no", "TEXT PRIMARY KEY"),
-    ("spb_no", "TEXT NOT NULL"),
-    ("work_date", "TEXT NOT NULL"),
-    ("started_at", "TEXT"),
-    ("finished_at", "TEXT"),
-    ("card_written_at", "TEXT"),
-    ("lines", "TEXT"),
-    ("total", "INTEGER"),
-    ("ripe", "INTEGER"),
-    ("unripe", "INTEGER"),
-    ("jk", "INTEGER"),
-    ("tp", "INTEGER"),
-    ("device", "TEXT"),
+#: The client's DDL, byte for byte (`tbtrm` was written on Windows: CRLF; `tbtrc` LF).
+DDL_TBTRM = (
+    'CREATE TABLE "tbtrm" (\r\n'
+    + ",\r\n".join(f'\t"{k}"\t{t}' for k, t in (
+        ("id", "INTEGER"), ("nogradis", "TEXT"), ("tanggal", "TEXT"), ("time", "TEXT"), ("mill", "TEXT"),
+        ("supplier", "TEXT"), ("vno", "TEXT"), ("wbno", "TEXT"), ("yop", "TEXT"), ("vbwticket", "TEXT"),
+        ("spbno", "TEXT"), ("photo", "TEXT"),
+    ))
+    + "\r\n, kodesupplier TEXT, totaljjg INTEGER)"
 )
+DDL_TBTRC = (
+    "CREATE TABLE `tbtrc` (\n\t`id`\t,\n\t`nogradis`\t,\n\t`kategori`\t,\n\t`nilai`\t,\n\t`keterangan`\t\n, "
+    + ", ".join(f"{k} NUMERIC" for k in KOLOM_HITUNG)
+    + ")"
+)
+_ISI_TBTRM = f"INSERT INTO tbtrm VALUES ({', '.join('?' * len(KOLOM_TBTRM))})"
+_ISI_TBTRC = f"INSERT INTO tbtrc VALUES ({', '.join('?' * len(KOLOM_TBTRC))})"
 
 
 def nama_berkas(awalan: str, work_date: str) -> str:
@@ -71,14 +75,6 @@ class EksporGrading:
     def berkas(self, work_date: str, awalan: str | None = None) -> Path:
         """The day's file of `awalan` (default: the device code in force now)."""
         return self.folder / nama_berkas(awalan or self.awalan, work_date)
-
-    def _baris(self, r: dict[str, Any]) -> tuple[Any, ...]:
-        return (
-            r["grading_no"], r["spb_no"], r["work_date"],
-            jam_iso(r["started_at"], self.zona), jam_iso(r["finished_at"], self.zona),
-            jam_iso(r["card_written_at"], self.zona), r["lines"],
-            r["total"], r["ripe"], r["unripe"], r["jk"], r["tp"], self._alat(r),
-        )
 
     def _alat(self, r: dict[str, Any]) -> str:
         # NULL only for a trip an older image closed after this start (filled at the next start).
@@ -128,9 +124,15 @@ class EksporGrading:
         """
         with self._kunci:
             per_alat: dict[str, list[tuple[Any, ...]]] = {}
-            for r in self.store.nfc_hari(work_date):
-                if r["grading_no"]:
-                    per_alat.setdefault(self._alat(r), []).append(self._baris(r))
+            # Oldest first, so a row keeps its `tbtrc.id` when later gradings join the file.
+            selesai = sorted(
+                (r for r in self.store.nfc_hari(work_date) if r["grading_no"]),
+                key=lambda r: (r["finished_at"], r["grading_no"]),
+            )
+            for r in selesai:
+                rows = per_alat.setdefault(self._alat(r), [])
+                saat = datetime.fromtimestamp(r["finished_at"], self.zona)
+                rows.append(baris_gradis(r, saat, urutan=len(rows) + 1))
             # A code that has no trip on this day any more (a wipe) loses its file.
             for berkas in self.folder.glob(f"grading_*_{work_date.replace('-', '')}.sqlite"):
                 if berkas.name not in {nama_berkas(a, work_date) for a in per_alat}:
@@ -155,10 +157,10 @@ class EksporGrading:
         self._sementara.mkdir(parents=True, exist_ok=True)
         sementara = self._sementara / akhir.name
         sementara.unlink(missing_ok=True)
-        kolom = ", ".join(f"{nama} {jenis}" for nama, jenis in _KOLOM)
-        tanya = ", ".join("?" for _ in _KOLOM)
         with closing(sqlite3.connect(sementara)) as db, db:
-            db.execute(f"CREATE TABLE {NAMA_TABEL} ({kolom})")
-            db.executemany(f"INSERT INTO {NAMA_TABEL} VALUES ({tanya})", rows)
+            db.execute(DDL_TBTRM)
+            db.execute(DDL_TBTRC)
+            db.executemany(_ISI_TBTRM, [m for m, _ in rows])
+            db.executemany(_ISI_TBTRC, [c for _, c in rows])
         os.replace(sementara, akhir)
         terakhir[alat] = rows

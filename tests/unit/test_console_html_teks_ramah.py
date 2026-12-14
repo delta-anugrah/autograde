@@ -262,7 +262,7 @@ def _jalankan_api(fetch_js: str, bahasa: str = "id") -> dict:
         "(async () => { try { await api('/api/console/state'); console.log('null'); }"
         " catch (e) { console.log(JSON.stringify({ kode: e.kode ?? null, teks: alasan(e) })); } })();",
     ])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 
@@ -446,7 +446,7 @@ def _jalankan_api_status(status: int, gagal: str, bahasa: str = "id") -> str:
         fungsi("ambil"), fungsi("galatJawaban"), fungsi("api"), fungsi("kodeDikenal"), fungsi("saranUmum"), fungsi("alasan"),
         f"(async () => {{ try {{ await api('/x'); }} catch (e) {{ console.log(JSON.stringify(alasan(e, {json.dumps(gagal)}))); }} }})();",
     ])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 
@@ -530,7 +530,7 @@ def test_422_tanpa_kode_dari_unduhan_jadi_nilai_ditolak():
         fungsi("galatJawaban"), fungsi("kodeDikenal"), fungsi("saranUmum"), fungsi("alasan"),
         f"(async () => {{ const e = await galatJawaban({jawab}); console.log(JSON.stringify(alasan(e, 'riwayatGagal'))); }})();",
     ])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     kamus = _kamus("id")
     assert json.loads(hasil.stdout) == f"{kamus['riwayatGagal']}. {kamus['err_ditolak']}"

@@ -166,7 +166,7 @@ const api = async () => ({ items: [{ line_code: "Line 1", image_url: "/seed.webp
 (async () => { majuDemo(0, TRUK); const r = await ambilStrip(["Line 1"]);
   console.log(JSON.stringify(r.map((x) => [x.line_code, x.image_url]))); })();
 """])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     assert json.loads(hasil.stdout) == [["Line 1", "/demo/frame-2.webp"], ["Line 1", "/seed.webp"]]
 
@@ -187,7 +187,7 @@ const fetch = async () => ({jawaban});
 """, fungsi("aktifkanDemo"), """
 (async () => { await aktifkanDemo(true); console.log(JSON.stringify([demoHidup.aktif, demoHidup.memuat])); })();
 """])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     assert json.loads(hasil.stdout) == [False, False]
     # Still off with Demo manual: no frames, and the next poll tries again.

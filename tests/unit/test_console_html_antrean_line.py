@@ -75,7 +75,7 @@ def _jalankan(ekspresi: str, *fungsi: str, konstanta: tuple[str, ...] = ()):
         + "\n".join(_fungsi(f) for f in fungsi)
         + f"\nconsole.log(JSON.stringify({ekspresi}));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout.strip())
 
@@ -316,7 +316,7 @@ def _jalankan_muat(badan: str) -> dict:
         + "  console.log(JSON.stringify({ panggilan, aktifMaks }));\n"
         "})();"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout.strip())
 

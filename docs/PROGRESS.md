@@ -18,6 +18,24 @@ Next:           ...
 
 ---
 
+## 2026-12-14 · nfc · daily grading file in the Gradis tables tbtrm + tbtrc (PR #297)
+Changed:        `services/ekspor_grading.py` writes `tbtrm` + `tbtrc` (the client's DDL byte for byte, pinned by `tests/fixtures/gradis_skema.sql`) instead of our placeholder table `grading`; the pure mapping is `domain/gradis.py` (rule 41 lists it). File name, one file per day and device code, and the write cycle are unchanged.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → 6721 passed, 48 skipped; `ruff check src/ tests/` → All checks passed; our DDL against the client's `.schema` with `cmp` → identical.
+Not validated:  RSP reading the file (no RSP here); the browser suite (no screen change).
+Decisions:      Read from the client's sample: `tbtrc.id` is its own row counter as text (`'1'`), not the serial, so we write the row's place in the file, oldest first; `kategori` and `nilai` NULL; unseen counts 0; `mill` = the grading number like the handheld. Date and time are of tap 2. Everything tied to K22 to K27 stays empty (supplier, plate, photo, grader, SPB vs ticket).
+Next:           sawit TODO N5b (single `grading.db` and its cycle) after K23.
+
+---
+
+## 2026-12-14 · tests · console JS tests read the script from stdin (PR #296)
+Changed:        44 `subprocess.run([NODE, "-e", skrip])` calls in 33 test files now pass the script on stdin (`[NODE, "-"], input=skrip`); coding standard T3b says why. `tests/cek_skrip_konsol.py` keeps `-e` (its script is small, the console file is an argument path).
+Validated:      `ruff check src/ tests/` → All checks passed; `pytest tests/unit tests/e2e tests/integration` → 6713 passed, 48 skipped.
+Not validated:  Linux behaviour is proven by CI on this PR, not locally.
+Decisions:      One mechanical rewrite of every call, not only the ones that carry the full KAMUS today: the next KAMUS growth would break the rest one by one (PR #294 hit it on 2 integration tests).
+Next:           nothing.
+
+---
+
 ## 2026-12-14 · console · one page style (PR #294)
 Changed:        Every main tab opens with one `.kepala-hal` header (title, one line, `.kepala-aksi`); long help sits behind
                 `button.info` in `.info-isi` (open state in localStorage `infoTerbuka`); one `.card` base; filter
