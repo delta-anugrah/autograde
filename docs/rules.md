@@ -1583,8 +1583,15 @@ end of this file.
     **Counts are live** (`KartuStore.nfc_hari`, the recap columns of `_KOLOM_REKAP`), never stored at tap 2: a
     bunch reaching the console after its release is counted, like a visit (batch 2.3).
     **Daily file**: `services/ekspor_grading.py` writes one SQLite file per working day,
-    `state/ekspor_grading/grading_<prefix>_<YYYYMMDD>.sqlite`, table `grading` (a placeholder until the client's
-    Gradis format, K5), the gradings finished that day only. Rewritten whole after every tap 2 and every 5 minutes for
+    `state/ekspor_grading/grading_<prefix>_<YYYYMMDD>.sqlite`, the gradings finished that day only, in the client's
+    Gradis tables (2026-12-14, sawit TODO N5a): `tbtrm` (header) + `tbtrc` (counts), one row each per trip joined on
+    `nogradis`, created with the client's DDL word for word. Mapping (`domain/gradis.py`): date `M-D-YYYY` and time
+    `H:M:S` of tap 2 with no zero padding; `tbtrm.id` = the last (at most 6) digits of the number; `mill` = the
+    number (the handheld does so); `spbno` = the SPB, `vbwticket` = `XXXXXXXXXXXXX` (13 X, also for an empty SPB);
+    by column, never by letters: `Mentah` = Unripe, `Matang` = Ripe, `JjgKsng` = our JK (the client's TBK),
+    `Tpanjang` = TP; `totaljjg` = Mentah + KrngMtng + TrluMtng + JjgKsng + Matang; `tbtrc.id` = the row's place in
+    the file as text, oldest first. Supplier, plate, photo, grader name stay empty and the 15 columns the camera
+    cannot see are 0 until the client answers K22 to K27; file name and cycle (one `grading.db`, K23) are N5b. Rewritten whole after every tap 2 and every 5 minutes for
     today and yesterday (`workers/ekspor_grading_worker.py`), built in `ekspor_grading_tmp/` and renamed in, so
     a download gets the old file or the new one. One writer at a time (tap 2 and the worker run on different
     threads); rows unchanged since the last write leave the file and its modified time alone; the worker

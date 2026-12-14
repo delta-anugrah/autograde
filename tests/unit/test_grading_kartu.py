@@ -29,7 +29,7 @@ from palmgrade.integrations.kartu.kartu_dummy import KartuDummy, KartuGagalDitul
 from palmgrade.integrations.notifications.line_client import LineUnavailable
 from palmgrade.repositories.console_repository import ConsoleStore
 from palmgrade.services.console_service import ConsoleService
-from palmgrade.services.ekspor_grading import NAMA_TABEL, EksporGrading
+from palmgrade.services.ekspor_grading import EksporGrading
 from palmgrade.services.grading_kartu import GradingKartu
 
 ZONA = ZoneInfo("Asia/Jakarta")
@@ -115,7 +115,10 @@ def test_alur_lengkap_dua_tap(rakit):
     assert baris["lines"] == "line-1, line-2, line-3"
 
     with sqlite3.connect(gk.ekspor.berkas(hari)) as db:
-        isi = db.execute(f"SELECT grading_no, spb_no, total, ripe, unripe, jk FROM {NAMA_TABEL}").fetchall()
+        isi = db.execute(
+            "SELECT m.nogradis, m.spbno, m.totaljjg, c.Matang, c.Mentah, c.JjgKsng"
+            " FROM tbtrm m JOIN tbtrc c USING (nogradis)"
+        ).fetchall()
     assert isi == [(nomor, "SPB-001", 6, 3, 2, 1)]
 
     assert _tap(gk, "SPB-001")["langkah"] == k.SUDAH_SELESAI
@@ -265,7 +268,7 @@ def test_dua_penulis_bersamaan_tidak_pernah_menerbitkan_berkas_kosong(rakit):
             try:
                 gk.ekspor.tulis(hari)
                 with sqlite3.connect(gk.ekspor.berkas(hari)) as db:
-                    assert db.execute(f"SELECT COUNT(*) FROM {NAMA_TABEL}").fetchone()[0] == 1
+                    assert db.execute("SELECT COUNT(*) FROM tbtrm").fetchone()[0] == 1
             except BaseException as exc:  # noqa: BLE001 - collected and asserted below
                 galat.append(exc)
 
