@@ -62,7 +62,9 @@ def _render(lines: dict) -> dict:
         "console.log(JSON.stringify(Object.fromEntries(Object.entries(lines)"
         ".map(([k, d]) => [k, barisAntreanLine(k, d, Date.now())]))));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    # Through stdin, not `-e`: the real KAMUS alone is ~126 KB and Linux caps one argument at
+    # 128 KB (MAX_ARG_STRLEN, "Argument list too long" in CI); same fix as tests/konsol_js.py.
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout.strip())
 

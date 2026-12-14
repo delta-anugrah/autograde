@@ -1,5 +1,5 @@
 """Timbangan in the new look (spec 2026-10-07 §5.3, PR 5): the same structure, restyled. Today's
-neto and tickets are two tiles in a title row instead of one "Hari ini - ..." line; the arrows
+neto and tickets are two tiles under the tab header instead of one "Hari ini - ..." line; the arrows
 between the four steps sit in the gap, never on a step's text."""
 from __future__ import annotations
 
@@ -16,7 +16,10 @@ def test_today_is_a_title_and_two_tiles_with_the_same_ids():
     kepala = _kepala()
     assert 'id="tot-neto"' in kepala and 'id="tot-tiket"' in kepala
     assert kepala.count('class="timbang-ubin"') == 2
-    assert 'data-t="judulTimbangan"' in kepala and 'data-t="timbangAlur"' in kepala
+    # The title and the steps line moved to the tab header (PR 5), above the sub-tab bar.
+    sec = HTML.split('<section id="sec-timbangan"', 1)[1]
+    assert sec.index('data-t="judulTimbangan"') < sec.index('id="timbangan-sub"')
+    assert 'data-t="timbangAlur"' in sec.split("</header>", 1)[0]
     assert "timbang-hari-ini" not in HTML
 
 

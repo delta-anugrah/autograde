@@ -22,7 +22,7 @@ def test_every_token_used_is_defined():
 
 def test_selection_is_the_brand_blue():
     for pemilih in (r"\.sub-tab button\.aktif, \.sub-tab button\.aktif:hover:not\(:disabled\)",
-                    r"\.riwayat-cepat button\.aktif"):
+                    r"button\.chip\[aria-pressed=\"true\"\]"):
         aturan = re.search(pemilih + r" \{([^}]*)\}", HTML).group(1)
         assert "var(--merek)" in aturan and "var(--acc)" not in aturan, pemilih
 

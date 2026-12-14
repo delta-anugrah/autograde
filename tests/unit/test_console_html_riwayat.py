@@ -237,6 +237,6 @@ def test_tombol_cepat_ditandai_tiap_tanggal_berubah():
     assert "tandaiCepat()" in _fungsi("muatRiwayat")
     for id_ in ("riwayat-dari", "riwayat-sampai"):
         assert re.search(rf'\$\("{id_}"\)\.addEventListener\("input", tandaiCepat\)', HTML), id_
-    aturan = re.search(r"\.riwayat-cepat button\.aktif\s*\{([^}]*)\}", HTML)
+    aturan = re.search(r'button\.chip\[aria-pressed="true"\]\s*\{([^}]*)\}', HTML)
     # The chosen range is a filter chip in the brand blue since PR 5 (spec §4).
     assert aturan and "color:var(--merek)" in aturan.group(1).replace(" ", "")

@@ -192,7 +192,7 @@ def test_antrean_cuma_saat_otomatis_dan_kosong_pun_bilang():
     # with 0 and one sentence, so the card does not jump when the first truck weighs in.
     assert _jalankan("htmlAntreanBongkar(undefined, false)", "teksMenit", "htmlAntreanBongkar") == ""
     kosong = _jalankan("htmlAntreanBongkar([], true)", "teksMenit", "htmlAntreanBongkar")
-    assert 'class="antrean-jumlah">0<' in kosong and "antrean-kosong" in kosong and "antrean-truk" not in kosong
+    assert 'class="antrean-jumlah">0<' in kosong and 'class="kosong"' in kosong and "antrean-truk" not in kosong
 
 
 @butuh_node

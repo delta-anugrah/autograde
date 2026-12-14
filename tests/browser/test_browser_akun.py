@@ -61,3 +61,20 @@ def test_old_remembered_tab_opens_its_setelan_screen(halaman, tab, sub_line, ite
     expect(halaman.locator("#sec-setelan")).to_be_visible()
     expect(halaman.locator(f'#setelan-menu button[data-sub="{item}"]')).to_have_attribute("aria-current", "page")
     expect(halaman.locator(terlihat)).to_be_visible()
+
+
+def test_akun_info_shows_the_password_note_and_hides_it_again(halaman):
+    """PR 5: the long password note sits behind Info, and Info exists on the Akun item only.
+    (Kartu NFC's Info is covered in test_browser_kartu_nfc.py.)"""
+    masuk(halaman, SUPPORT)
+    buka_setelan(halaman, "deteksi")
+    expect(halaman.locator("#info-akun-tombol")).to_be_hidden()
+    buka_setelan(halaman, "akun")
+    info, isi = halaman.locator("#info-akun-tombol"), halaman.locator("#info-akun")
+    expect(isi).to_be_hidden()
+    info.click()
+    expect(info).to_have_attribute("aria-expanded", "true")
+    expect(isi).to_be_visible()
+    expect(isi).to_contain_text(kamus(halaman, "akunCatatanSandi"))
+    info.click()
+    expect(isi).to_be_hidden()
