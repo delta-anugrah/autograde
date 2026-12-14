@@ -31,3 +31,18 @@ def test_the_csv_downloads_with_a_bom(halaman):
     berkas = unduhan.value
     assert berkas.suggested_filename.endswith(".csv")
     assert Path(berkas.path()).read_bytes().startswith(_BOM)
+
+
+def test_info_toggle_shows_and_hides_the_help_text(halaman):
+    """PR 5: the 31-day note sits behind Info, closed by default, and the choice is remembered."""
+    masuk(halaman, OPERATOR)
+    buka_tab(halaman, "rekap")
+    info, isi = halaman.locator('#sec-rekap button.info'), halaman.locator("#info-rekap")
+    expect(isi).to_be_hidden()
+    info.click()
+    expect(info).to_have_attribute("aria-expanded", "true")
+    expect(isi).to_be_visible()
+    assert "rekap" in halaman.evaluate("() => localStorage.getItem('infoTerbuka')")
+    info.click()
+    expect(info).to_have_attribute("aria-expanded", "false")
+    expect(isi).to_be_hidden()

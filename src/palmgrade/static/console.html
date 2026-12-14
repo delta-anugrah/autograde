@@ -478,7 +478,7 @@
 
   /* ---- pagination ---- */
   .grading-saring { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:12px; }
-  .kepala-panel .grading-saring { margin-bottom:0; }
+  .kepala-hal .grading-saring { margin-bottom:0; }
   .grading-saring .pilih { flex:0 1 14rem; min-width:10rem; }
   .grading-saring .lb + .pilih { margin-right:8px; }
   .halaman { display:flex; flex-wrap:wrap; align-items:center; gap:12px;
@@ -523,7 +523,6 @@
   .riwayat-cepat button.aktif { background:var(--merek-tint); color:var(--merek); border-color:var(--merek); }
   .riwayat-aksi { display:flex; flex-wrap:wrap; gap:10px; margin-left:auto; }
   .riwayat-aksi button { min-height:var(--tinggi-tombol); min-width:var(--lebar-tombol); }
-  .riwayat-maks { flex:1 1 100%; margin-top:-4px; }
   .riwayat-pesan { margin:0; padding:8px 10px; border-radius:var(--r-sm);
                    background:var(--warn-bg); color:var(--warn); font-weight:700; }
   .riwayat-pesan:empty { display:none; }
@@ -574,8 +573,6 @@
   /* Title row of Timbangan (PR 5): name and the steps in words on the left, today's neto and
      tickets as two tiles on the right; they wrap under the title on a narrow window. */
   .timbang-kepala { display:flex; flex-wrap:wrap; align-items:stretch; gap:12px; margin-bottom:16px; }
-  .timbang-judul { flex:1 1 18rem; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; }
-  .timbang-judul h2 { margin:0; font-size:1.5rem; font-weight:800; letter-spacing:-.01em; }
   .timbang-ubin { flex:0 1 auto; min-width:12rem; display:flex; flex-direction:column; justify-content:center; gap:2px;
                   padding:10px 16px; border-radius:var(--r-md); background:var(--panel2); border:1px solid var(--line); }
   #tot-neto { font:700 2rem/1.1 var(--angka); font-variant-numeric:tabular-nums; }
@@ -1047,7 +1044,6 @@
   .daftar-definisi dd { margin:0; font-weight:600; }
 
   /* Akun: catatan sandi di atas tabel, selebar tabelnya. */
-  #setform-akun .akun-catatan { margin:0 0 12px; }
   /* Tombol Tambah akun berdiri sendiri di atas, tanpa kotak `.tools`: kotak itu
      dirancang menempel ke tabel di bawahnya, dan di sini yang di bawahnya form. */
   .akun-alat { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
@@ -2258,11 +2254,21 @@
   #recent button.foto { width:62px; aspect-ratio:6/5; border-radius:9px; overflow:hidden; background:var(--inset); }
   button.foto img { width:100%; height:100%; object-fit:contain; border:0; border-radius:0; }
   /* The table head of the Grading view: title and hint left, filters right. */
-  .kepala-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-  .kepala-panel h2 { margin:0; font-size:1.15rem; font-weight:800; }
-  .kepala-panel-judul { display:flex; flex-direction:column; gap:2px; }
-  .kepala-panel-judul .muted { font-size:.82rem; }
-  @media (min-width:1100px) { .kepala-panel .grading-saring { flex-wrap:nowrap; } }
+  /* PR 5 (one page style): every main tab opens with this header, title and one line on the left,
+     the tab's actions on the right (`.kepala-aksi`). */
+  .kepala-hal { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .kepala-hal h2 { margin:0; font-size:1.15rem; font-weight:800; }
+  .kepala-hal > div:first-child { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .kepala-hal p { margin:0; }
+  .kepala-hal .muted { font-size:.82rem; }
+  .kepala-aksi { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  @media (min-width:1100px) { .kepala-hal .grading-saring { flex-wrap:nowrap; } }
+  /* Info toggle: long help text stays closed until asked for (a toggle, so no icon, F11). */
+  button.info[aria-expanded="true"] { background:var(--merek-tint); color:var(--merek); border-color:var(--merek); }
+  .info-isi { margin:0 0 12px; padding:12px 16px; background:var(--panel2); border:1px solid var(--line);
+              border-radius:var(--r-md); display:grid; gap:6px; }
+  .info-isi[hidden], button.info[hidden] { display:none; }
+  .info-isi p { margin:0; }
   /* A new row on page 1 flashes once in the logo blue. */
   @keyframes baris-baru { from { background:var(--merek-tint); } }
   tr.baris-baru { animation:baris-baru 1.6s ease-out; }
@@ -2585,9 +2591,10 @@
 
 <section id="sec-grading" class="panel" hidden>
   <!-- Below the cameras (spec 2026-10-07 §5.2): today's grading results, with their filters. -->
-  <div class="kepala-panel">
-    <div class="kepala-panel-judul"><h2 data-t="judulHasilGrading">Hasil grading hari ini</h2>
-      <span class="muted" data-t="ketHasilGrading">Ketuk foto untuk ukuran penuh</span></div>
+  <header class="kepala-hal">
+    <div><h2 data-t="judulHasilGrading">Hasil grading hari ini</h2>
+      <p class="muted" data-t="ketHasilGrading">Ketuk foto untuk ukuran penuh</p></div>
+    <div class="kepala-aksi">
     <!-- Batch 5.10: the server always filtered by line and truck; now the screen can ask. -->
     <div class="grading-saring">
       <span class="lb" data-t="saringLine">Line</span>
@@ -2601,7 +2608,8 @@
         <div class="pilih-panel" role="listbox" hidden></div>
       </div>
     </div>
-  </div>
+    </div>
+  </header>
   <div class="tabel">
     <table>
       <thead><tr><th class="no" data-t="thNo">No</th>
@@ -2648,6 +2656,10 @@
   <!-- Tiket and Truk are one tab since 2026-12-13 (owner: "tab kebanyakan"): Tiket is the weighbridge,
        Truk the register (manual trucks, QR cards). Every poll and the global scan listener keep working on both;
        the focused scan field (#scan-otomatis) is part of Tiket, so it is hidden on Truk. -->
+  <header class="kepala-hal">
+    <div><h2 data-t="judulTimbangan">Timbangan</h2>
+      <p class="muted" data-t="timbangAlur">Datang, timbang isi, timbang kosong, keluar</p></div>
+  </header>
   <div class="line-sub-bar">
     <div class="sub-tab" id="timbangan-sub" role="group">
       <button type="button" data-sub="tiket" data-t="subTimbangTiket">Tiket</button>
@@ -2655,11 +2667,9 @@
     </div>
   </div>
   <div class="timbang-bagian" data-timbang-sub="tiket">
-  <!-- Title row (spec 2026-10-07 §5.3): the view's name and the four steps in words, then the
-       work day's neto and tickets as two tiles (from `weighings`; moved off Grading 2026-10-07). -->
+  <!-- Under the tab header (PR 5): the work day's neto and tickets as two tiles (from `weighings`;
+       moved off Grading 2026-10-07). They stay with Tiket: on Truk they would show ticket figures. -->
   <div class="timbang-kepala">
-    <div class="timbang-judul"><h2 data-t="judulTimbangan">Timbangan</h2>
-      <span class="muted" data-t="timbangAlur">Datang, timbang isi, timbang kosong, keluar</span></div>
     <div class="timbang-ubin"><span class="lb" data-t="timbangHariIni">Neto hari ini</span><b id="tot-neto">-</b></div>
     <div class="timbang-ubin"><span class="lb" data-t="timbangTiketJudul">Tiket hari ini</span><span id="tot-tiket"></span></div>
   </div><!-- /timbang-kepala -->
@@ -2869,7 +2879,16 @@
   Enter is a card with that SPB put on it.
 -->
 <section id="sec-kartu" class="panel" hidden>
-  <p class="petunjuk" data-t="kartuPetunjuk">Tap 1 membaca No SPB dan menugaskan truk ke line. Tap 2 melepas line dan menulis No Grading ke kartu yang sama.</p>
+  <header class="kepala-hal">
+    <div><h2 data-t="judulKartu">Kartu NFC</h2>
+      <p class="muted" data-t="kepalaKartuKet">Tap kartu truk di pembaca</p></div>
+    <div class="kepala-aksi">
+      <button type="button" class="info" aria-expanded="false" aria-controls="info-kartu" data-tab-info="kartu" data-t="infoTombol">Info</button>
+    </div>
+  </header>
+  <div class="info-isi" id="info-kartu" hidden>
+    <p class="petunjuk" data-t="kartuPetunjuk">Tap 1 membaca No SPB dan menugaskan truk ke line. Tap 2 melepas line dan menulis No Grading ke kartu yang sama.</p>
+  </div>
   <form id="kartu-form" class="tools">
     <input id="kartu-spb" autocomplete="off" maxlength="40" data-t-ph="kartuPhSpb" placeholder="No SPB di kartu">
     <button id="kartu-tap" type="submit" class="utama" data-t="kartuTombolTap">Tap kartu</button>
@@ -2905,6 +2924,20 @@
     Per hari dan per truk datang utuh lalu dibagi halaman DI SINI; per janjang dibagi
     halaman di server, karena sebulan bisa jutaan baris.
   -->
+  <header class="kepala-hal">
+    <div><h2 data-t="judulRekap">Rekap</h2>
+      <p class="muted" data-t="kepalaRekapKet">Grading hari-hari sebelumnya, per hari, per truk, atau per janjang</p></div>
+    <div class="kepala-aksi">
+      <button type="button" id="riwayat-csv" data-t="riwayatCsv" data-ikon="unduh">Unduh CSV</button>
+      <!-- Support saja: dibuang dari halaman untuk akun lain (aturTabDeveloper);
+           yang menjaga tetap server (403). Unduh CSV tetap untuk semua operator. -->
+      <button type="button" id="riwayat-impor" data-dev="1" data-t="riwayatImpor" data-ikon="unggah">Impor CSV</button>
+      <button type="button" class="info" aria-expanded="false" aria-controls="info-rekap" data-tab-info="rekap" data-t="infoTombol">Info</button>
+    </div>
+  </header>
+  <div class="info-isi" id="info-rekap" hidden>
+    <p class="muted" data-t="riwayatMaks">Paling panjang 31 hari</p>
+  </div>
   <div class="riwayat-saring">
     <!-- Two rows (Lampung 2026-10-08, the buttons wrapped anywhere): the period (dates + quick
          ranges), then what to look at (line, plate, result) with the actions on the right. -->
@@ -2920,7 +2953,6 @@
       <button type="button" data-cepat="bulanini" data-t="riwayatBulanIni">Bulan ini</button>
       <button type="button" data-cepat="bulanlalu" data-t="riwayatBulanLalu">Bulan lalu</button>
     </div>
-    <small class="muted riwayat-maks" data-t="riwayatMaks">Paling panjang 31 hari</small>
     </div>
     <div class="riwayat-baris">
     <div class="riwayat-isian"><span class="lb" data-t="thLine">Line</span>
@@ -2950,10 +2982,6 @@
     </div>
     <div class="riwayat-aksi">
       <button type="button" id="riwayat-tampilkan" class="utama" data-t="riwayatTampilkan" data-ikon="cari">Tampilkan</button>
-      <button type="button" id="riwayat-csv" data-t="riwayatCsv" data-ikon="unduh">Unduh CSV</button>
-      <!-- Support saja: dibuang dari halaman untuk akun lain (aturTabDeveloper);
-           yang menjaga tetap server (403). Unduh CSV tetap untuk semua operator. -->
-      <button type="button" id="riwayat-impor" data-dev="1" data-t="riwayatImpor" data-ikon="unggah">Impor CSV</button>
     </div>
     </div>
     <p id="riwayat-pesan" class="riwayat-pesan" role="alert"></p>
@@ -3017,6 +3045,17 @@
     Developer, then Danger Zone behind a rule. An item with several sections keeps the sub-tab
     row (`.bagian-sub`) inside it; the rest show their one section with no row.
   -->
+  <!-- The title names the open menu item (`terapkanSubSetelan`); Info exists for Akun only. -->
+  <header class="kepala-hal">
+    <div><h2 id="kepala-setelan-judul">Deteksi</h2>
+      <p class="muted" data-t="kepalaSetelanKet">Setelan ini berlaku untuk semua line</p></div>
+    <div class="kepala-aksi">
+      <button type="button" class="info" id="info-akun-tombol" aria-expanded="false" aria-controls="info-akun" data-tab-info="setelan" data-t="infoTombol" hidden>Info</button>
+    </div>
+  </header>
+  <div class="info-isi" id="info-akun" hidden>
+    <p class="muted" data-t="akunCatatanSandi">Sandi tidak bisa dilihat.</p>
+  </div>
   <div class="setelan-isi">
   <nav id="setelan-menu" class="setelan-menu" data-t-lb="menuSetelanAria" aria-label="Bagian setelan">
     <h4 data-t="menuOperasional">Operasional</h4>
@@ -3839,7 +3878,6 @@
     </div>
     <p id="akun-tambah-pesan" class="akun-pesan" role="alert"></p>
   </form>
-  <p class="muted akun-catatan" data-t="akunCatatanSandi">Sandi tidak bisa dilihat.</p>
   <div class="tabel">
     <table>
       <thead><tr><th data-t="thNama">Nama</th><th data-t="thEmail">Email</th>
@@ -3861,6 +3899,14 @@
     every 5 s while this tab is open (`bukaTabDev`); Log has no timer. Every section loads when the tab
     opens (`muatSistem`), so a sub-tab switch is instant.
   -->
+  <header class="kepala-hal">
+    <div><h2 data-t="judulSistem">Sistem</h2>
+      <p class="muted" data-t="kepalaSistemKet">Apakah sistemnya sehat: log, antrean, diagnostik, versi</p></div>
+    <div class="kepala-aksi">
+      <span class="tag" id="kepala-versi"></span>
+      <span class="tag" id="kepala-lisensi"></span>
+    </div>
+  </header>
   <div class="line-sub-bar">
     <div class="sub-tab" id="sistem-sub" role="group">
       <button type="button" data-sub="log" data-t="judulLog">Log</button>
@@ -4203,6 +4249,9 @@ const KAMUS = {
   id: {
     judulGrading:"Grading", judulTruk:"Truk", judulTimbangan:"Timbangan", judulRekap:"Rekap",
     judulKartu:"Kartu NFC",
+    kepalaKartuKet:"Tap kartu truk di pembaca", kepalaRekapKet:"Grading hari-hari sebelumnya, per hari, per truk, atau per janjang",
+    kepalaSistemKet:"Apakah sistemnya sehat: log, antrean, diagnostik, versi", kepalaSetelanKet:"Setelan ini berlaku untuk semua line",
+    infoTombol:"Info",
     kartuPetunjuk:"Tap 1 membaca No SPB dan menugaskan truk ke line. Tap 2 melepas line dan menulis No Grading ke kartu yang sama.",
     kartuPhSpb:"No SPB di kartu", kartuTombolTap:"Tap kartu", kartuJudulHari:"Grading hari ini", kartuJudulIsi:"Isi kartu (dummy)",
     kartuPembacaDummy:"Kartu dummy: ketik No SPB lalu tekan Enter, sama dengan menempelkan kartunya",
@@ -4900,6 +4949,9 @@ const KAMUS = {
   en: {
     judulGrading:"Grading", judulTruk:"Trucks", judulTimbangan:"Weighbridge", judulRekap:"Recap",
     judulKartu:"NFC card",
+    kepalaKartuKet:"Tap the truck's card on the reader", kepalaRekapKet:"Grading of earlier days, per day, per truck or per bunch",
+    kepalaSistemKet:"Is the system healthy: log, queues, diagnostics, version", kepalaSetelanKet:"These settings apply to every line",
+    infoTombol:"Info",
     kartuPetunjuk:"Tap 1 reads the SPB number and puts the truck on the lines. Tap 2 releases the lines and writes the grading number to the same card.",
     kartuPhSpb:"SPB number on the card", kartuTombolTap:"Tap card", kartuJudulHari:"Today's gradings", kartuJudulIsi:"Card content (dummy)",
     kartuPembacaDummy:"Dummy card: type the SPB number and press Enter, the same as putting the card on the reader",
@@ -6266,7 +6318,37 @@ function bagianAktif(grup) {
   return ada.includes(pilihan) ? pilihan : ada[0];
 }
 
+// Info toggle (PR 5): long help text stays closed until asked for; the open state is kept per tab.
+function infoTerbuka() {
+  try { return JSON.parse(baca("infoTerbuka", "{}")) || {}; } catch (e) { return {}; }
+}
+function aturInfo(tombol, buka) {
+  tombol.setAttribute("aria-expanded", String(buka));
+  document.getElementById(tombol.getAttribute("aria-controls")).hidden = !buka;
+}
+document.querySelectorAll("button.info").forEach((b) => aturInfo(b, !!infoTerbuka()[b.dataset.tabInfo]));
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button.info");
+  if (!b) return;
+  const buka = b.getAttribute("aria-expanded") !== "true";
+  aturInfo(b, buka);
+  simpan("infoTerbuka", JSON.stringify({ ...infoTerbuka(), [b.dataset.tabInfo]: buka }));
+});
+
 function terapkanSubSetelan() {
+  // The header names the open item (its own menu label, so a language switch re-renders it).
+  // Support-only: the whole section is removed for an operator, so every element may be missing.
+  const butir = document.querySelector(`#setelan-menu button[data-sub="${subSetelan}"]`);
+  if (butir && $("kepala-setelan-judul")) {
+    $("kepala-setelan-judul").dataset.t = butir.dataset.t;
+    $("kepala-setelan-judul").textContent = t(butir.dataset.t);
+  }
+  // Info holds Akun's long password note, so it exists on that item only.
+  const infoAkun = $("info-akun-tombol");
+  if (infoAkun) {
+    infoAkun.hidden = subSetelan !== "akun";
+    aturInfo(infoAkun, !infoAkun.hidden && !!infoTerbuka().setelan);
+  }
   document.querySelectorAll("#setelan-menu button[data-sub]").forEach((b) => {
     if (b.dataset.sub === subSetelan) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
@@ -12016,6 +12098,19 @@ function barisInfoSistem(versi, l) {
 function gambarInfoSistem(versi, l) {
   infoVersi = versi;
   infoLisensi = l;
+  // The Sistem header badges read what the header line already holds: no second fetch.
+  // Sistem is support-only: its section is gone for an operator, so the badges may not exist.
+  const lencanaVersi = $("kepala-versi");
+  const lencanaLisensi = $("kepala-lisensi");
+  if (lencanaVersi && lencanaLisensi) {
+    const { teks: teksLisensi, tingkat: tingkatLisensi } = teksInfoSistem(null, l);
+    lencanaVersi.textContent = versi ? (versi === "unknown" ? t("versiDariSource") : versi) : "";
+    lencanaVersi.hidden = !versi;
+    lencanaLisensi.textContent = teksLisensi;
+    lencanaLisensi.hidden = !teksLisensi;
+    lencanaLisensi.classList.toggle("ok", tingkatLisensi === "none");
+    lencanaLisensi.classList.toggle("no", tingkatLisensi === "blocked" || tingkatLisensi === "grace");
+  }
   const el = $("info-sistem");
   if (!el) return;
   const { teks, tingkat } = teksInfoSistem(versi, l);

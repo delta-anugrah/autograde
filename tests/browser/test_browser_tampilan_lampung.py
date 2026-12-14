@@ -44,8 +44,8 @@ def test_rekap_dua_baris_tombol_satu_baris_di_kanan(halaman):
     masuk(halaman, SUPPORT)
     buka_tab(halaman, "rekap")
     tombol = halaman.locator(".riwayat-aksi button:visible")
-    expect(tombol).to_have_count(3)
-    kotak = [tombol.nth(i).bounding_box() for i in range(3)]
+    expect(tombol).to_have_count(1)
+    kotak = [tombol.nth(0).bounding_box()]
     assert len({round(k["y"]) for k in kotak}) == 1, kotak
     assert len({round(k["height"]) for k in kotak}) == 1 and kotak[0]["height"] >= 43.5, kotak
     # Same row as the Line picker, and right of it.
@@ -53,7 +53,7 @@ def test_rekap_dua_baris_tombol_satu_baris_di_kanan(halaman):
     assert abs((line["y"] + line["height"]) - (kotak[0]["y"] + kotak[0]["height"])) < 1.5, (line, kotak[0])
     assert kotak[0]["x"] > line["x"] + line["width"]
     # Every action button shows its icon.
-    for i in range(3):
+    for i in range(1):
         isi = tombol.nth(i).evaluate("(b) => getComputedStyle(b, '::before').content")
         assert isi not in ("none", "normal"), i
 
