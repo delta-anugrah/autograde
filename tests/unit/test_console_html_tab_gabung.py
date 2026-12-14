@@ -396,3 +396,5 @@ def test_setelan_form_does_not_stretch_source_radios_or_section_grid():
     and an implicit `auto` column let the Rekam table push the section past the card when narrow."""
     assert '.sumber-baris :is(input[type="radio"], input[type="checkbox"])' in HTML
     assert re.search(r"\.setelan-bagian-isi \{ display:grid; grid-template-columns:minmax\(0, 1fr\);", HTML)
+    # CI 2026-12-14: the same implicit column one level up let the Akun table widen a 1024 px screen.
+    assert re.search(r"#sec-setelan \.setelan-kanan \{ display:grid; grid-template-columns:minmax\(0, 1fr\);", HTML)
