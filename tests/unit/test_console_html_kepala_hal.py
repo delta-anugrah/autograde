@@ -3,6 +3,7 @@ text hides behind an Info toggle."""
 
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
@@ -78,3 +79,35 @@ const langkah = () => [tombol.attrs["aria-expanded"], sasaran.hidden];
 """
     hasil = jalankan(["aturInfo"], "[(aturInfo(tombol, true), langkah()), (aturInfo(tombol, false), langkah())]", tambahan=stub)
     assert hasil == [["true", False], ["false", True]]
+
+
+@butuh_node
+def test_lencana_sistem_memakai_peringatan_untuk_lisensi_hampir_habis():
+    stub = """
+const bikin = () => ({textContent: "", hidden: true, kelas: {},
+  classList: {toggle(k, a) { this.dipakai[k] = a; }, dipakai: {}}});
+const el = {versi: bikin(), lisensi: bikin(), info: {textContent: "", hidden: true, dataset: {}, removeAttribute() {}},
+  modal: {open: false}};
+const $ = (id) => ({"kepala-versi": el.versi, "kepala-lisensi": el.lisensi, "info-sistem": el.info,
+  "info-sistem-modal": el.modal})[id];
+let infoVersi, infoLisensi;
+const tulisKalauBeda = () => {};
+"""
+    lisensi = {"aktif": True, "token_terpasang": True, "severity": "warning", "aktif_sampai": 1822000000}
+    hasil = jalankan(
+        ["tanggalPendek", "teksInfoSistem", "gambarInfoSistem"],
+        f"(gambarInfoSistem('v1.0.0', {json.dumps(lisensi)}), [el.versi.hidden, el.versi.textContent, el.lisensi.hidden, el.lisensi.classList.dipakai])",
+        tambahan=stub,
+    )
+    assert hasil[:3] == [False, "v1.0.0", False]
+    assert hasil[3]["peringatan"] is True and hasil[3]["no"] is False and hasil[3]["ok"] is False
+
+
+def test_lencana_sistem_mulai_tersembunyi_dan_judul_setelan_punya_kunci():
+    assert '<span class="tag" id="kepala-versi" hidden>' in HTML
+    assert '<span class="tag" id="kepala-lisensi" hidden>' in HTML
+    assert '<h2 id="kepala-setelan-judul" data-t="menuDeteksi">' in HTML
+
+
+def test_tombol_kepala_satu_tinggi():
+    assert ".kepala-aksi button { min-height:var(--tinggi-tombol); }" in HTML

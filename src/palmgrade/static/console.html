@@ -2256,12 +2256,15 @@
   .kepala-hal p { margin:0; }
   .kepala-hal .muted { font-size:.82rem; }
   .kepala-aksi { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  /* One button size (F11): these buttons used to live in rows that set it (`.riwayat-aksi`). */
+  .kepala-aksi button { min-height:var(--tinggi-tombol); }
+  .kepala-aksi button[data-ikon] { min-width:var(--lebar-tombol); }
   @media (min-width:1100px) { .kepala-hal .grading-saring { flex-wrap:nowrap; } }
   /* Info toggle: long help text stays closed until asked for (a toggle, so no icon, F11). */
   button.info[aria-expanded="true"] { background:var(--merek-tint); color:var(--merek); border-color:var(--merek); }
   .info-isi { margin:0 0 12px; padding:12px 16px; background:var(--panel2); border:1px solid var(--line);
               border-radius:var(--r-md); display:grid; gap:6px; }
-  .info-isi[hidden], button.info[hidden] { display:none; }
+  .info-isi[hidden], button.info[hidden], .tag[hidden] { display:none; }
   .info-isi p { margin:0; }
   /* A new row on page 1 flashes once in the logo blue. */
   @keyframes baris-baru { from { background:var(--merek-tint); } }
@@ -3041,7 +3044,7 @@
   -->
   <!-- The title names the open menu item (`terapkanSubSetelan`); Info exists for Akun only. -->
   <header class="kepala-hal">
-    <div><h2 id="kepala-setelan-judul">Deteksi</h2>
+    <div><h2 id="kepala-setelan-judul" data-t="menuDeteksi">Deteksi</h2>
       <p class="muted" data-t="kepalaSetelanKet">Setelan ini berlaku untuk semua line</p></div>
     <div class="kepala-aksi">
       <button type="button" class="info" id="info-akun-tombol" aria-expanded="false" aria-controls="info-akun" data-tab-info="setelan" data-t="infoTombol" hidden>Info</button>
@@ -3897,8 +3900,8 @@
     <div><h2 data-t="judulSistem">Sistem</h2>
       <p class="muted" data-t="kepalaSistemKet">Apakah sistemnya sehat: log, antrean, diagnostik, versi</p></div>
     <div class="kepala-aksi">
-      <span class="tag" id="kepala-versi"></span>
-      <span class="tag" id="kepala-lisensi"></span>
+      <span class="tag" id="kepala-versi" hidden></span>
+      <span class="tag" id="kepala-lisensi" hidden></span>
     </div>
   </header>
   <div class="line-sub-bar">
@@ -12102,6 +12105,7 @@ function gambarInfoSistem(versi, l) {
     lencanaLisensi.textContent = teksLisensi;
     lencanaLisensi.hidden = !teksLisensi;
     lencanaLisensi.classList.toggle("ok", tingkatLisensi === "none");
+    lencanaLisensi.classList.toggle("peringatan", tingkatLisensi === "warning");
     lencanaLisensi.classList.toggle("no", tingkatLisensi === "blocked" || tingkatLisensi === "grace");
   }
   const el = $("info-sistem");
