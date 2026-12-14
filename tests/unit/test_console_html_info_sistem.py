@@ -64,7 +64,7 @@ def _node(ekspresi: str):
         + fungsi
         + f"\nconsole.log(JSON.stringify({ekspresi}));"
     )
-    hasil = subprocess.run([NODE, "-e", kode], capture_output=True, text=True, timeout=30,
+    hasil = subprocess.run([NODE, "-"], input=kode, capture_output=True, text=True, timeout=30,
                            env={"TZ": "Asia/Jakarta", "PATH": "/usr/bin:/bin"})
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)

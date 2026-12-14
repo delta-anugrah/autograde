@@ -54,7 +54,7 @@ def _kamus(bahasa: str) -> str:
 
 def _jalankan(ekspresi: str, *fungsi: str):
     skrip = _STUB + "".join(_fungsi(f) for f in fungsi) + f"\nprocess.stdout.write(JSON.stringify({ekspresi}));"
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 
@@ -81,7 +81,7 @@ def _toast(ekspresi: str, *fungsi: str, kunci: tuple[str, ...]) -> list[list[str
         + _TOAST + "".join(_fungsi(f) for f in fungsi)
         + f"\n{ekspresi};\nprocess.stdout.write(JSON.stringify(toasts));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 

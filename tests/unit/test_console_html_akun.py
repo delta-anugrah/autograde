@@ -55,7 +55,7 @@ def _baris(akun: dict) -> str:
     )
     return json.loads(
         subprocess.run(
-            [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+            [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
         ).stdout.strip()
     )
 
@@ -293,7 +293,7 @@ def test_panel_ganti_sandi_juga_punya_tombol_lihat():
     skrip = _STUB + _fungsi("panelAkun") + (
         '\nconsole.log(JSON.stringify(panelAkun("sandi", {email: "ani@pks.id", nama: "Ani"})));'
     )
-    html = json.loads(subprocess.run([NODE, "-e", skrip], capture_output=True, text=True,
+    html = json.loads(subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True,
                                      check=True, timeout=30).stdout)
 
     assert len(re.findall(r'<span class="sandi-baris">\s*<input[^>]*type="password"[^>]*>\s*<button[^>]*data-lihat-sandi',
@@ -310,7 +310,7 @@ balikLihatSandi(tombol, kolom); jejak.push([kolom.type, tombol.a["aria-pressed"]
 balikLihatSandi(tombol, kolom); jejak.push([kolom.type, tombol.a["aria-pressed"], tombol.textContent]);
 console.log(JSON.stringify(jejak));
 """
-    jejak = json.loads(subprocess.run([NODE, "-e", skrip], capture_output=True, text=True,
+    jejak = json.loads(subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True,
                                       check=True, timeout=30).stdout)
 
     assert jejak == [["text", "true", "sembunyikanSingkat"], ["password", "false", "lihatSingkat"]]

@@ -236,7 +236,7 @@ def _layar(sinkron: dict, sekarang: float) -> dict:
         + f"\nconsole.log(JSON.stringify({{erp: barisSinkron(s.autoerp, {sekarang}),"
         + f" cloud: barisSinkron(s.cloud, {sekarang}), judul: judulSinkron(s.cloud, {sekarang})}}));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30,
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30,
                            env={"TZ": "Asia/Jakarta", "PATH": ""})
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
