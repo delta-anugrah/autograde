@@ -152,7 +152,7 @@ def susun_pesan(
         f"Ringkasan galat: {total} kejadian, {len(urut)} jenis, "
         f"{_jam(dari, zona, acuan)} sampai {acuan.strftime('%H:%M')} {acuan.tzname()}.",
     ]
-    ekor = "Rincian dan traceback: konsol, tab Log."
+    ekor = "Rincian dan traceback: konsol, Sistem → Log."
     tampil = min(len(urut), maks_kelompok)
     ruang = batas - len("(99/99)\n")
     while True:

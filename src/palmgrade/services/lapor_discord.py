@@ -64,7 +64,7 @@ def rakit_lapor_discord(settings: Settings) -> LaporDiscord:
     except (sqlite3.Error, OSError) as exc:
         logger.warning(
             "Antrean lapor Discord %s tidak bisa dibuka (%s: %s), lapor ke Discord MATI. "
-            "Galat tetap tercatat di tab Log. Pindahkan berkas state/console/lapor_discord.db "
+            "Galat tetap tercatat di Sistem → Log. Pindahkan berkas state/console/lapor_discord.db "
             "di folder autograde PC ini, lalu autograde restart.",
             jalur, type(exc).__name__, exc,
         )
@@ -94,7 +94,7 @@ class _HandlerLapor(SqliteLogHandler):
     """
 
     KELUHAN = (
-        "Discord report queue could not be written; faults still reach the Log tab"
+        "Discord report queue could not be written; faults still reach Sistem → Log"
         " but not the Discord digest"
     )
 

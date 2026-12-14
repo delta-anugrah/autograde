@@ -72,7 +72,7 @@ def test_satu_pesan_memuat_identitas_versi_hitungan_dan_jam_pabrik():
     assert baris[1] == "Ringkasan galat: 13 kejadian, 2 jenis, 10:00 sampai 10:14 WIB."
     assert baris[2] == "- 12x line-2 · palmgrade.workers.x: `kamera putus` (10:00 sampai 10:14)"
     assert baris[3] == "- 1x konsol · palmgrade.workers.x: `plc lambat` (10:00)"
-    assert baris[-1] == "Rincian dan traceback: konsol, tab Log."
+    assert baris[-1] == "Rincian dan traceback: konsol, Sistem → Log."
 
 
 def test_urut_hitungan_terbanyak_dulu():
@@ -102,7 +102,7 @@ def test_ringkasan_panjang_dipecah_bernomor_dan_tiap_pesan_di_bawah_batas():
     assert 1 < len(pesan) <= 5
     assert all(len(p) <= BATAS_KARAKTER_DISCORD for p in pesan)
     assert pesan[0].startswith(f"(1/{len(pesan)})\n**AutoGrade")
-    assert pesan[-1].endswith("Rincian dan traceback: konsol, tab Log.")
+    assert pesan[-1].endswith("Rincian dan traceback: konsol, Sistem → Log.")
 
 
 def test_terlalu_banyak_jenis_disebut_jumlah_sisanya():
