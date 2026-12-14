@@ -673,7 +673,9 @@
   .papan-jumlah { min-width:32px; padding:2px 9px; border-radius:var(--r-pill); background:var(--panel2);
                   border:1px solid var(--line); text-align:center; font:600 1.1rem var(--angka); }
   .papan-isi { display:flex; flex-direction:column; gap:10px; }
-  .papan-kartu { gap:8px; padding:12px 14px 14px; background:var(--panel2); }
+  .papan-kartu { gap:8px; padding:12px 14px 14px; }
+  /* Two classes so it outranks `.card` (declared later): the tint is what keeps `.papan-chip` visible. */
+  .card.papan-kartu { background:var(--panel2); }
   .papan-atas { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
   .papan-atas .plat { font-size:1.15rem; }
   .papan-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:var(--r-pill);
@@ -1724,7 +1726,7 @@
   /* Log filter (user 2026-10-05): outlined, never filled, each level in its own colour chosen
      or not (All = the text colour, white in the dark theme; WARNING yellow; ERROR red). The
      chosen one is fully opaque with a doubled outline; the others are dimmed. No tick. */
-  #log-level .chip { min-width:7rem; justify-content:center; border-width:2px; background:transparent; opacity:.6; }
+  #log-level .chip { flex:0 0 auto; min-width:7rem; justify-content:center; border-width:2px; background:transparent; opacity:.6; }
   #log-level .chip[data-nilai=""] { color:var(--fg); border-color:var(--fg); }
   /* Level in the table (Lampung 2026-10-08): ERROR red, WARNING yellow, the same colours as the
      filter buttons above it, as a chip so the word still reads without the colour. */
@@ -11747,7 +11749,7 @@ async function muatDiagnostik() {
     });
   } catch (e) {
     const kartu = $("diagnostik-kartu");
-    if (kartu && e.kode !== "belum_masuk") kartu.innerHTML = `<p class="kosong">${esc(t("gagalDiagnostik"))}</p>`;
+    if (kartu && e.kode !== "belum_masuk") kartu.innerHTML = `<p class="muted">${esc(t("gagalDiagnostik"))}</p>`;
   }
 }
 
@@ -14236,7 +14238,7 @@ async function muatPlc() {
     $("plc-kartu").innerHTML = kodeLine.map((kode) => kartuPlc(kode, lineSibukPlc(diag, kode))).join("");
     await Promise.all(kodeLine.map((kode) => muatPlcSatuLine(kode)));
   } catch (e) {
-    if (e.kode !== "belum_masuk") $("plc-kartu").innerHTML = `<p class="kosong">${esc(t("gagalPlc"))}</p>`;
+    if (e.kode !== "belum_masuk") $("plc-kartu").innerHTML = `<p class="muted">${esc(t("gagalPlc"))}</p>`;
   }
 }
 

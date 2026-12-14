@@ -23,6 +23,8 @@ def test_cards_share_one_base():
     for kelas in ("papan-kartu", "kartu-hasil"):
         aturan = next(isi for p, isi in _css_aturan() if re.fullmatch(rf"\s*\.{kelas}\s*", p))
         assert "border-radius" not in aturan and "border:" not in aturan, kelas
+    # `.card` is declared after `.papan-kartu`: only a two-class rule keeps the papan tint.
+    assert re.search(r"\.card\.papan-kartu\s*\{[^}]*background:var\(--panel2\)", HTML)
     assert 'class="card papan-kartu"' in HTML
     assert 'class="card kartu-hasil"' in HTML and '"card kartu-hasil "' in HTML
 
@@ -46,5 +48,7 @@ def test_empty_rows_use_barisKosong():
                    '<td colspan="5" class="kosong bungkus">'}, ada
     assert 'class="papan-kosong"' not in HTML and "antrean-kosong" not in HTML.split("</style>", 1)[1]
     assert "td.kosong, p.kosong" in HTML
+    for kunci in ("gagalDiagnostik", "gagalPlc"):  # a load error must not look like "no data" (F4)
+        assert f'<p class="muted">${{esc(t("{kunci}"))}}' in HTML, kunci
     for kunci in ("antreanBongkarKosong", "papanKosong"):
         assert re.search(rf'<p class="kosong">\$\{{esc\(t\("{kunci}"\)\)\}}', HTML), kunci

@@ -169,6 +169,7 @@ def test_log_filters_are_outlined_in_their_colour_when_chosen(halaman):
         expect(halaman.locator(f'#log-level button[data-nilai="{dipilih}"]')).to_have_attribute("aria-pressed", "true")
         for nilai, rgb in warna.items():
             tombol = halaman.locator(f'#log-level button[data-nilai="{nilai}"]')
+            assert tombol.evaluate("(el) => el.getBoundingClientRect().width < 12 * parseFloat(getComputedStyle(document.documentElement).fontSize)")
             expect(tombol).to_have_css("background-color", "rgba(0, 0, 0, 0)")
             expect(tombol).to_have_css("border-top-color", rgb)
             expect(tombol).to_have_css("color", rgb)
