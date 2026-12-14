@@ -88,6 +88,19 @@ class TestKartuNfc:
         expect(hasil).not_to_contain_text("AG01-" + nomor)
 
 
+    def test_info_shows_the_card_help_and_hides_it_again(self, halaman):
+        masuk(halaman, OPERATOR)
+        buka_tab(halaman, "kartu")
+        info, isi = halaman.locator("#sec-kartu button.info"), halaman.locator("#info-kartu")
+        expect(isi).to_be_hidden()
+        info.click()
+        expect(info).to_have_attribute("aria-expanded", "true")
+        expect(isi).to_be_visible()
+        expect(isi).to_contain_text(kamus(halaman, "kartuPetunjuk"))
+        info.click()
+        expect(isi).to_be_hidden()
+
+
 class TestNomorBentukGradis:
     """The client's handheld shape (2026-12-10, rule 41): support types `22{YY}02{NNNNNN}` on the
     Developer hub, the preview is the year's first number, and two card trips draw two numbers in

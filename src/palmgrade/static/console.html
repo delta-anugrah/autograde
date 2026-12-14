@@ -2259,7 +2259,7 @@
   .kepala-hal .muted { font-size:.82rem; }
   .kepala-aksi { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
   /* One button size (F11): these buttons used to live in rows that set it (`.riwayat-aksi`). */
-  .kepala-aksi button { min-height:var(--tinggi-tombol); }
+  .kepala-aksi :is(button[data-ikon], button.info) { min-height:var(--tinggi-tombol); }
   .kepala-aksi button[data-ikon] { min-width:var(--lebar-tombol); }
   @media (min-width:1100px) { .kepala-hal .grading-saring { flex-wrap:nowrap; } }
   /* Info toggle: long help text stays closed until asked for (a toggle, so no icon, F11). */

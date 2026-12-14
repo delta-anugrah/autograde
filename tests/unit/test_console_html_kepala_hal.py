@@ -110,4 +110,4 @@ def test_lencana_sistem_mulai_tersembunyi_dan_judul_setelan_punya_kunci():
 
 
 def test_tombol_kepala_satu_tinggi():
-    assert ".kepala-aksi button { min-height:var(--tinggi-tombol); }" in HTML
+    assert ".kepala-aksi :is(button[data-ikon], button.info) { min-height:var(--tinggi-tombol); }" in HTML
