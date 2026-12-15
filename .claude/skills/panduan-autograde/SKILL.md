@@ -5,7 +5,7 @@ description: Use when working on or operating AutoGrade (repo autograde) as some
 
 # Panduan AutoGrade: peta untuk pemegang baru
 
-Sumber utama: **`docs/MANUAL.md`** (Bahasa Indonesia, versi 2.42; PDF 47 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
+Sumber utama: **`docs/MANUAL.md`** (Panduan AutoGrade, Bahasa Indonesia, versi 3.1, tiga bagian: §1 Pengguna, §2 Admin dan Support, §3 Teknis; PDF 20 halaman di sampingnya, dibuat ulang dengan `scripts/md_to_pdf.py docs/MANUAL.md` tiap MANUAL berubah).
 Baca bagian yang relevan dari situ dulu, bukan menyusun ulang dari kode. Skill ini
 cuma peta: ke mana melihat, apa yang tidak boleh, dan jawaban cepat yang paling sering
 ditanya.
@@ -14,11 +14,11 @@ ditanya.
 
 | Pertanyaan | Baca |
 |---|---|
-| Sistem ini apa, alur janjang, alur kunjungan truk | `docs/MANUAL.md` §1–§3 |
-| Cara pakai konsol, tab operator vs support | `docs/MANUAL.md` §3 |
-| Setup laptop (tanpa kamera) / setup PC pabrik dari nol | `docs/MANUAL.md` §4 / §5, rinci di `docs/SETUP.md` |
-| Perintah `make`, update kode, cek kesehatan, disk | `docs/MANUAL.md` §6, `Makefile` (komentarnya lengkap) |
-| Gejala → sebab → tindakan | `docs/MANUAL.md` §7 |
+| Sistem ini apa, layar operator, alur kunjungan truk dan kartu NFC | `docs/MANUAL.md` §1 Pengguna |
+| Akun, tab support (Sistem, Setelan), Danger Zone, lisensi, Update now | `docs/MANUAL.md` §2 Admin dan Support |
+| Setup laptop (tanpa kamera) / PC pabrik, launcher, `.env` | `docs/MANUAL.md` §3.2 sampai §3.4, rinci di `docs/SETUP.md` |
+| Perintah `make`, data dan backup, cek kesehatan | `docs/MANUAL.md` §3.3, §3.5, §3.7, `docs/commands.md` |
+| Gejala → sebab → tindakan | `docs/MANUAL.md` §1.7 (operator), §3.7 (teknis), §3.8 Janjang ditolak konsol |
 | Aturan yang tidak boleh dilanggar dan alasannya | `docs/rules.md` § Critical Rules (indeks satu baris: `CLAUDE.md` §3), `docs/overview.md` |
 | Variabel `.env` | `.env.example` (tiap baris berkomentar) |
 | Kontrak ke AutoERP (cocokkan ini dulu sebelum menulis kode integrasi) | `../autoerp/docs/autograde-integration.md` |

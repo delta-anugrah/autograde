@@ -4794,7 +4794,7 @@ const KAMUS = {
     antreanLinePutus_alamat_salah:"Alamat konsol di setelan line ini salah sejak {sejak}. Panggil teknisi untuk mengarahkannya ke konsol, lalu restart line itu.",
     antreanLinePutus_konsol_galat:"Konsol galat saat menerima janjang sejak {sejak}. Line terus mencoba; buka Sistem, Log untuk sebabnya.",
     antreanLineGalatTerakhir:"Pengiriman terakhir gagal pukul {jam}. Rinciannya di Sistem, Log.",
-    antreanLineDitolak:"{jumlah} janjang DITOLAK konsol, terakhir pukul {jam}. Tidak dibuang dan dicoba lagi tiap 10 menit, tapi tidak akan sampai sendiri, dan selama masih ada, Danger Zone dan autograde reset-data menolak menghapus data. Buka Sistem, Log untuk sebabnya, lalu panggil teknisi (MANUAL §7).",
+    antreanLineDitolak:"{jumlah} janjang DITOLAK konsol, terakhir pukul {jam}. Tidak dibuang dan dicoba lagi tiap 10 menit, tapi tidak akan sampai sendiri, dan selama masih ada, Danger Zone dan autograde reset-data menolak menghapus data. Buka Sistem, Log untuk sebabnya, lalu panggil teknisi (Panduan AutoGrade, Janjang ditolak konsol).",
     antreanLineDikirimUlang:"{line}: {jumlah} janjang dijadwalkan kirim sekarang",
     antreanDikirimUlang:"{n} pesan ke AutoERP dijadwalkan kirim ulang sekarang",
     antreanLineGagalKirimUlang:"Kirim Ulang {line} gagal pukul {jam}: {alasan}. {saran}",
@@ -5482,7 +5482,7 @@ const KAMUS = {
     antreanLinePutus_alamat_salah:"The console address in this line's settings has been wrong since {sejak}. Call a technician to point it at the console, then restart that line.",
     antreanLinePutus_konsol_galat:"The console has been failing to take bunches since {sejak}. The line keeps retrying; open System, Log for the cause.",
     antreanLineGalatTerakhir:"The last send failed at {jam}. The details are in System, Log.",
-    antreanLineDitolak:"{jumlah} bunches REFUSED by the console, last at {jam}. Not dropped and retried every 10 minutes, but they will never arrive on their own, and while they remain, Danger Zone and autograde reset-data refuse to delete data. Open System, Log for the cause, then call a technician (MANUAL §7).",
+    antreanLineDitolak:"{jumlah} bunches REFUSED by the console, last at {jam}. Not dropped and retried every 10 minutes, but they will never arrive on their own, and while they remain, Danger Zone and autograde reset-data refuse to delete data. Open System, Log for the cause, then call a technician (AutoGrade guide, Janjang ditolak konsol).",
     antreanLineDikirimUlang:"{line}: {jumlah} bunches scheduled to send now",
     antreanDikirimUlang:"{n} messages to AutoERP scheduled to resend now",
     antreanLineGagalKirimUlang:"Resend {line} failed at {jam}: {alasan}. {saran}",
@@ -11657,7 +11657,7 @@ function diagLisensi(l) {
   return tanda(!l.grading_diblokir);
 }
 
-// `capture_save_dropped` dan `tp_telat` harus NOL (docs/MANUAL.md §3.5): nol
+// `capture_save_dropped` dan `tp_telat` harus NOL (docs/MANUAL.md §3.7 Cek kesehatan): nol
 // hijau, di atas nol merah, supaya angka yang wajib nol terbaca tanpa dihafal.
 function diagNol(n) {
   if (n === null || n === undefined) return KOSONG;

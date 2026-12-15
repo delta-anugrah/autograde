@@ -179,7 +179,7 @@ class ConsoleService(LayarLineSupport, PenugasanOtomatis, GerbangKonsol, LepasPa
             logging.WARNING if baru else logging.DEBUG,
             "Janjang %s dari %s (jam %s) DITOLAK konsol: %s. Line menyimpannya dan mencoba "
             "lagi tiap 10 menit, tapi tidak akan sampai sebelum penyebabnya dibereskan; "
-            "selama itu hapus data ditahan (MANUAL §7)",
+            "selama itu hapus data ditahan (MANUAL, Janjang ditolak konsol)",
             event_id, line.line_code if line else payload.get("machine_id"), payload.get("timestamp"), alasan,
         )
 

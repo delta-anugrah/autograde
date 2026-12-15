@@ -18,6 +18,20 @@ Next:           ...
 
 ---
 
+## 2026-12-15 · docs · Panduan AutoGrade: one short guide replaces the long manual (sawit N9)
+Changed:        `docs/MANUAL.md` rewritten as "Panduan AutoGrade" v3.1 in three parts: §1 Pengguna, §2 Admin dan Support,
+                §3 Teknis (started 2026-12-05 as v3.0, then checked against the console through v1.37.0: menu Grading,
+                Timbangan with Tiket and Truk, Rekap, Kartu NFC; support tabs Sistem and Setelan with the side menu and
+                one Simpan bar; page headers; Kartu NFC & FTP with Gradis tables and Foto per grading; daily backup).
+                `docs/MANUAL.pdf` 44 → 20 pages. Pointers to the old section numbers fixed: KAMUS
+                `antreanLineDitolak` (id/en) and a comment in `console.html`, `docs/rules.md`, `docs/overview.md`,
+                README, SETUP, skills `panduan-autograde` and `compose-host-pabrik`.
+Validated:      `ruff check src/ tests/` → All checks passed; `pytest tests/unit tests/e2e tests/integration` → exit 0,
+                6734 passed, 48 skipped; `scripts/md_to_pdf.py docs/MANUAL.md` → 20 halaman.
+Not validated:  browser suite (only KAMUS text changed, CI runs it); PDF not read page by page by a person;
+                restore steps for the daily backup were not run.
+Next:           user reads the PDF.
+
 ## 2026-12-15 · nfc · read the client's real card: SPB or ticket, plate, supplier (sawit N18, N19)
 Changed:        `domain/kartu_gradis.py` (new, pure): a tap takes a bare SPB as before or the client's whole card
                 text (JSON shortened with `^`, `~`, `"&"`; decoded from four dumped cards, format written
