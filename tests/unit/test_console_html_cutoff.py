@@ -7,13 +7,13 @@ import pytest
 from konsol_js import HTML, NODE, fungsi, jalankan
 
 butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada")
-KUNCI = ("grupHariKerja", "labelCutoff", "bantuCutoff", "btnSimpanCutoff", "cutoffTersimpan", "rekapCutoff",
+KUNCI = ("grupHariKerja", "labelCutoff", "bantuCutoff", "btnSimpanCutoff", "rekapCutoff",
          "err_cutoff_tidak_sah", "konfirmasiCutoffJudul", "konfirmasiCutoffPesan")
 
 
 def _simpan() -> str:
-    """The Simpan hari kerja click handler, up to its closing line."""
-    awal = HTML.index('$("set-cutoff-simpan").addEventListener("click"')
+    """The one Setelan Simpan click handler (it saves the cutoff since 2026-12-11), up to its closing line."""
+    awal = HTML.index('$("set-simpan").addEventListener("click"')
     return HTML[awal : HTML.index("\n});", awal)]
 
 
@@ -44,17 +44,21 @@ def test_the_poll_reads_the_cutoff_and_settings_save_it():
     assert "await muatCutoffSetelan();" in fungsi("muatSetelan")
     kerja = _simpan()
     assert "denganSibuk(tombol" in kerja and '"/api/console/dev/shift"' in kerja
-    assert 'gagalKarena("gagalSetelan", e)' in kerja and 'toastSukses(t("cutoffTersimpan"))' in kerja
+    assert "if (ubah.cutoff) {" in kerja and "await refresh();" in kerja
     assert '<input id="set-cutoff" type="time"' in HTML
     assert re.search(r'<span id="riwayat-cutoff" class="muted"( hidden)?></span>', HTML)
 
 
 def test_save_stays_off_until_the_stored_cutoff_is_loaded():
-    """Review 5.11: a failed load left the field empty, and Save then stored 00:00 over 05:00."""
+    """Review 5.11: a failed load left the field empty, and Save then stored 00:00 over 05:00.
+    Since 2026-12-11 the field is disabled and unsnapshotted until loaded, so it is never sent
+    (`test_console_html_setelan_simpan.py::test_a_field_whose_load_failed_is_never_dirty`)."""
     muat = fungsi("muatCutoffSetelan")
-    assert muat.index('$("set-cutoff-simpan").disabled = true') < muat.index('api("/api/console/dev/shift")')
-    assert '$("set-cutoff-simpan").disabled = false' in muat.split("catch")[0]
-    assert re.search(r'<button id="set-cutoff-simpan" class="utama" data-t="btnSimpanCutoff" disabled[ >]', HTML)
+    assert 'catatBagian("cutoff");' in muat.split("catch")[0]
+    assert muat.index('api("/api/console/dev/shift")') < muat.index('catatBagian("cutoff");')
+    setelan = fungsi("muatSetelan")
+    assert setelan.index("delete el.dataset.awal;") < setelan.index("await muatCutoffSetelan();")
+    assert 'if (el.tagName === "INPUT") el.disabled = true;' in setelan
 
 
 @butuh_node
@@ -68,7 +72,8 @@ def test_a_cutoff_after_noon_asks_first(teks, tanya):
 def test_the_save_asks_with_the_example_and_the_field_shows_the_zone():
     kerja = _simpan()
     tanya = kerja.index("cutoffPerluTanya(")
-    assert tanya < kerja.index("tanyaKonfirmasi(") < kerja.index('"/api/console/dev/shift"')
+    assert tanya < kerja.index("tanyaKonfirmasi(", tanya) < kerja.index("await denganSibuk(tombol")
+    assert kerja.index("await denganSibuk(tombol") < kerja.index('"/api/console/dev/shift"')
     assert 't("konfirmasiCutoffPesan")' in kerja and 't("konfirmasiCutoffJudul")' in kerja
     assert '<input id="set-cutoff" type="time" step="60">' in HTML, "no max: any hour is allowed"
     assert '<span id="set-cutoff-zona" class="muted"></span>' in HTML

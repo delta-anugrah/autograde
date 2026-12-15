@@ -54,7 +54,19 @@ def keluar(page: Page) -> None:
     expect(page.locator("#gerbang")).to_be_visible()
 
 
+def buka_timbangan(page: Page, sub: str) -> None:
+    """The Timbangan tab, then one of its sub-tabs (`tiket`, `truk`; Truk joined it 2026-12-13), like
+    `buka_sistem`: only the chosen part is visible; the tab itself always opens on Tiket."""
+    page.click('#tabs [data-tab="timbangan"]')
+    expect(page.locator("#sec-timbangan")).to_be_visible()
+    page.click(f'#timbangan-sub button[data-sub="{sub}"]')
+    expect(page.locator(f'#timbangan-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(f'#sec-timbangan [data-timbang-sub="{sub}"]')).to_be_visible()
+
+
 def buka_tab(page: Page, nama: str) -> None:
+    if nama in ("truk", "timbangan"):  # Truk is a Timbangan sub-tab since 2026-12-13; the tab itself means Tiket
+        return buka_timbangan(page, "truk" if nama == "truk" else "tiket")
     page.click(f'#tabs [data-tab="{nama}"]')
     expect(page.locator(f"#sec-{nama}")).to_be_visible()
 
@@ -70,27 +82,43 @@ def buka_menu_line(kartu) -> None:
         expect(lagi.locator(".lagi-isi")).to_be_visible()
 
 
-def buka_setelan(page: Page, sub: str) -> None:
-    """The Settings tab, then one of its sub-tabs (2026-10-05). The open sub-tab is remembered
+def buka_setelan(page: Page, sub: str, bagian: str | None = None) -> None:
+    """The Settings tab, then one item of its side menu (2026-12-11, was sub-tabs), then, in an item
+    with several sections, one section from its tab row (`bagian`, 2026-12-07). Both are remembered
     in the browser, so a test names the one it needs rather than relying on the last test."""
     buka_tab(page, "setelan")
-    page.click(f'#setelan-sub button[data-sub="{sub}"]')
-    expect(page.locator(f'#setelan-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
-    # Each category is a collapsible section since 2026-10-08: open every one of this sub-tab.
-    page.evaluate(
-        "(sub) => document.querySelectorAll(`#setform-utama [data-setelan-grup='${sub}'] details.setelan-bagian,"
-        " .setelan-form:not([hidden]) details.setelan-bagian`).forEach((d) => { d.open = true; })",
-        sub,
-    )
+    page.click(f'#setelan-menu button[data-sub="{sub}"]')
+    expect(page.locator(f'#setelan-menu button[data-sub="{sub}"]')).to_have_attribute("aria-current", "page")
+    if bagian is not None:
+        pilih_bagian(page, sub, bagian)
 
 
-def buka_status(page: Page, sub: str) -> None:
-    """The Status tab, then one of its sub-tabs (2026-10-05), like `buka_setelan`: only the
-    chosen section is visible, and the browser remembers the last one."""
-    buka_tab(page, "status")
-    page.click(f'#status-sub button[data-sub="{sub}"]')
-    expect(page.locator(f'#status-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
-    expect(page.locator(f'#sec-status [data-status-sub="{sub}"]')).to_be_visible()
+def pilih_bagian(page: Page, sub: str, bagian: str) -> None:
+    """Another section of the open Settings item. Unlike `buka_setelan` it does not open the tab
+    again, which reloads the form from the server and drops what was typed but not saved."""
+    tombol = page.locator(f'[data-bagian-sub="{sub}"] button[data-bagian="{bagian}"]')
+    tombol.click()
+    expect(tombol).to_have_attribute("aria-pressed", "true")
+
+
+def isi_beda(page: Page, selektor: str, *calon: str) -> str:
+    """Types the first candidate that differs from what the field holds, and returns it. The save
+    bar shows only on a change (2026-12-11), and the console lives for the whole session, so an
+    earlier test (or the other browser) may already have saved the value a test wants to type."""
+    sekarang = page.locator(selektor).input_value()
+    nilai = next(c for c in calon if c != sekarang)
+    page.fill(selektor, nilai)
+    return nilai
+
+
+def buka_sistem(page: Page, sub: str) -> None:
+    """The Sistem tab (Log and Status since 2026-12-13), then one of its sub-tabs (`log`, `antrean`,
+    `diagnostik`, `versi`), like `buka_setelan`: only the chosen section is visible, and the browser
+    remembers the last one."""
+    buka_tab(page, "sistem")
+    page.click(f'#sistem-sub button[data-sub="{sub}"]')
+    expect(page.locator(f'#sistem-sub button[data-sub="{sub}"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(f'#sec-sistem [data-sistem-sub="{sub}"]')).to_be_visible()
 
 
 def setel_scanner(url: str, aktif: bool) -> None:

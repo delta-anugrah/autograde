@@ -25,7 +25,7 @@ _BUKAN_PLAT = "https://promo.example/qr"
 
 
 def _daftar(halaman, nomor: str) -> None:
-    """On the Truk tab, which redraws every plate picker at once."""
+    """In Timbangan, Truk, which redraws every plate picker at once."""
     buka_tab(halaman, "truk")
     halaman.fill("#plat", nomor)
     halaman.click("#daftar")

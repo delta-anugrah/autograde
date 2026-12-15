@@ -88,50 +88,93 @@ class TestAlurTruk:
         expect(halaman.locator('#lines .card[data-line="line-3"] .sinyal .off')).to_be_visible()
         _tunggu_tepi(halaman, "line-1", "kosong")
         _tunggu_tepi(halaman, "line-2", "kosong")
+        # The yellow border says why in words (2026-12-07); the red card keeps its own message.
+        pita = halaman.locator('#lines .card[data-line="line-1"] .pita-kosong')
+        expect(pita).to_be_visible()
+        # Both sentences are in the strip; CSS shows the one of the flow in force.
+        expect(pita.locator(".alur-autoerp")).to_have_text(kamus(halaman, "lineKosongAutoerp"))
+        expect(pita.locator(".alur-autoerp")).to_be_visible()
+        expect(pita.locator(".alur-nfc")).to_be_hidden()
+        expect(halaman.locator('#lines .card[data-line="line-3"] .pita-kosong')).to_be_hidden()
+        # "Di line sekarang" (2026-12-07): one column per line, in the same colours as the cards.
+        kolom = halaman.locator("#truk-di-line .truk-kolom")
+        expect(kolom).to_have_count(3)
+        expect(kolom.nth(0)).to_have_attribute("data-keadaan", "kosong", timeout=POLL_MAKS_MS)
+        expect(halaman.locator('#truk-di-line .truk-kolom[data-line="line-3"]')).to_have_attribute(
+            "data-keadaan", "galat", timeout=POLL_MAKS_MS)
+        expect(kolom.nth(0).locator(".alur-autoerp")).to_have_text(kamus(halaman, "trukDiLineSaranAutoerp"))
+        expect(kolom.nth(0).locator(".alur-nfc")).to_be_hidden()
 
         # A truck put on line-1 elsewhere turns its border green within one poll, no redraw.
+        nomor = plat(browser_name, 7301)
         with _klien(konsol) as c:
-            truk = c.post("/api/console/trucks", json={"plate_number": plat(browser_name, 7301)})
+            truk = c.post("/api/console/trucks", json={"plate_number": nomor})
             truk.raise_for_status()
             c.post("/api/console/lines/line-1/assign-truck", json={"truck_id": truk.json()["id"]}).raise_for_status()
         _tunggu_tepi(halaman, "line-1", "truk")
         _tunggu_tepi(halaman, "line-2", "kosong")
+        expect(pita).to_be_hidden()
+        satu = halaman.locator('#truk-di-line .truk-kolom[data-line="line-1"]')
+        expect(satu).to_have_attribute("data-keadaan", "truk", timeout=POLL_MAKS_MS)
+        expect(satu.locator(".plat")).to_have_text(nomor)
         with _klien(konsol) as c:
             c.post("/api/console/lines/line-1/release-truck").raise_for_status()
         _tunggu_tepi(halaman, "line-1", "kosong")
+        expect(pita).to_be_visible()
+        expect(satu).to_have_attribute("data-keadaan", "kosong", timeout=POLL_MAKS_MS)
 
     def test_support_switches_to_the_card_flow_and_back(self, halaman, bersih):
         masuk(halaman, SUPPORT)
-        truk_tab = halaman.locator('#tabs button[data-tab="truk"]')
         timbang_tab = halaman.locator('#tabs button[data-tab="timbangan"]')
-        expect(truk_tab).to_be_visible()
+        expect(timbang_tab).to_be_visible()
         expect(halaman.locator("#timbang")).to_be_visible()
-        # An open Timbangan tab falls back to Grading once the flow is the card.
+        # An open Timbangan tab (Truk is inside it) falls back to Grading once the flow is the card.
         buka_tab(halaman, "timbangan")
 
-        buka_setelan(halaman, "dev")
+        setelan_menu = halaman.locator("#setelan-menu")
+
+        buka_setelan(halaman, "alur")
+        expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_visible()
         sumber = halaman.locator("#set-alur-sumber")
-        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
+        expect(sumber.locator(".lencana-ubah")).to_have_count(0)
         expect(halaman.locator("#set-alur")).to_have_attribute("data-nilai", "autoerp")
         halaman.click("#set-alur .pilih-tombol")
         halaman.click('#set-alur [role="option"][data-nilai="nfc"]')
-        halaman.click("#set-alur-simpan")
+        # One Save for the tab (2026-12-07).
+        halaman.click("#set-simpan")
         # Asked first: Batal changes nothing, Pindah saves.
         expect(halaman.locator("#konfirmasi-judul")).to_have_text(kamus(halaman, "konfirmasiAlurNfcJudul"))
         halaman.click("#konfirmasi-tidak")
-        expect(truk_tab).to_be_visible()
-        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
-        halaman.click("#set-alur-simpan")
+        expect(timbang_tab).to_be_visible()
+        expect(sumber.locator(".lencana-ubah")).to_have_count(0)
+        halaman.click("#set-simpan")
         halaman.click("#konfirmasi-ya")
-        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "alurTersimpan"))
-        expect(sumber).to_contain_text(kamus(halaman, "setelanDariKonsol"))
+        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
+        expect(halaman.locator("#tirai-muat")).to_be_hidden()
+        expect(sumber.locator(".lencana-ubah")).to_have_text(kamus(halaman, "lencanaDiubah"))
 
-        expect(truk_tab).to_be_hidden()
         expect(timbang_tab).to_be_hidden()
+        # The AutoERP-only Setelan item and status go too (2026-12-07).
+        # Still on Setelan, so a hidden button here is the flow's doing, not a hidden tab.
+        expect(setelan_menu.locator('button[data-sub="deteksi"]')).to_be_visible()
+        expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_hidden()
+        expect(halaman.locator("#sinkron-erp")).to_have_css("display", "none")
         buka_tab(halaman, "grading")
+        pita = halaman.locator('#lines .card[data-line="line-1"] .pita-kosong')
+        expect(pita.locator(".alur-nfc")).to_have_text(kamus(halaman, "lineKosongNfc"))
+        expect(pita.locator(".alur-nfc")).to_be_visible()
+        expect(pita.locator(".alur-autoerp")).to_be_hidden()
         expect(halaman.locator("#timbang")).to_be_hidden()
         expect(halaman.locator("#antrean-bongkar")).to_be_hidden()
         expect(halaman.locator("#truk-di-line")).to_be_visible()
+        # One column per line (2026-12-07): yellow, with the card flow's hint only.
+        kolom = halaman.locator('#truk-di-line .truk-kolom[data-line="line-1"]')
+        expect(kolom).to_have_attribute("data-keadaan", "kosong")
+        expect(kolom.locator(".alur-nfc")).to_have_text(kamus(halaman, "trukDiLineSaranNfc"))
+        expect(kolom.locator(".alur-nfc")).to_be_visible()
+        expect(kolom.locator(".alur-autoerp")).to_be_hidden()
+        # Not a demo console: no demo strip.
+        expect(halaman.locator("#demo-strip")).to_be_hidden()
         kartu = halaman.locator('#lines .card[data-line="line-1"]')
         buka_menu_line(kartu)
         expect(kartu.locator(".assign .pilih")).to_be_hidden()
@@ -148,20 +191,20 @@ class TestAlurTruk:
         assert lebar[0] == 2 and lebar[1] <= 2, lebar
 
         # "Pakai bawaan PC": the reader is off on this PC, so the AutoERP flow comes back.
-        buka_setelan(halaman, "dev")
+        buka_setelan(halaman, "alur")
         halaman.click("#set-alur-bawaan")
         expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "alurPakaiBawaan"))
-        expect(sumber).to_have_text(kamus(halaman, "setelanDariEnv"))
-        expect(truk_tab).to_be_visible()
+        expect(sumber.locator(".lencana-ubah")).to_have_count(0)
         expect(timbang_tab).to_be_visible()
+        expect(setelan_menu.locator('button[data-sub="truk"]')).to_be_visible()
 
     def test_a_pc_with_a_card_reader_defaults_to_the_card_flow(self, halaman, konsol, bersih):
         masuk(halaman, SUPPORT)
-        expect(halaman.locator('#tabs button[data-tab="truk"]')).to_be_visible()
+        expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_visible()
         with _klien(konsol) as c:
             c.post("/api/console/dev/nfc-settings", json={"reader": "dummy"}).raise_for_status()
         # Every open screen follows within one poll, the Kartu NFC tab included.
-        expect(halaman.locator('#tabs button[data-tab="truk"]')).to_be_hidden(timeout=POLL_MAKS_MS)
+        expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_hidden(timeout=POLL_MAKS_MS)
         halaman.reload()
         expect(halaman.locator('#tabs button[data-tab="kartu"]')).to_be_visible(timeout=POLL_MAKS_MS)
         expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_hidden()

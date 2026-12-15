@@ -147,7 +147,7 @@ def test_baris_layar_dari_jawaban_sungguhan(konsol):
         + fungsi("tanggalAkun") + "\n" + fungsi("aksiAkun") + "\n" + fungsi("barisAkun")
         + f"\nconsole.log(JSON.stringify({json.dumps(dev.akun()['akun'])}.map(barisAkun)));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     baris = {b.split("<td>")[2].split("</td>")[0]: b for b in json.loads(hasil.stdout)}
 

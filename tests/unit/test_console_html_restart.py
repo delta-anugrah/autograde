@@ -272,6 +272,7 @@ const trucks = [];
 const komponenPilih = () => "";
 const opsiTrukKartu = () => [];
 const pitaPiston = () => "";
+const pitaLineKosong = () => "";
 const pitaKunciDitolak = () => "";
 const pitaAi = () => "";
 const aiMati = () => false;
@@ -418,9 +419,9 @@ def test_hitungan_detik_dicabut():
 @butuh_node
 @pytest.mark.parametrize("bahasa,potongan", [
     ("id", ["Line 2 belum kembali", "Restart diminta pukul 21.13", "lewat 60 detik",
-            "Cek tab Log dan terminal line itu"]),
+            "Cek Sistem, Log dan terminal line itu"]),
     ("en", ["Line 2 has not come back", "Restart requested at 21:13", "After 60 s",
-            "Check the Log tab and that line's terminal"]),
+            "Check System, Log and that line's terminal"]),
 ])
 def test_lewat_60_detik_spinner_diganti_pesan_rinci(bahasa, potongan):
     fn = ["jamSinkron", "restartMasihDitunggu", "isiRestart", "teksBatasRestart"]

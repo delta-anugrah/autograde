@@ -246,7 +246,7 @@ def test_batas_baris_penuh_saat_konsol_tidak_menarik_memperingatkan_sekali(tmp_p
 
     assert _peringatan_membuang(caplog) == [
         "line-1 membuang 7 baris log sebelum sempat ditarik konsol (log line penuh saat konsol "
-        "tidak menariknya). Galat yang tersisa tetap tampil di tab Log."
+        "tidak menariknya). Galat yang tersisa tetap tampil di Sistem → Log."
     ]
 
 

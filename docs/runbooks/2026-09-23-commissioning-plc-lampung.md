@@ -8,7 +8,7 @@ tiap hambatan yang muncul gejalanya menyesatkan dan **tidak satu pun ada di kode
 Yang dipegang tim PLC: `docs/plc-mc-handoff.md` (+ PDF). Referensi teknis:
 `docs/plc-integration.md`, skill `plc-mc-protocol`.
 
-> Sejak catatan ini ditulis: layar Uji PLC pindah ke tab **Line → Uji PLC** (2026-09-28), dan
+> Sejak catatan ini ditulis: layar Uji PLC pindah ke tab **Line → Uji PLC** (2026-09-28), sejak 2026-12-12 **Setelan → Mode dev → Uji PLC**, dan
 > ketikan konfirmasi `UJI` dicabut (2026-09-24). Pengaman "line tidak boleh punya truk
 > terpasang" tetap ada. `autograde restart` kini membuat ulang semua container
 > (`--force-recreate`, `docs/SETUP.md`), jadi saran "stop lalu start, bukan restart" di bagian

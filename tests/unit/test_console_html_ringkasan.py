@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from konsol_js import HTML, NODE, jalankan
+from konsol_js import HTML, NODE, fungsi, jalankan
 
 butuh_node = pytest.mark.skipif(NODE is None, reason="node tidak ada")
 _DOM = """
@@ -23,7 +23,8 @@ const buatEl = () => {
 };
 """
 _FN = ["lebarKelas", "htmlBarKelas", "tulisBerat", "odometerBerat", "kolomOdometer",
-       "catatJejak", "htmlJejak", "trukDiLine", "htmlTrukDiLine"]
+       "catatJejak", "htmlJejak", "trukDiLine", "htmlTrukDiLine", "keadaanKolomLine",
+       "ikonPeringatan", "htmlKolomLine", "aiMati"]
 
 
 def _js(expr):
@@ -82,14 +83,46 @@ def test_dua_truk_berbeda_per_line_dikelompokkan_per_truk():
     grup = _js(f"trukDiLine({_DUA_TRUK}).map((g) => [g.a.truck_id, g.lines.map((l) => l.line_code)])")
     assert grup == [["a", ["line-1", "line-3"]], ["b", ["line-2"]]]
     html = _js(f"htmlTrukDiLine({_DUA_TRUK})")
-    assert html.count('data-aksi="lepas-truk"') == 2
-    assert 'data-lines="line-1,line-3"' in html and 'data-lines="line-2"' in html
+    # One column per line (2026-12-07); a truck's Lepas still releases it from all its lines.
+    assert html.count('data-aksi="lepas-truk"') == 3
+    assert html.count('data-lines="line-1,line-3"') == 2 and html.count('data-lines="line-2"') == 1
+    assert html.count('data-keadaan="truk"') == 3
 
 
 @butuh_node
 def test_tanpa_truk_bilang_belum_ada():
     html = _js("htmlTrukDiLine([{ line_code: 'line-1', assignment: null }])")
     assert _js("t('trukDiLineKosong')") in html and "lepas-truk" not in html
+
+
+@butuh_node
+def test_tiga_kolom_kuning_hijau_merah_berurutan():
+    """User 2026-12-07: Line 1 | Line 2 | Line 3, yellow with the hint for both flows (CSS shows
+    one), green with the plate or SPB, red exactly when the line card is (OFFLINE, AI dead)."""
+    html = _js("""htmlTrukDiLine([
+      {line_code:'line-1',name:'Line 1',assignment:null,plc:{reachable:false}},
+      {line_code:'line-2',name:'Line 2',assignment:{truck_id:'SPB-SPB-1',plate_number:'SPB-1'},plc:{reachable:true}},
+      {line_code:'line-3',name:'Line 3',assignment:null},
+      {line_code:'line-4',name:'Line 4',assignment:null,plc:{reachable:true,ai:{mati:true}}}], new Set(['line-3']))""")
+    kolom = re.findall(r'class="truk-kolom[^"]*" data-keadaan="(\w+)" data-line="([\w-]+)"', html)
+    # An unreachable status alone (the demo has no line container) is not red: the card is not.
+    assert kolom == [("kosong", "line-1"), ("truk", "line-2"), ("galat", "line-3"), ("galat", "line-4")]
+    assert "ikon-pita" in html and "SPB-1" in html
+    assert _js("t('trukDiLineSaranNfc')") in html and _js("t('trukDiLineSaranAutoerp')") in html
+    assert _js("t('trukDiLineGalat')") in html
+
+
+def test_kolom_merah_membaca_kartu_line_yang_offline():
+    assert '"#lines .card.putus:not(.sedang-restart)"' in fungsi("linePutus")
+    assert "htmlTrukDiLine(s.lines, linePutus())" in fungsi("refresh")
+
+
+def test_kolom_mengikuti_warna_kartu_line_dan_alur():
+    assert re.search(r'\.truk-kolom \{ --tepi:var\(--tepi-kosong\);', HTML)
+    assert '.truk-kolom[data-keadaan="truk"] { --tepi:var(--tepi-truk);' in HTML
+    assert '.truk-kolom[data-keadaan="galat"] { --tepi:var(--tepi-galat);' in HTML
+    assert ('body[data-alur="nfc"] .truk-kolom .alur-autoerp, body:not([data-alur="nfc"]) .truk-kolom .alur-nfc '
+            "{ display:none; }") in HTML
 
 
 def test_neto_hari_ini_pindah_ke_timbangan():

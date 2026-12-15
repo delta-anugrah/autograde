@@ -15,7 +15,7 @@ import json
 import re
 
 import pytest
-from langkah import OPERATOR, SUPPORT, buka_setelan, buka_status, buka_tab, kamus, masuk
+from langkah import OPERATOR, SUPPORT, buka_setelan, buka_sistem, isi_beda, kamus, masuk
 from playwright.sync_api import expect
 
 _SEJAJAR_PX = 2
@@ -69,10 +69,10 @@ def _setelan_lewat(halaman, semua_sampai: bool) -> None:
 @pytest.mark.parametrize("semua_sampai", [True, False])
 def test_setelan_saved_is_a_toast_not_a_yellow_box(halaman, lines, semua_sampai):
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_setelan(halaman, "grading")
+    buka_setelan(halaman, "deteksi")
     expect(halaman.locator("#set-conf")).not_to_have_value("")
     _setelan_lewat(halaman, semua_sampai)
-    halaman.fill("#set-conf", "0.6")
+    isi_beda(halaman, "#set-conf", "0.6", "0.65")
     halaman.click("#set-simpan")
     sukses = kamus(halaman, "setelanTersimpan")
     sebagian = kamus(halaman, "setelanTersimpanSebagian")
@@ -89,7 +89,7 @@ def test_setelan_saved_is_a_toast_not_a_yellow_box(halaman, lines, semua_sampai)
 
 def test_erp_resend_answers_with_a_toast(halaman):
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_status(halaman, "antrean-erp")
+    buka_sistem(halaman, "antrean")
     halaman.click("#antrean-kirim-ulang")
     # Any count: the console is shared by the whole session, and tests before this one may
     # have queued AutoERP messages (it failed in Firefox when run after the gate tests).
@@ -108,8 +108,7 @@ def test_plc_coil_test_answers_with_a_toast_that_outlives_the_poll(halaman):
     halaman.route(re.compile(r".*/api/console/dev/plc/line-[0-9]+/coil$"),
                   lambda route: route.fulfill(json=next(jawaban)))
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_tab(halaman, "line")
-    halaman.click('[data-sub="plc"]')
+    buka_setelan(halaman, "dev", "plc")
     coil = halaman.locator('#plc-kartu button.uji-coil[data-line="line-1"][data-coil="1001"]')
     for kelas, kunci in (("sukses", "ujiPlcBerhasil"), ("peringatan", "ujiPlcDijatuhkan")):
         coil.click()
@@ -139,8 +138,7 @@ def test_recording_start_answers_with_a_toast(halaman):
     halaman.route("**/api/console/dev/rekam", status)
     halaman.route("**/api/console/dev/rekam/line-1/mulai", mulai)
     _masuk_tanpa_toast_lama(halaman, SUPPORT)
-    buka_tab(halaman, "line")
-    halaman.click('[data-sub="rekam"]')
+    buka_setelan(halaman, "dev", "rekam")
     halaman.click('[data-rekam-mulai="line-1"]')
     expect(_toast(halaman, "sukses", kamus(halaman, "rekamDimulai").replace("{line}", "line-1"))).to_have_count(1)
 

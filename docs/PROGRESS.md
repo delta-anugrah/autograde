@@ -18,23 +18,259 @@ Next:           ...
 
 ---
 
-## 2026-12-05 · docs · Panduan AutoGrade: one short guide replaces three (branch docs/panduan-autograde)
-Changed:        `docs/MANUAL.md` rewritten as "Panduan AutoGrade" v3.0 (1179 → 538 lines) in three parts:
-                §1 Pengguna (tabs, colours and statuses, AutoERP flow, Kartu NFC flow, operator
-                troubleshooting), §2 Admin dan Support (accounts, support tabs, Setelan, Mode Developer hub,
-                Danger Zone, licence and Update now), §3 Teknis (architecture and ports, `autograde` launcher,
-                `make`, `.env` keys, data and backup, AutoERP/PLC, health and troubleshooting, rejected bunches).
-                Feature history, dated narration and the developer onboarding (folder map, first steps) dropped;
-                depth points to rules/overview/backend-overview/SETUP/commands (D1). `docs/MANUAL.pdf` rebuilt:
-                44 → 18 pages. Pointers fixed: README, SETUP, overview, rules (31 and the docs index),
-                skills `panduan-autograde` and `compose-host-pabrik`, KAMUS `antreanLineDitolak` (id/en) and the
-                console log line now name the section "Janjang ditolak konsol" instead of "MANUAL §7".
-                `tests/unit/test_perintah_janjang_ditolak.py` finds that section by title, not by number.
-Validated:      ruff check src/ tests/ → All checks passed; pytest tests/unit -q → 5971 passed, 28 skipped (after merging the base's Alur truk confirm and
-                demo-reset commit, whose two facts the guide now carries);
-                pytest tests/e2e/test_manual_pdf.py -rs → 3 passed; pypdf: no near-empty page.
-Not validated:  the PDF was not read page by page by a person; sawit-side docs that cite old MANUAL § numbers untouched.
-Next:           open the PR after #278 merges; retire the old Palmgrade onboarding guides in sawit.
+## 2026-12-15 · nfc + console · grading photo for RSP and a daily database backup (sawit N21, N23, PR #299)
+Changed:        N21: Kartu NFC switch **Foto per grading** (`grading_photo`, default on, screen only); with it on, the daily export writes `gradingphoto/<number>.jpg` (first bunch's annotated photo, WebP to JPEG with Pillow, pinned `pillow==12.3.0` in both requirements files) before the `tbtrm.photo` row naming it; `buang_yatim` removes photos of wiped gradings. N23: `workers/backup_harian_worker.py` + `repositories/backup_harian.py` copy `console.db` + `erp_outbox.db` once per calendar day to `state/backup-harian/YYYYMMDD/` (SQLite `backup()` + `quick_check`, `.tmp` then rename, as the launcher does at a version change), 7 sets kept.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → exit 0, 6734 passed; `ruff check src/ tests/` → All checks passed; `make test-browser` Chromium only (`pytest tests/browser --browser chromium`) → exit 0, 256 passed.
+Not validated:  Firefox browser suite (Playwright Firefox does not run on this Mac; CI runs it); RSP actually pulling `gradingphoto/` (no RSP here); the backup on the factory PC (not deployed); Pillow version inside the current image (pinned to what ultralytics resolves to today).
+Decisions:      Backup lives in the console, not the launcher: it ships with a normal release and needs no cron on the PC; its own folder so the launcher's prune never removes it; Danger Zone leaves it (recovery after a wrong click). Photo = the first bunch, so a late bunch never changes a file RSP may have pulled; switch default on because the handheld always sends one (K27).
+Next:           sawit TODO N24 (backup off the PC) if wanted; N5b after K23.
+
+---
+
+## 2026-12-14 · nfc · daily grading file in the Gradis tables tbtrm + tbtrc (PR #297)
+Changed:        `services/ekspor_grading.py` writes `tbtrm` + `tbtrc` (the client's DDL byte for byte, pinned by `tests/fixtures/gradis_skema.sql`) instead of our placeholder table `grading`; the pure mapping is `domain/gradis.py` (rule 41 lists it). File name, one file per day and device code, and the write cycle are unchanged.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → 6721 passed, 48 skipped; `ruff check src/ tests/` → All checks passed; our DDL against the client's `.schema` with `cmp` → identical.
+Not validated:  RSP reading the file (no RSP here); the browser suite (no screen change).
+Decisions:      Read from the client's sample: `tbtrc.id` is its own row counter as text (`'1'`), not the serial, so we write the row's place in the file, oldest first; `kategori` and `nilai` NULL; unseen counts 0; `mill` = the grading number like the handheld. Date and time are of tap 2. Everything tied to K22 to K27 stays empty (supplier, plate, photo, grader, SPB vs ticket).
+Next:           sawit TODO N5b (single `grading.db` and its cycle) after K23.
+
+---
+
+## 2026-12-14 · tests · console JS tests read the script from stdin (PR #296)
+Changed:        44 `subprocess.run([NODE, "-e", skrip])` calls in 33 test files now pass the script on stdin (`[NODE, "-"], input=skrip`); coding standard T3b says why. `tests/cek_skrip_konsol.py` keeps `-e` (its script is small, the console file is an argument path).
+Validated:      `ruff check src/ tests/` → All checks passed; `pytest tests/unit tests/e2e tests/integration` → 6713 passed, 48 skipped.
+Not validated:  Linux behaviour is proven by CI on this PR, not locally.
+Decisions:      One mechanical rewrite of every call, not only the ones that carry the full KAMUS today: the next KAMUS growth would break the rest one by one (PR #294 hit it on 2 integration tests).
+Next:           nothing.
+
+---
+
+## 2026-12-14 · console · one page style (PR #294)
+Changed:        Every main tab opens with one `.kepala-hal` header (title, one line, `.kepala-aksi`); long help sits behind
+                `button.info` in `.info-isi` (open state in localStorage `infoTerbuka`); one `.card` base; filter
+                chips are `.chip[aria-pressed]` (Rekap ranges, Log level); empty states are `barisKosong` / `p.kosong`.
+                Rekap Unduh and Impor CSV moved to the tab header. No backend change. Docs: skill `konsol-autograde`,
+                `docs/coding-standard.md` (F11 line, new F13), `docs/MANUAL.md` v2.43 and `docs/MANUAL.pdf`.
+                Review fixes: neutral Setelan subtitle, Sistem header badges not uppercase, unused `.card > header/.isi`
+                removed; `tests/integration/test_antrean_line_layar_integrasi.py` feeds node through stdin (the full
+                KAMUS is ~126 KB and Linux caps one argument at 128 KB, which failed CI run 1).
+Validated:      `.venv/bin/pytest tests/unit tests/e2e tests/integration -q` → exit 0, no FAILED/ERROR lines;
+                `pytest tests/browser --browser chromium` (full suite) → exit 0, all passed; `ruff check src/ tests/` → clean;
+                `tests/cek_skrip_konsol.py` → OK. Task reviews + opus whole-branch review + rule-reviewer: ready after fixes, fixed.
+Not validated:  Firefox browser run on this Mac (cannot launch; CI covers it); factory PC (PC Sawit is in Kalimantan);
+                eyeball at 1024/1280/1920 in both themes.
+Decisions:      Main menu stays a top tab bar, no left rail (owner 2026-12-14). Kartu NFC tap hint sits behind Info like
+                the other long help (approved mockup). View tabs keep `.aktif`; only filters are chips.
+Next:           Eyeball at 1024/1280/1920 both themes; release with the next tag.
+
+---
+
+## 2026-12-14 · logging · Discord digest and line-log messages name Sistem → Log (PR #292)
+Changed:        Text a person reads outside the screen now points at Sistem → Log instead of the gone "tab Log":
+                the Discord digest footer (`domain/digest_galat.py`), the line-log pull warnings
+                (`workers/tarik_log_line_worker.py`), the Discord queue and line-log store complaints
+                (`services/lapor_discord.py`, `services/antrean_log_line.py`). Comments and docstrings left as they were.
+Validated:      `pytest tests/unit tests/e2e tests/integration` → 6689 passed, 48 skipped, 1 failed (an integration test
+                quoting the old text, fixed; rerun 13 passed); `ruff check src/ tests/` → All checks passed.
+Not validated:  A real Discord post (no webhook on this Mac).
+Next:           Merge after PR #291.
+
+---
+
+## 2026-12-14 · console · Owner answers on the stacked console PRs (PR #290, PR #291)
+Changed:        Sistem > Antrean: the line queue card spans the row (`.antrean-lebar`), the other three stay two
+                columns (PR 3). Timbangan always opens on Tiket, on a reload and on every click of the main tab;
+                the part is no longer remembered (`subTimbangan` gone; an old remembered `truk` tab still opens
+                Truk once). The truck count chip on the Truk sub-tab is removed: a total of registered trucks
+                (hundreds once AutoERP trucks sync) asks nothing of the operator (PR 4). MANUAL, rules (Antrean),
+                konsol-autograde skill updated; MANUAL.pdf rebuilt (47 pages).
+Validated:      PR 4 head: `pytest tests/unit` → 6066 passed, 28 skipped; `pytest tests/browser --browser chromium`
+                → 251 passed; `ruff check src/ tests/` → All checks passed. PR 3 head: `pytest tests/unit` →
+                6065 passed after the card regex fix; `tests/browser/test_browser_status.py` chromium → 13 passed.
+Not validated:  Firefox (does not launch on this Mac; CI runs it once each PR targets staging).
+Decisions:      Owner 2026-12-14: line queue card full width; Timbangan opens on Tiket; chip removed on my
+                recommendation (owner asked for it).
+Next:           Merge chain #287, #288, #289, #290, #291 in order.
+
+---
+
+## 2026-12-13 · console · Truk becomes a tab of Timbangan (PR #291)
+Changed:        The Truk main tab is gone (six main tabs: Grading, Timbangan, Kartu NFC when its reader is on,
+                Rekap, Sistem, Setelan). Timbangan has sub-tabs Tiket | Truk (`#timbangan-sub`, remembered as
+                `subTimbangan`) with a count chip of registered trucks on Truk. Truk stays an operator screen; every
+                id inside is kept; the two step forms (Datang, Timbang isi), the tara bar and the scan field are
+                unchanged. A QR scan still works from any tab (document-level listener) and refreshes the truck list.
+                A remembered `truk` tab opens Timbangan > Truk; under the nfc truck flow it lands on Grading (rule 43:
+                hiding Timbangan hides Truk). Screen text that pointed at "tab Truk" now says Timbangan, Truk. Print
+                rules for the QR cards reworked for the nested panel. No endpoint or backend file changed. Docs:
+                rules 21 and 43, CLAUDE.md rule 43, README, MANUAL v2.42 (PDF rebuilt, 47 pages), konsol-autograde,
+                panduan-autograde and scanner-qr skills.
+Validated:      `pytest tests/unit -q -o addopts=""` → 6066 passed, 28 skipped; `ruff check src/ tests/` → All checks
+                passed; `pytest tests/e2e tests/integration -o addopts=""` → 624 passed, 20 skipped; `pytest
+                tests/browser --browser chromium -o addopts=""` → 251 passed (before and after the fix wave). Timbangan
+                looked at by eye in Chromium, light and dark, 1400 and 520 px. Reviews: opus, docs-sweep,
+                rule-reviewer, scoped re-review of the fix wave.
+Not validated:  Firefox (cannot launch on this Mac; CI after the PR targets staging); the factory PC with a real
+                scanner on the Truk part.
+Decisions:      Kept the two Timbangan step forms (plan default; merging them needs operator sign-off). Timbangan
+                remembers its open part like Sistem; the chip counts every registered truck. Both are open to the owner.
+Next:           Owner decisions above; then PR 5 (one page style), re-planned against the file after PR 4 merges.
+
+## 2026-12-13 · console · Log and Status become one Sistem tab (PR #290)
+Changed:        The Log and Status main tabs are one support tab Sistem (seven main tabs left) with sub-tabs Log,
+                Antrean, Diagnostik, Versi (`SUB_SISTEM`, `#sec-sistem`, `#sistem-sub`). Antrean shows Antrean line,
+                Antrean ERP, Manifest R2 and Foto training as four cards in a 2 x 2 grid (one column under 900 px);
+                long text in those cards wraps so the per-line Kirim Ulang stays in view. Diagnostik and Antrean
+                line poll every 5 s only while Sistem is open; `hentikanPollTab()` stops every tab poll on a tab
+                switch and at the sign-in gate (it also covers PR 2's PLC and rekam polls). Old remembered names
+                (`log`, `status`, `diagnostik`, `antrean`, `versi`, `subStatus`) open the matching Sistem sub-tab;
+                an operator lands on Grading. On-screen "tab Log" sentences now say "Sistem, Log"; en tab label
+                "System". No endpoint or backend file changed. Docs: rules 21, 34, 40 and F6 pointers, CLAUDE.md
+                index lines 34 and 40, MANUAL v2.41 (PDF rebuilt, 47 pages), demo runbook, konsol-autograde and
+                panduan-autograde skills.
+Validated:      `pytest tests/unit -q -o addopts=""` → 6065 passed, 28 skipped; `ruff check src/ tests/` → All checks
+                passed; `pytest tests/e2e tests/integration` → 624 passed, 20 skipped; `pytest tests/browser --browser
+                chromium` → 249 passed. Sistem > Antrean looked at by eye in Chromium, light and dark, 1400 and 820 px.
+                Reviews: opus (task + whole branch), docs-sweep, rule-reviewer, scoped re-review of the fix wave.
+Not validated:  Firefox (cannot launch on this Mac; CI after the PR targets staging); a node test of the top-level
+                init for `tab=status` + `subStatus=manifest` (the init is not an extractable function; the mapping
+                itself is tested).
+Decisions:      Backend strings that still say "tab Log" (Discord digest `domain/digest_galat.py`, line-log worker
+                messages) stay for a follow-up PR: this plan keeps routes, services and domain unchanged. The
+                Manifest card keeps its "R2 belum disetel" sentence instead of hiding.
+Next:           Owner: whether the Antrean line card should span the full width (long error text makes tall rows in
+                the 2 x 2 grid); then PR 4 (Truk as a tab of Timbangan).
+
+## 2026-12-13 · console · Akun and Line live in the Setelan menu (PR #289)
+Changed:        The Line and Akun main tabs are gone (eight main tabs left). Line's screens are Setelan tabs:
+                Deteksi > Model; Kamera & line > Sumber Kamera, Setelan Kamera, Tampilan (opens on Sumber);
+                Mode dev & alat uji > Mode dev, Uji PLC, Rekam Video (Demo under `DEMO_MODE`). Akun is a Setelan
+                item after Hari kerja & slip. Menu labels renamed to the approved mockup: "Kamera & line",
+                "Mode dev & alat uji". The moved screens and the account table keep their own buttons and
+                confirmations, outside the one Simpan bar (rule 42). `MUAT_BAGIAN` / `muatBagianSetelan` load a
+                screen when its tab opens; the PLC 1 s and rekam 3 s polls run only while their tab is in sight and
+                stop on any switch, a refused save that jumps items, and the sign-in gate (`hentikanPollSetelan`).
+                A remembered `line` (+ `subLine`) or `akun` tab opens its Setelan home (`TAB_LAMA`,
+                `LINE_KE_SETELAN`); an operator lands on Grading. A language flip redraws an open Akun table.
+                Two scoped CSS fixes (source radios no longer stretched, Setelan sections never wider than the
+                card at 520 px). No endpoint changed. Docs: rules 21 and 42, CLAUDE.md rule 42 line, MANUAL v2.40
+                (PDF rebuilt, 46 pages), overview, backend-overview, commands, SETUP, README, konsol-autograde,
+                panduan-autograde and model-swap-eval skills.
+Validated:      `pytest tests/unit -q` → 6062 passed, 28 skipped; `ruff check src/ tests/` → All checks passed;
+                `pytest tests/unit tests/e2e tests/integration -q` → exit 0; `pytest tests/browser --browser chromium`
+                → 247 tests, no failure in the final run (`test_timer_ticks_never_stack_a_second_request_on_a_slow_console`
+                failed once under full-suite load, passed alone and in the rerun). Screens looked at by eye in
+                Chromium, light and dark, 1400 and 520 px. Reviews: per task, whole branch (opus), docs-sweep,
+                rule-reviewer.
+Not validated:  Firefox (Playwright cannot launch on this Mac; CI `browser (firefox)` must pass); the remembered-tab
+                browser test and the two Akun unit tests were never seen failing (behaviour already worked, or
+                written after the move); the factory PC.
+Next:           Merge PR #288, retarget this PR to `staging`, merge staging in (merge, never rebase), then PR 3 (Sistem).
+
+## 2026-12-11 · console · Setelan side menu with one save bar (PR #288)
+Changed:        Setelan is a side menu (Operasional: Deteksi, Kamera & tampilan, Truk & antrean, Hari kerja
+                & slip; Developer: Mode dev, Kartu NFC & FTP, Alur truk; Danger Zone last, red) with one tab
+                per group inside an item. One row per setting, "Diubah" badge instead of the "Sumber" line,
+                "Lihat token" chips for the grading number format, one save bar for all of Setelan (only on a
+                change, Batal, yellow and red dots) replacing the Simpan of Penugasan, Scanner QR, Slip and
+                Hari kerja, "Kirim ulang ke line" as its own button. Rule 43 now hides the Truk & antrean
+                item. No endpoint, body or backend rule changed. Docs: rules 42 and 43, CLAUDE.md lines 42
+                and 43, skill `konsol-autograde`, MANUAL 2.39 (+ PDF).
+                Sign-out drops unsaved Setelan edits.
+Validated:      `pytest tests/unit tests/e2e tests/integration -q` → exit 0, no failures;
+                `pytest tests/browser --browser chromium` → exit 0, 0 failed; `ruff check src/ tests/` → All checks passed.
+Not validated:  Firefox browser suite (Playwright Firefox cannot start on the dev Mac; CI covers it).
+Decisions:      old `subSetelan` / `bagianSetelan` values map forward, so no browser needs a reset.
+                Declining the cutoff or NFC confirmation cancels the whole save; a reload drops unsaved edits.
+Next:           PR 2: Akun and Line move into Setelan.
+
+---
+
+## 2026-12-11 · console · Refused grading number format shows in red (PR #287)
+Changed:        console.html `pratinjauFormat`: a refused format or device code in the Kartu NFC preview reads
+                "Tidak bisa disimpan:" (`nfcFormatDitolak`) plus the worded code, red and bold (`#set-nfc-contoh.salah`,
+                `--danger-fg`, warning sign), and only the blamed field gets `aria-invalid` (red border); a failed request
+                stays plain and blames no field. Owner's request after trying v1.33.0 on the demo. rules.md 41, MANUAL 2.39
+                (PDF rebuilt), konsol-autograde skill.
+Validated:      pytest tests/unit → 6025 passed, 28 skipped; ruff check src/ tests/ → All checks passed;
+                browser hub developer + kartu NFC (chromium) → 4 passed.
+Not validated:  Firefox locally (launch crashes on this Mac; CI runs it).
+Risks:          screen only; no data or API change.
+Next:           release as v1.33.1 once merged.
+
+## 2026-12-10 · nfc · Gradis-shaped grading number, yearly counter (PR #285)
+Changed:        `domain/format_grading.py`: a format needs the year (no longer day and month); new
+                `periode_urut` = the working day with the full date, else the year; the length check
+                assumes 6 counter digits for a yearly counter. `_nomor_bebas` keys `nfc_urut` by that
+                period (same table, no schema change). Hub help and `format_tanpa_tanggal` text (id/en),
+                rule 41, MANUAL 2.38, overview. `22{YY}02{NNNNNN}` now draws `222602000001`, `...002`.
+Validated:      ruff clean; unit 6025 passed, 28 skipped; e2e 428 passed, 20 skipped; integration 196
+                passed; browser: see the PR.
+Not validated:  card writing and the export file untouched (wait for K22/K23).
+Decisions:      no schema 8: day keys and year keys never meet in `nfc_urut`; rolling back below this
+                build with a year-only format saved needs the format set back first (rule 41).
+                Browser test review: the hub preview said "first number today" for a yearly
+                counter; the preview now answers `{contoh, periode}` and words it "this year"
+                (`nfcContohTahun`); new browser test `TestNomorBentukGradis` (hub format, two trips).
+Next:           Gradis `grading.db` tables (`tbtrm` + `tbtrc`) as a pure mapping, sawit TODO N5.
+
+## 2026-12-07 · console · Demo on one screen, trip order guard, Panduan demo, line columns (PR #283)
+Changed:        Grading view: a demo strip above the line cards (SPB field, Simulasi timbangan 1 klien, Tempel
+                kartu, Simulasi timbangan 2 klien, Panduan demo), shown on a demo console with Demo manual on
+                and the `nfc` flow; Setelan > Mode Developer > Demo keeps only Demo manual, Reset demo and a
+                pointer. New `POST /api/console/dev/demo/weighbridge-1` (Support) refuses `demo_trip_berjalan`
+                409 while that SPB's trip runs (`GradingKartu.kartu_baru(tolak_trip_berjalan=True)`,
+                `domain/kartu_nfc.trip_terbuka`); the Kartu NFC tab's Trip baru is unchanged. "Panduan demo"
+                modal: five steps, each naming its demo button by the button's own KAMUS key. "Di line
+                sekarang" is one column per line (green truck with Lepas, yellow with icon and flow hint, red
+                exactly when the line card is red), the unloading queue moved under the columns. Docs: rules 42
+                and 43, CLAUDE.md index, backend-overview, MANUAL 2.37 + PDF, skill konsol-autograde, demo runbook,
+                commands.
+Validated:      unit + e2e + integration 6634 passed, 48 skipped, 3 errors (`tests/e2e/test_manual_pdf.py`: local
+                Chrome exits 2 on teardown, environment); ruff clean; Chromium: demo_manual 2, alur_truk +
+                konsol_rapi 7, alur_truk + demo_hidup + penugasan 18 passed; screenshots at 1366 x 768 checked by eye.
+Not validated:  Firefox locally (CI runs it). PDF built with Chrome's exit code ignored (Chrome on this Mac
+                crashes on teardown after writing the PDF; 45 pages, cover text checked).
+Decisions:      the strip also needs Demo manual (without it the browser simulation hides the server's lines,
+                so a tap would not show); red column = the card's own red state, not `plc.reachable` (the demo
+                has no line container, so every column would be red); short per-flow hints in the columns
+                ("Tempelkan kartu NFC (tap 1)") instead of the card's full sentence; the new route is Support,
+                like every other demo route.
+Next:           try the strip on demo-autograde.smagri.id after the next tag.
+
+## 2026-12-07 · tests · Demo hidup counter test read its baseline before the clock move took effect (PR #282)
+Changed:        `tests/browser/test_browser_demo_hidup.py::_saat_truk_bongkar` runs one `refresh()` after
+                `clock.set_system_time`, so every read comes from a draw at the moved time.
+Validated:      before: `TZ=UTC pytest tests/browser/test_browser_demo_hidup.py --browser chromium` 1 failed
+                (03:39 UTC, clock moved back to 03:06); after: 4 passed, and with the header clock file 6 passed.
+                Probe: main's first draw after sign-in was unsimulated (302), staging's simulated (11812, since
+                #280 awaits `aktifkanDemo`), later counts at the moved time about 11163.
+Not validated:  Firefox locally (CI runs it).
+Decisions:      test-only fix: the console is right to count fewer bunches at an earlier time of day.
+Next:           none.
+
+## 2026-12-07 · console · Settings sub-tabs, one save, loading veil, empty line hint (PR #280)
+Changed:        Setelan has no accordion left: a tab with several sections shows a second row of sub-tabs
+                (`.bagian-sub`), one section at a time, the pick per tab kept in `localStorage` `bagianSetelan`.
+                Mode Developer = one row Mode dev (dev + dummy scale) | Kartu NFC | FTP | Alur truk | Demo
+                (demo only; the old Produksi / Demo row is gone). One Simpan for Grading, Kamera and Mode
+                Developer: `bagianBerubah()` sends only the parts that changed to the existing endpoints, resends
+                the line settings when nothing changed, never sends a part whose load failed; one toast; a
+                refused value opens its section; NFC flow still asks first. Danger Zone always open. Loading veil
+                `#tirai-muat` while Demo manual reloads and while a dummy/reader/flow save is applied (15 s
+                ceiling). Yellow line card says why under the camera, per flow (`pitaLineKosong`). Demo buttons
+                renamed for the 4 taps. `nfc` also hides `#sinkron-erp`, `#pita-dummy` and the Penugasan line and
+                Scanner QR setting tabs, falling back to Grading. Rules 42 and 43, CLAUDE.md index, skills
+                konsol-autograde + panduan-autograde, MANUAL 2.36 + PDF (44 pages), demo runbook, backend-overview.
+Validated:      ruff clean; unit + e2e + integration 6620 passed, 48 skipped, then the 2 script-block failures
+                fixed (veil check moved into the one `<script>`) and rerun 38 passed; browser Chromium 229 passed,
+                5 failed: 4 from the new tests (reopening the tab reloads the form; `pilih_bagian` added), rerun
+                12 passed; the 100 ms timer test failed under load as in PR #278 and passes alone.
+Not validated:  Firefox locally (CI runs it); looks on a real kiosk at 1366 px; the demo droplet after deploy.
+Decisions:      one Simpan for the whole Setelan tab, not per section (the brief's "per top tab" read as the
+                shared form Grading + Kamera + Mode Developer, which already shared one button); Penugasan
+                merged into one section; the veil is a full-screen cover, not a per-card skeleton.
+Next:           check the Demo manual veil on the demo droplet after the release.
 
 ## 2026-12-05 · console · Demo photos, line state colours, truck flow switch (PR #278)
 Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alur_truk.py`, `services/alur_truk.py`,
@@ -48,6 +284,8 @@ Changed:        Rule 43 (new): "Alur truk" switch `autoerp` | `nfc` (`domain/alu
                 frames in the camera boxes (`aktifkanDemo(on, manual)`, `gilirFrameDemo`) and its bunch rows get
                 `/demo/frame-N.webp` from the server (`_with_foto`, DEMO_MODE only, frame of the bunch's class).
                 MANUAL 2.35 + PDFs rebuilt (MANUAL.pdf 52 to 44 pages, plc-mc-handoff.pdf 13 to 9).
+                Follow-up: Mode Developer split into Produksi / Demo tabs (`#dev-sub`, demo console only,
+                pick kept in `hubDev`); header clock no longer jiggles (`font:` had reset `tabular-nums`).
 Validated:      ruff clean; unit 5992 tests 0 failed (28 skipped); e2e + integration 644 tests 0 failed
                 (20 skipped); browser Chromium 232 tests, 1 race in the new photo assert fixed, the 100 ms timer
                 test failed under load and passes alone, rerun 7 passed.

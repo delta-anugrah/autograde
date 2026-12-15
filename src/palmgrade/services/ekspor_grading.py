@@ -7,40 +7,60 @@ picks up bunches that reached the console after their truck was released. Built 
 temporary name outside the FTP folder and renamed into it, so a download in progress gets
 the old file or the new one, never half of one.
 
-shortcut: table `grading` and its columns are ours; the client sends its predefined Gradis
-format later (sawit PERTANYAAN-TERBUKA K5). Swap `_KOLOM` and `_baris` once it arrives.
+Tables `tbtrm` + `tbtrc` in the client's Gradis shape (sawit TODO N5a), created with the
+client's DDL word for word; the row mapping is `domain/gradis.py`. With the hub's photo switch
+on (sawit N21), each trip also gets `gradingphoto/<number>.jpg` in the same folder, named in
+`tbtrm.photo`; a photo whose grading was wiped is removed with the day files.
+shortcut: file name and cycle stay ours (one file per working day and device code); the single
+`grading.db` RSP pulls, and whether it removes rows, waits for K23 (sawit TODO N5b).
 """
 from __future__ import annotations
 
+import logging
 import os
+import re
 import sqlite3
 import threading
+from collections.abc import Callable
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from PIL import Image
+
+from ..domain.gradis import KOLOM_HITUNG, KOLOM_TBTRC, KOLOM_TBTRM, baris_gradis
+from ..domain.training_sample import capture_path
 from ..repositories.console_repository import ConsoleStore
 
-NAMA_TABEL = "grading"
+logger = logging.getLogger(__name__)
+
+#: The handheld's photo folder inside the FTP folder; `tbtrm.photo` = `gradingphoto/<number>.jpg`.
+FOLDER_FOTO = "gradingphoto"
+_MUTU_JPEG = 85
+#: A grading number used as a file name: anything else (a format with `/`) gets no photo.
+_NOMOR_BERKAS = re.compile(r"[A-Za-z0-9_.\-]{1,64}")
+
 #: Days whose last-written rows are kept in memory: today, yesterday, and a spare.
 _HARI_DIINGAT = 3
-_KOLOM = (
-    ("grading_no", "TEXT PRIMARY KEY"),
-    ("spb_no", "TEXT NOT NULL"),
-    ("work_date", "TEXT NOT NULL"),
-    ("started_at", "TEXT"),
-    ("finished_at", "TEXT"),
-    ("card_written_at", "TEXT"),
-    ("lines", "TEXT"),
-    ("total", "INTEGER"),
-    ("ripe", "INTEGER"),
-    ("unripe", "INTEGER"),
-    ("jk", "INTEGER"),
-    ("tp", "INTEGER"),
-    ("device", "TEXT"),
+#: The client's DDL, byte for byte (`tbtrm` was written on Windows: CRLF; `tbtrc` LF).
+DDL_TBTRM = (
+    'CREATE TABLE "tbtrm" (\r\n'
+    + ",\r\n".join(f'\t"{k}"\t{t}' for k, t in (
+        ("id", "INTEGER"), ("nogradis", "TEXT"), ("tanggal", "TEXT"), ("time", "TEXT"), ("mill", "TEXT"),
+        ("supplier", "TEXT"), ("vno", "TEXT"), ("wbno", "TEXT"), ("yop", "TEXT"), ("vbwticket", "TEXT"),
+        ("spbno", "TEXT"), ("photo", "TEXT"),
+    ))
+    + "\r\n, kodesupplier TEXT, totaljjg INTEGER)"
 )
+DDL_TBTRC = (
+    "CREATE TABLE `tbtrc` (\n\t`id`\t,\n\t`nogradis`\t,\n\t`kategori`\t,\n\t`nilai`\t,\n\t`keterangan`\t\n, "
+    + ", ".join(f"{k} NUMERIC" for k in KOLOM_HITUNG)
+    + ")"
+)
+_ISI_TBTRM = f"INSERT INTO tbtrm VALUES ({', '.join('?' * len(KOLOM_TBTRM))})"
+_ISI_TBTRC = f"INSERT INTO tbtrc VALUES ({', '.join('?' * len(KOLOM_TBTRC))})"
 
 
 def nama_berkas(awalan: str, work_date: str) -> str:
@@ -52,8 +72,23 @@ def jam_iso(epoch: float | None, zona: ZoneInfo) -> str | None:
 
 
 class EksporGrading:
-    def __init__(self, store: ConsoleStore, folder: Path, *, awalan: str, zona: ZoneInfo) -> None:
+    def __init__(
+        self,
+        store: ConsoleStore,
+        folder: Path,
+        *,
+        awalan: str,
+        zona: ZoneInfo,
+        artifacts_dir: Path | None = None,
+        foto_aktif: Callable[[], bool] = lambda: False,
+    ) -> None:
         self.store = store
+        #: The lines' photos (the console's read-only mount); None = no photo at all.
+        self.artifacts_dir = artifacts_dir
+        #: The hub's photo switch (sawit N21), read at every write: off = empty `photo` column.
+        self._foto_aktif = foto_aktif
+        #: Numbers whose photo could not be made, logged once each.
+        self._foto_gagal: set[str] = set()
         #: What the FTP server serves, and nothing else.
         self.folder = folder
         self._sementara = folder.parent / f"{folder.name}_tmp"
@@ -71,14 +106,6 @@ class EksporGrading:
     def berkas(self, work_date: str, awalan: str | None = None) -> Path:
         """The day's file of `awalan` (default: the device code in force now)."""
         return self.folder / nama_berkas(awalan or self.awalan, work_date)
-
-    def _baris(self, r: dict[str, Any]) -> tuple[Any, ...]:
-        return (
-            r["grading_no"], r["spb_no"], r["work_date"],
-            jam_iso(r["started_at"], self.zona), jam_iso(r["finished_at"], self.zona),
-            jam_iso(r["card_written_at"], self.zona), r["lines"],
-            r["total"], r["ripe"], r["unripe"], r["jk"], r["tp"], self._alat(r),
-        )
 
     def _alat(self, r: dict[str, Any]) -> str:
         # NULL only for a trip an older image closed after this start (filled at the next start).
@@ -114,7 +141,46 @@ class EksporGrading:
                 if f"{hari[:4]}-{hari[4:6]}-{hari[6:]}" not in ada:
                     berkas.unlink(missing_ok=True)
                     dibuang.append(berkas.name)
+            fotos = sorted((self.folder / FOLDER_FOTO).glob("*.jpg"))
+            if fotos:
+                nomor = self.store.nfc_nomor_selesai()
+                for foto in fotos:
+                    if foto.stem not in nomor:
+                        foto.unlink(missing_ok=True)
+                        dibuang.append(f"{FOLDER_FOTO}/{foto.name}")
             return dibuang
+
+    def _foto(self, work_date: str) -> dict[str, str]:
+        """Grading number -> `photo` column for the day's trips, making each JPEG the first
+        time: the first bunch's annotated photo, converted (the lines write WebP, the handheld
+        sends `.jpg`). Written before the row that names it, so RSP never finds a dangling path.
+        A trip with no photo on disk (retention, demo) keeps an empty column."""
+        if self.artifacts_dir is None or not self._foto_aktif():
+            return {}
+        hasil = {}
+        for nomor, (line, image_path) in self.store.nfc_foto_hari(work_date).items():
+            akhir = self.folder / FOLDER_FOTO / f"{nomor}.jpg"
+            if not akhir.exists():
+                asal = capture_path(self.artifacts_dir, line, image_path)
+                if not _NOMOR_BERKAS.fullmatch(nomor) or asal is None or not asal.is_file():
+                    continue
+                try:
+                    self._jadi_jpg(asal, akhir)
+                except OSError:
+                    if nomor not in self._foto_gagal:
+                        self._foto_gagal.add(nomor)
+                        logger.warning("Grading photo for RSP not made for %s from %s", nomor, asal, exc_info=True)
+                    continue
+            hasil[nomor] = f"{FOLDER_FOTO}/{nomor}.jpg"
+        return hasil
+
+    def _jadi_jpg(self, asal: Path, akhir: Path) -> None:
+        self._sementara.mkdir(parents=True, exist_ok=True)
+        sementara = self._sementara / akhir.name
+        with Image.open(asal) as gambar:
+            gambar.convert("RGB").save(sementara, "JPEG", quality=_MUTU_JPEG)
+        akhir.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(sementara, akhir)
 
     def _tulis(self, work_date: str) -> Path | None:
         """Write the day's file per device code (the code of each trip's tap 2); answer the
@@ -128,9 +194,16 @@ class EksporGrading:
         """
         with self._kunci:
             per_alat: dict[str, list[tuple[Any, ...]]] = {}
-            for r in self.store.nfc_hari(work_date):
-                if r["grading_no"]:
-                    per_alat.setdefault(self._alat(r), []).append(self._baris(r))
+            foto = self._foto(work_date)
+            # Oldest first, so a row keeps its `tbtrc.id` when later gradings join the file.
+            selesai = sorted(
+                (r for r in self.store.nfc_hari(work_date) if r["grading_no"]),
+                key=lambda r: (r["finished_at"], r["grading_no"]),
+            )
+            for r in selesai:
+                rows = per_alat.setdefault(self._alat(r), [])
+                saat = datetime.fromtimestamp(r["finished_at"], self.zona)
+                rows.append(baris_gradis(r, saat, urutan=len(rows) + 1, foto=foto.get(r["grading_no"], "")))
             # A code that has no trip on this day any more (a wipe) loses its file.
             for berkas in self.folder.glob(f"grading_*_{work_date.replace('-', '')}.sqlite"):
                 if berkas.name not in {nama_berkas(a, work_date) for a in per_alat}:
@@ -155,10 +228,10 @@ class EksporGrading:
         self._sementara.mkdir(parents=True, exist_ok=True)
         sementara = self._sementara / akhir.name
         sementara.unlink(missing_ok=True)
-        kolom = ", ".join(f"{nama} {jenis}" for nama, jenis in _KOLOM)
-        tanya = ", ".join("?" for _ in _KOLOM)
         with closing(sqlite3.connect(sementara)) as db, db:
-            db.execute(f"CREATE TABLE {NAMA_TABEL} ({kolom})")
-            db.executemany(f"INSERT INTO {NAMA_TABEL} VALUES ({tanya})", rows)
+            db.execute(DDL_TBTRM)
+            db.execute(DDL_TBTRC)
+            db.executemany(_ISI_TBTRM, [m for m, _ in rows])
+            db.executemany(_ISI_TBTRC, [c for _, c in rows])
         os.replace(sementara, akhir)
         terakhir[alat] = rows

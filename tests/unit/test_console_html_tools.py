@@ -102,7 +102,8 @@ def test_kotak_tools_selalu_menempel_ke_tabel():
     assert not lepas, f"kotak .tools tidak menempel ke tabel: {lepas}"
 
 
-@pytest.mark.parametrize("tombol", ["sumber-simpan", "model-simpan", "rekam-simpan", "set-simpan"])
+# `set-simpan` left: since 2026-12-11 it sits in the fixed save bar (`test_console_html_setelan_simpan.py`).
+@pytest.mark.parametrize("tombol", ["sumber-simpan", "model-simpan", "rekam-simpan"])
 def test_bar_simpan_mandiri_memakai_tools_lepas(tombol):
     simpul = next(s for s in _semua(_pohon()) if s.attrs.get("id") == tombol)
     assert "utama" in simpul.kelas, f"{tombol} bukan tombol utama"
@@ -118,12 +119,12 @@ def test_tools_lepas_tanpa_kotak_dan_tombolnya_selebar_panel():
     assert "flex:1 1 100%" in _aturan_css(".tools.lepas button.utama")
 
 
-def test_area_cetak_qr_tetap_anak_langsung_section_truk():
-    """Aturan cetak (`#sec-truk > *:not(#qr-cetak)`) butuh #qr-cetak sebagai anak
-    LANGSUNG section Truk; memindahkannya supaya kepala tabel menempel tidak
+def test_area_cetak_qr_tetap_anak_langsung_bagian_truk():
+    """Aturan cetak (`[data-timbang-sub="truk"] > *:not(#qr-cetak)`) butuh #qr-cetak sebagai anak
+    LANGSUNG bagian Truk di Timbangan; memindahkannya supaya kepala tabel menempel tidak
     boleh memutus itu."""
     simpul = next(s for s in _semua(_pohon()) if s.attrs.get("id") == "qr-cetak")
-    assert simpul.induk.attrs.get("id") == "sec-truk"
+    assert simpul.induk.attrs.get("data-timbang-sub") == "truk"
 
 
 def test_timbangan_tools_box_closes_its_own_frame():

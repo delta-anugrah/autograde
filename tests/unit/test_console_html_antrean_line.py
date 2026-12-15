@@ -75,7 +75,7 @@ def _jalankan(ekspresi: str, *fungsi: str, konstanta: tuple[str, ...] = ()):
         + "\n".join(_fungsi(f) for f in fungsi)
         + f"\nconsole.log(JSON.stringify({ekspresi}));"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout.strip())
 
@@ -90,16 +90,17 @@ def _kamus(bahasa: str) -> str:
 # ── invarian teks ───────────────────────────────────────────────────────
 
 
-def test_bagian_antrean_line_di_antara_diagnostik_dan_antrean_erp():
-    panel = HTML.split('<section id="sec-status"', 1)[1].split("</section>", 1)[0]
-    posisi = [panel.index(f'id="{i}"') for i in ("diagnostik-kartu", "antrean-line-baris", "antrean-baris")]
+def test_antrean_line_menjadi_kartu_pertama_sebelum_antrean_erp_dan_diagnostik():
+    panel = HTML.split('<section id="sec-sistem"', 1)[1].split("</section>", 1)[0]
+    posisi = [panel.index(f'id="{i}"') for i in ("antrean-line-baris", "antrean-baris", "diagnostik-kartu")]
     assert posisi == sorted(posisi)
 
 
 def test_dimuat_saat_tab_status_dibuka_dan_disegarkan_5_detik():
     assert "muatAntreanLine()" in _fungsi("muatStatus")
     buka = _fungsi("bukaTabDev")
-    assert "clearInterval(antreanLineTimer)" in buka
+    assert "clearInterval(antreanLineTimer)" in _fungsi("hentikanPollTab")
+    assert "hentikanPollTab();" in buka
     assert 'antreanLineTimer = setInterval(muatAntreanLine, 5000)' in buka
     assert "let antreanLineTimer = null;" in HTML
 
@@ -315,7 +316,7 @@ def _jalankan_muat(badan: str) -> dict:
         + "  console.log(JSON.stringify({ panggilan, aktifMaks }));\n"
         "})();"
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout.strip())
 

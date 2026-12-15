@@ -19,7 +19,7 @@ def test_tab_never_lands_on_the_hidden_rail(halaman):
         assert not halaman.evaluate("() => !!document.activeElement.closest('#tabs')")
     # Shown again: the rail is reachable again.
     halaman.click("#menu-samping")
-    expect(halaman.locator('#tabs button[data-tab="truk"]')).to_be_visible()
+    expect(halaman.locator('#tabs button[data-tab="timbangan"]')).to_be_visible()
 
 
 def test_escape_closes_the_more_menu(halaman):

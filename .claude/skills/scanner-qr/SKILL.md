@@ -61,7 +61,7 @@ The paper manual lists no suffix (Enter) and no keyboard-language setting.
   1 s after a key outside it (a scan that stalled after "B"). An Enter that sends nothing is
   held back with the same popup when 3+ keys came within 1.5 s, so a late scanner Enter never
   presses a focused button. The field `#scan-otomatis` still keeps
-  the focus on the Timbangan tab (`jagaFokusScan`) and still takes a plate typed by hand.
+  the focus on the Timbangan tab, Tiket part (`jagaFokusScan`; on the Truk part nothing holds it, the capture still reads the scan) and still takes a plate typed by hand.
 - Space+N (Manual Reject) and P+N (piston) are guarded by `ledakanScan()`: only 3 or more fast
   characters count as a scan, so the plate `B 1995 SME` does not fire Space+1. Both shortcuts
   also work while the weight popup's box has the focus, and the digit never enters the box.
@@ -71,7 +71,7 @@ The paper manual lists no suffix (Enter) and no keyboard-language setting.
   datang, timbang isi, timbang kosong, keluar. Weight comes from the live scale when fit
   (rule 39), otherwise a popup with a weight field opens, on any tab (Enter saves, the same QR
   scanned again saves, another QR or Esc closes it, 60 s idle closes it; letters never become a
-  weight). With **Timbangan dummy** on (support, Settings > Mode Developer) the weight is 30,000
+  weight). With **Timbangan dummy** on (support, Settings > Dev mode) the weight is 30,000
   kg (isi) or 10,000 kg (kosong) and the popup never opens.
 - The answer is a popup (`#scan-popup`, a `div`, not a dialog): success closes in 4 s, a failure
   in 8 s, and lists the lines in card order. Solid background (a see-through one vanished over

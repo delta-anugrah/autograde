@@ -151,7 +151,8 @@ Yang perlu diketahui:
   ke database dan tidak ada yang dikirim ke AutoERP demo.
 - **Demo hanya-baca.** Selama `DEMO_MODE` nyala, server menolak semua penyimpanan dari layar
   (Catat datang, Timbang, Lepas, Reject Manual, setelan, akun), kecuali masuk dan keluar, dan
-  kecuali Demo manual (lihat bagian di bawah).
+  kecuali Demo manual (lihat bagian di bawah). Saklar **Alur truk** (aturan 43) juga terbuka untuk
+  akun support yang sudah masuk, dengan atau tanpa Demo manual.
   Layar menjawab "Ini layar demo: tidak ada yang disimpan". Mengisi ulang data tetap lewat
   `demo-autograde reset` (seeder menulis langsung ke basis data, bukan lewat layar).
 - Baris simulasi hanya muncul di halaman 1 tabel tanpa saringan. Pilih satu line atau satu truk,
@@ -169,39 +170,49 @@ Yang perlu diketahui:
 ## Demo manual (sejak 2026-12-03, aturan 42)
 
 Untuk menunjukkan alur sungguhan (janjang masuk lewat ingest asli, kartu NFC tap 1 dan tap 2)
-tanpa line kamera. Masuk sebagai akun **support**, buka Setelan > Mode Developer, bagian **Demo**:
+tanpa line kamera. Masuk sebagai akun **support**. Saklar Demo manual dan Reset demo ada di Setelan >
+Mode dev, bagian **Demo**; tombol trip kartu ada di strip demo layar Grading:
 
-1. Nyalakan **Demo manual**. Halaman memuat ulang, simulasi angka dan tabel di browser berhenti,
+1. Nyalakan **Demo manual**. Halaman memuat ulang di balik layar "Memuat data terbaru…" (sejak
+   2026-12-07, supaya data simulasi tidak sempat berkedip), simulasi angka dan tabel di browser berhenti,
    layar menampilkan data server; kotak kamera tetap berganti foto demo. Pilihan ini hanya untuk browser itu; pengunjung lain tetap melihat demo hidup.
-2. Ketik No SPB, klik **Timbangan 1** (mengosongkan kartu dummy), lalu **Tap kartu**: truk SPB
-   masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line).
-3. Di tab Grading, tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
+2. Pindahkan **Alur truk** ke **Kartu NFC** (bagian Alur truk, Simpan). Sejak 2026-12-07 semua tombol
+   simulasi ada di satu layar: **strip demo** di layar Grading, di atas kartu line (hanya tampil selama
+   Demo manual menyala dan alur Kartu NFC). Tombol **Panduan demo** di strip itu menjelaskan urutan
+   truk masuk sampai keluar dan tombol untuk tiap langkah.
+3. Satu trip = 4 kali tempel kartu. Ketik No SPB, klik **Simulasi timbangan 1 klien** (mengosongkan
+   kartu dummy), lalu **Tempel kartu di AutoGrade (tap 1 / tap 2)**: truk SPB
+   masuk line (line di demo adalah pengganti yang menerima truk SPB tanpa container line); kolom line di
+   kartu **Di line sekarang** jadi hijau. Simulasi timbangan 1 untuk SPB yang sama ditolak sampai tap 2.
+4. Tombol **Kirim 10 janjang** di kartu line mengirim 10 janjang campuran
    (Ripe, Unripe, JK, TP) berjarak 1,5 detik. Satu kiriman per line; kiriman kedua ditolak.
-4. **Tap kartu** lagi = tap 2: line dilepas, No Grading ditulis ke kartu. **Timbangan 2** membaca
-   nomor itu dari kartu.
-5. **Reset demo** (minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
+5. **Tempel kartu di AutoGrade (tap 1 / tap 2)** lagi = tap 2: line dilepas, No Grading ditulis ke
+   kartu. **Simulasi timbangan 2 klien** membaca nomor itu dari kartu.
+6. **Reset demo** (Setelan > Mode dev > tab Demo, minta konfirmasi) menghapus janjang demo, semua trip NFC, melepas truk SPB,
    dan mengosongkan kartu dummy. Riwayat seeder tidak disentuh. Reset yang sama berjalan sendiri
-   tiap ganti hari kerja.
+   tiap ganti hari kerja; reset otomatis itu juga mengembalikan Alur truk ke bawaannya (`autoerp`
+   di demo), tombol Reset demo tidak.
 
 Yang perlu diketahui:
 
 - **Dua orang di Demo manual bersamaan berbagi satu keadaan server**: line, kartu, dan trip yang
   sama. Tap orang lain bisa menutup trip Anda.
 - Pengunjung tanpa masuk tetap hanya-baca (403 `mode_demo`); yang terbuka hanya tap, Trip baru,
-  dan rute `/api/console/dev/demo/*` untuk akun yang sudah masuk.
+  rute `/api/console/dev/demo/*`, dan rute Alur truk (`/api/console/dev/truck-flow`,
+  `/api/console/dev/truck-flow/use-default`) untuk akun yang sudah masuk.
 - Kotak kamera di kartu line tetap menampilkan foto demo (tidak ada line di droplet; satu line
   berganti foto tiap 2,6 detik, bergiliran). Baris janjang dari Kirim 10 janjang memakai foto demo
   kelasnya di kolom Foto: server memetakan baris `capture_type` `demo` tanpa `image_path` ke
   `/demo/frame-N.webp`, hanya selama `DEMO_MODE` nyala (sejak 2026-12-05).
-- Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di tab Log): pengganti
+- Truk antrean timbangan tidak dipasang otomatis ke line pengganti (WARNING di Sistem → Log): pengganti
   hanya menerima truk SPB.
 - Compose demo tidak perlu diubah: `DEMO_MODE` sudah diteruskan, dan pembaca kartu selalu dummy
   selama demo, jadi tab **Kartu NFC** tampil di demo.
 - **Batas** (demo menghadap internet): 100 kali **Kirim 10 janjang** di antara dua reset, sesudah
   itu ditolak `demo_batas_tercapai` (tekan **Reset demo**); paling banyak 200 kartu dummy, yang
   tertua dibuang; kiriman selama Reset demo berjalan ditolak `demo_reset_berjalan`.
-- Bagian **Produksi** di hub hanya bisa dilihat di demo (simpan ditolak 403 `mode_demo`), jadi FTP
-  tidak bisa dinyalakan di sana.
+- Bagian lain di hub (Mode dev, Kartu NFC, FTP) hanya bisa dilihat di demo (simpan ditolak 403
+  `mode_demo`), kecuali bagian Alur truk; FTP tetap tidak bisa dinyalakan di sana.
 
 ## Pasang pertama kali
 
@@ -225,7 +236,7 @@ Yang perlu diketahui:
 (`REA KALTIM PLANTATIONS (Demo)`, terukur 2026-09-29). Kosong = AutoERP membukukan ke
 Company default itu, cost center-nya milik Company lain, dan **setiap** kunjungan ditolak
 `HTTP 417: Cost Center Main - SRL does not belong to the Company ...`. Layar operator tidak
-menunjukkan apa pun; gagalnya hanya terlihat di tab Status, bagian Antrean ERP. Di PC pabrik
+menunjukkan apa pun; gagalnya hanya terlihat di Sistem → Antrean, kartu Antrean ERP. Di PC pabrik
 kosong itu benar, karena site-nya cuma punya satu Company.
 
 ⚠️ **Baris antrean yang sudah mentok percobaan tidak ikut terkirim sesudah `.env`

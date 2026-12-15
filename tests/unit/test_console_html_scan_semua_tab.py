@@ -41,7 +41,7 @@ def _jalankan(aksi: str):
         "const ketik = (teks, jeda) => { for (const c of teks) { tekan(c); ahora += jeda; } };\n"
         + aksi
     )
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 

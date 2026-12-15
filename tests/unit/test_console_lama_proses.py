@@ -84,7 +84,7 @@ def _lama(masuk: str | None, keluar: str | None) -> str | None:
     """
     skrip = _fungsi("teksMenit") + _fungsi("lamaProses") + f"\nconsole.log(JSON.stringify(lamaProses({json.dumps(masuk)}, {json.dumps(keluar)})));"
     keluaran = subprocess.run(
-        [NODE, "-e", skrip], capture_output=True, text=True, check=True, timeout=30
+        [NODE, "-"], input=skrip, capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip()
     return json.loads(keluaran)
 

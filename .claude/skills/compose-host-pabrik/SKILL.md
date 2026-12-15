@@ -72,7 +72,7 @@ PC pabrik tidak punya source code. Yang ada di `/opt/palmgrade/autograde/`: `doc
   `PLC_ENABLED`, `PLC_HOST`, `SCALE_PLC_HOST` atau `SCALE_PLC_REGISTER` terisi. Rilisnya tetap
   "No host-side change required".
 - **`TRAINING_INBOX_*` foto training ke nexio** (2026-10-13, aturan 40): rilisnya sendiri
-  "No host-side change required" (tanpa variabel ini fitur mati, sub-tab Status menulis belum
+  "No host-side change required" (tanpa variabel ini fitur mati, Sistem → Antrean menulis belum
   disetel). Menyalakannya butuh enam baris di blok `console:` compose host, persis seperti
   `docker-compose.prod.yml` repo (`- TRAINING_INBOX_BUCKET=${TRAINING_INBOX_BUCKET:-}`, `_ACCESS_KEY_ID`,
   `_SECRET_ACCESS_KEY`, `_ENDPOINT` dengan bawaan kosong, `_SEND` bawaan `all`,
@@ -141,7 +141,7 @@ Urutannya, kalau memang mau dikerjakan sekalian:
    dan `license.db dipindah ...`. Cek `/health/detail` `outbox_pending` sama dengan
    `outbox_pending + outbox_failed` sebelum upgrade (baris yang dulu menyerah ikut dihitung dan
    dikirim; batch 2.4), lalu turun sendiri ke 0 dalam beberapa menit, **kecuali** baris yang
-   ditolak konsol (tab Status, Antrean line: "DITOLAK konsol"; lihat urutan pasang batch 2 di
+   ditolak konsol (Sistem → Antrean, kartu Antrean line: "DITOLAK konsol"; lihat urutan pasang batch 2 di
    bawah), yang tetap terhitung sampai dikeluarkan tangan, `ls artifacts/line-1/*.db`
    kosong, `ls state/line-1/` memuat kedua berkas, dan foto
    konsol tetap tampil sesudah login. `outbox_lama_tertinggal: true` (dengan `outbox_pending:
@@ -191,7 +191,7 @@ for n in 1 2 3; do docker exec ripe_line_$n python -c 'import os,sqlite3; p=next
      beberapa jam pertama: foto dan sidecar kini ditulis dengan fsync (batch 2.6), jadi menulis
      satu janjang lebih lama. `capture_save_dropped` harus tetap nol; angka `tulis ... ms` dari
      WARNING itu yang dipakai menilai ulang batas kuras 6 detik (`BATAS_KURAS_S`).
-4. **Janjang yang ditolak konsol** (Antrean line: "N janjang DITOLAK konsol"; tab Log: `Janjang
+4. **Janjang yang ditolak konsol** (Antrean line: "N janjang DITOLAK konsol"; Sistem → Log: `Janjang
    ... DITOLAK konsol`) tidak pernah sampai sendiri dan menahan Danger Zone hapus data serta
    `autograde reset-data`. Tidak ada yang dibuang otomatis. Kalau penyebabnya tidak bisa
    dibetulkan, keluarkan dengan tangan (MANUAL §3.8 Janjang ditolak konsol, perintah yang sama, dijaga test):

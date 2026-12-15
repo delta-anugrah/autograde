@@ -33,7 +33,7 @@ class _Tersembunyi(HTMLParser):
 
 def _tanpa_blok_cetak(css: str) -> str:
     """Buang `@media print { ... }`: di sana `display` memang sengaja dipaksa
-    (kartu QR yang dicetak dari tab Truk), bukan tampilan layar."""
+    (kartu QR yang dicetak dari Timbangan, Truk), bukan tampilan layar."""
     while (awal := css.find("@media print")) != -1:
         buka = css.index("{", awal)
         dalam, i = 1, buka + 1

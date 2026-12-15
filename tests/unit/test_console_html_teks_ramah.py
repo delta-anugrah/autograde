@@ -132,7 +132,7 @@ def test_alasan_tidak_pernah_memakai_teks_server():
 def test_setelan_memakai_alasan_bukan_field_yang_tak_pernah_diisi():
     """`api()` fills `message`/`kode`, never `pesan`/`detail`: those paths always wrote "gagal"."""
     muat = fungsi("muatSetelan")
-    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n}));", 1)[0]
+    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
     for blok in (muat, simpan):
         assert "e.pesan" not in blok and "e.detail" not in blok
         assert "alasan(e, " in blok
@@ -177,7 +177,7 @@ def test_kotak_versi_selebar_bagian_status_lain():
         assert margin_samping(isi) in (None, "0"), (pemilih, isi)
         assert "margin-left" not in isi and "margin-right" not in isi, pemilih
     assert not re.search(r"#versi-daftar\s*\{[^}]*margin", HTML)
-    assert not re.search(r"#sec-status[^{]*\.daftar-definisi\s*\{[^}]*margin", HTML)
+    assert not re.search(r"#sec-sistem[^{]*\.daftar-definisi\s*\{[^}]*margin", HTML)
 
 
 # ── behaviour through node, with the real KAMUS ─────────────────────────
@@ -262,7 +262,7 @@ def _jalankan_api(fetch_js: str, bahasa: str = "id") -> dict:
         "(async () => { try { await api('/api/console/state'); console.log('null'); }"
         " catch (e) { console.log(JSON.stringify({ kode: e.kode ?? null, teks: alasan(e) })); } })();",
     ])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 
@@ -446,7 +446,7 @@ def _jalankan_api_status(status: int, gagal: str, bahasa: str = "id") -> str:
         fungsi("ambil"), fungsi("galatJawaban"), fungsi("api"), fungsi("kodeDikenal"), fungsi("saranUmum"), fungsi("alasan"),
         f"(async () => {{ try {{ await api('/x'); }} catch (e) {{ console.log(JSON.stringify(alasan(e, {json.dumps(gagal)}))); }} }})();",
     ])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     return json.loads(hasil.stdout)
 
@@ -462,7 +462,7 @@ def test_penolakan_4xx_tanpa_kode_kalimatnya_sendiri(bahasa):
 
 
 def test_setelan_dan_rekam_setelan_menyebut_konteksnya():
-    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n}));", 1)[0]
+    simpan = HTML.split('$("set-simpan").addEventListener("click"', 1)[1].split("\n});", 1)[0]
     assert 'alasan(e, "gagalSetelan")' in simpan
     assert 'alasan(e, "gagalSetelanMuat")' in fungsi("muatSetelan")
     rekam = HTML.split('$("rekam-simpan").addEventListener("click"', 1)[1].split("\n}));", 1)[0]
@@ -530,7 +530,7 @@ def test_422_tanpa_kode_dari_unduhan_jadi_nilai_ditolak():
         fungsi("galatJawaban"), fungsi("kodeDikenal"), fungsi("saranUmum"), fungsi("alasan"),
         f"(async () => {{ const e = await galatJawaban({jawab}); console.log(JSON.stringify(alasan(e, 'riwayatGagal'))); }})();",
     ])
-    hasil = subprocess.run([NODE, "-e", skrip], capture_output=True, text=True, timeout=30)
+    hasil = subprocess.run([NODE, "-"], input=skrip, capture_output=True, text=True, timeout=30)
     assert hasil.returncode == 0, hasil.stderr[-800:]
     kamus = _kamus("id")
     assert json.loads(hasil.stdout) == f"{kamus['riwayatGagal']}. {kamus['err_ditolak']}"

@@ -70,7 +70,8 @@ class TestDemoHidup:
         masuk(halaman, OPERATOR)
         plat = _saat_truk_bongkar(halaman)
         # One truck on every line (automatic assignment), named on the truck card and in Grading.
-        expect(halaman.locator("#truk-di-line .plat")).to_have_text(plat, timeout=DEMO_MAKS_MS)
+        # One column per line since 2026-12-07: the same plate in each.
+        expect(halaman.locator("#truk-di-line .plat")).to_have_text([plat] * 3, timeout=DEMO_MAKS_MS)
         expect(halaman.locator("#recent tr").first).to_contain_text(plat, timeout=DEMO_MAKS_MS)
         expect(halaman.locator("#tot-tiket")).not_to_have_text(kamus(halaman, "timbangBelumAda"))
 
@@ -85,7 +86,7 @@ class TestDemoHidup:
         """The demo is read-only: the server refuses, and the toast says why in plain words."""
         masuk(halaman, OPERATOR)
         _saat_truk_bongkar(halaman)
-        halaman.locator('#truk-di-line button[data-aksi="lepas-truk"]').click()
+        halaman.locator('#truk-di-line button[data-aksi="lepas-truk"]').first.click()
         expect(halaman.locator(".toast").last).to_contain_text(kamus(halaman, "err_mode_demo"), timeout=DEMO_MAKS_MS)
 
 
@@ -100,6 +101,11 @@ def _saat_truk_bongkar(halaman) -> str:
       return [v.mulai + 3 * 60000, v.truk.plate_number];
     }""")
     halaman.clock.set_system_time(datetime.fromtimestamp(tujuan / 1000, tz=UTC))
+    # One full state pull under the new clock before anything is read. The screen drawn under the
+    # real clock may count more bunches than the moved one (the target is earlier in the day than
+    # now), so a baseline read before this redraw is one no later count can beat. `refresh` waits
+    # its turn on its lock, so this returns only after a draw at the new time.
+    halaman.evaluate("() => refresh()")
     return plat
 
 
