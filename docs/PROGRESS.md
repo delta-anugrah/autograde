@@ -18,7 +18,7 @@ Next:           ...
 
 ---
 
-## 2026-12-15 · nfc + console · grading photo for RSP and a daily database backup (sawit N21, N23)
+## 2026-12-15 · nfc + console · grading photo for RSP and a daily database backup (sawit N21, N23, PR #299)
 Changed:        N21: Kartu NFC switch **Foto per grading** (`grading_photo`, default on, screen only); with it on, the daily export writes `gradingphoto/<number>.jpg` (first bunch's annotated photo, WebP to JPEG with Pillow, pinned `pillow==12.3.0` in both requirements files) before the `tbtrm.photo` row naming it; `buang_yatim` removes photos of wiped gradings. N23: `workers/backup_harian_worker.py` + `repositories/backup_harian.py` copy `console.db` + `erp_outbox.db` once per calendar day to `state/backup-harian/YYYYMMDD/` (SQLite `backup()` + `quick_check`, `.tmp` then rename, as the launcher does at a version change), 7 sets kept.
 Validated:      `pytest tests/unit tests/e2e tests/integration` → exit 0, 6734 passed; `ruff check src/ tests/` → All checks passed; `make test-browser` Chromium only (`pytest tests/browser --browser chromium`) → exit 0, 256 passed.
 Not validated:  Firefox browser suite (Playwright Firefox does not run on this Mac; CI runs it); RSP actually pulling `gradingphoto/` (no RSP here); the backup on the factory PC (not deployed); Pillow version inside the current image (pinned to what ultralytics resolves to today).
