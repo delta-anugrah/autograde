@@ -194,7 +194,7 @@ for n in 1 2 3; do docker exec ripe_line_$n python -c 'import os,sqlite3; p=next
 4. **Janjang yang ditolak konsol** (Antrean line: "N janjang DITOLAK konsol"; Sistem → Log: `Janjang
    ... DITOLAK konsol`) tidak pernah sampai sendiri dan menahan Danger Zone hapus data serta
    `autograde reset-data`. Tidak ada yang dibuang otomatis. Kalau penyebabnya tidak bisa
-   dibetulkan, keluarkan dengan tangan (MANUAL §7.1, perintah yang sama, dijaga test):
+   dibetulkan, keluarkan dengan tangan (MANUAL §3.8 Janjang ditolak konsol, perintah yang sama, dijaga test):
 
 ```bash
 for n in 1 2 3; do docker exec ripe_line_$n python -c 'import os,sqlite3; p=next(x for x in ("/app/state/outbox.db","/app/artifacts/outbox.db") if os.path.exists(x)); print(p); [print(*r, sep=" | ") for r in sqlite3.connect(p).execute("select event_id, json_extract(payload, ?), datetime(ditolak_at, ?), last_error from outbox_events where ditolak_at is not null", ("$.timestamp", "unixepoch"))]'; done

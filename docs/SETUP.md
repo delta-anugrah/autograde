@@ -1,8 +1,8 @@
 # AutoGrade: Setup Host dan Kamera
 
 Menyiapkan PC Linux dan kamera Hikrobot: NVIDIA Container Toolkit, MVS, jaringan kamera,
-setelan kamera, dan firewall. Urutan pasang PC pabrik yang lengkap (`.env`, image,
-launcher, AutoERP, PLC) ada di [MANUAL.md](MANUAL.md) §5; laptop developer di
+setelan kamera, dan firewall. Launcher, `.env`, AutoERP, dan PLC di PC pabrik ada di
+[MANUAL.md](MANUAL.md) §3 (urutan pasang lengkap: skill `install-factory-pc` di workspace sawit); laptop developer di
 [README](../README.md).
 
 ---
@@ -269,8 +269,8 @@ Ulangi 6.2–6.4 untuk setiap kamera.
 ## 7. Project dan `.env`
 
 - **PC pabrik** tidak memakai checkout: yang jalan image GHCR `ghcr.io/delta-anugrah/autograde`
-  dengan compose + `.env` di `/opt/palmgrade/autograde/`. Isi `.env` dan urutannya:
-  [MANUAL.md](MANUAL.md) §5.
+  dengan compose + `.env` di `/opt/palmgrade/autograde/`. Kunci `.env` yang penting:
+  [MANUAL.md](MANUAL.md) §3.4; urutan pasang: skill `install-factory-pc` di workspace sawit.
 - **Mesin yang build dari source**: `cp .env.example .env`, lalu taruh `best.pt` di
   `models/release/`. Arti tiap variabel: `.env.example` dan
   [backend-overview.md](backend-overview.md) §Environment Variables.

@@ -446,8 +446,8 @@ PyPI publik cuma punya source stub yang bikin pip hang di "Preparing metadata".
 needed (not just `libMvCameraControl.so`): `MV_CC_EnumDevices()` dynamically loads the transport layer
 (`MvProducerGEV.cti`, `libMVGigEVisionSDK.so`); missing them → `MV_E_LOAD_LIBRARY (0x8000000C)`.
 
-**New factory PC:** host and camera prep in `SETUP.md` §1-6, the install order (image, `.env`,
-launcher, AutoERP, PLC) in `MANUAL.md` §5. The factory PC does not run `make up`: it pulls the
+**New factory PC:** host and camera prep in `SETUP.md` §1-6, launcher, `.env`, AutoERP and PLC
+in `MANUAL.md` §3.2, §3.4 and §3.6 (full install order: skill `install-factory-pc` in the sawit workspace). The factory PC does not run `make up`: it pulls the
 GHCR image through the host launcher (`autograde pull` / `autograde use vX.Y.Z`). Frame rate lives in
 `config/camera/hikrobot.mfs` (15 fps), not `CAMERA_FPS`.
 
@@ -595,7 +595,7 @@ Konvensinya sama dengan `OutboxStore`: WAL, `synchronous=FULL`, satu `threading.
 Tabelnya: `inspections` (+ index `(work_date, line_code)` dan `(work_date, timestamp)`),
 `trucks`, `suppliers`, `assignments`, `auto_releases`, `weighings`, `visit_assignments`, `arrivals`,
 `grading_imports`, `nfc_gradings` + `nfc_assignments` + `nfc_urut` + `nfc_nomor_terbit` (grading kartu NFC,
-aturan 41; skema versi 7; satu baris `nfc_gradings` per trip, kunci `id`, paling banyak satu trip terbuka per SPB,
+aturan 41; skema versi 8 (`doc_type`, `plate`, `supplier_code` dari isi kartu, NULL untuk No SPB polos); satu baris `nfc_gradings` per trip, kunci `id`, paling banyak satu trip terbuka per SPB,
 kolom `device` = kode alat saat trip dibuka; `nfc_assignments.grading_id`; `nfc_urut` = urutan nomor grading per hari kerja, atau per tahun kalau formatnya hanya bertahun;
 `nfc_nomor_terbit` = setiap nomor grading yang pernah terbit, diisi ulang dari trip yang sudah tutup tiap boot;
 `nfc_urut` dan `nfc_nomor_terbit` tidak dikosongkan Danger Zone), `sync_state`.

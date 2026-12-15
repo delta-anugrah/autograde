@@ -491,3 +491,26 @@ def test_berkas_hari_yang_dihapus_dibuang_dari_folder_ftp(rakit):
     assert gk.ekspor.buang_yatim() == [yatim.name]
     assert not yatim.exists()
     assert gk.ekspor.berkas(hari).exists()
+
+
+def test_a_real_ticket_card_lands_in_vbwticket_with_its_plate_and_supplier(rakit):
+    """The client's card text (`domain/kartu_gradis.py`): `sup` = outside supplier, so `dno` is a
+    weighbridge ticket and goes to `vbwticket`; the plate and supplier code ride along (N18, N19)."""
+    gk, _, jam = rakit()
+    kartu = ('{"dno^222641000456~vid^kt1234ab~drv^Sopir~sup^K03~prc^FFBR~prt^PR01~dnt":3,'
+             '"ldd^08\\/12\\/2026~sno^123456~gno^~ffb":0,"lf":0,"hsh^83fe84e9"}')
+    assert _tap(gk, kartu)["spb_no"] == "222641000456"
+    _janjang(gk, "line-1", "Ripe", 2)
+    jam.t += 60
+    nomor = _tap(gk, kartu)["grading_no"]
+    with sqlite3.connect(gk.ekspor.berkas(gk.console.today())) as db:
+        baris = db.execute("SELECT nogradis, vbwticket, spbno, vno, kodesupplier, totaljjg FROM tbtrm").fetchall()
+    assert baris == [(nomor, "222641000456", "X" * 13, "KT1234AB", "K03", 2)]
+
+
+def test_a_receipt_spb_with_its_check_digit_is_the_same_trip(rakit):
+    """Tap 1 from the card (12 digits), tap 2 typed from the receipt (13): one trip, not two."""
+    gk, _, jam = rakit()
+    _tap(gk, '{"dno^042601002767~vid^DP1111AA~est^ABC~gno^"}')
+    jam.t += 60
+    assert _tap(gk, "0426010027675")["langkah"] == k.SELESAI

@@ -214,7 +214,7 @@ def test_baris_putus_menyebut_sejak_kapan_tanpa_galat_mentah():
 @butuh_node
 def test_baris_ditolak_menyebut_jumlah_dan_jam_tanpa_alasan_mentah():
     """What (how many bunches) and when; the why is the console's own answer, which the
-    Log tab keeps. Line in the first column, advice in the KAMUS sentence (MANUAL §7)."""
+    Log tab keeps. Line in the first column, advice in the KAMUS sentence (MANUAL §3.8)."""
     d = {**_SEHAT, "ditolak": 2, "ditolak_at": 1_789_873_200, "ditolak_alasan": "HTTP 400: <timestamp cacat>",
          "galat": "HTTP 400: <timestamp cacat>", "galat_at": 1_789_873_200}
     html = _baris("line-2", d, 1_789_873_260_000)

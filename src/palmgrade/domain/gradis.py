@@ -5,16 +5,21 @@ the export creates the two tables with the client's DDL word for word (`services
 and these rows keep its value types (`tbtrm.id` an integer, `tbtrc.id` text, `kategori`/`nilai` NULL). One
 finished trip = one `tbtrm` row + one `tbtrc` row, joined on `nogradis`. Pure mapping, no I/O.
 
+SPB or weighbridge ticket, plate (`vno`) and supplier code come from the client's card when it
+was tapped as card text (`domain/kartu_gradis.py`, sawit TODO N18, N19).
+
 shortcut: what depends on the client's open answers stays at the handheld's empty value until
-they come (sawit TODO N16, N18 to N21): SPB vs weighbridge ticket (K22, our trips carry an SPB
-only), supplier and plate (K25), the columns the camera cannot see, written 0 (K24), the grader
-name in `keterangan` (not recorded at tap 2). The photo path comes from the export (N21).
+they come: the supplier name and the estate's supplier code (need the client's master tables,
+K23/K25), the columns the camera cannot see, written 0 (K24), the grader name in `keterangan`
+(not recorded at tap 2). The photo path comes from the export (N21).
 """
 from __future__ import annotations
 
 import re
 from datetime import datetime
 from typing import Any
+
+from .kartu_gradis import JENIS_TIKET
 
 #: An SPB or ticket column that holds nothing: 13 X, never NULL or empty (client data).
 KOSONG_13X = "X" * 13
@@ -68,12 +73,15 @@ def baris_gradis(
     row counter as text, not the grading serial); `foto` is the photo path RSP pulls, or ""."""
     nomor = r["grading_no"]
     hitung = {k: int(r[_DARI_KAMERA[k]]) if k in _DARI_KAMERA else 0 for k in KOLOM_HITUNG}
+    dok = r["spb_no"] or KOSONG_13X
+    # The card says which one it carries (`domain/kartu_gradis.py`); a bare number stays an SPB.
+    tiket, spb = (dok, KOSONG_13X) if r.get("doc_type") == JENIS_TIKET else (KOSONG_13X, dok)
     trm = (
         serial(nomor), nomor, tanggal_gradis(saat), jam_gradis(saat),
         nomor,  # the handheld puts the grading number in `mill` (inferred, K26)
-        "", "", "", "",
-        KOSONG_13X, r["spb_no"] or KOSONG_13X, foto,
-        "", sum(hitung[k] for k in _KOLOM_TOTAL),
+        "", r.get("plate") or "", "", "",
+        tiket, spb, foto,
+        r.get("supplier_code") or "", sum(hitung[k] for k in _KOLOM_TOTAL),
     )
     trc = (str(urutan), nomor, None, None, "", *hitung.values())
     return trm, trc

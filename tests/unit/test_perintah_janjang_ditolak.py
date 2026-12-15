@@ -1,4 +1,4 @@
-"""Perintah tangan di MANUAL §7.1 dan skill `compose-host-pabrik` benar-benar jalan.
+"""Perintah tangan di MANUAL (bagian Janjang ditolak konsol) dan skill `compose-host-pabrik` benar-benar jalan.
 
 Teknisi mengetiknya lewat AnyDesk di PC pabrik tanpa source code, satu-satunya jalan
 mengeluarkan janjang yang ditolak konsol (CLAUDE.md aturan 31). Perintah yang salah
@@ -34,11 +34,14 @@ def _perintah(teks: str) -> list[str]:
     return kode
 
 
-def _bagian_71() -> str:
-    return MANUAL.split("### 7.1 ", 1)[1].split("\n## ", 1)[0]
+def _bagian_ditolak() -> str:
+    """The section titled "Janjang ditolak konsol", whatever number it carries."""
+    awal = re.search(r"^### [\d.]+ Janjang ditolak konsol\n", MANUAL, re.M)
+    assert awal, "MANUAL lost its 'Janjang ditolak konsol' section"
+    return re.split(r"\n#{2,3} ", MANUAL[awal.end():], maxsplit=1)[0]
 
 
-LIHAT, SIMPAN, HAPUS = _perintah(_bagian_71())
+LIHAT, SIMPAN, HAPUS = _perintah(_bagian_ditolak())
 
 
 def _jalankan(kode: str, jalur: Path, *arg: str) -> subprocess.CompletedProcess:
@@ -66,7 +69,7 @@ def _sisa(jalur: Path) -> list[str]:
 def test_perintah_ada_di_manual_dan_skill_dengan_teks_yang_sama():
     assert all((LIHAT, SIMPAN, HAPUS))
     for kode in (LIHAT, SIMPAN, HAPUS):
-        assert kode in _perintah(SKILL), "salinan di skill compose-host-pabrik berbeda dari MANUAL §7.1"
+        assert kode in _perintah(SKILL), "salinan di skill compose-host-pabrik berbeda dari MANUAL (Janjang ditolak konsol)"
 
 
 def test_lihat_menyebut_hanya_yang_ditolak(berkas):
