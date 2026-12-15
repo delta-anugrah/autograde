@@ -1552,8 +1552,13 @@ end of this file.
     card that still holds an old number of ours answers `sudah_selesai` with a hint on screen. In dummy mode the
     **Trip baru** button on a dummy card stands for that weighbridge (`POST /api/console/nfc/dummy-cards/clear`,
     body `{spb}`, operator; 409 `nfc_mati` with any other reader).
-    **Tap 1** (a new trip) reads the SPB number (`domain/kartu_nfc.baca_spb`: spaces dropped, upper
-    case, letters, digits and `/.-`, at most 40) and puts truck id `SPB-<number>` on the lines automatic
+    **Tap 1** (a new trip) reads either a bare SPB number (`domain/kartu_nfc.baca_spb`: spaces dropped, upper
+    case, letters, digits and `/.-`, at most 40; a 13-digit receipt print whose last digit is its EAN-13 style
+    check digit is cut to the 12 the card holds) or the client's whole card text (`domain/kartu_gradis.py`,
+    2026-12-15, sawit TODO N18/N19: JSON shortened with `^`, `~`, `"&"`, at most 4096 characters; `dno` is
+    the number, `sup` present = weighbridge ticket, else SPB; plate `vid` and supplier code `sup` are kept
+    on the trip, `nfc_gradings.doc_type`/`plate`/`supplier_code`, schema 8). Without the dummy reader the
+    card text's own `gno` decides the trip. It puts truck id `SPB-<number>` on the lines automatic
     assignment uses (rule 36; all lines when none is chosen), through the same step (`_pasang_satu`: Update
     now guard, the line accepts first, rule 13), under the same lock as automatic assignment and Tugaskan
     sekarang (`_kunci_penugasan`), each line checked again right before its turn, so a truck put on a line
@@ -1589,10 +1594,11 @@ end of this file.
     Gradis tables (2026-12-14, sawit TODO N5a): `tbtrm` (header) + `tbtrc` (counts), one row each per trip joined on
     `nogradis`, created with the client's DDL word for word. Mapping (`domain/gradis.py`): date `M-D-YYYY` and time
     `H:M:S` of tap 2 with no zero padding; `tbtrm.id` = the last (at most 6) digits of the number; `mill` = the
-    number (the handheld does so); `spbno` = the SPB, `vbwticket` = `XXXXXXXXXXXXX` (13 X, also for an empty SPB);
+    number (the handheld does so); the number goes to `spbno`, or to `vbwticket` for a ticket card, the other column `XXXXXXXXXXXXX` (13 X, also for an empty number);
+    `vno` = the card's plate, `kodesupplier` = its `sup`;
     by column, never by letters: `Mentah` = Unripe, `Matang` = Ripe, `JjgKsng` = our JK (the client's TBK),
     `Tpanjang` = TP; `totaljjg` = Mentah + KrngMtng + TrluMtng + JjgKsng + Matang; `tbtrc.id` = the row's place in
-    the file as text, oldest first. Supplier, plate, grader name stay empty and the 15 columns the camera
+    the file as text, oldest first. Supplier name, the estate's supplier code (needs the client's master tables, K23/K25), grader name stay empty and the 15 columns the camera
     cannot see are 0 (user 2026-12-15, K24); file name and cycle (one `grading.db`, K23) are N5b.
     **Photo** (2026-12-15, sawit N21): with the Kartu NFC switch **Foto per grading** on (`grading_photo`,
     default on, screen only, no env var), the trip's first bunch with a photo on disk (annotated copy, by
@@ -1625,7 +1631,7 @@ end of this file.
     empties `nfc_gradings` and `nfc_assignments` (rule 25) and keeps `nfc_urut` and `nfc_nomor_terbit`. Rolling back to an image below schema 6 is harmless: the old image
     leaves the four `nfc_*` tables untouched and unused, and never shows the tab. Rolling back from schema 7 to 6
     leaves `nfc_nomor_terbit` and `nfc_gradings.device` unused; on the next upgrade the boot backfill copies the
-    numbers of trips closed meanwhile into `nfc_nomor_terbit`.
+    numbers of trips closed meanwhile into `nfc_nomor_terbit`. Rolling back from schema 8 to 7 leaves `nfc_gradings.doc_type`, `plate` and `supplier_code` unused and NULL; the old image exports every trip as an SPB again.
     **Settings from the screen** (2026-12-03, rule 42): the reader, the device code (`GRADING_NO_PREFIX`), the
     grading number format and the FTP account, port and switch may be set in the Developer hub; a value saved
     there beats `.env` (key `setelan_kartu_nfc` in `sync_state`, which the Danger Zone keeps); only the fields

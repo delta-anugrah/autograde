@@ -58,15 +58,20 @@ class KartuStore:
             ).fetchall()
         return [dict(r) for r in rows]
 
-    def nfc_mulai(self, spb_no: str, *, work_date: str, started_at: float) -> str:
+    def nfc_mulai(
+        self, spb_no: str, *, work_date: str, started_at: float,
+        doc_type: str | None = None, plate: str | None = None, supplier_code: str | None = None,
+    ) -> str:
         """Tap 1, written BEFORE any line is asked: a console that dies between two lines
         still knows this trip is open, and the next tap releases what was assigned. The
-        partial unique index refuses a second open trip of one SPB."""
+        partial unique index refuses a second open trip of one SPB. The last three come
+        from the client's card (`domain/kartu_gradis.py`), None for a bare number."""
         grading_id = str(uuid.uuid4())
         with self._lock, self._db:
             self._db.execute(
-                "INSERT INTO nfc_gradings (id, spb_no, work_date, started_at) VALUES (?, ?, ?, ?)",
-                (grading_id, spb_no, work_date, started_at),
+                """INSERT INTO nfc_gradings (id, spb_no, work_date, started_at, doc_type, plate, supplier_code)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (grading_id, spb_no, work_date, started_at, doc_type, plate, supplier_code),
             )
         return grading_id
 
@@ -239,7 +244,7 @@ class KartuStore:
             rows = self._db.execute(
                 f"""WITH pilih(id) AS MATERIALIZED ({pilih})
                     SELECT g.id, g.spb_no, g.work_date, g.started_at, g.finished_at, g.grading_no,
-                           g.card_written_at, g.device,
+                           g.card_written_at, g.device, g.doc_type, g.plate, g.supplier_code,
                            COALESCE(r.total, 0) AS total, COALESCE(r.ripe, 0) AS ripe,
                            COALESCE(r.unripe, 0) AS unripe, COALESCE(r.jk, 0) AS jk,
                            COALESCE(r.tangkai_panjang, 0) AS tp,

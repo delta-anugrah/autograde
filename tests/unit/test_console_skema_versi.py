@@ -34,7 +34,8 @@ def test_versi_skema_naik_satu_per_perubahan_skema():
     #     (Batal datang kept as history; 5 had not shipped when the name joined it),
     # 6 = `nfc_gradings` + `nfc_assignments` (grading by NFC card, 2026-12-02).
     # 7 = `nfc_nomor_terbit` + `nfc_gradings.device` (review fixes, 2026-12-04).
-    assert VERSI_SKEMA == 7
+    # 8 = `nfc_gradings.doc_type` + `plate` + `supplier_code` (the client's real card, 2026-12-15).
+    assert VERSI_SKEMA == 8
 
 
 def test_db_baru_diberi_nomor_versi_skema(tmp_path):
