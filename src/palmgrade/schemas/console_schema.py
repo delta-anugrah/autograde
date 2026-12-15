@@ -130,6 +130,7 @@ class SetelanKartuBody(_Body):
     ftp_password: str | None = None
     ftp_port: int | str | None = None
     grading_no_format: str | None = None
+    grading_photo: bool | None = None
 
 
 class SetelanKartuEnvBody(_Body):

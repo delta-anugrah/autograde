@@ -22,6 +22,9 @@ segno==1.6.6
 # The client's RSP service pulls the daily grading file over FTP, with AutoGrade as the
 # server. Pure-Python, no dependency; started only when FTP_ENABLED is on.
 pyftpdlib==2.2.0
+# One JPEG per grading for RSP (sawit N21): the lines write WebP, the handheld sends .jpg.
+# Already in the image through ultralytics; pinned because the console imports it now.
+pillow==12.3.0
 
 # ── HTTP Client ──────────────────────────────────────────────
 httpx==0.28.1

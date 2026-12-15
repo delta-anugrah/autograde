@@ -199,6 +199,28 @@ class KartuStore:
             ).fetchall()
         return {r[0] for r in rows}
 
+    def nfc_nomor_selesai(self) -> set[str]:
+        """Every grading number of a finished trip still stored (its photo may stay)."""
+        with self._lock:
+            rows = self._db.execute("SELECT grading_no FROM nfc_gradings WHERE grading_no IS NOT NULL").fetchall()
+        return {r[0] for r in rows}
+
+    def nfc_foto_hari(self, work_date: str) -> dict[str, tuple[str, str]]:
+        """Grading number -> (line, `image_path`) of the first bunch with a photo, per finished
+        trip of one working day. The first, not the last: a bunch landing late never changes it."""
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT g.grading_no, i.line_code, i.image_path
+                   FROM nfc_gradings g
+                   JOIN nfc_assignments na ON na.grading_id = g.id
+                   JOIN inspections i ON i.assignment_id = na.assignment_id
+                   WHERE g.work_date = ? AND g.grading_no IS NOT NULL AND COALESCE(i.image_path, '') != ''
+                   ORDER BY i.timestamp DESC""",
+                (work_date,),
+            ).fetchall()
+        # Newest first, so the oldest bunch of each trip is the one left in the dict.
+        return {nomor: (line, path) for nomor, line, path in rows}
+
     def nfc_hari(self, work_date: str, *, dengan_terbuka: bool = False) -> list[dict[str, Any]]:
         """Every trip of one working day, newest first, with its bunches counted in SQL. A
         closed trip belongs to the day of its tap 2 (K14). `dengan_terbuka` adds the trips

@@ -70,3 +70,6 @@ uvicorn==0.34.0
 # FTP server for the daily grading file (grading by NFC card, 2026-12-02): the test serves a
 # file and downloads it over a real socket. Pure python, does not pull torch.
 pyftpdlib==2.2.0
+
+# The grading photo for RSP (sawit N21): WebP to JPEG in the daily export. Does not pull torch.
+pillow==12.3.0

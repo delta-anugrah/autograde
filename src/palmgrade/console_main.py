@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -44,6 +45,7 @@ from .routes.console_roi_bawaan import router as roi_bawaan_router
 from .routes.console_timbangan_live import router as timbangan_live_router
 from .services.akun_bawaan import seed_default_accounts
 from .services.lapor_discord import pasang_handler_lapor
+from .workers.backup_harian_worker import BackupHarianWorker
 from .workers.cek_sinkron_worker import build_cek_sinkron
 from .workers.demo_reset_worker import DemoResetWorker
 from .workers.ekspor_grading_worker import EksporGradingWorker
@@ -184,6 +186,12 @@ async def lifespan(app: FastAPI):
     ))
     # The tab reads `ftp.hidup`, so a failed start shows there, not only in the log (L7).
     await kartu.terapkan_ftp()
+    # Daily backup set of the two databases that hold grading and the AutoERP queue (N23).
+    settings = service.settings
+    tasks.append(asyncio.create_task(BackupHarianWorker(
+        [settings.console_db_path, settings.erp_outbox_db_path], settings.state_dir / "backup-harian",
+        lambda: datetime.now(service.tz).date().isoformat(),
+    ).run_loop()))
     # Demo manual (2026-12-03): what visitors left is cleared every working day, demo only.
     if service.settings.demo_mode:
         tasks.append(asyncio.create_task(DemoResetWorker(get_demo_manual()).run_loop()))

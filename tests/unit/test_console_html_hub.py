@@ -48,7 +48,7 @@ def test_the_demo_section_follows_demo_mode_and_hides_the_save():
 
 def test_every_field_has_its_source_line():
     form = _nfc().split('data-bagian="nfc">', 1)[1]
-    for nama in ("reader", "device_code", "grading_no_format", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
+    for nama in ("reader", "device_code", "grading_no_format", "grading_photo", "ftp_enabled", "ftp_user", "ftp_password", "ftp_port"):
         assert f'data-sumber="{nama}"' in form, nama
     assert "tandaSumber(el, dariKonsol)" in fungsi("tulisSetelanNfc")
 
@@ -67,7 +67,7 @@ def test_the_one_save_posts_nfc_only_when_changed_and_refreshes_the_kartu_tab():
     nfc = simpan.split("if (ubah.nfc) {", 1)[1].split("\n      }", 1)[0]
     assert '"/api/console/dev/nfc-settings", { method: "POST"' in nfc
     assert 'if (r.applied === false) peringatan.push(t("nfcBelumBerlaku"));' in nfc and "await muatKartu();" in nfc
-    assert 'nfc: ["set-nfc-pembaca", "set-nfc-alat", "set-nfc-format"' in HTML.split("const BAGIAN_SETELAN = {", 1)[1]
+    assert 'nfc: ["set-nfc-pembaca", "set-nfc-alat", "set-nfc-format", "set-nfc-foto"' in HTML.split("const BAGIAN_SETELAN = {", 1)[1]
     assert 'catatBagian("nfc");' in fungsi("tulisSetelanNfc")
     assert "await muatSetelanNfc();" in fungsi("muatSetelan")
 

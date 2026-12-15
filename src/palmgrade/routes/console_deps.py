@@ -387,6 +387,7 @@ def get_ekspor_grading() -> EksporGrading:
     return EksporGrading(
         service.store, settings.state_dir / "ekspor_grading",
         awalan=get_setelan_kartu().efektif().awalan_grading, zona=service.tz,
+        artifacts_dir=settings.artifacts_dir, foto_aktif=lambda: get_setelan_kartu().efektif().foto_aktif,
     )
 
 
