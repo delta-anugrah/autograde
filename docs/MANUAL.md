@@ -2,8 +2,8 @@
 judul: Panduan AutoGrade
 subjudul: Satu panduan untuk operator, admin/support, dan teknisi. Cara pakai layar, mengurus setelan, dan memasang serta merawat PC pabrik.
 label: Internal · Tim Engineering
-versi: "3.0"
-tanggal: 5 Desember 2026
+versi: "3.1"
+tanggal: 15 Desember 2026
 klasifikasi: Internal, tidak untuk dibagikan ke pihak luar
 pemilik: Tim Engineering AutoGrade
 sorotan: Bagian 1 = Pengguna (operator); Bagian 2 = Admin dan support; Bagian 3 = Teknis (pasang, rawat, masalah)
@@ -44,19 +44,22 @@ Login tetap jalan tanpa internet. Lupa sandi: minta support (§2.1).
 
 ### 1.3 Layar dan tab
 
-Menu ada di kiri; tombol panel di kiri atas menyembunyikannya. Di kepala layar: nama perusahaan,
-versi dan masa lisensi, pil **AutoERP** dan **Cloud Photo**, jam, tombol **Segarkan data**, bahasa,
-dan tema terang/gelap.
+Menu ada di kiri: **Grading**, **Timbangan**, **Rekap**, dan **Kartu NFC** kalau dipakai. Tombol panel
+di kiri atas menyembunyikannya. Di kepala layar: nama perusahaan, versi dan masa lisensi, pil
+**AutoERP** dan **Cloud Photo**, jam, tombol **Segarkan data**, bahasa, dan tema terang/gelap.
+
+Tiap tab dibuka dengan kepala halaman: judul, satu kalimat penjelas, dan tombol aksi tab itu di
+kanan. Petunjuk panjang ada di balik tombol **Info** (Rekap dan Kartu NFC); ketuk lagi untuk menutup.
 
 | Tab | Isi | Yang dilakukan operator |
 |---|---|---|
-| **Grading** | kartu Janjang hari ini, **Timbangan sekarang**, truk di line dan **Antrean bongkar**, tiga kartu line (video langsung, 4 foto terakhir, hitungan per kelas), tabel hasil grading hari ini | **Reject Manual** (atau tahan `Spasi` + `1`/`2`/`3`), piston manual (`P` + nomor), menu **⋯** kartu line: **Pilih Truk**, **Tugaskan**, **Lepas** |
-| **Truk** | daftar truk dan supplier, asal data (AutoERP / manual) | **Daftar truk manual**, **Cetak QR truk** |
-| **Timbangan** | **Neto hari ini**, **Tiket hari ini**, papan truk empat kolom (Datang, Bongkar, Timbang kosong, Selesai), tabel semua tiket | **Catat datang**, **Timbang isi**, **Timbang kosong**, **Keluar**, **Batal datang** |
+| **Grading** | kartu Janjang hari ini, **Timbangan sekarang**, kartu **Di line sekarang** (satu kolom per line, warnanya sama dengan bingkai kartu line) dengan **Antrean bongkar** di bawahnya, tiga kartu line (video langsung, 4 foto terakhir, hitungan per kelas), tabel hasil grading hari ini | **Reject Manual** (atau tahan `Spasi` + `1`/`2`/`3`), piston manual (`P` + nomor), menu **⋯** kartu line: **Pilih Truk**, **Tugaskan**, **Lepas** |
+| **Timbangan**, bagian **Tiket** (selalu dibuka di sini) | **Neto hari ini**, **Tiket hari ini**, papan truk empat kolom (Datang, Bongkar, Timbang kosong, Selesai), tabel semua tiket | **Catat datang**, **Timbang isi**, **Timbang kosong**, **Keluar**, **Batal datang** |
+| **Timbangan**, bagian **Truk** | daftar truk dan supplier, asal data (AutoERP / manual) | **Daftar truk manual**, **Cetak QR truk** |
 | **Kartu NFC** | hanya kalau pembaca kartu hidup: grading per trip hari ini, berkas harian untuk RSP, keadaan FTP | tap kartu (§1.6) |
-| **Rekap** | grading per hari, per truk, per janjang (maks 31 hari) | ganti tanggal, **Unduh CSV**, **Cetak** slip (kalau dinyalakan support) |
+| **Rekap** | grading per hari, per truk, per janjang (maks 31 hari) | ganti tanggal, **Unduh CSV** (kepala tab, kanan atas), **Cetak** slip (kalau dinyalakan support) |
 
-Tab **Truk** dan **Timbangan** tidak tampil kalau support memilih alur **Kartu NFC** (§2.4).
+Tab **Timbangan** (beserta bagian Truk) tidak tampil kalau support memilih alur **Kartu NFC** (§2.4).
 
 **Rekap** dibuka di **Hari ini, Per truk**: ini yang diserahkan ke supplier. Tampilan lain: **Per hari**
 dan **Per janjang** (dengan foto). Baris **Tanpa truk** = janjang yang digrading sebelum ada truk di
@@ -68,7 +71,7 @@ menaruh semua di satu kolom: buka lewat **Data → From Text/CSV**, pemisah koma
 | Yang terlihat | Artinya | Yang dilakukan |
 |---|---|---|
 | Bingkai kartu line **hijau** | ada truk di line itu | tidak ada |
-| Bingkai kartu line **kuning** | belum ada truk | tugaskan truk sebelum buah masuk |
+| Bingkai kartu line **kuning** | belum ada truk (alasannya tertulis di bawah kamera) | tugaskan truk, atau tempel kartu NFC (tap 1), sebelum buah masuk |
 | Bingkai kartu line **merah** | **OFFLINE**, AI mati, atau kamera berhenti (merah menang) | baca pitanya, lihat baris berikut |
 | **ONLINE / OFFLINE** di pojok video | line menjawab / tidak menjawab konsol | OFFLINE lama: panggil teknisi |
 | Pita **AI berhenti memproses** | kamera jalan tapi tidak ada yang digrading | tahan umpan buah, panggil teknisi |
@@ -116,7 +119,8 @@ di kotak tengah layar: **Batal** sudah terpilih, jadi Enter yang tidak disengaja
   scan sekali lagi atau tekan **Catat**.
 - Scan lebih dari 2 jam sesudah timbang kosong tidak dicatat sebagai **Keluar**, tapi sebagai
   **Datang** untuk kunjungan baru.
-- Truk belum terdaftar boleh dicatat datang, tapi harus didaftarkan di tab **Truk** sebelum ditimbang.
+- Truk belum terdaftar boleh dicatat datang, tapi harus didaftarkan di **Timbangan**, bagian **Truk**,
+  sebelum ditimbang.
 
 **Penugasan otomatis** (bawaan nyala): truk yang timbang isi langsung masuk line; truk berikutnya
 menunggu di **Antrean bongkar** sampai truk sebelumnya timbang kosong.
@@ -147,7 +151,8 @@ Dipakai hanya di PC yang pembaca kartunya hidup. Tidak ada yang dikirim ke AutoE
 3. Buah dituang dan digrading seperti biasa.
 4. **Tap 2** sesudah buah habis (tidak boleh dalam 5 detik dari tap 1): line dilepas, **No Grading**
    ditulis ke kartu yang sama.
-5. Grading masuk ke berkas SQLite harian yang diambil RSP lewat FTP.
+5. Grading masuk ke berkas SQLite harian yang diambil RSP lewat FTP (bentuk tabel Gradis `tbtrm` +
+   `tbtrc`). Kalau saklar **Foto per grading** nyala, satu foto janjang ikut di folder FTP (§2.4).
 
 | Pesan di tab Kartu NFC | Yang dilakukan |
 |---|---|
@@ -177,96 +182,120 @@ Pembaca **dummy** (tanpa alat): ketik No SPB lalu Enter sama dengan menempel kar
 
 ## 2. Admin dan Support
 
-Tab **Log**, **Status**, **Akun**, **Line**, **Setelan** hanya untuk peran `support`. Backend yang
-menjaga: operator yang memaksa membuka mendapat 403.
+Tab **Sistem** dan **Setelan** (di bawah garis **Support** di menu kiri) hanya untuk peran `support`.
+Backend yang menjaga: operator yang memaksa membuka mendapat 403.
 
 ### 2.1 Akun dan peran
 
 | Sumber akun | Dibuat di | Lupa sandi |
 |---|---|---|
 | AutoERP (DocType `AutoGrade Operator`) | AutoERP, turun ke PC sekitar 5 menit | ganti di AutoERP |
-| Lokal (PC ini saja, tidak naik ke AutoERP) | tab **Akun** → **Tambah akun** | **Ganti sandi** di tab Akun |
+| Lokal (PC ini saja, tidak naik ke AutoERP) | **Setelan → Akun** → **Tambah akun** | **Ganti sandi** di Setelan → Akun |
 
 - Dua akun bawaan tiap PC: `operator@autograde.local` dan `support@autograde.local`, sandinya beda
   tiap PKS (dibuat saat pasang PC, §3.4).
-- Peran: **operator** (tab Grading, Truk, Timbangan, Rekap, Kartu NFC) dan **support** (semua tab).
-- Akun Lokal punya tombol **Ganti sandi**, **Matikan / Aktifkan**, **Jadikan support / operator**.
-  Akun AutoERP diurus di AutoERP. Sandi tidak bisa dilihat, yang disimpan cuma hash-nya.
+- Peran: **operator** (Grading, Timbangan, Rekap, dan Kartu NFC kalau dipakai) dan **support**
+  (semua itu plus Sistem dan Setelan).
+- Akun Lokal punya tombol **Ganti sandi**, **Matikan / Aktifkan**, **Jadikan support / operator**;
+  tombolnya langsung bekerja, tanpa bilah Simpan. Akun AutoERP diurus di AutoERP. Sandi tidak bisa
+  dilihat, yang disimpan cuma hash-nya.
 - Akun dari AutoERP hanya diterima untuk peran di `ERP_ALLOWED_ROLES` (bawaan `support`).
-- Semua perubahan akun tercatat di tab **Log**.
+- Semua perubahan akun tercatat di **Sistem → Log**.
 
 ### 2.2 Tab support
 
 | Tab | Isi |
 |---|---|
-| **Log** | ERROR dan WARNING konsol dan ketiga line, 180 hari, bertahan lewat restart; saring **Semua / WARNING / ERROR**; sandi tertulis `«ditutup»` |
-| **Status** | sub-tab **Versi & pembaruan**, **Diagnostik** (per line: kamera, fps, frame hilang, putus-nyambung, GPU, PLC, disk, worker), **Antrean line ke konsol**, **Antrean ERP**, **Manifest R2**, **Foto training**. Antrean punya tombol **Kirim Ulang** |
-| **Akun** | daftar akun dan tombolnya (§2.1) |
-| **Line** | sub-tab **Sumber Kamera** (kamera, webcam, video, foto), **Setelan Kamera** (baca saja; mengubah masih lewat MVS), **Model Deteksi**, **Uji PLC**, **Rekam Video** |
-| **Setelan** | delapan sub-tab (§2.3) |
+| **Sistem → Log** | ERROR dan WARNING konsol dan ketiga line, 180 hari, bertahan lewat restart; saring **Semua / WARNING / ERROR**; sandi tertulis `«ditutup»` |
+| **Sistem → Antrean** | empat kartu: **Antrean line ke konsol** (selebar layar, di atas), **Antrean ERP**, **Manifest R2**, **Foto training**. Antrean punya tombol **Kirim Ulang** |
+| **Sistem → Diagnostik** | per line: kamera, fps, frame hilang, putus-nyambung, GPU, PLC, disk, worker |
+| **Sistem → Versi & pembaruan** | versi, lisensi, **Pasang sekarang** (§2.6); versi dan lisensi juga tampil di kepala tab Sistem |
+| **Setelan** | menu samping (§2.3) |
 
 Di Diagnostik, **Janjang tak tersimpan** dan **TP telat** harus **0**. Di atas nol: panggil teknisi.
-Menyimpan **Sumber Kamera** atau **Model Deteksi** merestart line itu sekitar 10 detik; jangan
-saat truk sedang dibongkar. Rekaman video tidak pernah dihapus otomatis.
 
-**Impor CSV** (tab Rekap, support saja): memasukkan lagi CSV **Per janjang** hasil **Unduh CSV**,
+**Impor CSV** (kepala tab Rekap, support saja): memasukkan lagi CSV **Per janjang** hasil **Unduh CSV**,
 misalnya untuk pindah PC. Tekan **Periksa** dulu; satu baris salah menolak seluruh berkas. Berkas yang
 sudah disimpan ulang dari Excel ditolak. Salah impor: **Batalkan** di daftar Impor sebelumnya.
 
 ### 2.3 Setelan
 
-| Sub-tab | Isi | Simpan |
+Setelan punya **menu samping**. Item yang berisi beberapa bagian menampilkan satu tab per bagian.
+Item dan tab terakhir diingat browser.
+
+| Item menu | Tab di dalamnya | Isi |
 |---|---|---|
-| **Grading** | ambang keyakinan (0 sampai 1), ukuran minimum (piksel) | **Simpan** |
-| **Kamera & Conveyor** | arah conveyor, **garis capture** (kapan janjang difoto, `0` = tanpa garis), **kotak area deteksi** (di mana; kosong = bawaan `.env`, tombol **Kembalikan ke bawaan**), ukuran tulisan label | **Simpan** |
-| **Mode Developer** | hub Produksi dan Demo (§2.4) | per bagian |
-| **Penugasan line** | saklar penugasan otomatis, line yang dipakai | **Simpan penugasan** |
-| **Scanner QR** | tampilkan kolom scan; nyalakan sesudah scanner dicolok | **Simpan scanner** |
-| **Slip grading** | tombol **Cetak** slip di tab Rekap | **Simpan slip** |
-| **Hari kerja** | jam mulai hari kerja (bawaan 00:00); berlaku untuk data berikutnya | **Simpan hari kerja** |
-| **Danger Zone** | §2.6 | konfirmasi |
+| **Deteksi** | Ambang & ukuran, Garis & area, Model Deteksi | ambang keyakinan (0 sampai 1), ukuran minimum (piksel), tombol **Kirim ulang ke line**; **garis capture** (kapan janjang difoto, `0` = tanpa garis), **kotak area deteksi** (di mana; kosong = bawaan `.env`, tombol **Kembalikan ke bawaan**); model YOLO per line |
+| **Kamera & line** | Sumber Kamera, Setelan Kamera, Tampilan | sumber gambar (kamera, webcam, video, foto); nilai kamera Hikrobot (baca saja, mengubah masih lewat MVS); arah conveyor, tampilkan garis dan kotak, ukuran tulisan label |
+| **Truk & antrean** | Penugasan line, Scanner QR | saklar penugasan otomatis dan line yang dipakai; kolom scan QR (nyalakan sesudah scanner dicolok) |
+| **Hari kerja & slip** | Slip grading, Hari kerja | tombol **Cetak** slip di tab Rekap; jam mulai hari kerja (bawaan 00:00, berlaku untuk data berikutnya) |
+| **Akun** | | daftar akun dan tombolnya (§2.1) |
+| **Mode dev & alat uji** | Mode dev, Uji PLC, Rekam Video (Demo di konsol demo) | §2.4; uji coil PLC per line; rekam video per line |
+| **Kartu NFC & FTP** | Kartu NFC, FTP untuk RSP | §2.4 |
+| **Alur truk** | | §2.4 |
+| **Danger Zone** | | §2.5 |
 
-Setelan grading dan kamera langsung dikirim ke tiga line dan menang atas `.env`. Notifikasi kuning
-menyebut line yang belum menerima; nilainya dikirim lagi saat line itu hidup.
+**Satu bilah Simpan** di bawah layar menyimpan semua setelan. Bilah ini cuma muncul kalau ada yang
+berubah, menulis jumlahnya, dan punya **Batal** (kembali ke nilai tersimpan) dan **Simpan**. Titik
+kuning di menu = ada ubahan belum disimpan; titik merah = nilai ditolak. Yang tidak lewat bilah ini:
+Sumber Kamera, Model Deteksi, Uji PLC, Rekam Video, tombol Akun, dan Danger Zone (tombol dan
+konfirmasi sendiri).
 
-### 2.4 Mode Developer
+Setelan deteksi dan kamera langsung dikirim ke tiga line dan menang atas `.env`. Notifikasi kuning
+menyebut line yang belum menerima; nilainya dikirim lagi saat line itu hidup, atau tekan **Kirim
+ulang ke line**. Menyimpan **Sumber Kamera** atau **Model Deteksi** merestart line itu sekitar 10
+detik; jangan saat truk sedang dibongkar. Rekaman video tidak pernah dihapus otomatis.
 
-Bagian **Produksi**. Aturan 42 dan 43 di `docs/rules.md`. Tiap kolom menulis asal nilainya (**Sumber: konsol** atau
-bawaan pemasangan PC = `.env`); nilai dari konsol menang. **Pakai bawaan PC** mengembalikannya ke
-`.env`. Setiap perubahan tercatat di tab Log.
+### 2.4 Developer: Mode dev, Kartu NFC & FTP, Alur truk
+
+Aturan 41, 42, dan 43 di `docs/rules.md`. Nilai yang disimpan dari layar ini menang atas `.env`,
+bertanda lencana **Diubah**; tombol **Pakai bawaan PC** di sebelahnya mengembalikannya ke `.env`.
+Setiap perubahan tercatat di Sistem → Log.
 
 | Bagian | Isi |
 |---|---|
 | **Mode dev** | angka keyakinan di kotak janjang; untuk menyetel ambang, bukan untuk operator |
-| **Timbangan dummy** | scan menyimpan 30.000 kg isi dan 10.000 kg kosong, tetap dikirim ke AutoERP, pita oranye di semua tab. Matikan sebelum kerja sungguhan |
-| **Kartu NFC** | **Pembaca kartu** (Mati / Dummy), **Kode alat** (1 sampai 8 huruf/angka), **Format nomor grading** (contoh nomor tampil langsung) |
+| **Timbangan dummy** (tab Mode dev) | scan menyimpan 30.000 kg isi dan 10.000 kg kosong, tetap dikirim ke AutoERP, pita oranye di semua tab. Matikan sebelum kerja sungguhan |
+| **Kartu NFC** | **Pembaca kartu** (Mati / Dummy), **Kode alat** (1 sampai 8 huruf/angka), **Format nomor grading** (contoh nomor tampil langsung, tombol **Lihat token**), saklar **Foto per grading** (bawaan nyala) |
 | **FTP untuk RSP** | **FTP nyala**, user, **Sandi FTP baru** (tidak pernah ditampilkan; kosongkan untuk tetap memakai yang lama; tanpa sandi FTP tidak menyala), port. Port pasif dan alamat tetap dari `.env` |
-| **Alur truk** | **AutoERP (timbangan dan scan QR)** atau **Kartu NFC**. Kartu NFC menyembunyikan tab Truk dan Timbangan, kartu Timbangan sekarang, Antrean bongkar, kolom scan, dan pilihan truk di kartu line. Tidak ada data yang dihapus. Pindah ke Kartu NFC minta konfirmasi dulu: truk yang belum timbang kosong tidak bisa diselesaikan dari layar sampai alur dikembalikan. Bawaan: Kartu NFC kalau pembaca hidup |
+| **Alur truk** | **AutoERP (timbangan dan scan QR)** atau **Kartu NFC**. Kartu NFC menyembunyikan tab Timbangan (beserta Truk), kartu Timbangan sekarang, Antrean bongkar, kolom scan, pilihan truk di kartu line, status AutoERP di atas, dan item Setelan Truk & antrean. Tidak ada data yang dihapus. Pindah ke Kartu NFC minta konfirmasi dulu: truk yang belum timbang kosong tidak bisa diselesaikan dari layar sampai alur dikembalikan. Bawaan: Kartu NFC kalau pembaca hidup |
 
 **Format No Grading**: token `{ALAT}`, `{YYYY}`, `{YY}`, `{MM}`, `{DD}`, `{YYMMDD}`, `{YYYYMMDD}`,
-`{NNN}` (jumlah N = jumlah digit urut). Wajib ada tanggal lengkap dan nomor urut; selain token cuma
-huruf besar, angka, `-`, `_`, `/`; maksimal 32 huruf. Bawaan `{ALAT}-{YYMMDD}-{NNN}`.
+`{NNN}` (jumlah N = jumlah digit urut). Wajib ada tahun dan nomor urut; selain token cuma huruf
+besar, angka, `-`, `_`, `/`; maksimal 32 huruf. Bawaan `{ALAT}-{YYMMDD}-{NNN}`.
 
+- Dengan tanggal lengkap, nomor urut mulai dari 1 tiap hari kerja. Dengan tahun saja, nomor urut
+  lanjut sepanjang tahun (bentuk Gradis: `22{YY}02{NNNNNN}` menjadi `222602000001`, dan seterusnya).
 - Nomor tidak pernah terbit dua kali, walau format diganti. Tidak ada nomor bebas = tap 2 ditolak,
-  ganti formatnya.
+  ganti formatnya. Format yang ditolak ditulis merah dengan awalan **Tidak bisa disimpan:**.
 - Kode alat, format, dan mematikan pembaca ditolak selama trip kartu masih di line.
 - Kode alat baru berlaku untuk trip berikutnya; hari itu bisa punya dua berkas.
+- Sebelum turun ke versi konsol yang lebih lama, kembalikan format tahunan ke format bertanggal lengkap.
 
-Bagian **Demo** hanya muncul di konsol demo (`DEMO_MODE`), tidak pernah di pabrik. Di sana bagian
-Produksi cuma bisa dilihat, kecuali **Alur truk** yang boleh diubah akun support (kembali ke bawaan
-tiap reset harian). Tab Kartu NFC selalu tampil (pembaca dummy).
+**Berkas untuk RSP**: satu berkas SQLite per hari kerja, `grading_<KODE>_<YYYYMMDD>.sqlite`, berisi
+tabel Gradis `tbtrm` dan `tbtrc` (satu baris tiap tabel per trip selesai). Dengan **Foto per grading**
+nyala, tiap trip juga punya `gradingphoto/<No Grading>.jpg` di folder FTP yang sama, dan namanya
+tertulis di kolom `photo`. No Grading yang memuat `/` tidak mendapat foto. Matikan saklarnya kalau
+RSP tidak mengambil foto.
+
+Tab **Demo** hanya muncul di konsol demo (`DEMO_MODE`), tidak pernah di pabrik. Di sana Mode dev,
+Kartu NFC (termasuk Foto per grading), dan FTP cuma bisa dilihat: **setelan NFC tidak bisa disimpan**,
+contoh nomor tetap tampil. Satu-satunya yang boleh diubah akun support adalah **Alur truk** (kembali
+ke bawaan tiap reset harian). Tab Kartu NFC selalu tampil (pembaca dummy).
 
 - **Demo manual di browser ini**: simulasi berhenti, layar menampilkan data server. Pengunjung lain
   tetap melihat simulasi; dua orang di Demo manual melihat data yang sama.
 - Kartu line mendapat tombol **Kirim 10 janjang** (maks 100 kali di antara dua reset).
-- **Kartu NFC demo**: **Timbangan 1**, **Tap kartu**, **Timbangan 2**.
+- Satu trip kartu dimainkan dari strip demo di atas kartu line (Demo manual nyala, Alur truk = Kartu
+  NFC): **Simulasi timbangan 1 klien**, **Tempel kartu di AutoGrade (tap 1 / tap 2)** dua kali,
+  **Simulasi timbangan 2 klien**, dan **Panduan demo**.
 - **Reset demo** menghapus trip kartu, janjang demo, dan kartu dummy; jalan sendiri tiap ganti hari kerja.
 
 Konsol demo di server dan pembaruannya sesudah tiap tag: `docs/runbooks/2026-09-28-konsol-demo-droplet.md`.
 
 ### 2.5 Danger Zone
 
-Di sub-tab **Danger Zone**. Tiap tombol membuka panel: apa yang hilang, **hambatan** merah (tombol
+Item merah paling bawah di menu Setelan. Tiap tombol membuka panel: apa yang hilang, **hambatan** merah (tombol
 eksekusi tidak muncul), dan peringatan kuning. Hapus wajib mengetik `HAPUS`.
 
 | Aksi | Yang terjadi |
@@ -279,7 +308,8 @@ eksekusi tidak muncul), dan peringatan kuning. Hapus wajib mengetik `HAPUS`.
 
 **Ditolak kalau**: ada line yang tidak menjawab, truk terpasang di line, janjang belum sampai ke
 konsol, truk sudah timbang isi tapi belum timbang kosong (12 jam terakhir), atau antrean ERP belum
-kosong. Data di AutoERP, foto di R2, setelan, `.env`, dan lisensi tidak pernah tersentuh. Line
+kosong. Data di AutoERP, foto di R2, setelan, `.env`, lisensi, dan backup harian (§3.5) tidak pernah
+tersentuh; backup harian itulah penyelamat salah klik. Line
 menghapus fotonya sendiri saat menyala lagi, jadi kartunya bisa OFFLINE beberapa menit.
 
 ### 2.6 Lisensi dan Update now
@@ -288,7 +318,7 @@ menghapus fotonya sendiri saat menyala lagi, jadi kartunya bisa OFFLINE beberapa
 
 - Token diterbitkan di **AutoERP** (DocType `AutoGrade Licence`, Administrator), dipasang teknisi
   dengan `autograde licence <token>` (§3.2).
-- Status terlihat di bawah tulisan AutoGrade (semua akun) dan di Status → Versi & pembaruan.
+- Status terlihat di bawah tulisan AutoGrade (semua akun) dan di Sistem → Versi & pembaruan.
 - Masa tenggang: grading tetap jalan. Habis: inferensi berhenti dan heartbeat PLC jatuh.
 - Status **Mati. Token ada, tapi saklar lisensi di konsol belum menyala**: `LICENSE_ENABLED` tidak
   sampai ke blok konsol di compose host.
@@ -444,15 +474,21 @@ atas `.env`; nilai yang benar-benar dipakai terlihat di `/health/detail`.
 |---|---|
 | Grading, akun, truk, timbangan | `state/console/console.db` |
 | Antrean ke AutoERP / manifest R2 / foto training | `erp_outbox.db` / `manifest_outbox.db` / `training_outbox.db` di folder state konsol |
-| Log tab Log | `log_kejadian.db` (konsol), `log_line.db` (tiap line) |
+| Sistem → Log | `log_kejadian.db` (konsol), `log_line.db` (tiap line) |
 | Antrean line ke konsol | `state/line-N/outbox.db` |
 | Foto janjang (`bbox/`, `clean/`, `thumb/`) | `artifacts/line-N/results/<tanggal>/` |
-| Berkas harian kartu NFC untuk RSP | `state/console/ekspor_grading/grading_<KODE>_<YYYYMMDD>.sqlite` |
+| Berkas harian kartu NFC untuk RSP | `state/console/ekspor_grading/grading_<KODE>_<YYYYMMDD>.sqlite`, foto di `ekspor_grading/gradingphoto/` |
 | Lisensi | `state/line-N/license.db` |
+| Backup harian konsol (7 hari terakhir) | `state/console/backup-harian/<YYYYMMDD>/` |
 | Salinan sebelum ganti versi (5 terakhir) | `state/backup/` |
 
 - Foto `bbox/` dan `thumb/` naik ke R2 tiap jam kalau `R2_BUCKET` diisi. `clean/` ke inbox training
   kalau `TRAINING_INBOX_BUCKET` diisi.
+- **Backup harian**: konsol menyalin `console.db` dan `erp_outbox.db` sebagai satu set, sekali per
+  tanggal (dicek tiap jam, jadi PC yang mati malam hari tetap dapat setnya), dan menyimpan 7 set
+  terbaru. Danger Zone tidak menghapusnya; `autograde reset-data-fresh` ikut menghapusnya.
+- Memulihkan dari backup harian: hentikan konsol, salin kedua berkas dari folder tanggal yang dipilih
+  ke `state/console/`, buang berkas `-wal` dan `-shm` lama keduanya, nyalakan lagi.
 - **Tidak ada backup ke luar PC.** Disk rusak: yang selamat cuma data di AutoERP dan foto di R2.
 - Retensi menghapus foto lokal sesudah `UPLOAD_RETENTION_DAYS`, atau lebih awal kalau disk di bawah
   `UPLOAD_DISK_MIN_FREE_GB`. Pita disk sendiri tidak menghapus apa pun.
@@ -467,7 +503,8 @@ atas `.env`; nilai yang benar-benar dipakai terlihat di `/health/detail`.
 2. Minta kunci integrasi ke pemegang server. Jangan menjalankan ulang `create_integration_user`
    hanya untuk melihat kunci: itu merotasi secret.
 3. Isi `ERP_URL`, `ERP_API_KEY`, `ERP_API_SECRET`, `ERP_COMPANY`, lalu `autograde restart`.
-4. Tunggu satu siklus tarikan (5 menit): tab Truk terisi, Antrean ERP kosong.
+4. Tunggu satu siklus tarikan (5 menit): Timbangan, bagian Truk, terisi; Sistem → Antrean, kartu
+   Antrean ERP, kosong.
 
 Kontraknya: `../autoerp/docs/autograde-integration.md`.
 
@@ -476,7 +513,7 @@ Kontraknya: `../autoerp/docs/autograde-integration.md`.
 - PLC Mitsubishi Q03UDECPU lewat MC Protocol, `PLC_ENABLED=true`, `PLC_HOST` = IP PLC.
 - Coil OK/NG per line dan heartbeat dipatok di compose; motor fault dan E-stop (M1111) tampil
   sebagai pita merah. E-stop tidak menghentikan grading.
-- Uji dari tab **Line → Uji PLC**.
+- Uji dari **Setelan → Mode dev & alat uji → Uji PLC**.
 - Timbangan live dibaca dari register PLC (`SCALE_PLC_REGISTER`); selama kosong layar menulis
   **Belum tersambung**.
 - Rincian: `docs/plc-mc-handoff.md`, `docs/plc-integration.md`, skill `plc-mc-protocol`.
@@ -502,13 +539,13 @@ Kontraknya: `../autoerp/docs/autograde-integration.md`.
 | Kartu merah sesudah update | versi baru gagal pada frame sungguhan | `autograde use <versi sebelumnya>` |
 | **Pasang sekarang** gagal, "Pembaruan vX.Y.Z tidak selesai" | penunggu pembaruan mati atau macet | `systemctl status autograde-update.path` (harus `active`), lalu baca `/opt/palmgrade/logs/update.log` |
 | Sesudah ganti versi tampilan lama | kiosk memegang halaman lama | klik layar, Ctrl+Shift+R |
-| Tab Log "Lapor ke Discord DITOLAK" | webhook salah | isi `DISCORD_WEBHOOK_URL` baru, restart |
+| Sistem → Log "Lapor ke Discord DITOLAK" | webhook salah | isi `DISCORD_WEBHOOK_URL` baru, restart |
 
 ### 3.8 Janjang ditolak konsol
 
 Line tidak pernah membuang janjang (aturan 31). Janjang yang dijawab konsol dengan 400/422 dicoba
-tiap 10 menit tapi tidak akan sampai sendiri. Tandanya: Status → Antrean line menulis
-**"N janjang DITOLAK konsol"**, dan tab Log punya baris `Janjang <event_id> dari line-N (jam …)
+tiap 10 menit tapi tidak akan sampai sendiri. Tandanya: Sistem → Antrean, kartu Antrean line ke
+konsol, menulis **"N janjang DITOLAK konsol"**, dan Sistem → Log punya baris `Janjang <event_id> dari line-N (jam …)
 DITOLAK konsol: <alasan>`. Selama ada, Danger Zone dan `autograde reset-data` menolak menghapus.
 
 1. Lihat baris yang ditolak di tiap line (baca saja):
@@ -536,6 +573,7 @@ docker exec ripe_line_1 python -c 'import os,sqlite3,sys; p=next(x for x in ("/a
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 3.1 | 15 Desember 2026 | Dicocokkan dengan konsol v1.37.0: menu Grading, Timbangan (Tiket dan Truk), Rekap, Kartu NFC; tab support Sistem dan Setelan; Setelan dengan menu samping dan satu bilah Simpan; kepala halaman dan tombol Info; berkas RSP berbentuk tabel Gradis dan Foto per grading; backup harian konsol |
 | 3.0 | 5 Desember 2026 | Ditulis ulang jadi satu **Panduan AutoGrade** dalam tiga bagian (Pengguna, Admin dan Support, Teknis), menggantikan tiga panduan lama; dicocokkan dengan kode |
 | 2.35 | 5 Desember 2026 | Warna bingkai kartu line, saklar **Alur truk** (aturan 43), foto di Demo manual |
 | 2.34 | 5 Desember 2026 | Pembaca kartu NFC bisa dihidupkan dari `.env` atau Setelan > Mode Developer; batas Demo manual |

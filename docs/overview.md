@@ -447,7 +447,7 @@ needed (not just `libMvCameraControl.so`): `MV_CC_EnumDevices()` dynamically loa
 (`MvProducerGEV.cti`, `libMVGigEVisionSDK.so`); missing them → `MV_E_LOAD_LIBRARY (0x8000000C)`.
 
 **New factory PC:** host and camera prep in `SETUP.md` §1-6, launcher, `.env`, AutoERP and PLC
-in `MANUAL.md` §3 (full install order: skill `install-factory-pc` in the sawit workspace). The factory PC does not run `make up`: it pulls the
+in `MANUAL.md` §3.2, §3.4 and §3.6 (full install order: skill `install-factory-pc` in the sawit workspace). The factory PC does not run `make up`: it pulls the
 GHCR image through the host launcher (`autograde pull` / `autograde use vX.Y.Z`). Frame rate lives in
 `config/camera/hikrobot.mfs` (15 fps), not `CAMERA_FPS`.
 
