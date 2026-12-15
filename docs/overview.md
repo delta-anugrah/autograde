@@ -595,7 +595,7 @@ Konvensinya sama dengan `OutboxStore`: WAL, `synchronous=FULL`, satu `threading.
 Tabelnya: `inspections` (+ index `(work_date, line_code)` dan `(work_date, timestamp)`),
 `trucks`, `suppliers`, `assignments`, `auto_releases`, `weighings`, `visit_assignments`, `arrivals`,
 `grading_imports`, `nfc_gradings` + `nfc_assignments` + `nfc_urut` + `nfc_nomor_terbit` (grading kartu NFC,
-aturan 41; skema versi 7; satu baris `nfc_gradings` per trip, kunci `id`, paling banyak satu trip terbuka per SPB,
+aturan 41; skema versi 8 (`doc_type`, `plate`, `supplier_code` dari isi kartu, NULL untuk No SPB polos); satu baris `nfc_gradings` per trip, kunci `id`, paling banyak satu trip terbuka per SPB,
 kolom `device` = kode alat saat trip dibuka; `nfc_assignments.grading_id`; `nfc_urut` = urutan nomor grading per hari kerja, atau per tahun kalau formatnya hanya bertahun;
 `nfc_nomor_terbit` = setiap nomor grading yang pernah terbit, diisi ulang dari trip yang sudah tutup tiap boot;
 `nfc_urut` dan `nfc_nomor_terbit` tidak dikosongkan Danger Zone), `sync_state`.

@@ -161,7 +161,7 @@ Dipakai hanya di PC yang pembaca kartunya hidup. Tidak ada yang dikirim ke AutoE
 | **FTP untuk RSP berhenti** / **belum diberi sandi** / berkas **GAGAL diperbarui** | hubungi support |
 | Tabel memudar | layar gagal memuat data terbaru, alasannya tertulis di bawah |
 
-Pembaca **dummy** (tanpa alat): ketik No SPB lalu Enter sama dengan menempel kartu; tombol
+Pembaca **dummy** (tanpa alat): ketik No SPB, atau tempel seluruh isi kartu asli, lalu Enter sama dengan menempel kartu; tombol
 **Trip baru** menggantikan timbangan 1. Grading yang selesai lewat ganti hari masuk hari tap 2.
 
 ### 1.7 Kalau ada yang salah
@@ -273,7 +273,9 @@ besar, angka, `-`, `_`, `/`; maksimal 32 huruf. Bawaan `{ALAT}-{YYMMDD}-{NNN}`.
 - Sebelum turun ke versi konsol yang lebih lama, kembalikan format tahunan ke format bertanggal lengkap.
 
 **Berkas untuk RSP**: satu berkas SQLite per hari kerja, `grading_<KODE>_<YYYYMMDD>.sqlite`, berisi
-tabel Gradis `tbtrm` dan `tbtrc` (satu baris tiap tabel per trip selesai). Dengan **Foto per grading**
+tabel Gradis `tbtrm` dan `tbtrc` (satu baris tiap tabel per trip selesai). Kalau tap memakai isi kartu
+asli, kartu supplier luar tercatat sebagai tiket timbangan (`vbwticket`, yang lain No SPB di `spbno`),
+dan plat serta kode supplier dari kartu ikut terisi. Dengan **Foto per grading**
 nyala, tiap trip juga punya `gradingphoto/<No Grading>.jpg` di folder FTP yang sama, dan namanya
 tertulis di kolom `photo`. No Grading yang memuat `/` tidak mendapat foto. Matikan saklarnya kalau
 RSP tidak mengambil foto.

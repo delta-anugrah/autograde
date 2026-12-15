@@ -23,7 +23,8 @@ import sqlite3
 #:     (Batal datang kept as history; the name joined the same step before 5 shipped).
 #: 6 = `nfc_gradings` + `nfc_assignments` + `nfc_urut` and their indexes (grading by NFC card).
 #: 7 = `nfc_nomor_terbit` (every grading number issued) + `nfc_gradings.device`.
-VERSI_SKEMA = 7
+#: 8 = `nfc_gradings.doc_type` + `plate` + `supplier_code` (read from the client's real card).
+VERSI_SKEMA = 8
 
 _CREATE_SQL = """
 CREATE TABLE IF NOT EXISTS inspections (
@@ -245,7 +246,12 @@ CREATE TABLE IF NOT EXISTS nfc_gradings (
     finished_at     REAL,
     grading_no      TEXT,
     card_written_at REAL,
-    device          TEXT
+    device          TEXT,
+    -- From the card at tap 1 (`domain/kartu_gradis.py`): `tiket` or NULL (= SPB, as before),
+    -- the plate and the supplier code. NULL on trips tapped as a bare number.
+    doc_type        TEXT,
+    plate           TEXT,
+    supplier_code   TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_nfc_gradings_hari ON nfc_gradings (work_date);
 CREATE INDEX IF NOT EXISTS idx_nfc_gradings_spb ON nfc_gradings (spb_no);
@@ -401,6 +407,10 @@ def _migrate(db: sqlite3.Connection) -> None:
         # The device code in force at tap 2 (2026-12-04): a later code change never rewrites a
         # closed trip. NULL = closed before the column existed; the export reads the code now.
         ("nfc_gradings", "device"),
+        # What the client's card says at tap 1 (2026-12-15). NULL = tapped as a bare number.
+        ("nfc_gradings", "doc_type"),
+        ("nfc_gradings", "plate"),
+        ("nfc_gradings", "supplier_code"),
         # Konsol pabrik yang sudah jalan punya tabel `inspections` tanpa kolom ini;
         # `CREATE TABLE IF NOT EXISTS` di atas tidak akan menambahkannya. Baris lama
         # tetap NULL, sengaja: kelas aslinya memang tidak pernah direkam, dan

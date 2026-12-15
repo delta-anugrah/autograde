@@ -2888,7 +2888,7 @@
     <p class="petunjuk" data-t="kartuPetunjuk">Tap 1 membaca No SPB dan menugaskan truk ke line. Tap 2 melepas line dan menulis No Grading ke kartu yang sama.</p>
   </div>
   <form id="kartu-form" class="tools">
-    <input id="kartu-spb" autocomplete="off" maxlength="40" data-t-ph="kartuPhSpb" placeholder="No SPB di kartu">
+    <input id="kartu-spb" autocomplete="off" maxlength="4096" data-t-ph="kartuPhSpb" placeholder="No SPB atau isi kartu">
     <button id="kartu-tap" type="submit" class="utama" data-t="kartuTombolTap">Tap kartu</button>
     <span id="kartu-pembaca" class="petunjuk"></span>
   </form>
@@ -4258,7 +4258,7 @@ const KAMUS = {
     kepalaSistemKet:"Apakah sistemnya sehat: log, antrean, diagnostik, versi", kepalaSetelanKet:"Setelan PC ini, dikelompokkan di menu kiri",
     infoTombol:"Info",
     kartuPetunjuk:"Tap 1 membaca No SPB dan menugaskan truk ke line. Tap 2 melepas line dan menulis No Grading ke kartu yang sama.",
-    kartuPhSpb:"No SPB di kartu", kartuTombolTap:"Tap kartu", kartuJudulHari:"Grading hari ini", kartuJudulIsi:"Isi kartu (dummy)",
+    kartuPhSpb:"No SPB atau isi kartu", kartuTombolTap:"Tap kartu", kartuJudulHari:"Grading hari ini", kartuJudulIsi:"Isi kartu (dummy)",
     kartuPembacaDummy:"Kartu dummy: ketik No SPB lalu tekan Enter, sama dengan menempelkan kartunya",
     thSpb:"No SPB", thNoGrading:"No Grading", thMulai:"Mulai", thSelesai:"Selesai", thKartu:"Kartu",
     kartuKosong:"Belum ada kartu yang ditap hari ini", kartuIsiKosong:"Belum ada kartu",
@@ -4960,7 +4960,7 @@ const KAMUS = {
     kepalaSistemKet:"Is the system healthy: log, queues, diagnostics, version", kepalaSetelanKet:"Settings for this PC, grouped in the left menu",
     infoTombol:"Info",
     kartuPetunjuk:"Tap 1 reads the SPB number and puts the truck on the lines. Tap 2 releases the lines and writes the grading number to the same card.",
-    kartuPhSpb:"SPB number on the card", kartuTombolTap:"Tap card", kartuJudulHari:"Today's gradings", kartuJudulIsi:"Card content (dummy)",
+    kartuPhSpb:"SPB number or card text", kartuTombolTap:"Tap card", kartuJudulHari:"Today's gradings", kartuJudulIsi:"Card content (dummy)",
     kartuPembacaDummy:"Dummy card: type the SPB number and press Enter, the same as putting the card on the reader",
     thSpb:"SPB number", thNoGrading:"Grading number", thMulai:"Started", thSelesai:"Finished", thKartu:"Card",
     kartuKosong:"No card tapped today yet", kartuIsiKosong:"No card yet",
