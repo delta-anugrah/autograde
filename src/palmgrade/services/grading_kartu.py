@@ -20,12 +20,12 @@ from typing import Any
 from ..core.config_kartu import PEMBACA_DUMMY, SetelanKartu
 from ..domain.bahaya import HapusBerjalan
 from ..domain.format_grading import baca_format, contoh, jenis_periode
+from ..domain.kartu_gradis import JENIS_TIKET, IsiKartu, baca_isi_kartu
 from ..domain.kartu_nfc import (
     MULAI,
     SELESAI,
     SUDAH_SELESAI,
     TULIS_ULANG,
-    baca_spb,
     putuskan_tap,
     terlalu_cepat,
     trip_terbuka,
@@ -250,12 +250,14 @@ class GradingKartu:
     async def tap(self, teks: str) -> dict[str, Any]:
         if not self.setelan.aktif:
             raise InvalidInput(NFC_MATI, "grading kartu NFC tidak dipakai di konsol ini")
-        spb = baca_spb(teks)
+        isi = baca_isi_kartu(teks)
+        spb = isi.nomor
         async with self._kunci:
-            nomor_di_kartu = await asyncio.to_thread(self.kartu.tempel, spb) if self.kartu is not None else None
+            # The dummy file stands in for the card; otherwise the card text carries its own number.
+            nomor_di_kartu = await asyncio.to_thread(self.kartu.tempel, spb) if self.kartu is not None else isi.gno
             langkah, baris = putuskan_tap(self.store.nfc_spb(spb), nomor_di_kartu, self._jam())
             if langkah == MULAI or baris is None:  # every other step acts on a stored trip
-                return await self._mulai(spb)
+                return await self._mulai(spb, isi)
             if langkah == SELESAI:
                 return await self._selesai(spb, baris)
             if langkah == TULIS_ULANG:
@@ -272,7 +274,7 @@ class GradingKartu:
         runs, since a truck cannot reach weighbridge 1 of its next trip before tap 2."""
         if self.setelan.pembaca != PEMBACA_DUMMY or not isinstance(self.kartu, KartuDummy):
             raise InvalidInput(NFC_MATI, "kartu dummy tidak dipakai di konsol ini")
-        spb = baca_spb(teks)
+        spb = baca_isi_kartu(teks).nomor
         async with self._kunci:
             if tolak_trip_berjalan and trip_terbuka(await asyncio.to_thread(self.store.nfc_spb, spb)):
                 raise InvalidInput(DEMO_TRIP_BERJALAN, "trip SPB ini belum tap 2", spb=spb)
@@ -284,13 +286,13 @@ class GradingKartu:
         """The lines automatic assignment uses (one truck on them at a time), else all."""
         return list(self.console.penugasan_otomatis()["lines"]) or [ln.line_code for ln in self.console.lines]
 
-    async def _mulai(self, spb: str) -> dict[str, Any]:
+    async def _mulai(self, spb: str, isi: IsiKartu) -> dict[str, Any]:
         # The lock every other way onto the lines takes (automatic, Tugaskan sekarang): a
         # truck put on a line while tap 1 waits for another line is never pushed off.
         async with self.console._kunci_penugasan:
-            return await self._mulai_terkunci(spb)
+            return await self._mulai_terkunci(spb, isi)
 
-    async def _mulai_terkunci(self, spb: str) -> dict[str, Any]:
+    async def _mulai_terkunci(self, spb: str, isi: IsiKartu) -> dict[str, Any]:
         lines = self._lines_dipilih()
         pegangan = self.store.assignments()
         dipegang = [kode for kode in lines if (pegangan.get(kode) or {}).get("truck_id")]
@@ -298,7 +300,11 @@ class GradingKartu:
             raise InvalidInput(
                 LINE_MASIH_DIPEGANG, "line masih memegang truk lain", line=", ".join(dipegang)
             )
-        grading_id = self.store.nfc_mulai(spb, work_date=self.console.today(), started_at=self._jam())
+        grading_id = self.store.nfc_mulai(
+            spb, work_date=self.console.today(), started_at=self._jam(),
+            doc_type=JENIS_TIKET if isi.jenis == JENIS_TIKET else None,
+            plate=isi.plat or None, supplier_code=isi.kode_supplier or None,
+        )
         truck_id = truk_spb(spb)
         dipasang: list[str] = []
         gagal: list[str] = []

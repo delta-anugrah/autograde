@@ -18,6 +18,20 @@ Next:           ...
 
 ---
 
+## 2026-12-15 · nfc · read the client's real card: SPB or ticket, plate, supplier (sawit N18, N19)
+Changed:        `domain/kartu_gradis.py` (new, pure): a tap takes a bare SPB as before or the client's whole card
+                text (JSON shortened with `^`, `~`, `"&"`; decoded from four dumped cards, format written
+                up in the sawit workspace, klien-gradis grading-db format note §6). `sup` present = weighbridge ticket; plate `vid`
+                and supplier code `sup` are kept on the trip (`nfc_gradings.doc_type`/`plate`/`supplier_code`,
+                schema 8, added columns). The export writes the number to `vbwticket` or `spbno` and fills `vno`
+                and `kodesupplier`. A 13-digit receipt SPB loses its EAN-13 style check digit, so card and receipt
+                are one trip. Kartu NFC tap field takes up to 4096 characters. Reading only: writing `gno` waits
+                for the card's `hsh` rule from the client.
+Validated:      see PR.
+Not validated:  a real reader (none yet, ACR1252U); the estate's supplier code and supplier name need the
+                client's master tables (K23/K25).
+Next:           ask the client for the `hsh` rule before any write to a real card.
+
 ## 2026-12-15 · nfc + console · grading photo for RSP and a daily database backup (sawit N21, N23, PR #299)
 Changed:        N21: Kartu NFC switch **Foto per grading** (`grading_photo`, default on, screen only); with it on, the daily export writes `gradingphoto/<number>.jpg` (first bunch's annotated photo, WebP to JPEG with Pillow, pinned `pillow==12.3.0` in both requirements files) before the `tbtrm.photo` row naming it; `buang_yatim` removes photos of wiped gradings. N23: `workers/backup_harian_worker.py` + `repositories/backup_harian.py` copy `console.db` + `erp_outbox.db` once per calendar day to `state/backup-harian/YYYYMMDD/` (SQLite `backup()` + `quick_check`, `.tmp` then rename, as the launcher does at a version change), 7 sets kept.
 Validated:      `pytest tests/unit tests/e2e tests/integration` → exit 0, 6734 passed; `ruff check src/ tests/` → All checks passed; `make test-browser` Chromium only (`pytest tests/browser --browser chromium`) → exit 0, 256 passed.
