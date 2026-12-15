@@ -451,8 +451,8 @@ launcher, AutoERP, PLC) in `MANUAL.md` §5. The factory PC does not run `make up
 GHCR image through the host launcher (`autograde pull` / `autograde use vX.Y.Z`). Frame rate lives in
 `config/camera/hikrobot.mfs` (15 fps), not `CAMERA_FPS`.
 
-**`requirements.txt`:** never replace with `pip freeze` from elsewhere. Only what the source imports:
-`fastapi`, `uvicorn[standard]`, `python-multipart`, `python-dotenv`, `ultralytics`, `numpy`,
+**`requirements.txt`:** never replace with `pip freeze` from elsewhere. Only what the source imports, among others:
+`pillow` (grading photo for RSP, WebP to JPEG), `fastapi`, `uvicorn[standard]`, `python-multipart`, `python-dotenv`, `ultralytics`, `numpy`,
 `opencv-python`, `httpx`, `pydantic`, `apscheduler`, `aiosqlite`, `cryptography`, `psutil`
 (torch/torchvision are installed separately in the Dockerfile per `TORCH_VARIANT`).
 
@@ -603,7 +603,14 @@ Grading kartu NFC juga punya dua worker konsol: `workers/ekspor_grading_worker.p
 untuk RSP, tiap 5 menit; satu penulis sekaligus, lihat aturan 41; selalu jalan, menganggur selama
 pembaca yang berlaku `off`) dan `workers/ftp_ekspor.py` (FTP baca-saja, thread sendiri; port terpakai atau
 thread mati tidak menjatuhkan konsol, statusnya tampil di tab Kartu NFC), FTP ikut nilai yang berlaku
-(setelan layar mengalahkan `.env`). Khusus konsol demo (`DEMO_MODE`), `workers/demo_reset_worker.py`
+(setelan layar mengalahkan `.env`). Di semua konsol, `workers/backup_harian_worker.py` (2026-12-15, sawit N23)
+membuat satu set backup `console.db` + `erp_outbox.db` per tanggal kalender di `state/backup-harian/YYYYMMDD/`
+(SQLite `backup()` + `quick_check`, dibangun di `.tmp` lalu di-rename, cara yang sama dengan backup launcher saat
+ganti versi; dicek tiap jam, 7 set terbaru disimpan). Satu PC saja: disk rusak = set ikut hilang (salinan ke R2 =
+sawit N24). Danger Zone tidak menghapusnya (justru penyelamat salah klik); `make reset-data-fresh` menghapus
+seluruh `state/`, termasuk set ini. Memulihkan: hentikan konsol, salin `console.db` dan `erp_outbox.db` dari folder
+tanggal yang dipilih ke `state/` konsol, buang berkas `-wal` dan `-shm` lama kedua database itu, nyalakan lagi (sama
+dengan `restore` di launcher). Khusus konsol demo (`DEMO_MODE`), `workers/demo_reset_worker.py`
 (`DemoResetWorker`) menjalankan Reset demo sekali tiap hari kerja baru dan mengembalikan Alur truk ke
 bawaannya (aturan 43); hari reset terakhir disimpan di `sync_state` kunci `demo_reset_hari`, jadi restart
 bukan hari baru. Kunci `sync_state` lain untuk setelan layar: `setelan_kartu_nfc` (aturan 42) dan

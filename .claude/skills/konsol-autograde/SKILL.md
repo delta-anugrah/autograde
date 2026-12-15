@@ -247,7 +247,8 @@ Aturan coding untuk setiap perubahan layar ini: `docs/coding-standard.md` bagian
   `data-setelan-grup="dev"` dengan baris bagian `#dev-sub` (`data-bagian-sub="dev"`): `mode` (Mode dev +
   Timbangan dummy) dan `demo` (tombolnya `hidden` kecuali `modeDemo`; di bagian Demo bilah Simpan
   disembunyikan); item `nfc` (Kartu NFC & FTP, bagian `nfc`, `ftp`) dan item `alur` (Alur truk) berdiri sendiri. Kartu NFC + FTP (`muatSetelanNfc`, `tulisSetelanNfc`,
-  `isianSetelanNfc`, `GET/POST /api/console/dev/nfc-settings`, disimpan lewat Simpan tunggal); nilai dari layar membawa
+  `isianSetelanNfc`, `GET/POST /api/console/dev/nfc-settings`, disimpan lewat Simpan tunggal; saklar
+  `#set-nfc-foto` = `grading_photo`, bawaan nyala, tanpa env var, "Pakai bawaan PC" mengembalikannya ke nyala); nilai dari layar membawa
   lencana **Diubah** dan tombol `button.bahaya[data-pakai-env]` **Pakai bawaan PC** = `POST /api/console/dev/nfc-settings/use-env`,
   delegasi klik di `#setform-utama`; jawaban `applied:false` = `toastPeringatan` lewat `beritaSetelanNfc`); sandi FTP tidak pernah ditulis ke halaman
   (`ftp_password_set`); format No Grading `#set-nfc-format` + pratinjau `#set-nfc-contoh` (`pratinjauFormat`,

@@ -247,7 +247,7 @@ Everything goes through `make` from the repo root. Full list with flags:
 
 > [!WARNING]
 > `make reset-data-fresh` cannot be undone and makes no backup. It deletes every photo and sidecar
-> (`artifacts/`) and every SQLite file (`state/`): grading history, trucks, weighings, unsent
+> (`artifacts/`) and every SQLite file (`state/`, the daily backup in `state/backup-harian/` too): grading history, trucks, weighings, unsent
 > queues and accounts made with `make operator`. The two built-in image accounts are recreated at
 > the next console start. Never run it on a factory PC in production. Without a terminal, the
 > console's Danger Zone (support account, Setelan tab) deletes data more carefully: it keeps the

@@ -7,8 +7,8 @@ finished trip = one `tbtrm` row + one `tbtrc` row, joined on `nogradis`. Pure ma
 
 shortcut: what depends on the client's open answers stays at the handheld's empty value until
 they come (sawit TODO N16, N18 to N21): SPB vs weighbridge ticket (K22, our trips carry an SPB
-only), supplier and plate (K25), the columns the camera cannot see, written 0 (K24), the photo
-path (K27), the grader name in `keterangan` (not recorded at tap 2).
+only), supplier and plate (K25), the columns the camera cannot see, written 0 (K24), the grader
+name in `keterangan` (not recorded at tap 2). The photo path comes from the export (N21).
 """
 from __future__ import annotations
 
@@ -60,17 +60,19 @@ def serial(nogradis: str) -> int | None:
     return int(cocok.group(1)) if cocok else None
 
 
-def baris_gradis(r: dict[str, Any], saat: datetime, *, urutan: int) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+def baris_gradis(
+    r: dict[str, Any], saat: datetime, *, urutan: int, foto: str = ""
+) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
     """One finished trip as its `tbtrm` and `tbtrc` rows. `saat` is tap 2 in local time;
     `urutan` is the row's place in the file from 1 (the handheld's `tbtrc.id` is its own
-    row counter as text, not the grading serial)."""
+    row counter as text, not the grading serial); `foto` is the photo path RSP pulls, or ""."""
     nomor = r["grading_no"]
     hitung = {k: int(r[_DARI_KAMERA[k]]) if k in _DARI_KAMERA else 0 for k in KOLOM_HITUNG}
     trm = (
         serial(nomor), nomor, tanggal_gradis(saat), jam_gradis(saat),
         nomor,  # the handheld puts the grading number in `mill` (inferred, K26)
         "", "", "", "",
-        KOSONG_13X, r["spb_no"] or KOSONG_13X, "",
+        KOSONG_13X, r["spb_no"] or KOSONG_13X, foto,
         "", sum(hitung[k] for k in _KOLOM_TOTAL),
     )
     trc = (str(urutan), nomor, None, None, "", *hitung.values())

@@ -121,6 +121,26 @@ class TestHubDeveloper:
         port.locator("button").click()
         expect(port.locator(".lencana-ubah")).to_have_count(0)
 
+    def test_the_grading_photo_switch_saves_and_reads_back(self, halaman):
+        # sawit N21: on by default; both browsers share the console, so each ends switched on.
+        masuk(halaman, SUPPORT)
+        buka_setelan(halaman, "nfc", "nfc")
+        foto = halaman.locator("#set-nfc-foto")
+        expect(foto).to_be_checked()
+        halaman.wait_for_load_state("networkidle")
+        halaman.locator("label.saklar:has(#set-nfc-foto)").click()
+        halaman.click("#set-simpan")
+        expect(halaman.locator("#toasts")).to_contain_text(kamus(halaman, "setelanTersimpanLokal"))
+        expect(halaman.locator('#setform-utama [data-sumber="grading_photo"] .lencana-ubah')).to_be_visible()
+        halaman.reload()
+        buka_setelan(halaman, "nfc", "nfc")
+        expect(foto).not_to_be_checked()
+        halaman.wait_for_load_state("networkidle")
+        halaman.locator("label.saklar:has(#set-nfc-foto)").click()
+        halaman.click("#set-simpan")
+        expect(halaman.locator("#set-simpan-bar")).to_be_hidden()
+        expect(foto).to_be_checked()
+
     def test_token_chips_write_at_the_caret_and_keep_focus(self, halaman):
         masuk(halaman, SUPPORT)
         buka_setelan(halaman, "nfc", "nfc")

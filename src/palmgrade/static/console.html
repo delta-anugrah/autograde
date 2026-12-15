@@ -3605,6 +3605,13 @@
               <small class="muted" data-t="bantuNfcFormat">Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).</small>
               <small id="set-nfc-contoh" aria-live="polite"></small>
             </label>
+            <div class="setelan-baris"><label class="saklar">
+              <input id="set-nfc-foto" type="checkbox">
+              <span>
+                <span class="setelan-etiket"><span data-t="labelNfcFoto">Foto per grading</span> <span data-sumber="grading_photo"></span></span>
+                <small class="muted" data-t="bantuNfcFoto">Satu foto janjang per grading ikut di folder FTP untuk RSP. Matikan kalau RSP tidak mengambil foto.</small>
+              </span>
+            </label></div>
           </div>
         </div>
         <div class="setelan-bagian" data-bagian="ftp">
@@ -4453,6 +4460,8 @@ const KAMUS = {
     bantuNfcAlat:"Awal nomor grading dan nama berkas harian untuk RSP. 1 sampai 8 huruf atau angka.",
     labelNfcFormat:"Format nomor grading",
     lihatToken:"Lihat token",
+    labelNfcFoto:"Foto per grading",
+    bantuNfcFoto:"Satu foto janjang per grading ikut di folder FTP untuk RSP. Matikan kalau RSP tidak mengambil foto.",
     bantuNfcFormat:"Wajib ada tahun dan {N}. Dengan tanggal lengkap, nomor urut mulai lagi tiap hari; dengan tahun saja, nomor urut lanjut sepanjang tahun (bentuk Gradis: 22{YY}02{NNNNNN}).",
     nfcContoh:"Contoh nomor pertama hari ini:",
     nfcContohTahun:"Contoh nomor pertama tahun ini (urut lanjut sepanjang tahun):",
@@ -5153,6 +5162,8 @@ const KAMUS = {
     bantuNfcAlat:"Start of the grading number and of the daily file name for RSP. 1 to 8 letters or digits.",
     labelNfcFormat:"Grading number format",
     lihatToken:"Show tokens",
+    labelNfcFoto:"Photo per grading",
+    bantuNfcFoto:"One bunch photo per grading goes into the FTP folder for RSP. Switch it off if RSP does not take photos.",
     bantuNfcFormat:"The year and {N} are required. With the full date the counter restarts every day; with the year only it runs on through the year (Gradis shape: 22{YY}02{NNNNNN}).",
     nfcContoh:"First number today:",
     nfcContohTahun:"First number this year (the counter runs on all year):",
@@ -6144,7 +6155,7 @@ const BAGIAN_SETELAN = {
   utama: ["set-conf", "set-minsize", "set-garis", "set-sumbu", "set-dev", "set-tampil-garis", "set-tampil-roi",
           "set-ukuran-label", "set-roi-x1", "set-roi-y1", "set-roi-x2", "set-roi-y2"],
   dummy: ["set-dummy"],
-  nfc: ["set-nfc-pembaca", "set-nfc-alat", "set-nfc-format", "set-ftp-aktif", "set-ftp-user", "set-ftp-sandi", "set-ftp-port"],
+  nfc: ["set-nfc-pembaca", "set-nfc-alat", "set-nfc-format", "set-nfc-foto", "set-ftp-aktif", "set-ftp-user", "set-ftp-sandi", "set-ftp-port"],
   alur: ["set-alur"],
   penugasan: ["set-otomatis", "set-otomatis-lines"],
   scanner: ["set-scanner"],
@@ -13133,6 +13144,7 @@ function tulisSetelanNfc(r) {
   $("set-nfc-alat").value = r.device_code ?? "";
   $("set-nfc-format").value = r.grading_no_format ?? "";
   pratinjauFormat();
+  $("set-nfc-foto").checked = Boolean(r.grading_photo);
   $("set-ftp-aktif").checked = Boolean(r.ftp_enabled);
   $("set-ftp-user").value = r.ftp_user ?? "";
   $("set-ftp-port").value = r.ftp_port ?? "";
@@ -13158,6 +13170,7 @@ function isianSetelanNfc() {
     reader: $("set-nfc-pembaca").dataset.nilai,
     device_code: $("set-nfc-alat").value.trim(),
     grading_no_format: $("set-nfc-format").value.trim(),
+    grading_photo: $("set-nfc-foto").checked,
     ftp_enabled: $("set-ftp-aktif").checked,
     ftp_user: $("set-ftp-user").value.trim(),
     ftp_password: $("set-ftp-sandi").value,

@@ -788,7 +788,9 @@ end of this file.
     `.env` menggeser angka yang dibayar), serta tabel `nfc_urut` (urutan nomor grading kartu
     NFC) dan `nfc_nomor_terbit` (setiap nomor grading yang pernah terbit) (golongan `disimpan`:
     nomor yang sudah tertulis di kartu tidak boleh keluar lagi, aturan 41; `nfc_gradings` dan `nfc_assignments` ikut terhapus di kedua mode). Mode
-    transaksi juga menyisakan truk, supplier, akun, sesi, dan kursor tarik AutoERP. Tabel console.db digolongkan di
+    transaksi juga menyisakan truk, supplier, akun, sesi, dan kursor tarik AutoERP. Folder
+    `state/backup-harian/` (backup harian konsol, `workers/backup_harian_worker.py`) tidak disentuh
+    kedua mode: itu yang memulihkan data sesudah salah klik. Tabel console.db digolongkan di
     `GOLONGAN_TABEL_KONSOL`; tabel baru membuat `test_semua_tabel_konsol_digolongkan` merah.
     **Hambatan (409)**: line mati, truk terpasang, antrean lama line yang gagal dipindah ke
     `state/` (`outbox_lama`, aturan 28), outbox line belum kosong (tak terbaca =
@@ -1590,8 +1592,14 @@ end of this file.
     number (the handheld does so); `spbno` = the SPB, `vbwticket` = `XXXXXXXXXXXXX` (13 X, also for an empty SPB);
     by column, never by letters: `Mentah` = Unripe, `Matang` = Ripe, `JjgKsng` = our JK (the client's TBK),
     `Tpanjang` = TP; `totaljjg` = Mentah + KrngMtng + TrluMtng + JjgKsng + Matang; `tbtrc.id` = the row's place in
-    the file as text, oldest first. Supplier, plate, photo, grader name stay empty and the 15 columns the camera
-    cannot see are 0 until the client answers K22 to K27; file name and cycle (one `grading.db`, K23) are N5b. Rewritten whole after every tap 2 and every 5 minutes for
+    the file as text, oldest first. Supplier, plate, grader name stay empty and the 15 columns the camera
+    cannot see are 0 (user 2026-12-15, K24); file name and cycle (one `grading.db`, K23) are N5b.
+    **Photo** (2026-12-15, sawit N21): with the Kartu NFC switch **Foto per grading** on (`grading_photo`,
+    default on, screen only, no env var), the trip's first bunch with a photo on disk (annotated copy, by
+    timestamp, so a late bunch never changes it) is converted from WebP to `gradingphoto/<number>.jpg` in the
+    same FTP folder, written before the row whose `photo` column names it; no photo on disk, a number that is
+    not a safe file name, or the switch off = empty `photo`. A photo whose grading was wiped is removed by
+    `buang_yatim`. Rewritten whole after every tap 2 and every 5 minutes for
     today and yesterday (`workers/ekspor_grading_worker.py`), built in `ekspor_grading_tmp/` and renamed in, so
     a download gets the old file or the new one. One writer at a time (tap 2 and the worker run on different
     threads); rows unchanged since the last write leave the file and its modified time alone; the worker

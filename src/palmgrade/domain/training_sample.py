@@ -180,6 +180,14 @@ def photo_path(artifacts_dir: Path, line_code: str, image_path: str | None) -> P
     Same root as the `/captures/<line>` mount in console_main.py. None when the event
     has no path or was written flat (before the bbox/clean layout): no clean twin exists.
     """
+    annotated = capture_path(artifacts_dir, line_code, image_path)
+    twins = clean_twin_of(annotated) if annotated else []
+    return twins[0] if twins else None
+
+
+def capture_path(artifacts_dir: Path, line_code: str | None, image_path: str | None) -> Path | None:
+    """The annotated photo an event names (`image_path`) under the console's read-only line
+    mount; None when the path is empty, remote, or would leave the mount."""
     if not image_path or "\x00" in image_path or "\x00" in (line_code or ""):
         return None
     if image_path.lower().startswith(("http://", "https://")):
@@ -190,5 +198,4 @@ def photo_path(artifacts_dir: Path, line_code: str, image_path: str | None) -> P
     # Pure check, no filesystem: an event's path is data from a line, never trusted to stay in the mount.
     if ".." in relative.replace("\\", "/").split("/"):
         return None
-    twins = clean_twin_of(artifacts_dir / line_code / relative)
-    return twins[0] if twins else None
+    return artifacts_dir / line_code / relative
