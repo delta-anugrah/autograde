@@ -42,6 +42,7 @@ FIELD_LAYAR = {
     "ftp_password": "ftp_password",
     "ftp_port": "ftp_port",
     "grading_no_format": "format_grading",
+    "grading_photo": "foto_aktif",
 }
 
 
@@ -94,6 +95,7 @@ _PEMBACA_FIELD = {
     # Checked whole by `format_grading.baca_format` in the service, together with the device
     # code in force: a longer code can push a format past 32 characters.
     "grading_no_format": lambda nilai: str(nilai).strip(),
+    "grading_photo": bool,
 }
 
 

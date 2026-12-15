@@ -75,6 +75,9 @@ class SetelanKartu:
     ftp_alamat_dengar: str = FTP_DENGAR_BAWAAN
     #: The grading number template; only the Developer hub changes it (no env var).
     format_grading: str = FORMAT_BAWAAN
+    #: One photo per grading in the FTP folder (`gradingphoto/<number>.jpg`, sawit N21); only the
+    #: Developer hub changes it (no env var). On by default: the handheld always sends one (K27).
+    foto_aktif: bool = True
 
     @property
     def pembaca(self) -> str:
