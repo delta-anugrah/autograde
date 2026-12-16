@@ -206,7 +206,7 @@ _PENJAGA = pytest.StashKey[_Penjaga]()
 
 
 @pytest.fixture
-def halaman(request: pytest.FixtureRequest, page: Page, konsol: KonsolUji) -> Page:
+def halaman(request: pytest.FixtureRequest, page: Page, konsol: KonsolUji) -> Iterator[Page]:
     """`page` on the console, guarded: nothing leaves this machine, no script crashes."""
     penjaga = _Penjaga(konsol.url)
     request.node.stash[_PENJAGA] = penjaga
@@ -221,7 +221,13 @@ def halaman(request: pytest.FixtureRequest, page: Page, konsol: KonsolUji) -> Pa
     # (2026-10-08), which `test_browser_login.py` checks on a context of its own.
     page.add_init_script("try { if (!localStorage.getItem('bahasa')) localStorage.setItem('bahasa', 'id'); } catch (e) {}")
     page.goto(konsol.url + "/console")
-    return page
+    yield page
+    # Firefox flake T7 (sawit TODO §1.4): "Browser.new_context: Response has been disposed" on
+    # the NEXT test. Playwright disposes a closed context's requests, responses and routes only
+    # when a new context is made, so a route handler still running on a poll in flight, or a
+    # Response still held here, outlives this context. Let go of both before it closes.
+    page.unroute_all(behavior="ignoreErrors")
+    penjaga.bersihkan()
 
 
 @pytest.hookimpl(wrapper=True)
