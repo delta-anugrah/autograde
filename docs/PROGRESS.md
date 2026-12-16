@@ -18,6 +18,18 @@ Next:           ...
 
 ---
 
+## 2026-12-16 · tests · Firefox flake "Response has been disposed" (sawit TODO T7)
+Changed:        `tests/browser/conftest.py` fixture `halaman` now yields and, after the test, calls
+                `page.unroute_all(behavior="ignoreErrors")` and drops the Response objects its guard held.
+                Cause (inferred, Playwright disposes a closed context's requests, responses and routes only
+                when the next context is made): the catch-all `page.route("**/*")` handler and the stored
+                404 responses outlived the context, and Firefox failed the next `Browser.new_context`.
+                Seen 5 times 2026-12-14..16 (#294, #296, #297, #302 twice, tag run v1.38.0), each green on rerun.
+Validated:      see PR.
+Not validated:  Firefox locally (Playwright Firefox does not run on this Mac); the flake is random, so only
+                several green CI runs show it is gone.
+Next:           if it comes back, retry only that exact error instead of guessing further.
+
 ## 2026-12-15 · docs · Panduan AutoGrade: one short guide replaces the long manual (sawit N9)
 Changed:        `docs/MANUAL.md` rewritten as "Panduan AutoGrade" v3.1 in three parts: §1 Pengguna, §2 Admin dan Support,
                 §3 Teknis (started 2026-12-05 as v3.0, then checked against the console through v1.37.0: menu Grading,
