@@ -457,6 +457,9 @@ Menulis tes browser baru (pelajaran dari #203):
 - Fixture `halaman` sudah menggagalkan galat skrip, jawaban 5xx konsol, 404 untuk route API
   yang tidak ada (404 sengaja ber-`detail.code` lolos), dan request ke luar 127.0.0.1.
   Penjaganya jangan dilonggarkan: yang tersandung dilaporkan sebagai bug layar.
+- `halaman` fixture `yield`: sesudah tes ia memanggil `unroute_all(behavior="ignoreErrors")`
+  dan `penjaga.bersihkan()`. Itu obat flake Firefox "Response has been disposed" (T7); jangan
+  dibuang kalau fixture diubah.
 - Kalimat dibaca dari layar (`kamus(halaman, kunci)`), tidak disalin ke tes.
 - Angka dicek di selnya sendiri (`td.num`), bukan `to_contain_text` satu baris: `8.620` ikut
   cocok di dalam `8.620,5`. Tabel kosong juga satu `<tr>` (`barisKosong`), jadi tunggu sel data.
